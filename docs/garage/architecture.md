@@ -80,7 +80,7 @@ Reduced motion: no sway, no hover pull, the drive finishes in one frame, and a p
 
 ## Asset pipeline
 
-1. `build_garage.py` (Blender bpy 5.3) writes the bay and Cruiser GLBs to a temp folder.
+1. `build_garage.py` (Blender bpy 5.3) writes the bay GLB to a temp folder. Both cars come from the repo's own models (ADR 10).
 2. `optimize.mjs` (gltf-transform, meshoptimizer) compresses them into `models/garage-bay.glb` and `models/garage-cruiser.glb`. For the Classified it reads `models/heliotech-car.glb`, decodes Draco, rotates z-up to y-up, simplifies to 15% of triangles (error 0.02) and writes `models/garage-classified.glb`, keeping material order.
 3. esbuild bundles `js/src/garage-scene.js` into `js/garage-scene.js`.
 4. `poster.mjs` boots the real bundle in headless Chromium and writes `images/garage/garage-poster-wide.webp` (1600x680) and `garage-poster-narrow.webp` (780x880). It prints the label anchors that `css/garage.css` uses as defaults.
@@ -132,7 +132,7 @@ npm install
 ./build.sh
 ```
 
-`build.sh` runs, in order: `build_garage.py` into a temp dir; `optimize.mjs` for the bay (ratio 1) and Cruiser (ratio 1); `optimize.mjs models/heliotech-car.glb models/garage-classified.glb 0.15 z-up 0.02`; esbuild (`--bundle --format=esm --minify --target=es2020`) into `js/garage-scene.js`; `node poster.mjs`. Then bump the `?v=` values in `index.html`.
+`build.sh` runs, in order: `build_garage.py` into a temp dir; `optimize.mjs` for the bay (ratio 1); `optimize.mjs "models/Cruizer Chassis Frame-compressed.compressed.glb" models/garage-cruiser.glb 0.015 y-up 0.01`; `optimize.mjs models/heliotech-car.glb models/garage-classified.glb 0.15 z-up 0.02`; esbuild (`--bundle --format=esm --minify --target=es2020`) into `js/garage-scene.js`; `node poster.mjs`. Then bump the `?v=` values in `our cars.html` and the scene import in `js/garage.js`.
 
 ## Test
 

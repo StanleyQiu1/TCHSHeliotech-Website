@@ -399,7 +399,7 @@ if (section) {
         }
         section.classList.add("is-loading");
         try {
-            const { createGarage } = await import("./garage-scene.js?v=5");
+            const { createGarage } = await import("./garage-scene.js?v=6");
             measure();
             garage = await createGarage(canvas, {
                 reducedMotion: reducedMotion.matches,

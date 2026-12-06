@@ -4266,7 +4266,7 @@ void main() {
 			#include <tonemapping_fragment>
 			#include <colorspace_fragment>
 
-		}`};var _b=["#aebbc4","#75c9ee","#ff9f43","#68747d","#98a7b1","#a5b8f3","#c2cdd4","#758690","#bbb6ae","#527fe5","#ffc44c","#a9def4","#68c978","#6677df","#b7c4cc"],Hi="#020817",zl="#eaf0fc",vb="#ff9f1c",fd="#0a1846",Ls=2.7,Gi=-1,yb=.6,Mb=16,Sb=1.2,Tb=1.1,wb=.25,Ds=[{id:"cruiser",file:"models/garage-cruiser.glb",side:-1,length:4.3,turn:0,aim:1,key:70,recolor:!1,ghost:"#0f3fb5"},{id:"classified",file:"models/garage-classified.glb",side:1,length:5,turn:0,aim:0,key:48,recolor:!0,ghost:"#8796a8"}],Io={wide:{fov:27,width:12.2,height:1.6,lookY:1,lookZ:-2.2,spread:Ls,yaw:.24},narrow:{fov:36,width:7.3,height:1.45,lookY:.95,lookZ:-2.6,spread:1.7,yaw:.1}},Ab=`
+		}`};var _b=["#aebbc4","#75c9ee","#ff9f43","#68747d","#98a7b1","#a5b8f3","#c2cdd4","#758690","#bbb6ae","#527fe5","#ffc44c","#a9def4","#68c978","#6677df","#b7c4cc"],Hi="#020817",zl="#eaf0fc",vb="#ff9f1c",fd="#0a1846",Ls=2.7,Gi=-1,yb=.6,Mb=16,Sb=1.2,Tb=1.1,wb=.25,Ds=[{id:"cruiser",file:"models/garage-cruiser.glb",side:-1,length:4.3,turn:0,aim:1,key:70,recolor:!0,ghost:"#0f3fb5"},{id:"classified",file:"models/garage-classified.glb",side:1,length:5,turn:0,aim:0,key:48,recolor:!0,ghost:"#8796a8"}],Io={wide:{fov:27,width:12.2,height:1.6,lookY:1,lookZ:-2.2,spread:Ls,yaw:.24},narrow:{fov:36,width:7.3,height:1.45,lookY:.95,lookZ:-2.6,spread:1.7,yaw:.1}},Ab=`
 uniform mat4 textureMatrix;
 varying vec4 vReflect;
 varying vec3 vWorld;

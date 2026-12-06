@@ -51,7 +51,7 @@ const RETURN_SECONDS = 1.1;
 const EXIT_STEP = 0.25;
 
 const CARS = [
-    { id: "cruiser", file: "models/garage-cruiser.glb", side: -1, length: 4.3, turn: 0, aim: 1, key: 70, recolor: false, ghost: "#0f3fb5" },
+    { id: "cruiser", file: "models/garage-cruiser.glb", side: -1, length: 4.3, turn: 0, aim: 1, key: 70, recolor: true, ghost: "#0f3fb5" },
     { id: "classified", file: "models/garage-classified.glb", side: 1, length: 5.0, turn: 0, aim: 0, key: 48, recolor: true, ghost: "#8796a8" }
 ];
 

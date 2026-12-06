@@ -8,5 +8,6 @@
 - [06 Critic round 2](06-critic-2.md): ship, with 7 small follow-ups.
 - [07 Fix pass 2](07-fix-2.md): accepted. Lenis integration, WebKit-robust hover and tests, critic follow-ups N1 to N7.
 - [08 Move to the cars page](08-move-to-cars-page.md): accepted. Garage moves from home to our cars.html; each car tours its own showcase.
+- [10 Repo models only](10-repo-models-only.md): accepted. The Cruiser is now the repo's Cruiser chassis model; the photo-based Blender Cruiser is removed.
 
 Summary: [../architecture.md](../architecture.md)
