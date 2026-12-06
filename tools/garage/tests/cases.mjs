@@ -363,8 +363,8 @@ async function keyboard(browser, size, browserName) {
 async function reducedMotion(browser, size) {
     return session(browser, size, { reducedMotion: "reduce" }, async page => {
         await bootGarage(page);
-        const box = await layout(page);
         await press(page, size, "classified");
+        const box = await layout(page, "classified");
         const jumped = await until(async () => {
             const y = await scrollY(page);
             return Math.abs(y - box.showTop) < 2 ? y : null;
@@ -610,6 +610,28 @@ async function homeHasNoGarage() {
     return "index.html has no #garage, garage.css or garage.js";
 }
 
+async function walkthroughGate(browser, size) {
+    return session(browser, size, {}, async page => {
+        const shown = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-garage-walk]")].map(walk => [walk.id, getComputedStyle(walk).display !== "none"])));
+        const before = await shown();
+        assert(Object.keys(before).length === 4, `expected 4 gated walkthrough blocks, found ${Object.keys(before).length}`);
+        assert(Object.values(before).every(value => !value), `walkthrough shown before a pick: ${JSON.stringify(before)}`);
+        const gap = await page.evaluate(() => ({ px: document.querySelector("#fleet").getBoundingClientRect().top - document.querySelector("#garage").getBoundingClientRect().bottom, view: window.innerHeight }));
+        assert(gap.px < gap.view * 2, `fleet sits ${Math.round(gap.px)} px below the garage with nothing picked`);
+        await bootGarage(page);
+        await press(page, size, "cruiser");
+        const after = await shown();
+        assert(after["chassis-story"] && after.cruiser && !after.vehicle && !after.classified, `cruiser pick showed ${JSON.stringify(after)}`);
+        await expectTourStart(page);
+        await page.keyboard.press("Escape");
+        await expectTourStopped(page, { gesture: "Escape" });
+        await page.evaluate(() => document.querySelector('a[href="#classified"]').click());
+        const linked = await shown();
+        assert(linked.vehicle && linked.classified && !linked["chassis-story"], `jump link showed ${JSON.stringify(linked)}`);
+        return "hidden until a pick; a pick or a jump link shows only that car's walkthrough";
+    });
+}
+
 export const CASES = [
     { id: 1, name: "boot", run: boot },
     { id: 2, name: "hover", run: hover },
@@ -626,5 +648,6 @@ export const CASES = [
     { id: 13, name: "fold", run: fold },
     { id: 14, name: "context loss", run: contextLoss },
     { id: 15, name: "per-car showcase", run: perCarShowcase },
-    { id: 16, name: "home has no garage", run: homeHasNoGarage }
+    { id: 16, name: "home has no garage", run: homeHasNoGarage },
+    { id: 17, name: "walkthrough gate", run: walkthroughGate }
 ];

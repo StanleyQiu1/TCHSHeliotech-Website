@@ -287,3 +287,7 @@
         scale: none;
     }
 }
+
+.garage-gate [data-garage-walk]:not(.is-open) {
+    display: none;
+}
