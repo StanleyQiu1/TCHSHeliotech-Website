@@ -5,5 +5,7 @@
 - [03 Tests](03-tests.md): accepted. Node and Playwright runner with Chromium and WebKit; found and fixed the stop-during-drive-out bug.
 - [04 Critic](04-critic.md): proposed. Independent review: needs work, with 3 blockers, 6 high and several medium findings.
 - [05 Fix pass 1](05-fix-1.md): accepted. 12 of the critic's findings fixed; showcase car choice left to the owner.
+- [06 Critic round 2](06-critic-2.md): ship, with 7 small follow-ups.
+- [07 Fix pass 2](07-fix-2.md): accepted. Lenis integration, WebKit-robust hover and tests, critic follow-ups N1 to N7.
 
 Summary: [../architecture.md](../architecture.md)

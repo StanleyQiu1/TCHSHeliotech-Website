@@ -45,6 +45,23 @@ export function recorder() {
     window.__garageLog = [];
     window.__lastFrame = 0;
     window.__frames = [];
+    window.__garageDraw = 0;
+    window.__garageDraws = 0;
+    for (const type of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+        if (!type) continue;
+        for (const name of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced", "drawRangeElements"]) {
+            const original = type.prototype[name];
+            if (typeof original !== "function") continue;
+            type.prototype[name] = function (...args) {
+                const canvas = this.canvas;
+                if (canvas && canvas.classList && canvas.classList.contains("garage-canvas")) {
+                    window.__garageDraw = performance.now();
+                    window.__garageDraws += 1;
+                }
+                return original.apply(this, args);
+            };
+        }
+    }
     const request = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = callback => request(time => {
         window.__lastFrame = performance.now();
@@ -61,6 +78,8 @@ export function recorder() {
             t: performance.now(),
             picked: section.dataset.picked || null,
             touring: section.classList.contains("is-touring"),
+            y: window.scrollY,
+            stage: section.querySelector(".garage-stage")?.getBoundingClientRect().top ?? 0,
             className: section.className
         });
         new MutationObserver(log).observe(section, { attributes: true, attributeFilter: ["class", "data-picked"] });
@@ -107,13 +126,22 @@ export async function layout(page) {
     });
 }
 
+export async function jumpTo(page, top) {
+    await page.evaluate(y => {
+        const lenis = window.HX && window.HX.lenis;
+        if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+        else window.scrollTo(0, y);
+    }, top);
+}
+
 export async function centerStage(page) {
-    await page.evaluate(() => {
+    const top = await page.evaluate(() => {
         const stage = document.querySelector(".garage-stage");
         const rect = stage.getBoundingClientRect();
         const offset = Math.max(0, (window.innerHeight - rect.height) / 2);
-        window.scrollTo({ top: rect.top + window.scrollY - offset, behavior: "instant" });
+        return rect.top + window.scrollY - offset;
     });
+    await jumpTo(page, top);
 }
 
 export async function bootGarage(page, state = /is-live/) {
@@ -128,6 +156,46 @@ export async function bootGarage(page, state = /is-live/) {
 }
 
 export const scrollY = page => page.evaluate(() => window.scrollY);
+
+export async function waitForSettle(page, { quiet = 300, timeout = 2500 } = {}) {
+    const start = Date.now();
+    let previous = await scrollY(page);
+    let stillSince = Date.now();
+    while (Date.now() - start < timeout) {
+        await sleep(50);
+        const current = await scrollY(page);
+        if (Math.abs(current - previous) >= 1) {
+            previous = current;
+            stillSince = Date.now();
+        } else if (Date.now() - stillSince >= quiet) return { y: current, ms: Date.now() - start };
+    }
+    throw new Error(`page still moving ${timeout} ms after the stop (at ${Math.round(previous)})`);
+}
+
+export async function touring(page) {
+    return page.evaluate(() => document.querySelector("#garage").classList.contains("is-touring"));
+}
+
+export async function expectTourStopped(page, { gesture = "none", budget = 1500 } = {}) {
+    const stoppedAt = await until(async () => ((await touring(page)) ? null : { y: await scrollY(page) }), {
+        timeout: budget,
+        interval: 20,
+        message: `is-touring to clear after the ${gesture}`
+    });
+    const settled = await waitForSettle(page, { timeout: budget + 1000 });
+    const allowance = gesture === "wheel" ? 160 : 12;
+    const drift = settled.y - stoppedAt.y;
+    if (Math.abs(drift) > allowance) throw new Error(`page moved ${Math.round(drift)} px after the tour stopped on ${gesture} (allowed ${allowance} for the user's own input)`);
+    assert(!(await touring(page)), "tour restarted after the stop");
+    return { stoppedAt: stoppedAt.y, settled: settled.y, drift, ms: settled.ms };
+}
+
+export async function renderQuiet(page, { quiet = 300, timeout = 8000 } = {}) {
+    await until(() => page.evaluate(quiet => {
+        const last = window.__garageDraw || 0;
+        return performance.now() - last > quiet;
+    }, quiet), { timeout, interval: 50, message: `the garage to stop rendering for ${quiet} ms` });
+}
 
 export async function settledScroll(page, gap = 700) {
     const first = await scrollY(page);
@@ -205,12 +273,8 @@ export async function pixelDiff(page, before, after) {
     }, [before.toString("base64"), after.toString("base64")]);
 }
 
-export async function stableShot(page, clip, { quiet = 300, timeout = 6000 } = {}) {
-    await until(() => page.evaluate(quiet => performance.now() - window.__lastFrame > quiet, quiet), {
-        timeout,
-        interval: 50,
-        message: `animation frames to stop for ${quiet} ms`
-    });
+export async function stableShot(page, clip, { quiet = 300, timeout = 8000 } = {}) {
+    await renderQuiet(page, { quiet, timeout });
     return page.screenshot({ clip });
 }
 
@@ -265,7 +329,10 @@ export async function headToTop(page) {
     return page.evaluate(() => {
         const header = document.querySelector(".site-header")?.offsetHeight || 0;
         const head = document.querySelector(".garage-head");
-        window.scrollTo({ top: head.getBoundingClientRect().top + window.scrollY - header, behavior: "instant" });
+        const top = head.getBoundingClientRect().top + window.scrollY - header;
+        const lenis = window.HX && window.HX.lenis;
+        if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
+        else window.scrollTo(0, top);
         return header;
     });
 }

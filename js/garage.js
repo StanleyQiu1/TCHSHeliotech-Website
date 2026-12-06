@@ -18,6 +18,9 @@ if (section) {
     const CLEAR_AT = 0.7;
     const CLEAR_CEILING = 2500;
     const TAKEOVER = 4;
+    const STOP_KEYS = new Set(["Escape", " ", "Spacebar", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
+    const motion = window.HX || null;
+    const smooth = () => (motion && motion.lenis) || null;
 
     let garage = null;
     let busy = false;
@@ -27,6 +30,7 @@ if (section) {
     let lastTop = null;
     let returning = false;
     let pickedAt = 0;
+    let lastPointerMove = -Infinity;
     const box = { width: 0, height: 0 };
 
     const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
@@ -63,10 +67,22 @@ if (section) {
         });
     }
 
+    function onSkip(event) {
+        return Boolean(skip) && event.target instanceof Element && skip.contains(event.target);
+    }
+
+    function cancelInput(event) {
+        if (event.type === "keydown") {
+            if (event.ctrlKey || event.altKey || event.metaKey || !STOP_KEYS.has(event.key)) return;
+            if (onSkip(event) && event.key !== "Escape") return;
+        } else if (onSkip(event)) return;
+        stopTour();
+    }
+
     function listenForCancel(active) {
         ["wheel", "touchstart", "keydown", "pointerdown"].forEach(type => {
-            if (active) window.addEventListener(type, stopTour, { capture: true, passive: true });
-            else window.removeEventListener(type, stopTour, true);
+            if (active) window.addEventListener(type, cancelInput, { capture: true, passive: true });
+            else window.removeEventListener(type, cancelInput, true);
         });
     }
 
@@ -76,9 +92,14 @@ if (section) {
         if (active) skip.focus({ preventScroll: true });
     }
 
-    function stopTour() {
+    function syncSmooth() {
+        const lenis = smooth();
+        if (lenis && lenis.isScrolling !== "smooth") lenis.reset();
+    }
+
+    function stopTour(moveFocus) {
         if (!tour && !pending) return;
-        const hadFocus = Boolean(skip) && document.activeElement === skip;
+        const hadFocus = moveFocus === true || (Boolean(skip) && document.activeElement === skip);
         clearTimeout(pending);
         pending = 0;
         cancelAnimationFrame(tour);
@@ -86,8 +107,9 @@ if (section) {
         lastTop = null;
         section.classList.remove("is-touring");
         listenForCancel(false);
-        showSkip(false);
+        syncSmooth();
         settle(hadFocus);
+        showSkip(false);
     }
 
     function settle(moveFocus = false) {
@@ -128,9 +150,16 @@ if (section) {
     }
 
     function scrollToY(top) {
-        const lenis = window.HX && window.HX.lenis;
+        const lenis = smooth();
         if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
-        else window.scrollTo({ top, behavior: "instant" });
+        else window.scrollTo(0, top);
+    }
+
+    function tookOver() {
+        if (lastTop === null) return false;
+        if (Math.abs(window.scrollY - lastTop) > TAKEOVER) return true;
+        const lenis = smooth();
+        return Boolean(lenis) && (lenis.isScrolling === "smooth" || Math.abs(lenis.targetScroll - lastTop) > TAKEOVER);
     }
 
     function documentTop(element) {
@@ -188,7 +217,7 @@ if (section) {
         showSkip(true);
         lastTop = window.scrollY;
         const frame = now => {
-            if (lastTop !== null && Math.abs(window.scrollY - lastTop) > TAKEOVER) {
+            if (tookOver()) {
                 stopTour();
                 return;
             }
@@ -216,11 +245,12 @@ if (section) {
         lastTop = null;
         section.classList.remove("is-touring");
         listenForCancel(false);
-        showSkip(false);
+        syncSmooth();
         if (hadFocus && after) {
             if (!after.hasAttribute("tabindex")) after.setAttribute("tabindex", "-1");
             after.focus({ preventScroll: true });
         }
+        showSkip(false);
         settle(false);
     }
 
@@ -271,17 +301,28 @@ if (section) {
 
     if (skip) {
         skip.inert = true;
-        skip.addEventListener("click", stopTour);
+        skip.addEventListener("click", () => stopTour(true));
     }
 
-    stage.addEventListener("pointermove", event => {
-        if (!garage || busy || event.pointerType !== "mouse") return;
+    function point(event) {
+        if (!garage || busy) return;
         const rect = stage.getBoundingClientRect();
         garage.setSway(((event.clientX - rect.left) / rect.width) * 2 - 1);
-        if (event.target.closest(".garage-pick")) return;
+        if (event.target instanceof Element && event.target.closest(".garage-pick")) return;
         const id = garage.pick(event.clientX, event.clientY);
         stage.classList.toggle("is-pointing", Boolean(id));
         markHover(id);
+    }
+
+    stage.addEventListener("pointermove", event => {
+        if (event.pointerType === "touch") return;
+        lastPointerMove = event.timeStamp;
+        point(event);
+    });
+
+    stage.addEventListener("mousemove", event => {
+        if (!finePointer.matches || event.timeStamp - lastPointerMove < 100) return;
+        point(event);
     });
 
     stage.addEventListener("pointerleave", () => {
@@ -297,16 +338,27 @@ if (section) {
         if (id) choose(id);
     });
 
-    let scrollFrame = 0;
+    function parallax() {
+        if (!garage || !inView) return;
+        const rect = section.getBoundingClientRect();
+        garage.setScroll(clamp((window.innerHeight - rect.top) / (window.innerHeight + rect.height)) - 0.5);
+    }
+
     window.addEventListener("scroll", () => {
         if (pending && Math.abs(window.scrollY - pickedAt) > TAKEOVER) stopTour();
-        if (!garage || !inView || scrollFrame) return;
-        scrollFrame = requestAnimationFrame(() => {
-            scrollFrame = 0;
-            const rect = section.getBoundingClientRect();
-            garage.setScroll(clamp((window.innerHeight - rect.top) / (window.innerHeight + rect.height)) - 0.5);
-        });
     }, { passive: true });
+
+    if (motion && typeof motion.onScroll === "function") motion.onScroll(parallax);
+    else {
+        let scrollFrame = 0;
+        window.addEventListener("scroll", () => {
+            if (scrollFrame) return;
+            scrollFrame = requestAnimationFrame(() => {
+                scrollFrame = 0;
+                parallax();
+            });
+        }, { passive: true });
+    }
 
     function supportsWebGL() {
         try {
@@ -327,14 +379,25 @@ if (section) {
         }
         section.classList.add("is-loading");
         try {
-            const { createGarage } = await import("./garage-scene.js?v=3");
+            const { createGarage } = await import("./garage-scene.js?v=4");
             measure();
             garage = await createGarage(canvas, {
                 reducedMotion: reducedMotion.matches,
                 onFrame: placePicks,
-                onLost: () => section.classList.replace("is-live", "is-static")
+                onLost: () => {
+                    section.classList.replace("is-live", "is-static");
+                    stage.classList.remove("is-pointing");
+                    if (!tour && !pending) {
+                        returning = false;
+                        finishReset();
+                    }
+                },
+                onRestored: () => {
+                    section.classList.replace("is-static", "is-live");
+                }
             });
             garage.setVisible(inView);
+            parallax();
             new ResizeObserver(() => {
                 measure();
                 garage.resize();

@@ -31,6 +31,10 @@
     color: var(--tint);
 }
 
+.garage-head .hx-label {
+    text-wrap: balance;
+}
+
 .garage-stage {
     position: relative;
     width: 100%;
@@ -199,7 +203,7 @@
 .garage-skip {
     position: fixed;
     left: 50%;
-    bottom: max(20px, env(safe-area-inset-bottom));
+    bottom: max(72px, calc(env(safe-area-inset-bottom) + 56px));
     z-index: 30;
     min-width: 44px;
     min-height: 44px;

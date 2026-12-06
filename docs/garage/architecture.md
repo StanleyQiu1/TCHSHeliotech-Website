@@ -1,6 +1,6 @@
 # Garage architecture
 
-Compiled from ADRs 01 to 05 in `docs/garage/adr/`. Branch `claude/garage`.
+Compiled from ADRs 01 to 07 in `docs/garage/adr/`. Branch `claude/garage`.
 
 ## Overview
 
@@ -78,9 +78,9 @@ Reduced motion: no sway, no hover pull, the drive finishes in one frame, and a p
 
 | File | Bytes | Gzip |
 | --- | --- | --- |
-| `js/garage.js` (loads at once) | 13,431 | 3,543 |
-| `css/garage.css` | 5,953 | 1,591 |
-| `js/garage-scene.js` (lazy) | 671,529 | 171,278 |
+| `js/garage.js` (loads at once) | 15,581 | 4,018 |
+| `css/garage.css` | 6,018 | 1,616 |
+| `js/garage-scene.js` (lazy) | 671,148 | 171,083 |
 | `models/garage-bay.glb` | 97,124 | 16,515 |
 | `models/garage-cruiser.glb` | 71,896 | 22,591 |
 | `models/garage-classified.glb` | 346,656 | 255,033 |
@@ -92,13 +92,25 @@ Lazy payload on a wide screen: about 171 KB + 294 KB gzip, plus one poster. Targ
 
 - Each car is a real button with a name and tagline; picks go `inert` while a car is out.
 - A live status region announces the driving-out and tour state, including how to stop.
-- "Skip tour" button appears during the tour; Escape, wheel, touch, key press and scrollbar drags also stop it.
+- "Skip tour" button appears during the tour, above the `#vehicle` bottom rail. Its own click stops the tour and moves focus to `#vehicle` (or back to the car button when the garage is in view). Wheel, touch, scrollbar drags and the keys Escape, Space, PageUp, PageDown, Home, End and the arrows also stop it; other keys and any chord with Ctrl, Alt or Cmd do not, so screen-reader commands leave the tour running.
 - After the tour or in reduced motion, focus moves to `#vehicle` or `#systems`.
 - Reduced motion removes all movement. The palette has no pure white. Pinch-zoom stays allowed (`touch-action: pan-y pinch-zoom`).
 
+## Scrolling and Lenis
+
+`js/motion.js` (site-wide) exposes `window.HX`. When `HX.lenis` exists the tour drives it with `lenis.scrollTo(y, { immediate: true, force: true })` once per frame, so Lenis, ScrollTrigger and the `#vehicle` steps all see every position. Without Lenis (reduced motion, or no GSAP) the tour calls `window.scrollTo(0, y)`. A user takeover is any position the tour did not set: `scrollY` or the Lenis target differs from the last frame by more than 4 px, or Lenis has started its own smooth scroll. The input listeners (capture phase) stop the tour before Lenis handles the same wheel, so the user's scroll continues smoothly from where the tour was. On stop, Lenis is re-synced to the real position (`lenis.reset()` unless it is mid smooth scroll). The garage never calls `lenis.stop()`. Lenis only cancels wheel events (smooth wheel) and leaves touch alone (`syncTouch: false`), so taps on the canvas and labels are not blocked. The scroll parallax listens through `HX.onScroll`, falling back to a rAF-throttled window scroll listener.
+
+## Hover hit-testing
+
+Each rendered frame projects the 8 corners of a box around each parked car into normalized screen space. `pick()` is a point-in-rectangle test against those boxes (nearest centre wins), with no raycast. The stage listens to `pointermove` (ignoring `pointerType: "touch"`) and to `mousemove` as a fallback when no pointer event arrived in the last 100 ms and `(hover: hover) and (pointer: fine)` matches.
+
+## Context loss
+
+On `webglcontextlost` the scene stops rendering, parks every car (resolving drive and return promises, firing a pending `onClear`) and the section turns `is-static`, so the poster and labels are usable at once. On `webglcontextrestored` the section returns to `is-live` before the renderer resizes.
+
 ## Browser support and Safari
 
-Needs WebGL or WebGL2; otherwise the poster stays. The probe releases its context. Contact shadows use canvas `shadowBlur`, which works in Safari. The labels have no `backdrop-filter` because it flickers over a live canvas in WebKit. WebKit has not been run in the build sandbox (download blocked); run the suite on a Mac and check a real iPhone by hand, since Playwright's mobile mode is not real iOS Safari.
+Needs WebGL or WebGL2; otherwise the poster stays. The probe releases its context. Contact shadows use canvas `shadowBlur`, which works in Safari. The labels have no `backdrop-filter` because it flickers over a live canvas in WebKit. The renderer asks for `powerPreference: "default"` so dual-GPU Macs stay on the integrated GPU. Springs integrate in 1/120 s sub-steps up to 250 ms per frame, so slow frames (WebKit, software GL) keep real-time motion instead of slow motion. WebKit has not been run in the build sandbox (download blocked); run the suite on a Mac and check a real iPhone by hand, since Playwright's mobile mode is not real iOS Safari. ADR 07 lists what the Mac run must confirm.
 
 ## Rebuild
 
@@ -117,7 +129,7 @@ npm install
 node tools/garage/tests/run.mjs [--browser chromium|webkit|all] [--case 1,3] [--size desktop|phone]
 ```
 
-Environment: `GARAGE_URL` is the site to test (default `http://localhost:3000/`, so serve the site first); `PLAYWRIGHT_MODULE` is the path to Playwright's `index.mjs` (default `/opt/node-tools/node_modules/playwright/index.mjs`, then a bare `playwright` import). Exit 0 all pass, 1 any failure, 2 site unreachable or bad arguments. There are 13 cases: boot, hover, click tour and stop, full tour, scroll past and reset, keyboard, reduced motion, no WebGL, stop during drive-out, skip control, scrollbar takeover, return to bay and inert, fold. Last run (Chromium, SwiftShader): 25 passed, 0 failed, 1 skipped (phone hover). WebKit rows skip cleanly when it is not installed (`npx playwright install webkit`).
+Environment: `GARAGE_URL` is the site to test (default `http://localhost:3000/`, so serve the site first); `PLAYWRIGHT_MODULE` is the path to Playwright's `index.mjs` (default `/opt/node-tools/node_modules/playwright/index.mjs`, then a bare `playwright` import). Exit 0 all pass, 1 any failure, 2 site unreachable or bad arguments. There are 14 cases: boot, hover, click tour and stop, full tour, scroll past and reset, keyboard, reduced motion, no WebGL, stop during drive-out, skip control, scrollbar takeover, return to bay and inert, fold, context loss. Stops are judged on the tour, not on zero movement: `is-touring` must clear, the page must settle within about 2.5 s, and any drift after the stop must fit the user's own input (160 px for a wheel, 12 px otherwise). "Render settled" means no draw call on the garage canvas for 300 ms (the init script wraps WebGL draw calls), since GSAP's ticker keeps `requestAnimationFrame` busy on every page. Last run (Chromium, SwiftShader, Lenis active): 27 passed, 0 failed, 1 skipped (phone hover). WebKit rows skip cleanly when it is not installed (`npx playwright install webkit`).
 
 ## Open questions for the owner
 
