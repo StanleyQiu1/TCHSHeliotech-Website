@@ -836,7 +836,7 @@
 
 .technical-summary .technical-kicker + .summary-grid { margin-top: 16px; }
 
-/* text-based summary (2027 Advanced): same size as the Cruiser grid */
+/* text-based summary (2027 Classified): same size as the Cruiser grid */
 .summary-grid--text dd { overflow-wrap: anywhere; }
 
 .summary-grid--text dd span {

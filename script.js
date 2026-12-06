@@ -23,14 +23,8 @@
 
         "car-model": {
             candidates: [
-                "./models/heliotech-car-fixed.glb",
                 "./models/heliotech-car.glb",
-                "./models/Full Assemby.glb",
-                "./models/Full Assembly.glb",
-                "./heliotech-car-fixed.glb",
-                "./heliotech-car.glb",
-                "./Full Assemby.glb",
-                "./Full Assembly.glb"
+                "./models/Full Assemby.glb"
             ],
             orientation: "0deg -90deg 0deg",
             labels: {}
@@ -39,10 +33,7 @@
         "chassis-model": {
             candidates: [
                 "./models/Cruizer Chassis Frame-compressed.compressed.glb",
-                "./models/Cruizer Chassis Frame.glb",
-                "./models/Cruiser Chassis Frame.glb",
-                "./models/cruiser-chassis-frame.glb",
-                "./Cruizer Chassis Frame.glb"
+                "./models/Cruizer Chassis Frame.glb"
             ],
             orientation: "0deg 0deg 0deg",
             labels: {
