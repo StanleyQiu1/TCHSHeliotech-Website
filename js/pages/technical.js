@@ -1,6 +1,10 @@
 (() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 761px)").matches;
+    const fineQuery = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 761px)");
+    const listen = (query, fn) => {
+        if (query.addEventListener) query.addEventListener("change", fn);
+        else query.addListener(fn);
+    };
 
     const path = document.querySelector(".tc-path");
     if (path && !reduced) {
@@ -30,7 +34,7 @@
                 const p = Math.min(1, Math.max(0, (vh * .86 - top) / (vh * .42)));
                 target = Math.round(p * nodes.length);
             } else {
-                target = nodes.filter(node => node.getBoundingClientRect().top < vh * .72).length;
+                target = nodes.filter(node => node.getBoundingClientRect().top < vh * .85).length;
             }
             if (!timer && lit !== target) step();
         };
@@ -112,56 +116,68 @@
                 if (event.key === "End") next = tabs.length - 1;
                 if (next < 0) return;
                 event.preventDefault();
-                select(next, true, true);
+                select(next, true, false);
             });
         });
 
-        if (wide.addEventListener) wide.addEventListener("change", apply);
-        else wide.addListener(apply);
+        listen(wide, apply);
         window.addEventListener("hashchange", fromHash);
         apply();
+
+        if (!reduced && "IntersectionObserver" in window) {
+            const reveal = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add("is-in");
+                    reveal.unobserve(entry.target);
+                });
+            }, { rootMargin: "0px 0px -12% 0px" });
+            sys.classList.add("is-staged");
+            sys.querySelectorAll(".tc-panel-media").forEach(media => reveal.observe(media));
+        }
         if (window.location.hash) requestAnimationFrame(fromHash);
     }
 
     const sheet = document.querySelector(".tc-sheet-frame");
     if (sheet) {
         const hint = document.querySelector(".tc-sheet-hint");
-        if (hint) hint.textContent = fine ? hint.dataset.fine : hint.dataset.coarse;
-        if (fine) {
-            sheet.removeAttribute("tabindex");
-            sheet.removeAttribute("role");
-            sheet.removeAttribute("aria-label");
-            const image = sheet.querySelector(".tc-sheet-img");
-            const loupe = document.createElement("div");
-            const big = document.createElement("img");
-            const zoom = 3;
-            let x = 0;
-            let y = 0;
-            let size = 0;
-            let ox = 0;
-            let oy = 0;
-            let raf = 0;
+        const image = sheet.querySelector(".tc-sheet-img");
+        const zoom = 3;
+        let loupe = null;
+        let big = null;
+        let on = false;
+        let x = 0;
+        let y = 0;
+        let size = 0;
+        let ox = 0;
+        let oy = 0;
+        let raf = 0;
+
+        const draw = () => {
+            raf = 0;
+            const half = size / 2;
+            loupe.style.transform = `translate3d(${(x - half).toFixed(1)}px, ${(y - half).toFixed(1)}px, 0)`;
+            big.style.transform = `translate3d(${(half - (x - ox) * zoom).toFixed(1)}px, ${(half - (y - oy) * zoom).toFixed(1)}px, 0)`;
+        };
+        const track = event => {
+            if (!on) return;
+            const rect = sheet.getBoundingClientRect();
+            x = event.clientX - rect.left;
+            y = event.clientY - rect.top;
+            if (!raf) raf = requestAnimationFrame(draw);
+        };
+        const build = () => {
+            loupe = document.createElement("div");
+            big = document.createElement("img");
             loupe.className = "tc-loupe";
             loupe.setAttribute("aria-hidden", "true");
             big.alt = "";
             big.decoding = "async";
             loupe.append(big);
             sheet.append(loupe);
-
-            const draw = () => {
-                raf = 0;
-                const half = size / 2;
-                loupe.style.transform = `translate3d(${(x - half).toFixed(1)}px, ${(y - half).toFixed(1)}px, 0)`;
-                big.style.transform = `translate3d(${(half - (x - ox) * zoom).toFixed(1)}px, ${(half - (y - oy) * zoom).toFixed(1)}px, 0)`;
-            };
-            const track = event => {
-                const rect = sheet.getBoundingClientRect();
-                x = event.clientX - rect.left;
-                y = event.clientY - rect.top;
-                if (!raf) raf = requestAnimationFrame(draw);
-            };
             sheet.addEventListener("pointerenter", event => {
-                if (!big.getAttribute("src")) big.src = image.currentSrc || image.src;
+                if (!on) return;
+                if (!big.getAttribute("src")) big.src = image.dataset.full || image.currentSrc || image.src;
                 size = loupe.offsetWidth;
                 ox = image.offsetLeft;
                 oy = image.offsetTop;
@@ -172,6 +188,23 @@
             });
             sheet.addEventListener("pointermove", track);
             sheet.addEventListener("pointerleave", () => loupe.classList.remove("is-on"));
-        }
+        };
+        const mode = () => {
+            on = fineQuery.matches;
+            if (hint) hint.textContent = on ? hint.dataset.fine : hint.dataset.coarse;
+            if (on) {
+                sheet.removeAttribute("tabindex");
+                sheet.removeAttribute("role");
+                sheet.removeAttribute("aria-label");
+                if (!loupe) build();
+            } else {
+                sheet.tabIndex = 0;
+                sheet.setAttribute("role", "region");
+                sheet.setAttribute("aria-label", "Schematic, scroll to pan");
+                if (loupe) loupe.classList.remove("is-on");
+            }
+        };
+        listen(fineQuery, mode);
+        mode();
     }
 })();
