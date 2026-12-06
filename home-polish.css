@@ -455,6 +455,10 @@
     inset: 0;
 }
 
+.hx-crew-media .hp-slide.is-ready .hp-slide-in {
+    background: var(--ink);
+}
+
 .hx-crew-media .hp-slide img {
     opacity: 1;
     filter: none;
