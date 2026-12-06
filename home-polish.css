@@ -31,6 +31,7 @@
 .hx-spec .hp-curtain-in {
     position: absolute;
     inset: 0;
+    overflow: hidden;
 }
 
 .hp-curtain-in::after {
@@ -41,6 +42,7 @@
     left: 100%;
     width: 3px;
     background: var(--amber);
+    opacity: 0;
 }
 
 .hp-curtain img {
@@ -228,6 +230,29 @@
 
     .hp-js .hp-spec-media.is-in .hp-curtain img {
         scale: 1;
+    }
+
+    .hp-js .hp-spec-media.is-in .hp-curtain-in::after {
+        left: calc(100% - 3px);
+        animation: hp-edge 1300ms linear both;
+    }
+
+    @keyframes hp-edge {
+        0% {
+            opacity: 0;
+        }
+
+        6% {
+            opacity: 1;
+        }
+
+        78% {
+            opacity: 1;
+        }
+
+        100% {
+            opacity: 0;
+        }
     }
 
     .hp-js .hp-stat.is-in::before {
