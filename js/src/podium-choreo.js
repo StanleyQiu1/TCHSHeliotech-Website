@@ -12,10 +12,10 @@ export const LEDGE = { from: STEP.depth / 2 + FIGURE.radius - 0.12, to: STEP.dep
 export const HOP = 0.12;
 export const KICK = { window: 0.7, reach: 0.5 };
 const HOME_DURATION = 0.6;
+export const SHARED_STRETCH = 1.5;
 const HOME_REACH = 0.6;
 
 const EPS = 1e-4;
-const SIDE_SLACK = 0.05;
 
 const clamp01 = value => Math.min(1, Math.max(0, value));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -81,26 +81,15 @@ export const REACH = (() => {
     return Math.ceil(top * 100 + 1) / 100;
 })();
 
+export const OURS = 0;
+
 function assignLanes(figures, movers) {
     const lanes = new Map();
-    const travelling = movers.filter(i => Math.abs(figures[i].z) > SIDE_SLACK);
-    const resting = movers.filter(i => Math.abs(figures[i].z) <= SIDE_SLACK);
-    const front = travelling.filter(i => figures[i].z > 0);
-    const back = travelling.filter(i => figures[i].z < 0);
-    const balance = (full, other, room) => {
-        while (full.length > room) {
-            full.sort((a, b) => Math.abs(figures[b].z) - Math.abs(figures[a].z));
-            other.push(full.pop());
-        }
-    };
-    balance(front, back, LANES.front.length);
-    balance(back, front, LANES.back.length);
-    resting.forEach(i => {
-        if (back.length <= front.length || front.length >= LANES.front.length) back.push(i);
-        else front.push(i);
-    });
-    front.sort((a, b) => figures[a].z - figures[b].z).forEach((i, k) => lanes.set(i, LANES.front[k]));
-    back.sort((a, b) => figures[b].z - figures[a].z).forEach((i, k) => lanes.set(i, LANES.back[k]));
+    if (movers.includes(OURS)) lanes.set(OURS, LANES.front[0]);
+    movers
+        .filter(i => i !== OURS)
+        .sort((a, b) => figures[b].z - figures[a].z || SPOTS[figures[b].spot ?? 0].h - SPOTS[figures[a].spot ?? 0].h || a - b)
+        .forEach((i, k) => lanes.set(i, LANES.back[k]));
     return lanes;
 }
 
@@ -158,8 +147,9 @@ export function plan(figures, lineup, options = {}) {
             const lane = lanes.get(i);
             const alreadyOut = Math.abs(figure.z - lane) < 0.02;
             const shared = [...lanes.values()].filter(other => Math.sign(other) === Math.sign(lane)).length > 1;
-            const phases = shared ? { out: 0.36, glide: [0.36, 0.68], back: 0.66 } : { out: 0.44, glide: [alreadyOut || flying.includes(i) ? 0 : 0.24, 0.78], back: 0.56 };
-            path = { ...common, lane, phases, duration: shared ? duration * 1.25 : duration };
+            const far = Math.abs(lane) > Math.abs(LANES.back[0]) + 0.01;
+            const phases = shared ? (far ? { out: 0.34, glide: [0.34, 0.68], back: 0.66 } : { out: 0.26, glide: [0.3, 0.72], back: 0.74 }) : { out: 0.44, glide: [alreadyOut || flying.includes(i) ? 0 : 0.24, 0.78], back: 0.56 };
+            path = { ...common, lane, phases, duration: shared ? duration * SHARED_STRETCH : duration };
         }
         const v = figure.v || ZERO;
         const base0 = basePath(path, delay);
@@ -170,10 +160,37 @@ export function plan(figures, lineup, options = {}) {
         kick.z = v.z * effortSlope(figure.z) - (base1.c - base0.c) / 1e-5;
         kickT.x = kickWindow(kick.x, outwardReach(kick.x, figure.x, BOUNDS.x - 0.06));
         kickT.z = kickWindow(kick.z, figure.z > 0 ? outwardReach(kick.z, figure.z, BOUNDS.front) : KICK.reach);
+        if (i === OURS) kickT.z = keepInFront({ ...path, kick, kickT });
         return { ...path, kick, kickT };
     });
     const total = paths.reduce((max, path) => Math.max(max, path.delay + path.duration, path.moving ? Math.max(path.kickT.x, path.kickT.z) : 0), 0);
     return { paths, total, lineup: [...lineup] };
+}
+
+const FRONT_SAMPLES = 240;
+const FRONT_MARGIN = 0.004;
+
+function lowestC(path) {
+    const end = path.kickT.z;
+    let lowest = Infinity;
+    for (let n = 0; n <= FRONT_SAMPLES; n++) {
+        const t = (end * n) / FRONT_SAMPLES;
+        lowest = Math.min(lowest, basePath(path, t).c + kickAt(path, t).z);
+    }
+    return lowest;
+}
+
+function keepInFront(path) {
+    const floor = Math.min(FRONT_MARGIN, effort(path.start.z) / 2);
+    if (path.kick.z >= 0 || lowestC(path) >= floor) return path.kickT.z;
+    let lo = 0;
+    let hi = path.kickT.z;
+    for (let n = 0; n < 30; n++) {
+        const mid = (lo + hi) / 2;
+        if (lowestC({ ...path, kickT: { ...path.kickT, z: mid } }) >= floor) lo = mid;
+        else hi = mid;
+    }
+    return lo;
 }
 
 const rampIntegral = f => f * f * f - (f * f * f * f) / 2;
