@@ -288,7 +288,7 @@ a {
 .site-header {
     position: fixed;
     inset: 0 0 auto;
-    z-index: 100;
+    z-index: 200;
     display: flex;
     justify-content: center;
     padding: 14px var(--gutter) 0;
