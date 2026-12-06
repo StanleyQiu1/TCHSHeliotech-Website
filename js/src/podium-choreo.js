@@ -8,8 +8,14 @@ export const FIGURE = { radius: 0.32, height: 1.18 };
 export const LIFT = 0.34;
 export const LANES = { front: [1.32, 2.2], back: [-1.32, -2.2] };
 export const TIMING = { duration: 1.25, stagger: 0.08 };
+export const HOP = 0.1;
+export const KICK = { window: 0.4, reach: 0.3 };
+const HOME_DURATION = 0.6;
+const CEILING = Math.max(...SPOTS.map(spot => spot.h)) + LIFT;
+export const REACH = CEILING + HOP + KICK.reach;
 
 const EPS = 1e-4;
+const SIDE_SLACK = 0.05;
 
 const clamp01 = value => Math.min(1, Math.max(0, value));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -57,10 +63,18 @@ function heightAcross(x) {
 
 function assignLanes(figures, movers) {
     const lanes = new Map();
-    const travelling = movers.filter(i => Math.abs(figures[i].z) > EPS);
-    const resting = movers.filter(i => Math.abs(figures[i].z) <= EPS);
+    const travelling = movers.filter(i => Math.abs(figures[i].z) > SIDE_SLACK);
+    const resting = movers.filter(i => Math.abs(figures[i].z) <= SIDE_SLACK);
     const front = travelling.filter(i => figures[i].z > 0);
     const back = travelling.filter(i => figures[i].z < 0);
+    const balance = (full, other) => {
+        while (full.length > LANES.front.length) {
+            full.sort((a, b) => Math.abs(figures[b].z) - Math.abs(figures[a].z));
+            other.push(full.pop());
+        }
+    };
+    balance(front, back);
+    balance(back, front);
     resting.forEach(i => {
         if (back.length <= front.length) back.push(i);
         else front.push(i);
@@ -70,66 +84,140 @@ function assignLanes(figures, movers) {
     return lanes;
 }
 
+const speedOf = v => Math.hypot(v.x, v.y, v.z);
+const ZERO = { x: 0, y: 0, z: 0 };
+const bump = s => Math.sin(Math.PI * s) ** 2;
+
+function kickWindow(dv, reach = KICK.reach) {
+    const size = Math.abs(dv);
+    return size < 1e-9 ? 0 : Math.min(KICK.window, (27 * Math.max(reach, 1e-4)) / (4 * size));
+}
+
+function clearance(figure) {
+    let floor = 0;
+    for (const spot of SPOTS) {
+        const dx = Math.max(0, Math.abs(figure.x - spot.x) - STEP.width / 2);
+        const dz = Math.max(0, Math.abs(figure.z) - STEP.depth / 2);
+        if (dx * dx + dz * dz < (FIGURE.radius + 0.15) ** 2) floor = Math.max(floor, spot.h);
+    }
+    return figure.y - floor;
+}
+
+function kickAt(path, time) {
+    let out = { x: 0, y: 0, z: 0 };
+    for (const axis of ["x", "y", "z"]) {
+        const span = path.kickT[axis];
+        if (!span || time >= span) continue;
+        const s = 1 - time / span;
+        out[axis] = path.kick[axis] * time * s * s;
+    }
+    return out;
+}
+
 export function plan(figures, lineup, options = {}) {
     const duration = options.duration ?? TIMING.duration;
     const stagger = options.stagger ?? TIMING.stagger;
     const movers = [];
     figures.forEach((figure, i) => {
         const target = SPOTS[lineup[i]];
-        const settled = Math.abs(figure.x - target.x) < EPS && Math.abs(figure.z) < EPS && Math.abs(figure.y - target.h) < EPS;
+        const still = speedOf(figure.v || ZERO) < EPS;
+        const settled = still && Math.abs(figure.x - target.x) < EPS && Math.abs(figure.z) < EPS && Math.abs(figure.y - target.h) < EPS;
         if (!settled) movers.push(i);
     });
-    const lanes = assignLanes(figures, movers);
-    const order = [...movers].sort((a, b) => Math.abs(figures[b].z) - Math.abs(figures[a].z) || a - b);
+    const homing = new Set(movers.filter(i => {
+        const figure = figures[i];
+        const target = SPOTS[lineup[i]];
+        return Math.abs(figure.x - target.x) < 0.05 && Math.abs(figure.z) < 0.3 && figure.y >= target.h - EPS;
+    }));
+    const lanes = assignLanes(figures, movers.filter(i => !homing.has(i)));
+    const flying = movers.filter(i => speedOf(figures[i].v || ZERO) >= EPS);
+    const resting = movers.filter(i => speedOf(figures[i].v || ZERO) < EPS).sort((a, b) => a - b);
     const paths = figures.map((figure, i) => {
         const spot = lineup[i];
         const target = SPOTS[spot];
         const start = { x: figure.x, y: figure.y, z: figure.z };
-        if (!lanes.has(i)) return { start: { x: target.x, y: target.h, z: 0 }, spot, moving: false, delay: 0, duration, from: spot };
-        const lane = lanes.get(i);
-        const crossing = Math.max(heightAcross(figure.x), heightAcross(target.x));
-        const travelY = Math.max(crossing, target.h, figure.y - LIFT) + LIFT;
-        const alreadyOut = Math.abs(figure.z - lane) < 0.02;
-        return {
-            start,
-            spot,
-            moving: true,
-            lane,
-            travelY,
-            target: { x: target.x, y: target.h },
-            glideFrom: alreadyOut ? 0 : 0.18,
-            delay: order.indexOf(i) * stagger,
-            duration,
-            from: figure.spot ?? spot
-        };
+        if (!movers.includes(i)) return { start: { x: target.x, y: target.h, z: 0 }, spot, moving: false, delay: 0, duration, from: spot };
+        const delay = flying.includes(i) ? 0 : (resting.indexOf(i) + (flying.length ? 1 : 0)) * stagger;
+        const common = { start, spot, moving: true, target: { x: target.x, y: target.h }, delay, from: figure.spot ?? spot, kick: ZERO, kickT: ZERO };
+        let path;
+        if (homing.has(i)) {
+            path = { ...common, home: true, lane: 0, duration: HOME_DURATION };
+        } else {
+            const lane = lanes.get(i);
+            const crossing = Math.max(heightAcross(figure.x), heightAcross(target.x));
+            const travelY = Math.min(CEILING, Math.max(crossing, target.h, figure.y - LIFT) + LIFT);
+            const alreadyOut = Math.abs(figure.z - lane) < 0.02;
+            path = { ...common, lane, travelY, glideFrom: alreadyOut || flying.includes(i) ? 0 : 0.18, duration, hopOut: alreadyOut ? 0 : HOP };
+        }
+        const v = figure.v || ZERO;
+        const base0 = basePath(path, delay);
+        const base1 = basePath(path, delay + 1e-5);
+        const kick = {};
+        const kickT = {};
+        for (const axis of ["x", "y", "z"]) {
+            kick[axis] = v[axis] - (base1[axis] - base0[axis]) / 1e-5;
+            const downward = axis === "y" && kick.y < 0;
+            kickT[axis] = kickWindow(kick[axis], downward ? Math.min(KICK.reach, 0.8 * clearance(figure)) : KICK.reach);
+        }
+        return { ...path, kick, kickT };
     });
-    const total = paths.reduce((max, path) => Math.max(max, path.delay + path.duration), 0);
+    const total = paths.reduce((max, path) => Math.max(max, path.delay + path.duration, path.moving ? Math.max(path.kickT.x, path.kickT.y, path.kickT.z) : 0), 0);
     return { paths, total, lineup: [...lineup] };
 }
 
-export function samplePath(path, time) {
-    if (!path.moving) return { x: path.start.x, y: path.start.y, z: path.start.z, lane: 0, spot: path.spot, land: 1 };
+function basePath(path, time) {
     const u = clamp01((time - path.delay) / path.duration);
-    const out = easeInOut(window01(u, 0, 0.32));
+    if (path.home) {
+        const s = easeInOut(u);
+        return { x: lerp(path.start.x, path.target.x, s), y: lerp(path.start.y, path.target.y, s), z: lerp(path.start.z, 0, s), u, land: s };
+    }
+    const outS = window01(u, 0, 0.32);
+    const backS = window01(u, 0.68, 0.98);
+    const out = easeInOut(outS);
     const glide = easeInOut(window01(u, path.glideFrom, 0.8));
-    const back = easeInOut(window01(u, 0.68, 0.98));
-    const rise = easeOut(window01(u, 0, 0.26));
+    const back = easeInOut(backS);
+    const rise = easeInOut(window01(u, 0, 0.2));
     const settle = easeInOut(window01(u, 0.76, 1));
     const zOut = lerp(path.start.z, path.lane, out);
     const z = lerp(zOut, 0, back);
     const x = lerp(path.start.x, path.target.x, glide);
-    const y = lerp(lerp(path.start.y, path.travelY, rise), path.target.y, settle);
-    return { x, y, z, lane: u >= 1 ? 0 : path.lane, spot: u >= 1 ? path.spot : path.from, land: settle };
+    const hop = path.hopOut * bump(outS) + HOP * bump(backS);
+    const y = lerp(lerp(path.start.y, path.travelY, rise), path.target.y, settle) + hop;
+    return { x, y, z, u, land: settle };
+}
+
+export function samplePath(path, time) {
+    if (!path.moving) return { x: path.start.x, y: path.start.y, z: path.start.z, lane: 0, spot: path.spot, land: 1 };
+    const base = basePath(path, time);
+    const kick = kickAt(path, time);
+    const done = base.u >= 1 && time >= Math.max(path.kickT.x, path.kickT.y, path.kickT.z);
+    return {
+        x: base.x + kick.x,
+        y: base.y + kick.y,
+        z: base.z + kick.z,
+        lane: done ? 0 : path.lane,
+        spot: done ? path.spot : path.from,
+        land: base.land
+    };
 }
 
 export function sample(current, time) {
     return current.paths.map(path => samplePath(path, time));
 }
 
+export function velocities(current, time) {
+    const h = 1e-5;
+    const a = time >= h ? time - h : time;
+    const p = sample(current, a);
+    const q = sample(current, a + h);
+    return p.map((pi, i) => ({ x: (q[i].x - pi.x) / h, y: (q[i].y - pi.y) / h, z: (q[i].z - pi.z) / h }));
+}
+
 export function retarget(current, time, lineup, options) {
-    const figures = sample(current, time).map(figure => {
-        const snapped = { ...figure };
-        if (Math.abs(snapped.z) < EPS) snapped.z = 0;
+    const v = velocities(current, time);
+    const figures = sample(current, time).map((figure, i) => {
+        const snapped = { ...figure, v: v[i] };
+        if (Math.abs(snapped.z) < EPS && speedOf(v[i]) < EPS) snapped.z = 0;
         return snapped;
     });
     return plan(figures, lineup, options);
