@@ -272,24 +272,16 @@
     box-shadow: inset 0 1px 0 rgba(234, 240, 252, .16), inset 0 -1px 0 rgba(234, 240, 252, .16);
 }
 
-#systems .result-row::before {
-    content: "";
-    position: absolute;
-    inset: 1px 0 0;
-    background: var(--amber);
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 320ms var(--ease-out);
-    pointer-events: none;
-}
-
-#systems .result-row:last-child::before {
-    bottom: 1px;
+#systems .hl,
+#systems .sys-label,
+#systems .sys-num,
+#systems .sys-head .et,
+#systems .result-text {
+    transition: none;
 }
 
 #systems .hl {
     overflow: visible;
-    transition: color 200ms var(--ease-out) calc((90ms - var(--d, 0ms)) * 1.3);
 }
 
 #systems .hl::before {
@@ -311,17 +303,15 @@
     display: none;
 }
 
-#systems .sys-label,
-#systems .sys-num,
-#systems .sys-head .et,
-#systems .result-text {
-    transition: color 200ms var(--ease-out) calc((90ms - var(--d, 0ms)) * 1.3);
-}
-
 #systems .sys-label {
     display: flex;
     align-items: baseline;
     gap: 14px;
+}
+
+#systems .sys-label,
+#systems .result-row:hover .sys-label,
+#systems .result-row:focus-visible .sys-label {
     color: var(--amber);
 }
 
@@ -330,11 +320,21 @@
     font-variant-numeric: tabular-nums;
 }
 
-#systems .result-text {
+#systems .sys-head .et,
+#systems .result-row:hover .sys-head .et,
+#systems .result-row:focus-visible .sys-head .et {
+    color: var(--white);
+}
+
+#systems .result-text,
+#systems .result-row:hover .result-text,
+#systems .result-row:focus-visible .result-text {
     color: rgba(234, 240, 252, .82);
 }
 
-#systems .result-view .hl {
+#systems .result-view .hl,
+#systems .result-row:hover .result-view .hl,
+#systems .result-row:focus-visible .result-view .hl {
     font-size: 12px;
     color: rgba(234, 240, 252, .9);
 }
@@ -343,6 +343,46 @@
     display: inline-flex;
     align-items: center;
     gap: 12px;
+}
+
+#systems .hp-ink {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: inherit;
+    column-gap: inherit;
+    row-gap: inherit;
+    align-items: inherit;
+    padding: 21px 16px 22px;
+    border-top: 1px solid transparent;
+    background: var(--amber);
+    background-clip: padding-box;
+    pointer-events: none;
+    -webkit-clip-path: inset(0 100% 0 0);
+    clip-path: inset(0 100% 0 0);
+    transition: -webkit-clip-path 320ms var(--ease-out), clip-path 320ms var(--ease-out);
+}
+
+#systems .result-row:last-child .hp-ink {
+    padding-bottom: 21px;
+    border-bottom: 1px solid transparent;
+}
+
+#systems .hp-ink .hl,
+#systems .hp-ink .sys-label,
+#systems .hp-ink .sys-num,
+#systems .hp-ink .sys-head .et,
+#systems .hp-ink .result-text,
+#systems .result-row:hover .hp-ink .sys-label,
+#systems .result-row:hover .hp-ink .sys-head .et,
+#systems .result-row:hover .hp-ink .result-text,
+#systems .result-row:hover .hp-ink .result-view .hl,
+#systems .result-row:focus-visible .hp-ink .sys-label,
+#systems .result-row:focus-visible .hp-ink .sys-head .et,
+#systems .result-row:focus-visible .hp-ink .result-text,
+#systems .result-row:focus-visible .hp-ink .result-view .hl {
+    color: var(--ink);
 }
 
 .sys-arrow {
@@ -367,29 +407,25 @@
 }
 
 @media (hover: hover) and (pointer: fine) and (min-width: 950px) {
-    #systems .result-row:hover::before,
-    #systems .result-row:focus-visible::before {
-        transform: scaleX(1);
-        transition: transform 450ms var(--ease-out);
-    }
-
-    #systems .result-row:hover .hl,
-    #systems .result-row:focus-visible .hl,
-    #systems .result-row:hover .sys-label,
-    #systems .result-row:focus-visible .sys-label,
-    #systems .result-row:hover .sys-num,
-    #systems .result-row:focus-visible .sys-num,
-    #systems .result-row:hover .sys-head .et,
-    #systems .result-row:focus-visible .sys-head .et,
-    #systems .result-row:hover .result-text,
-    #systems .result-row:focus-visible .result-text {
-        color: var(--ink);
-        transition: color 200ms var(--ease-out) calc(var(--d, 0ms) * 1.9 + 20ms);
+    #systems .result-row:hover .hp-ink,
+    #systems .result-row:focus-visible .hp-ink {
+        -webkit-clip-path: inset(0 0 0 0);
+        clip-path: inset(0 0 0 0);
+        transition: -webkit-clip-path 450ms var(--ease-out), clip-path 450ms var(--ease-out);
     }
 
     #systems .result-row:hover .sys-arrow,
     #systems .result-row:focus-visible .sys-arrow {
         transform: translate3d(4px, 0, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #systems .hp-ink,
+    #systems .sys-arrow,
+    .hx-crew .hx-thumb::after,
+    .hx-crew .hx-thumb[aria-selected="true"]::after {
+        transition: none;
     }
 }
 
