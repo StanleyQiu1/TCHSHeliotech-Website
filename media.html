@@ -1,236 +1,394 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Photos, video, and press coverage from the TCHS HelioTech solar car team.">
-<meta name="theme-color" content="#000000">
-<title>Media — TCHS HelioTech</title>
-    <!-- =================================================
-         FAVICON
-    ================================================== -->
-
-    <link
-        rel="icon"
-        type="image/png"
-        sizes="512x512"
-        href="images/favicon.png?v=4"
-    >
-
-    <link
-        rel="shortcut icon"
-        href="images/favicon.ico?v=4"
-    >
-
-    <link
-        rel="apple-touch-icon"
-        href="images/favicon.png?v=4"
-    >
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="media.css">
-<script src="script.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Photos and press coverage from the TCHS HelioTech solar car team: build nights, team days, the Cruiser and a press kit.">
+    <meta name="theme-color" content="#020817">
+    <title>Media | TCHS HelioTech</title>
+    <link rel="icon" type="image/png" sizes="512x512" href="images/favicon.png?v=4">
+    <link rel="shortcut icon" href="images/favicon.ico?v=4">
+    <link rel="apple-touch-icon" href="images/favicon.png?v=4">
+    <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css?v=26">
+    <link rel="stylesheet" href="css/pages/media.css?v=1">
+    <script src="js/vendor/gsap-3.15.1.min.js" defer></script>
+    <script src="js/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
+    <script src="js/vendor/lenis-1.3.30.min.js" defer></script>
+    <script src="js/motion.js?v=2" defer></script>
+    <script src="script.js?v=3" defer></script>
+    <script src="site.js?v=25" defer></script>
+    <script src="js/pages/media.js?v=2" defer></script>
 </head>
-<body class="inner-page page-media">
+
+<body class="page-inner page-media">
+
 <a class="skip-link" href="#main">Skip to content</a>
+
 <header class="site-header">
-  <a class="brand" href="index.html" aria-label="HelioTech Home">
-    <img class="brand-logo" src="images/Heliotech-nobg.png" alt="TCHS HelioTech">
-  </a>
-  <nav id="navigation" aria-label="Main navigation">
-    <a href="about.html">About</a>
-    <a href="our%20cars.html">Our Cars</a>
-    <a href="Technical.html">
-        Technical
-    </a>
-    <a href="The%20team.html">Team</a>
-    <a href="media.html" aria-current="page">Media</a>
-    <a href="sponsors.html">Sponsors</a>
-    <a href="contact.html">Contact</a>
-    <a class="nav-support" href="Support%20us.html">Support <span class="link-icon">↗</span></a>
-  </nav>
-  <button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false">Menu +</button>
-  <div class="scroll-progress" aria-hidden="true"></div>
+    <div class="nav-scrim" aria-hidden="true"></div>
+    <div class="navbar">
+        <div class="navbar-top">
+            <button class="nav-toggle" type="button" aria-controls="navigation" aria-expanded="false"><span class="nav-toggle-icon" aria-hidden="true"></span><span class="nav-toggle-label"><span class="roll"><span>Menu</span><span aria-hidden="true">Menu</span></span></span></button>
+            <a class="brand" href="index.html" aria-label="HelioTech home"><img class="brand-logo" src="images/heliotech-logo.png" width="404" height="224" alt="TCHS HelioTech"></a>
+            <div class="navbar-ctas">
+                <a class="nav-btn nav-btn-ghost" href="sponsors.html"><span class="roll"><span>Sponsors</span><span aria-hidden="true">Sponsors</span></span></a>
+                <a class="nav-btn nav-btn-amber" href="contact.html"><span class="roll"><span>Contact us</span><span aria-hidden="true">Contact us</span></span></a>
+            </div>
+        </div>
+        <nav class="navbar-panel" id="navigation" aria-label="Main navigation">
+            <div class="navbar-panel-inner">
+                <div class="navbar-grid">
+                    <div class="panel-col panel-pages" style="--i:0">
+                        <p class="panel-label">Explore</p>
+                        <ul>
+                            <li><a href="about.html"><span class="nav-index" aria-hidden="true">01</span><span class="roll"><span>About</span><span aria-hidden="true">About</span></span></a></li>
+                            <li><a href="our%20cars.html"><span class="nav-index" aria-hidden="true">02</span><span class="roll"><span>Our Cars</span><span aria-hidden="true">Our Cars</span></span></a></li>
+                            <li><a href="Technical.html"><span class="nav-index" aria-hidden="true">03</span><span class="roll"><span>Technical</span><span aria-hidden="true">Technical</span></span></a></li>
+                            <li><a href="The%20team.html"><span class="nav-index" aria-hidden="true">04</span><span class="roll"><span>Team</span><span aria-hidden="true">Team</span></span></a></li>
+                            <li><a href="media.html" aria-current="page"><span class="nav-index" aria-hidden="true">05</span><span class="roll"><span>Media</span><span aria-hidden="true">Media</span></span></a></li>
+                        </ul>
+                    </div>
+                    <div class="panel-col panel-more" style="--i:1">
+                        <p class="panel-label">Get involved</p>
+                        <ul>
+                            <li><a href="sponsors.html"><span class="roll"><span>Sponsors</span><span aria-hidden="true">Sponsors</span></span></a></li>
+                            <li><a href="contact.html"><span class="roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a></li>
+                            <li><a href="Support%20us.html"><span class="roll"><span>Support us</span><span aria-hidden="true">Support us</span></span></a></li>
+                        </ul>
+                        <p class="panel-label">Follow</p>
+                        <ul>
+                            <li><a href="https://www.instagram.com/tchs.helio.tech/" target="_blank" rel="noopener"><span class="roll"><span>Instagram</span><span aria-hidden="true">Instagram</span></span></a></li>
+                            <li><a href="mailto:tchsheliotech@tcusd.net"><span class="roll"><span>Email the team</span><span aria-hidden="true">Email the team</span></span></a></li>
+                        </ul>
+                    </div>
+                    <a class="panel-feature" href="Support%20us.html" style="--i:2">
+                        <img src="images/800w/helio%20tech%20team%20photo.jpg" alt="" loading="lazy" decoding="async">
+                        <span class="panel-feature-title">Help us build the next car</span>
+                        <span class="panel-feature-cta">Support us</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
 </header>
+
 <main id="main">
-<section id="top" class="page-hero chapter">
-  <div class="hero-background-grid"></div>
-  <div class="hero-topline"><span>TEMPLE CITY HIGH SCHOOL</span><span>HELIOTECH</span><span>MEDIA</span></div>
-  <div class="page-hero-body">
-    <p class="eyebrow" data-flicker>TCHS HELIOTECH</p>
-    <h1 data-flicker>MEDIA<br><span>AND PRESS.</span></h1>
-    <p class="page-lead" data-flicker>Photos, video, and press coverage from race days and build nights.</p>
-  </div>
-</section>
 
-<section class="standard-section chapter m-section">
-  <div class="section-header"><span>GALLERY</span><span>PHOTOS</span></div>
-  <div class="m-toolbar">
-    <h2 data-flicker>PHOTO<br>GALLERY.</h2>
-    <div class="m-filter" role="group" aria-label="Filter photos">
-      <button type="button" data-filter="all" aria-pressed="true">All</button>
-      <button type="button" data-filter="race" aria-pressed="false">Race day</button>
-      <button type="button" data-filter="build" aria-pressed="false">Build</button>
-      <button type="button" data-filter="team" aria-pressed="false">Team</button>
+<section class="pg-head md-head" aria-labelledby="media-title">
+    <div class="pg-head-meta">
+        <span class="hx-label">Temple City High School</span>
+        <span class="hx-label">HelioTech</span>
+        <span class="hx-label">Media</span>
     </div>
-  </div>
-  <div class="m-gallery">
-    <figure class="m-tile m-lg" data-cat="race">
-      <div class="m-img"><span>PHOTO 1</span></div>
-      <figcaption><span>Caption</span><span class="m-tag">Race day</span></figcaption>
-    </figure>
-    <figure class="m-tile m-md" data-cat="build">
-      <div class="m-img"><img src="images/media%20build%202.jpg" srcset="images/800w/media%20build%202.jpg 800w, images/media%20build%202.jpg 2000w" sizes="(max-width: 650px) 50vw, 33vw" loading="lazy" decoding="async" alt="Wiring up the car"></div>
-      <figcaption><span>Wiring up the car</span><span class="m-tag">Build</span></figcaption>
-    </figure>
-    <figure class="m-tile m-sm" data-cat="team">
-      <div class="m-img"><span>PHOTO 3</span></div>
-      <figcaption><span>Caption</span><span class="m-tag">Team</span></figcaption>
-    </figure>
-    <figure class="m-tile m-sm" data-cat="race">
-      <div class="m-img"><span>PHOTO 4</span></div>
-      <figcaption><span>Caption</span><span class="m-tag">Race day</span></figcaption>
-    </figure>
-    <figure class="m-tile m-md" data-cat="build">
-      <div class="m-img"><img src="images/media%20build%204.jpg" srcset="images/800w/media%20build%204.jpg 800w, images/media%20build%204.jpg 2000w" sizes="(max-width: 650px) 50vw, 33vw" loading="lazy" decoding="async" alt="Inspecting the wiring"></div>
-      <figcaption><span>Inspecting the wiring</span><span class="m-tag">Build</span></figcaption>
-    </figure>
-    <figure class="m-tile m-lg" data-cat="team">
-      <div class="m-img"><img src="images/helio%20tech%20team%20photo.jpg" srcset="images/800w/helio%20tech%20team%20photo.jpg 800w, images/helio%20tech%20team%20photo.jpg 2560w" sizes="(max-width: 650px) 50vw, 33vw" loading="lazy" decoding="async" alt="HelioTech team photo at the solar car challenge"></div>
-      <figcaption><span>Team photo at the solar car challenge</span><span class="m-tag">Team</span></figcaption>
-    </figure>
-    <figure class="m-tile m-sm" data-cat="race">
-      <div class="m-img"><span>PHOTO 7</span></div>
-      <figcaption><span>Caption</span><span class="m-tag">Race day</span></figcaption>
-    </figure>
-    <figure class="m-tile m-md" data-cat="build">
-      <div class="m-img"><img src="images/media%20build%201.jpg" srcset="images/800w/media%20build%201.jpg 800w, images/media%20build%201.jpg 2000w" sizes="(max-width: 650px) 50vw, 33vw" loading="lazy" decoding="async" alt="Vacuuming after sanding the car"></div>
-      <figcaption><span>Vacuuming after sanding the car</span><span class="m-tag">Build</span></figcaption>
-    </figure>
-    <figure class="m-tile m-md" data-cat="build">
-      <div class="m-img"><img src="images/welding.jpg" srcset="images/800w/welding.jpg 800w, images/welding.jpg 1333w" sizes="(max-width: 650px) 50vw, 33vw" loading="lazy" decoding="async" alt="Welding during the build"></div>
-      <figcaption><span>Welding during the build</span><span class="m-tag">Build</span></figcaption>
-    </figure>
-    <figure class="m-tile m-md" data-cat="build">
-      <div class="m-img"><img src="images/car%20cleaning.jpg" srcset="images/800w/car%20cleaning.jpg 800w, images/car%20cleaning.jpg 2000w" sizes="(max-width: 650px) 50vw, 33vw" loading="lazy" decoding="async" alt="Cleaning the car"></div>
-      <figcaption><span>Cleaning the car</span><span class="m-tag">Build</span></figcaption>
-    </figure>
-    <figure class="m-tile m-md" data-cat="build">
-      <div class="m-img"><img src="images/build%20cutting.jpg" srcset="images/800w/build%20cutting.jpg 800w, images/build%20cutting.jpg 2000w" sizes="(max-width: 650px) 50vw, 33vw" loading="lazy" decoding="async" alt="Cutting material during the build"></div>
-      <figcaption><span>Cutting material during the build</span><span class="m-tag">Build</span></figcaption>
-    </figure>
-  </div>
-  <!-- To add a photo, replace the <span> inside .m-img with <img src="images/photo.jpg" alt="Describe the photo"> -->
-</section>
-
-<section class="standard-section chapter m-section">
-  <div class="section-header"><span>VIDEO</span><span>FEATURED</span></div>
-  <div class="m-video">
-    <div class="m-player">
-      <button class="m-play" type="button" aria-label="Play video"><span></span></button>
+    <h1 id="media-title" class="pg-title" style="--ar:8069/1562"><svg class="pg-type" xmlns="http://www.w3.org/2000/svg" viewBox="0 -11 8069 1562" aria-hidden="true" focusable="false"><path d="M1231 669.0 1061 82.0C1045 25.0 1000 -11.0 943 -11.0C895 -11.0 856 13.0 831 59.0L617 456.0L404 59.0C378 13.0 340 -11.0 292 -11.0C234 -11.0 191 23.0 174 82.0L0 669.0H210L319 281.0L489 605.0C519 661.0 551 680.0 613 680.0C674 680.0 706 661.0 737 605.0L911 281.0L1017 669.0Z"/><path d="M1513 174.0H1947L2081 0.0H1306V669.0H1950L2082 495.0H1513V408.0H1922L2042 260.0H1513Z"/><path d="M2601 669.0C2832 669.0 3004 523.0 3004 328.0C3004 136.0 2837 0.0 2601 0.0H2286L2153 174.0H2601C2722 174.0 2797 233.0 2797 328.0C2797 436.0 2729 495.0 2601 495.0H2360V256.0H2153V669.0Z"/><path d="M3318 669.0V0.0H3111V669.0Z"/><path d="M4507 669.0 4088 64.0C4059 22.0 4018 -11.0 3956 -11.0C3892 -11.0 3852 24.0 3823 64.0L3394 669.0H3636L3953 222.0L4142 495.0H3854L3730 669.0Z"/><path class="is-accent" d="M1113 1538.7 694 933.7C665 891.7 624 858.7 562 858.7C498 858.7 458 893.7 429 933.7L0 1538.7H242L559 1091.7L748 1364.7H460L336 1538.7Z"/><path class="is-accent" d="M1182 1538.7H1381V1149.7L1780 1513.7C1808 1539.7 1832 1550.7 1863 1550.7C1933 1550.7 1976 1501.7 1976 1424.7V869.7H1778V1259.7L1377 893.7C1350 868.7 1326 858.7 1295 858.7C1225 858.7 1182 906.7 1182 984.7Z"/><path class="is-accent" d="M2546 1538.7C2777 1538.7 2949 1392.7 2949 1197.7C2949 1005.7 2782 869.7 2546 869.7H2231L2098 1043.7H2546C2667 1043.7 2742 1102.7 2742 1197.7C2742 1305.7 2674 1364.7 2546 1364.7H2305V1125.7H2098V1538.7Z"/><path class="is-accent" d="M3999 1365.7C4195 1365.7 4318 1269.7 4318 1119.7C4318 967.7 4193 869.7 3999 869.7H3573L3434 1043.7H4022C4077 1043.7 4112 1072.7 4112 1118.7C4112 1165.7 4078 1194.7 4022 1194.7H3434V1538.7H3640V1365.7Z"/><path class="is-accent" d="M5318 1113.7C5318 960.7 5191 869.7 4981 869.7H4547L4409 1043.7H5001C5076 1043.7 5111 1067.7 5111 1121.7C5111 1171.7 5078 1193.7 5002 1193.7H4409V1538.7H4615V1360.7H4918L5086 1538.7H5359L5157 1332.7C5259 1293.7 5318 1217.7 5318 1113.7Z"/><path class="is-accent" d="M5641 1043.7H6075L6209 869.7H5434V1538.7H6078L6210 1364.7H5641V1277.7H6050L6170 1129.7H5641Z"/><path class="is-accent" d="M6881 1538.7C7067 1538.7 7151 1471.7 7151 1324.7C7151 1197.7 7063 1130.7 6897 1130.7H6532C6489 1130.7 6469 1116.7 6469 1086.7C6469 1057.7 6489 1043.7 6532 1043.7H7000L7133 869.7H6548C6359 869.7 6266 938.7 6266 1076.7C6266 1203.7 6360 1277.7 6523 1277.7H6885C6928 1277.7 6948 1290.7 6948 1321.7C6948 1351.7 6929 1364.7 6887 1364.7H6375L6242 1538.7Z"/><path class="is-accent" d="M7799 1538.7C7985 1538.7 8069 1471.7 8069 1324.7C8069 1197.7 7981 1130.7 7815 1130.7H7450C7407 1130.7 7387 1116.7 7387 1086.7C7387 1057.7 7407 1043.7 7450 1043.7H7918L8051 869.7H7466C7277 869.7 7184 938.7 7184 1076.7C7184 1203.7 7278 1277.7 7441 1277.7H7803C7846 1277.7 7866 1290.7 7866 1321.7C7866 1351.7 7847 1364.7 7805 1364.7H7293L7160 1538.7Z"/></svg><span class="visually-hidden">Media and press</span></h1>
+    <div class="pg-head-foot">
+        <p class="pg-intro">Photos and press coverage from race days and build nights.</p>
+        <nav class="md-jump" aria-label="On this page">
+            <a href="#gallery"><span>Gallery</span><span class="md-ink" aria-hidden="true"><span>Gallery</span></span></a>
+            <a href="#news"><span>In the news</span><span class="md-ink" aria-hidden="true"><span>In the news</span></span></a>
+            <a href="#press-kit"><span>Press kit</span><span class="md-ink" aria-hidden="true"><span>Press kit</span></span></a>
+        </nav>
     </div>
-    <div class="m-video-info">
-      <h3>Video title</h3>
-      <p>A sentence or two on what the video shows and where it was filmed.</p>
-      <dl class="m-video-meta">
-        <div><dt>Runtime</dt><dd>— : —</dd></div>
-        <div><dt>Filmed</dt><dd>—</dd></div>
-      </dl>
-      <a class="outline-button" href="#">Watch on YouTube <span class="link-icon">↗</span></a>
+</section>
+
+<section id="gallery" class="md-gallery" aria-labelledby="gallery-title">
+    <div class="md-gallery-head">
+        <h2 id="gallery-title" class="et is-sized" style="--et:url('images/type/media-photo-gallery.svg');--ar:11587/691;--cap:var(--cap-lg)"><span class="visually-hidden">Photo gallery</span></h2>
+        <p class="md-gallery-note">Build nights, team days and the Cruiser. Open any photo to see it full size.</p>
     </div>
-  </div>
+
+    <div class="md-stage" style="--n:6">
+        <div class="md-stage-stick">
+            <div class="md-stage-frame">
+                <figure class="md-slide is-active" data-photo="0" style="--pos:center 40%">
+                    <img src="images/800w/helio%20tech%20team%20photo.jpg" srcset="images/800w/helio%20tech%20team%20photo.jpg 800w, images/1280w/helio%20tech%20team%20photo.jpg 1280w, images/helio%20tech%20team%20photo.jpg 2560w" sizes="100vw" alt="HelioTech team photo at the solar car challenge" fetchpriority="high" decoding="async">
+                    <figcaption class="md-slide-cap"><span class="md-slide-text">Team photo at the solar car challenge</span><span class="hx-label">Team</span></figcaption>
+                </figure>
+                <figure class="md-slide" data-photo="1" style="--pos:62% 60%">
+                    <img src="images/gallery/800w/cruiser-front-quarter.jpg" srcset="images/gallery/800w/cruiser-front-quarter.jpg 800w, images/gallery/1280w/cruiser-front-quarter.jpg 1280w, images/gallery/cruiser-front-quarter.jpg 2026w" sizes="100vw" alt="Front quarter view of the HelioTech Cruiser parked outside" loading="lazy" decoding="async">
+                    <figcaption class="md-slide-cap"><span class="md-slide-text">The Cruiser from the front quarter</span><span class="hx-label">The car</span></figcaption>
+                </figure>
+                <figure class="md-slide" data-photo="4" style="--pos:70% 40%">
+                    <img src="images/gallery/800w/team-briefing-pointing.jpg" srcset="images/gallery/800w/team-briefing-pointing.jpg 800w, images/gallery/1280w/team-briefing-pointing.jpg 1280w, images/gallery/team-briefing-pointing.jpg 2026w" sizes="100vw" alt="A team briefing outside, with one member pointing across the lot" loading="lazy" decoding="async">
+                    <figcaption class="md-slide-cap"><span class="md-slide-text">A briefing outside the shop</span><span class="hx-label">Team</span></figcaption>
+                </figure>
+                <figure class="md-slide" data-photo="5" style="--pos:40% 50%">
+                    <img src="images/gallery/800w/temple-city-wrap.jpg" srcset="images/gallery/800w/temple-city-wrap.jpg 800w, images/gallery/1280w/temple-city-wrap.jpg 1280w, images/gallery/temple-city-wrap.jpg 2026w" sizes="100vw" alt="Close-up of the Temple City wrap on the side of the Cruiser" loading="lazy" decoding="async">
+                    <figcaption class="md-slide-cap"><span class="md-slide-text">The Temple City wrap</span><span class="hx-label">The car</span></figcaption>
+                </figure>
+                <figure class="md-slide" data-photo="10" style="--pos:45% 50%">
+                    <img src="images/gallery/800w/steering-wheel-sign.jpg" srcset="images/gallery/800w/steering-wheel-sign.jpg 800w, images/gallery/1280w/steering-wheel-sign.jpg 1280w, images/gallery/steering-wheel-sign.jpg 2026w" sizes="100vw" alt="The steering wheel in front of the TCHS HelioTech shop sign" loading="lazy" decoding="async">
+                    <figcaption class="md-slide-cap"><span class="md-slide-text">Steering wheel and shop sign</span><span class="hx-label">The car</span></figcaption>
+                </figure>
+                <figure class="md-slide" data-photo="17" style="--pos:50% 55%">
+                    <img src="images/gallery/800w/cruiser-through-trophies.jpg" srcset="images/gallery/800w/cruiser-through-trophies.jpg 800w, images/gallery/1280w/cruiser-through-trophies.jpg 1280w, images/gallery/cruiser-through-trophies.jpg 2026w" sizes="100vw" alt="The HelioTech Cruiser framed between two trophies" loading="lazy" decoding="async">
+                    <figcaption class="md-slide-cap"><span class="md-slide-text">The Cruiser between two trophies</span><span class="hx-label">The car</span></figcaption>
+                </figure>
+            </div>
+            <div class="md-stage-bar">
+                <p class="md-stage-count" aria-hidden="true"><span class="md-stage-now">01</span><span>/</span><span>06</span></p>
+                <div class="md-stage-nav">
+                    <button class="md-stage-btn md-stage-prev" type="button" aria-label="Previous featured photo"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3L5 8l5 5"/></svg></button>
+                    <button class="md-stage-btn md-stage-next" type="button" aria-label="Next featured photo"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3l5 5-5 5"/></svg></button>
+                </div>
+                <button class="md-open md-stage-open" type="button" aria-haspopup="dialog"><span>View full size</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><span class="md-ink" aria-hidden="true"><span>View full size</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></span></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="md-archive">
+        <div class="md-archive-head">
+            <h3 class="hx-h" id="archive-title">All photos</h3>
+            <div class="md-filter" role="group" aria-label="Filter photos">
+                <button type="button" data-filter="all" aria-pressed="true"><span>All</span><sup>21</sup><span class="md-ink" aria-hidden="true"><span>All</span><sup>21</sup></span></button>
+                <button type="button" data-filter="build" aria-pressed="false"><span>Build</span><sup>8</sup><span class="md-ink" aria-hidden="true"><span>Build</span><sup>8</sup></span></button>
+                <button type="button" data-filter="team" aria-pressed="false"><span>Team</span><sup>7</sup><span class="md-ink" aria-hidden="true"><span>Team</span><sup>7</sup></span></button>
+                <button type="button" data-filter="car" aria-pressed="false"><span>The car</span><sup>6</sup><span class="md-ink" aria-hidden="true"><span>The car</span><sup>6</sup></span></button>
+            </div>
+        </div>
+        <p class="visually-hidden md-filter-status" aria-live="polite"></p>
+        <ul class="md-grid" aria-labelledby="archive-title">
+            <li class="md-card" data-cat="team" data-photo="0">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/800w/helio%20tech%20team%20photo.jpg" srcset="images/800w/helio%20tech%20team%20photo.jpg 800w, images/1280w/helio%20tech%20team%20photo.jpg 1280w, images/helio%20tech%20team%20photo.jpg 2560w" sizes="(max-width: 760px) 50vw, 25vw" alt="HelioTech team photo at the solar car challenge" loading="lazy" decoding="async"></button>
+                    <figcaption><span>Team photo at the solar car challenge</span><span class="hx-label">Team</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="car" data-photo="1">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/cruiser-front-quarter.jpg" srcset="images/gallery/800w/cruiser-front-quarter.jpg 800w, images/gallery/1280w/cruiser-front-quarter.jpg 1280w, images/gallery/cruiser-front-quarter.jpg 2026w" sizes="(max-width: 760px) 50vw, 25vw" alt="Front quarter view of the HelioTech Cruiser parked outside" loading="lazy" decoding="async"></button>
+                    <figcaption><span>The Cruiser from the front quarter</span><span class="hx-label">The car</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card is-tall" data-cat="build" data-photo="2">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/800w/welding.jpg" srcset="images/800w/welding.jpg 800w, images/welding.jpg 1333w" sizes="(max-width: 760px) 50vw, 25vw" alt="Welding during the build" loading="lazy" decoding="async"></button>
+                    <figcaption><span>Welding during the build</span><span class="hx-label">Build</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="build" data-photo="3">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/800w/media%20build%202.jpg" srcset="images/800w/media%20build%202.jpg 800w, images/media%20build%202.jpg 2000w" sizes="(max-width: 760px) 50vw, 25vw" alt="Wiring up the car" loading="lazy" decoding="async"></button>
+                    <figcaption><span>Wiring up the car</span><span class="hx-label">Build</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="team" data-photo="4">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/team-briefing-pointing.jpg" srcset="images/gallery/800w/team-briefing-pointing.jpg 800w, images/gallery/1280w/team-briefing-pointing.jpg 1280w, images/gallery/team-briefing-pointing.jpg 2026w" sizes="(max-width: 760px) 50vw, 25vw" alt="A team briefing outside, with one member pointing across the lot" loading="lazy" decoding="async"></button>
+                    <figcaption><span>A briefing outside the shop</span><span class="hx-label">Team</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="car" data-photo="5">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/temple-city-wrap.jpg" srcset="images/gallery/800w/temple-city-wrap.jpg 800w, images/gallery/1280w/temple-city-wrap.jpg 1280w, images/gallery/temple-city-wrap.jpg 2026w" sizes="(max-width: 760px) 50vw, 25vw" alt="Close-up of the Temple City wrap on the side of the Cruiser" loading="lazy" decoding="async"></button>
+                    <figcaption><span>The Temple City wrap</span><span class="hx-label">The car</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="build" data-photo="6">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/800w/media%20build%204.jpg" srcset="images/800w/media%20build%204.jpg 800w, images/media%20build%204.jpg 2000w" sizes="(max-width: 760px) 50vw, 25vw" alt="Inspecting the wiring" loading="lazy" decoding="async"></button>
+                    <figcaption><span>Inspecting the wiring</span><span class="hx-label">Build</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card is-tall" data-cat="car" data-photo="7">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/trophies-cruiser-sky.jpg" srcset="images/gallery/800w/trophies-cruiser-sky.jpg 800w, images/gallery/trophies-cruiser-sky.jpg 904w" sizes="(max-width: 760px) 50vw, 25vw" alt="Two trophies standing on the front of the Cruiser against a blue sky" loading="lazy" decoding="async"></button>
+                    <figcaption><span>Trophies on the Cruiser</span><span class="hx-label">The car</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="team" data-photo="8">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/electrical-enclosure-demo.jpg" srcset="images/gallery/800w/electrical-enclosure-demo.jpg 800w, images/gallery/1280w/electrical-enclosure-demo.jpg 1280w, images/gallery/electrical-enclosure-demo.jpg 2026w" sizes="(max-width: 760px) 50vw, 25vw" alt="Students gathered in the shop for a demo of the electrical enclosure" loading="lazy" decoding="async"></button>
+                    <figcaption><span>Electrical enclosure demo</span><span class="hx-label">Team</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="build" data-photo="9">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/800w/media%20build%201.jpg" srcset="images/800w/media%20build%201.jpg 800w, images/1280w/media%20build%201.jpg 1280w, images/media%20build%201.jpg 2000w" sizes="(max-width: 760px) 50vw, 25vw" alt="Vacuuming after sanding the car" loading="lazy" decoding="async"></button>
+                    <figcaption><span>Vacuuming after sanding the car</span><span class="hx-label">Build</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="car" data-photo="10">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/steering-wheel-sign.jpg" srcset="images/gallery/800w/steering-wheel-sign.jpg 800w, images/gallery/1280w/steering-wheel-sign.jpg 1280w, images/gallery/steering-wheel-sign.jpg 2026w" sizes="(max-width: 760px) 50vw, 25vw" alt="The steering wheel in front of the TCHS HelioTech shop sign" loading="lazy" decoding="async"></button>
+                    <figcaption><span>Steering wheel and shop sign</span><span class="hx-label">The car</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="team" data-photo="11">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/team-body-shell.jpg" srcset="images/gallery/800w/team-body-shell.jpg 800w, images/gallery/1280w/team-body-shell.jpg 1280w, images/gallery/team-body-shell.jpg 2026w" sizes="(max-width: 760px) 50vw, 25vw" alt="The team standing around the car's body shell" loading="lazy" decoding="async"></button>
+                    <figcaption><span>The team around the body shell</span><span class="hx-label">Team</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="build" data-photo="12">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/800w/car%20cleaning.jpg" srcset="images/800w/car%20cleaning.jpg 800w, images/car%20cleaning.jpg 2000w" sizes="(max-width: 760px) 50vw, 25vw" alt="Cleaning the car" loading="lazy" decoding="async"></button>
+                    <figcaption><span>Cleaning the car</span><span class="hx-label">Build</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card is-tall" data-cat="build" data-photo="13">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/cockpit-wiring.jpg" srcset="images/gallery/800w/cockpit-wiring.jpg 800w, images/gallery/cockpit-wiring.jpg 896w" sizes="(max-width: 760px) 50vw, 25vw" alt="Wiring inside the cockpit of the car" loading="lazy" decoding="async"></button>
+                    <figcaption><span>Cockpit wiring</span><span class="hx-label">Build</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="car" data-photo="14">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/cruiser-solar-roof.jpg" srcset="images/gallery/800w/cruiser-solar-roof.jpg 800w, images/gallery/1280w/cruiser-solar-roof.jpg 1280w, images/gallery/cruiser-solar-roof.jpg 2026w" sizes="(max-width: 760px) 50vw, 25vw" alt="The Cruiser from the front, with its solar roof and HelioTech wrap" loading="lazy" decoding="async"></button>
+                    <figcaption><span>The Cruiser and its solar roof</span><span class="hx-label">The car</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="team" data-photo="15">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/shop-race-strategy.jpg" srcset="images/gallery/800w/shop-race-strategy.jpg 800w, images/gallery/1280w/shop-race-strategy.jpg 1280w, images/gallery/shop-race-strategy.jpg 2026w" sizes="(max-width: 760px) 50vw, 25vw" alt="Team members talking through plans in the shop" loading="lazy" decoding="async"></button>
+                    <figcaption><span>Planning in the shop</span><span class="hx-label">Team</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="build" data-photo="16">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/800w/build%20cutting.jpg" srcset="images/800w/build%20cutting.jpg 800w, images/build%20cutting.jpg 2000w" sizes="(max-width: 760px) 50vw, 25vw" alt="Cutting material during the build" loading="lazy" decoding="async"></button>
+                    <figcaption><span>Cutting material during the build</span><span class="hx-label">Build</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="car" data-photo="17">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/cruiser-through-trophies.jpg" srcset="images/gallery/800w/cruiser-through-trophies.jpg 800w, images/gallery/1280w/cruiser-through-trophies.jpg 1280w, images/gallery/cruiser-through-trophies.jpg 2026w" sizes="(max-width: 760px) 50vw, 25vw" alt="The HelioTech Cruiser framed between two trophies" loading="lazy" decoding="async"></button>
+                    <figcaption><span>The Cruiser between two trophies</span><span class="hx-label">The car</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="build" data-photo="18">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/welding-station.jpg" srcset="images/gallery/800w/welding-station.jpg 800w, images/gallery/1280w/welding-station.jpg 1280w, images/gallery/welding-station.jpg 2026w" sizes="(max-width: 760px) 50vw, 25vw" alt="Working at the welding station in the shop" loading="lazy" decoding="async"></button>
+                    <figcaption><span>The welding station</span><span class="hx-label">Build</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="team" data-photo="19">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/team-around-cruiser.jpg" srcset="images/gallery/800w/team-around-cruiser.jpg 800w, images/gallery/1280w/team-around-cruiser.jpg 1280w, images/gallery/team-around-cruiser.jpg 2026w" sizes="(max-width: 760px) 50vw, 25vw" alt="Team members gathered around the Cruiser outside the shop" loading="lazy" decoding="async"></button>
+                    <figcaption><span>Gathered around the Cruiser</span><span class="hx-label">Team</span></figcaption>
+                </figure>
+            </li>
+            <li class="md-card" data-cat="team" data-photo="20">
+                <figure>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/heliotech-sign.jpg" srcset="images/gallery/800w/heliotech-sign.jpg 800w, images/gallery/1280w/heliotech-sign.jpg 1280w, images/gallery/heliotech-sign.jpg 2026w" sizes="(max-width: 760px) 50vw, 25vw" alt="The TCHS HelioTech sign on the shop wall" loading="lazy" decoding="async"></button>
+                    <figcaption><span>The HelioTech sign</span><span class="hx-label">Team</span></figcaption>
+                </figure>
+            </li>
+        </ul>
+    </div>
 </section>
 
-<section class="standard-section chapter m-section">
-  <div class="section-header"><span>PRESS</span><span>COVERAGE</span></div>
-  <h2 class="m-title" data-flicker>IN THE<br>NEWS.</h2>
-  <div class="m-list">
-    <a class="m-row" href="#">
-      <div class="m-row-meta"><span>Outlet name</span><span>Date</span></div>
-      <div><h3>Article headline</h3><p>Short summary of the coverage.</p></div>
-      <span class="m-row-arrow" aria-hidden="true">↗</span>
-    </a>
-    <a class="m-row" href="#">
-      <div class="m-row-meta"><span>Outlet name</span><span>Date</span></div>
-      <div><h3>Article headline</h3><p>Short summary of the coverage.</p></div>
-      <span class="m-row-arrow" aria-hidden="true">↗</span>
-    </a>
-    <a class="m-row" href="#">
-      <div class="m-row-meta"><span>Outlet name</span><span>Date</span></div>
-      <div><h3>Article headline</h3><p>Short summary of the coverage.</p></div>
-      <span class="m-row-arrow" aria-hidden="true">↗</span>
-    </a>
-  </div>
+<section id="news" class="pg-section md-press" aria-labelledby="news-title">
+    <div class="md-press-head">
+        <h2 id="news-title" class="et is-sized" style="--et:url('images/type/media-in-the-news.svg');--ar:8545/692;--cap:var(--cap-md)"><span class="visually-hidden">In the news</span></h2>
+        <p class="hx-label">Press coverage</p>
+    </div>
+    <div class="result-list md-list">
+        <div class="result-row md-row">
+            <div class="result-cell"><span class="result-chev" aria-hidden="true">&raquo;</span><div class="hl" style="--d:0ms"><div class="md-meta"><span class="md-big">Outlet name</span><span class="hx-label">Date</span></div></div></div>
+            <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized md-row-title" style="--et:url('images/type/media-article-headline.svg');--ar:12996/692;--cap:var(--md-cap)"><span class="visually-hidden">Article headline</span></h3><p>Short summary of the coverage.</p></div></div></div>
+            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Coming soon</span></div></div>
+        </div>
+        <div class="result-row md-row">
+            <div class="result-cell"><span class="result-chev" aria-hidden="true">&raquo;</span><div class="hl" style="--d:0ms"><div class="md-meta"><span class="md-big">Outlet name</span><span class="hx-label">Date</span></div></div></div>
+            <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized md-row-title" style="--et:url('images/type/media-article-headline.svg');--ar:12996/692;--cap:var(--md-cap)"><span class="visually-hidden">Article headline</span></h3><p>Short summary of the coverage.</p></div></div></div>
+            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Coming soon</span></div></div>
+        </div>
+        <div class="result-row md-row">
+            <div class="result-cell"><span class="result-chev" aria-hidden="true">&raquo;</span><div class="hl" style="--d:0ms"><div class="md-meta"><span class="md-big">Outlet name</span><span class="hx-label">Date</span></div></div></div>
+            <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized md-row-title" style="--et:url('images/type/media-article-headline.svg');--ar:12996/692;--cap:var(--md-cap)"><span class="visually-hidden">Article headline</span></h3><p>Short summary of the coverage.</p></div></div></div>
+            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Coming soon</span></div></div>
+        </div>
+    </div>
 </section>
 
-<section class="standard-section chapter m-section">
-  <div class="section-header"><span>PRESS KIT</span><span>FOR MEDIA USE</span></div>
-  <h2 class="m-title" data-flicker>PRESS<br>KIT.</h2>
-  <div class="m-list">
-    <a class="m-row" href="#">
-      <div class="m-row-meta"><span>ZIP</span><span>Logos</span></div>
-      <div><h3>Logo pack</h3><p>HelioTech logos in light and dark versions.</p></div>
-      <span class="m-row-arrow" aria-hidden="true">↓</span>
-    </a>
-    <a class="m-row" href="#">
-      <div class="m-row-meta"><span>ZIP</span><span>Photos</span></div>
-      <div><h3>Photo pack</h3><p>Approved high-resolution photos of the team and car.</p></div>
-      <span class="m-row-arrow" aria-hidden="true">↓</span>
-    </a>
-    <a class="m-row" href="#">
-      <div class="m-row-meta"><span>PDF</span><span>Facts</span></div>
-      <div><h3>Fact sheet</h3><p>Team facts, results, and key vehicle figures.</p></div>
-      <span class="m-row-arrow" aria-hidden="true">↓</span>
-    </a>
-  </div>
-  <p class="m-contact">For interviews or press questions, <a class="page-link" href="contact.html">contact the team</a>.</p>
+<section id="press-kit" class="pg-section md-press md-kit" aria-labelledby="kit-title">
+    <div class="md-press-head">
+        <h2 id="kit-title" class="et is-sized" style="--et:url('images/type/media-press-kit.svg');--ar:7187/669;--cap:var(--cap-md)"><span class="visually-hidden">Press kit</span></h2>
+        <p class="hx-label">For media use</p>
+    </div>
+    <div class="result-list md-list">
+        <div class="result-row md-row">
+            <div class="result-cell"><span class="result-chev" aria-hidden="true">&raquo;</span><div class="hl" style="--d:0ms"><div class="md-meta"><span class="md-big">ZIP</span><span class="hx-label">Logos</span></div></div></div>
+            <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized md-row-title" style="--et:url('images/type/media-logo-pack.svg');--ar:7820/691;--cap:var(--md-cap)"><span class="visually-hidden">Logo pack</span></h3><p>HelioTech logos in light and dark versions.</p></div></div></div>
+            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Coming soon</span></div></div>
+        </div>
+        <div class="result-row md-row">
+            <div class="result-cell"><span class="result-chev" aria-hidden="true">&raquo;</span><div class="hl" style="--d:0ms"><div class="md-meta"><span class="md-big">ZIP</span><span class="hx-label">Photos</span></div></div></div>
+            <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized md-row-title" style="--et:url('images/type/media-photo-pack.svg');--ar:8801/691;--cap:var(--md-cap)"><span class="visually-hidden">Photo pack</span></h3><p>Approved high-resolution photos of the team and car.</p></div></div></div>
+            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Coming soon</span></div></div>
+        </div>
+        <div class="result-row md-row">
+            <div class="result-cell"><span class="result-chev" aria-hidden="true">&raquo;</span><div class="hl" style="--d:0ms"><div class="md-meta"><span class="md-big">PDF</span><span class="hx-label">Facts</span></div></div></div>
+            <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized md-row-title" style="--et:url('images/type/media-fact-sheet.svg');--ar:8081/680;--cap:var(--md-cap)"><span class="visually-hidden">Fact sheet</span></h3><p>Team facts, results, and key vehicle figures.</p></div></div></div>
+            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Coming soon</span></div></div>
+        </div>
+    </div>
+    <p class="md-contact">For interviews or press questions, <a href="contact.html">contact the team</a>.</p>
 </section>
+
+<dialog class="md-viewer" aria-labelledby="viewer-title">
+    <h2 id="viewer-title" class="visually-hidden">Photo viewer</h2>
+    <div class="md-viewer-bar">
+        <p class="md-viewer-count" aria-hidden="true"><span class="md-viewer-now">01</span><span>/</span><span class="md-viewer-total">21</span></p>
+        <button class="md-viewer-btn md-viewer-close" type="button" aria-label="Close viewer"><span>Close</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+    </div>
+    <div class="md-viewer-stage">
+        <img class="md-viewer-img is-current" alt="">
+        <img class="md-viewer-img" alt="" aria-hidden="true">
+    </div>
+    <div class="md-viewer-foot">
+        <p class="md-viewer-cap" aria-live="polite"><span class="md-viewer-text"></span><span class="hx-label md-viewer-tag"></span><span class="visually-hidden md-viewer-pos"></span></p>
+        <div class="md-viewer-nav">
+            <button class="md-viewer-btn md-viewer-prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3L5 8l5 5"/></svg></button>
+            <button class="md-viewer-btn md-viewer-next" type="button" aria-label="Next photo"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3l5 5-5 5"/></svg></button>
+        </div>
+    </div>
+</dialog>
+
 </main>
+
 <footer class="site-footer">
-  <div>
-    <a class="footer-brand" href="index.html">HELIOTECH</a>
-    <p>Temple City High School<br>Temple City, California</p>
-  </div>
-  <div class="footer-links">
-    <a class="page-link" href="contact.html">Contact <span class="link-icon">↗</span></a>
-    <a class="page-link" href="media.html">Media <span class="link-icon">↗</span></a>
-    <a class="page-link" href="sponsors.html">Sponsors <span class="link-icon">↗</span></a>
-    <a href="#top">Back to top <span class="link-icon">↑</span></a>
-  </div>
-  <div class="footer-bottom">
-    <span>© 2026 TCHS HELIOTECH</span>
-    <span>STUDENT BUILT / SOLAR POWERED</span>
-  </div>
+    <a class="footer-wordmark et" href="#main" style="--et:url('images/type/heliotech.svg');--ar:7409/691"><span class="visually-hidden">Back to top</span></a>
+    <div class="hx-ruler" aria-hidden="true"></div>
+    <div class="footer-grid">
+        <nav class="footer-col" aria-label="Explore">
+            <h2>Explore</h2>
+            <ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="our%20cars.html">Our cars</a></li><li><a href="Technical.html">Technical</a></li></ul>
+        </nav>
+        <nav class="footer-col" aria-label="Team">
+            <h2>Team</h2>
+            <ul><li><a href="The%20team.html">The team</a></li><li><a href="media.html">Media</a></li></ul>
+        </nav>
+        <nav class="footer-col" aria-label="Get involved">
+            <h2>Get involved</h2>
+            <ul><li><a href="sponsors.html">Sponsors</a></li><li><a href="Support%20us.html">Support us</a></li><li><a href="contact.html">Contact</a></li></ul>
+        </nav>
+        <div class="footer-col footer-social">
+            <h2>Social</h2>
+            <ul><li><a href="https://www.instagram.com/tchs.helio.tech/" rel="noopener" target="_blank">Instagram</a></li></ul>
+        </div>
+        <div class="footer-col footer-contact">
+            <h2>Contact the team</h2>
+            <a class="footer-mail" href="mailto:tchsheliotech@tcusd.net"><span>tchsheliotech@tcusd.net</span><span class="footer-mail-cta">Email</span></a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span class="footer-legal">© 2026 TCHS HelioTech. Temple City High School</span>
+        <span class="footer-bottom-links"><a href="contact.html">Contact</a><a href="sponsors.html">Sponsors</a><a href="#main">Back to top</a></span>
+    </div>
 </footer>
+
 <div id="page-transition" class="page-transition" aria-hidden="true">
-  <div class="transition-grid"></div>
-  <div class="transition-brand">
-
-    <img
-      class="transition-logo-image"
-      src="images/Heliotech-nobg.png"
-      alt=""
-    >
-
-  </div>
-  <div class="transition-line"></div>
+    <div class="transition-grid"></div>
+    <div class="transition-brand">
+        <img class="transition-logo-image" src="images/Heliotech-nobg.png" alt="">
+    </div>
+    <div class="transition-line"></div>
 </div>
-<script>
-(function(){
-  var bar=document.querySelector('.m-filter');
-  if(!bar)return;
-  var tiles=[].slice.call(document.querySelectorAll('.m-tile'));
-  bar.addEventListener('click',function(e){
-    var b=e.target.closest('button');
-    if(!b)return;
-    [].forEach.call(bar.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b)});
-    var f=b.getAttribute('data-filter');
-    tiles.forEach(function(t){t.hidden=!(f==='all'||t.getAttribute('data-cat')===f)});
-  });
-})();
-</script>
+
 </body>
 </html>
