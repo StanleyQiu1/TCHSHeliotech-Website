@@ -1,16 +1,22 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BOUNDS, FIGURE, HOP, LANES, RAMP, REACH, SPOTS, STEP, groundAt, lineups, overlapsStep, plan, restingState, retarget, sample } from "../js/src/podium-choreo.js";
+import { BOUNDS, FIGURE, HOP, LANES, RAMP, REACH, SPOTS, STEP, groundAt, landsAt, lineups, overlapsStep, plan, restingState, retarget, sample } from "../js/src/podium-choreo.js";
 
 const PLACES = [1, 1, 2, 2];
 const LINEUPS = lineups(PLACES);
 const MIN_GAP = 2 * FIGURE.radius + 0.06;
 const DT = 1 / 240;
 
+const OURS = 0;
+const ourLane = { lowest: Infinity, checked: 0 };
+
 function check(current, from, to, label) {
     let closest = Infinity;
     for (let t = from; t <= to + 1e-9; t += DT) {
         const figures = sample(current, t);
+        ourLane.lowest = Math.min(ourLane.lowest, figures[OURS].z);
+        ourLane.checked += 1;
+        assert.ok(figures[OURS].z >= -1e-9, `${label}: our figure went behind the steps (z=${figures[OURS].z.toFixed(3)}) at t=${t.toFixed(3)}`);
         figures.forEach((figure, i) => {
             assert.ok(!overlapsStep(figure), `${label}: figure ${i} inside a step at t=${t.toFixed(3)} ${JSON.stringify(figure)}`);
             for (let j = i + 1; j < figures.length; j++) {
@@ -96,6 +102,22 @@ test("random interruption fuzz (2000 sequences)", () => {
         }
         run(sequence, `fuzz #${n} ${JSON.stringify(sequence)}`);
     }
+});
+
+test("our figure always takes the front lane and rivals go behind", () => {
+    for (let a = 0; a < LINEUPS.length; a++) {
+        for (let b = 0; b < LINEUPS.length; b++) {
+            if (a === b) continue;
+            const current = plan(restingState(LINEUPS[a]), LINEUPS[b]);
+            current.paths.forEach((path, i) => {
+                if (!path.moving || path.home) return;
+                if (i === OURS) assert.ok(path.lane > 0, `${a}->${b}: our figure got lane ${path.lane}`);
+                else assert.ok(path.lane < 0, `${a}->${b}: rival ${i} got lane ${path.lane}`);
+            });
+        }
+    }
+    console.log(`  our lowest z over ${ourLane.checked} samples of every transition, skip, reversal, scrub and fuzz case: ${ourLane.lowest.toFixed(4)}`);
+    assert.ok(ourLane.checked > 100000 && ourLane.lowest >= -1e-9);
 });
 
 
@@ -210,7 +232,7 @@ test("figures step down to the floor, walk the lane on the floor and hop back up
                         floorTime += DT;
                     }
                     if (off && figure.y > 1e-6) airborne += DT;
-                    if (t > current.total / 2 && Math.abs(figure.x - target.x) < 0.05) climbPeak = Math.max(climbPeak, figure.y);
+                    if (t > path.delay + path.duration / 2 && Math.abs(figure.x - target.x) < 0.05) climbPeak = Math.max(climbPeak, figure.y);
                 }
                 assert.ok(floorTime > 0.3, `${a}->${b} figure ${i} spent only ${floorTime.toFixed(2)} s on the floor`);
                 assert.ok(airborne < 0.5, `${a}->${b} figure ${i} spent ${airborne.toFixed(2)} s off its step above the floor`);
@@ -304,4 +326,34 @@ test("interrupted figures stay inside the framed envelope (x and front lane)", (
     }
     console.log(`  widest x ${widest.toFixed(3)} (bound ${BOUNDS.x.toFixed(2)}), frontmost z ${frontmost.toFixed(3)} (bound ${BOUNDS.front.toFixed(2)})`);
     assert.ok(widest <= BOUNDS.x && frontmost <= BOUNDS.front);
+});
+
+test("our medal lands only once our figure stands over its new step", () => {
+    const check = (current, label) => {
+        const at = landsAt(current);
+        if (!current.paths[OURS].moving) return assert.equal(at, 0, label);
+        const target = SPOTS[current.paths[OURS].spot];
+        const figure = sample(current, at)[OURS];
+        assert.ok(Math.abs(figure.x - target.x) < 0.05, `${label}: medal lands at x=${figure.x.toFixed(3)}, target ${target.x}`);
+        assert.ok(figure.z < STEP.depth / 2 + FIGURE.radius + RAMP, `${label}: medal lands while our figure is still in its lane (z=${figure.z.toFixed(3)})`);
+        assert.ok(at > 0.5 * (current.paths[OURS].delay + current.paths[OURS].duration), `${label}: medal lands at ${at.toFixed(2)} s, too early`);
+        return at;
+    };
+    const times = [];
+    for (let a = 0; a < LINEUPS.length; a++) {
+        for (let b = 0; b < LINEUPS.length; b++) {
+            if (a === b) continue;
+            const at = check(plan(restingState(LINEUPS[a]), LINEUPS[b]), `${a}->${b}`);
+            if (at) times.push(`${a}->${b} ${at.toFixed(2)}s`);
+        }
+    }
+    let seed = 19;
+    const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const total = plan(restingState(LINEUPS[0]), LINEUPS[1]).total;
+    for (let n = 0; n < 500; n++) {
+        let current = plan(restingState(LINEUPS[Math.floor(random() * 4)]), LINEUPS[Math.floor(random() * 4)]);
+        for (let k = 0; k < 3; k++) current = retarget(current, random() * total, LINEUPS[Math.floor(random() * 4)]);
+        check(current, `fuzz #${n}`);
+    }
+    console.log(`  our medal lands at: ${times.join(", ")}`);
 });
