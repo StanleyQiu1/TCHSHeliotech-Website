@@ -412,14 +412,14 @@
                 });
                 setProgress(trigger.progress);
             } else {
-                const measure = () => {
-                    const rect = podium.getBoundingClientRect();
-                    const span = rect.height - window.innerHeight;
-                    setProgress(span > 0 ? clamp(-rect.top / span) : 0);
-                };
-                if (window.HX && window.HX.onScroll) window.HX.onScroll(measure);
-                else window.addEventListener("scroll", measure, { passive: true });
-                measure();
+                const layout = { top: 0, span: 0 };
+                const progressAt = y => setProgress(layout.span > 0 ? clamp((y - layout.top) / layout.span) : 0);
+                onMeasure(() => {
+                    layout.top = docTop(podium);
+                    layout.span = podium.offsetHeight - window.innerHeight;
+                    progressAt(window.scrollY);
+                });
+                onScroll(progressAt);
             }
         }
 
