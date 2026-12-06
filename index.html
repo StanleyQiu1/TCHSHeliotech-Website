@@ -43,7 +43,7 @@
 
     <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css?v=8">
+    <link rel="stylesheet" href="site.css?v=9">
 
     <script async src="https://ga.jspm.io/npm:es-module-shims@1.7.1/dist/es-module-shims.js"></script>
     <script type="importmap">
@@ -56,7 +56,7 @@
     <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer-module.min.js"></script>
     <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer-effects@1.5.0/dist/model-viewer-effects.min.js"></script>
     <script src="script.js" defer></script>
-    <script src="site.js?v=8" defer></script>
+    <script src="site.js?v=9" defer></script>
 </head>
 
 <body class="page-home">
@@ -115,16 +115,37 @@
 
 <main id="main">
 
-<section id="home" class="hx-hero hx-reel" aria-labelledby="hero-title" style="--n:6">
+<section id="home" class="hx-hero" aria-labelledby="hero-title">
+    <div class="hx-hero-media">
+        <img src="images/new-hero-car.jpg?v=3" srcset="images/800w/new-hero-car.jpg 800w, images/1280w/new-hero-car.jpg 1280w, images/new-hero-car.jpg?v=3 2400w" sizes="100vw" alt="The HelioTech solar car parked in front of Temple City High School at night" fetchpriority="high" decoding="async">
+    </div>
+    <h1 id="hero-title" class="hx-hero-title et" style="--et:url('images/type/hero-centered.svg');--ar:9170/2431"><span class="visually-hidden">TCHS HelioTech: driving innovation on sunshine</span></h1>
+    <div class="hx-hero-foot">
+        <p class="hx-reel-intro">TCHS HelioTech is Temple City High School's student-led solar car program. We design, build, and race solar-powered vehicles.</p>
+        <p class="hx-scroll" aria-hidden="true">Scroll to explore</p>
+        <p class="hx-reel-place">Temple City <span aria-hidden="true">/</span> California</p>
+    </div>
+</section>
+
+<section id="about" class="hx-head" aria-labelledby="about-title">
+    <h2 id="about-title" class="hx-h">Lifelong skills</h2>
+    <div class="hx-head-copy">
+        <p class="hx-lead">We learn engineering by building something that has to work outside the classroom.</p>
+        <p class="hx-p">Electrical decisions affect packaging. Mechanical decisions affect wiring. Software determines what the driver sees. Every subsystem eventually meets at the vehicle.</p>
+        <a class="bracket-link" href="about.html">About HelioTech</a>
+    </div>
+</section>
+
+<section id="featured" class="hx-reel" aria-labelledby="featured-title" style="--n:6">
     <div class="hx-reel-stick">
         <div class="hx-reel-head">
-            <h1 id="hero-title" class="hx-hero-title et" style="--et:url('images/type/hero-stacked.svg');--ar:9170/2364"><span class="visually-hidden">TCHS HelioTech: driving innovation on sunshine</span></h1>
-            <p class="hx-reel-intro">TCHS HelioTech is Temple City High School's student-led solar car program. We design, build, and race solar-powered vehicles.</p>
+            <h2 id="featured-title" class="hx-h">Featured</h2>
+            <p class="hx-reel-intro">The car, the results, and the four subteams that build it. Scroll to move through them.</p>
         </div>
         <ol class="hx-reel-track">
             <li class="hx-reel-card">
                 <a href="our%20cars.html">
-                    <span class="hx-reel-frame"><img src="images/1280w/new-hero-car.jpg" srcset="images/800w/new-hero-car.jpg 800w, images/1280w/new-hero-car.jpg 1280w" sizes="(max-width: 760px) 84vw, 50vw" alt="The HelioTech solar car parked in front of Temple City High School at night" fetchpriority="high" decoding="async"></span>
+                    <span class="hx-reel-frame"><img src="images/1280w/Classified_Car.jpg" srcset="images/800w/Classified_Car.jpg 800w, images/1280w/Classified_Car.jpg 1280w" sizes="(max-width: 760px) 84vw, 50vw" alt="The HelioTech car on the shop floor" loading="lazy" decoding="async"></span>
                     <span class="hx-reel-text"><span class="hx-reel-title">Our cars</span><span class="hx-reel-meta"><span>Vehicle platform</span><span>Two-time national champions</span></span><span class="hx-reel-arrow" aria-hidden="true">↗</span></span>
                 </a>
             </li>
@@ -164,15 +185,6 @@
             <p class="hx-scroll" aria-hidden="true">Scroll to explore</p>
             <p class="hx-reel-place">TCHS HelioTech <span aria-hidden="true">/</span> California</p>
         </div>
-    </div>
-</section>
-
-<section id="about" class="hx-head" aria-labelledby="about-title">
-    <h2 id="about-title" class="hx-h">Lifelong skills</h2>
-    <div class="hx-head-copy">
-        <p class="hx-lead">We learn engineering by building something that has to work outside the classroom.</p>
-        <p class="hx-p">Electrical decisions affect packaging. Mechanical decisions affect wiring. Software determines what the driver sees. Every subsystem eventually meets at the vehicle.</p>
-        <a class="bracket-link" href="about.html">About HelioTech</a>
     </div>
 </section>
 
