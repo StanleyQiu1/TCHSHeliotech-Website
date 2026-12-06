@@ -1131,7 +1131,7 @@ effect-composer {
     min-height: 100dvh;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto auto;
+    grid-template-rows: 0 1fr auto auto;
     padding: calc(var(--header) + 14px) var(--gutter) 22px;
     overflow: hidden;
     color: var(--white);
@@ -1172,13 +1172,56 @@ effect-composer {
     background: repeating-linear-gradient(0deg, rgba(2, 8, 23, .28) 0 1px, transparent 1px 3px);
 }
 
-.hx-wordmark {
-    grid-row: 1;
-    color: var(--tint);
+.hx-hero-title {
+    grid-row: 2;
+    place-self: center;
+    position: relative;
+    z-index: 50;
+    width: min(60vw, 860px);
+    color: var(--white);
+    filter: drop-shadow(0 10px 40px rgba(2, 8, 23, .55));
 }
+
+.hx-orbit {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.hx-orbit-ring {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hx-orbit-card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: clamp(110px, 13vw, 210px);
+    aspect-ratio: 4 / 3;
+    margin: calc(clamp(110px, 13vw, 210px) * -.375) 0 0 calc(clamp(110px, 13vw, 210px) * -.5);
+    background: var(--ink);
+    box-shadow: 0 18px 40px rgba(2, 8, 23, .5);
+    outline: 1px solid rgba(234, 240, 252, .18);
+    will-change: transform, opacity;
+}
+
+.hx-orbit-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+
 
 .hx-hero-foot {
     grid-row: 3;
+    position: relative;
+    z-index: 110;
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) auto;
     gap: 32px;
@@ -1984,15 +2027,10 @@ effect-composer {
 
 @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-        .hx-hero-media,
-        .hx-wordmark {
+        .hx-hero-media {
             animation: hx-drift linear both;
             animation-timeline: view();
             animation-range: exit 0% exit 100%;
-        }
-
-        .hx-wordmark {
-            animation-name: hx-lift;
         }
 
         .hx-parallax-img {
@@ -2005,10 +2043,6 @@ effect-composer {
 
 @keyframes hx-drift {
     to { transform: translateY(14%); }
-}
-
-@keyframes hx-lift {
-    to { transform: translateY(-30%); opacity: .2; }
 }
 
 @keyframes hx-parallax {
@@ -2102,8 +2136,13 @@ effect-composer {
         max-width: 185px;
     }
 
-    .hx-hero {
-        grid-template-rows: auto 1fr auto auto;
+    .hx-hero-title {
+        width: 86vw;
+    }
+
+    .hx-orbit-card {
+        width: 96px;
+        margin: -36px 0 0 -48px;
     }
 
     .hx-hero-foot {

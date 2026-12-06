@@ -28,6 +28,66 @@
         }).observe(sentinel);
     }
 
+    const orbit = document.querySelector(".hx-orbit");
+    if (orbit) {
+        const cards = [...orbit.querySelectorAll(".hx-orbit-card")];
+        const step = (Math.PI * 2) / cards.length;
+        let angle = -Math.PI / 2;
+        let boost = 0;
+        let last = 0;
+        let lastScroll = window.scrollY;
+        let running = false;
+        let frame = 0;
+        const ring = orbit.querySelector(".hx-orbit-ring");
+        const title = document.querySelector(".hx-hero-title");
+        const center = () => {
+            if (!title) return;
+            const box = orbit.getBoundingClientRect();
+            const head = title.getBoundingClientRect();
+            ring.style.top = `${(head.top + head.height / 2 - box.top).toFixed(1)}px`;
+        };
+        const place = () => {
+            const rx = Math.min(window.innerWidth * (window.innerWidth < 760 ? .44 : .41), 660);
+            const ry = window.innerWidth < 760 ? Math.min(window.innerHeight * .21, 190) : Math.min(window.innerHeight * .29, 270);
+            cards.forEach((card, i) => {
+                const a = angle + i * step;
+                const depth = Math.sin(a);
+                const near = (depth + 1) / 2;
+                const x = Math.cos(a) * rx;
+                const y = depth * ry;
+                const scale = .58 + near * .56;
+                card.style.transform = `perspective(1100px) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateY(${(-Math.cos(a) * 16).toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+                card.style.opacity = (.45 + near * .55).toFixed(3);
+                card.style.zIndex = String(depth > .6 ? 60 + Math.round(near * 40) : Math.round(near * 40));
+            });
+        };
+        const tick = now => {
+            frame = 0;
+            if (!running) return;
+            const dt = last ? Math.min(now - last, 64) / 1000 : 0;
+            last = now;
+            const scrolled = window.scrollY - lastScroll;
+            lastScroll = window.scrollY;
+            boost = boost * .92 + scrolled * .0009;
+            angle += dt * .075 + boost * dt * 6;
+            place();
+            frame = requestAnimationFrame(tick);
+        };
+        center();
+        place();
+        window.addEventListener("resize", () => {
+            center();
+            place();
+        });
+        if (!reducedMotion && "IntersectionObserver" in window) {
+            new IntersectionObserver(([entry]) => {
+                running = entry.isIntersecting;
+                last = 0;
+                if (running && !frame) frame = requestAnimationFrame(tick);
+            }).observe(orbit);
+        }
+    }
+
     if (feature) {
         const slides = [...feature.querySelectorAll(".hx-slide")];
         const images = [...feature.querySelectorAll(".hx-feature-media img")];
