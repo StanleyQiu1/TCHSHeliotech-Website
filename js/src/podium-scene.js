@@ -103,7 +103,7 @@ function makeFigure(look, shadowMap, environment) {
     helmet.position.y = helmetY;
     lean.add(helmet);
     const visor = new Mesh(
-        new SphereGeometry(0.203, 64, 12, Math.PI * 0.12, Math.PI * 0.76, Math.PI * 0.4, Math.PI * 0.17),
+        new SphereGeometry(0.207, 72, 12, Math.PI * 0.12, Math.PI * 0.76, Math.PI * 0.4, Math.PI * 0.17),
         new MeshStandardMaterial({ color: look.visor, roughness: 0.16, metalness: look.visorMetal, envMap: environment, envMapIntensity: 0.8 })
     );
     visor.scale.set(1, 1.06, 1);
