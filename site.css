@@ -1496,6 +1496,7 @@ effect-composer {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 1fr auto;
     padding: calc(var(--header) + 28px) var(--gutter) 28px;
+    padding-bottom: calc(28px + 100vh - 100svh);
     overflow: hidden;
     background: var(--cobalt);
 }
