@@ -383,3 +383,138 @@
         transform: translate3d(4px, 0, 0);
     }
 }
+
+.hx-crew-media {
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.hx-crew-media .hp-slide {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+.hx-crew-media .hp-slide.is-active,
+.hx-crew-media .hp-slide.is-shown {
+    visibility: visible;
+}
+
+.hx-crew-media .hp-slide-in {
+    position: absolute;
+    inset: 0;
+}
+
+.hx-crew-media .hp-slide img {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+
+.hp-shade {
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.hp-edge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -3px;
+    z-index: 40;
+    width: 3px;
+    background: var(--amber);
+    pointer-events: none;
+}
+
+.hx-crew .hx-dots {
+    z-index: 50;
+}
+
+.hx-crew .hx-dots span {
+    background: rgba(234, 240, 252, .5);
+}
+
+.hx-crew .hx-dots span.is-active {
+    background: var(--amber);
+}
+
+.hx-crew .hx-crew-panel {
+    grid-area: 1 / 1;
+}
+
+.hx-crew .hx-crew-panel.is-active {
+    position: relative;
+    z-index: 1;
+}
+
+.hx-crew .hx-crew-panel.is-active .et,
+.hx-crew .hx-crew-panel.is-active .hx-p {
+    animation: none;
+}
+
+.hx-crew .hp-mask {
+    overflow: hidden;
+    margin: clamp(28px, 3.4vw, 48px) clamp(24px, 3vw, 40px);
+}
+
+.hx-crew .hp-mask .et {
+    width: min(100%, 480px);
+    margin: 0;
+}
+
+.hp-w {
+    display: inline-block;
+    overflow: hidden;
+    padding-bottom: .16em;
+    margin-bottom: -.16em;
+    vertical-align: top;
+}
+
+.hp-w > span {
+    display: inline-block;
+}
+
+.hx-crew .hx-cells dt {
+    color: var(--amber);
+}
+
+.hx-crew .hx-thumb {
+    position: relative;
+}
+
+.hx-crew .hx-thumb::after {
+    content: "";
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    bottom: -1px;
+    height: 2px;
+    background: var(--amber);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 380ms var(--ease-out);
+}
+
+.hx-crew .hx-thumb[aria-selected="true"] {
+    border-color: rgba(234, 240, 252, .34);
+}
+
+.hx-crew .hx-thumb[aria-selected="true"]::after {
+    transform: scaleX(1);
+    transition: transform 900ms var(--ease-in-out) 120ms;
+}
+
+.hx-crew .hx-thumb[aria-selected="true"] span {
+    color: var(--amber);
+}
+
