@@ -409,22 +409,22 @@ export async function createScene(section, { gsap }) {
     };
     stage.append(canvas);
     fit();
-    if (renderer.extensions.has("KHR_parallel_shader_compile")) {
-        await renderer.compileAsync(scene, camera);
-    } else {
-        const seen = new Set();
-        const meshes = [];
-        scene.traverse(object => {
-            if (!object.isMesh || seen.has(object.material)) return;
-            seen.add(object.material);
-            meshes.push(object);
-        });
-        for (const mesh of meshes) {
-            renderer.compile(mesh, camera, scene);
-            await breathe();
-        }
+    if (renderer.extensions.has("KHR_parallel_shader_compile")) await renderer.compileAsync(scene, camera);
+    const WARM = 2;
+    const meshes = [];
+    scene.traverse(object => {
+        if (object.isLight) object.layers.enable(WARM);
+        if (object.isMesh) meshes.push(object);
+    });
+    camera.layers.set(WARM);
+    for (const mesh of meshes) {
+        mesh.layers.enable(WARM);
+        renderer.render(scene, camera);
+        mesh.layers.disable(WARM);
+        await breathe();
     }
-    await breathe();
+    camera.layers.set(0);
+    renderer.clear();
     const observer = new ResizeObserver(resize);
     observer.observe(stage);
     observer.observe(head);
