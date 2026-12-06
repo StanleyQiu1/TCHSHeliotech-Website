@@ -43,128 +43,6 @@
     margin: 0;
 }
 
-.sp-ways {
-    max-width: var(--max);
-    margin: 0 auto;
-    padding: 0 var(--gutter);
-}
-
-.sp-ways .hx-h {
-    margin-bottom: 24px;
-}
-
-.sp-ways-list {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--line);
-    border-left: 1px solid var(--line);
-}
-
-.sp-ways-list li {
-    border-right: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-}
-
-.sp-way {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: 14px;
-    height: 100%;
-    min-height: clamp(200px, 18vw, 260px);
-    padding: clamp(22px, 2.4vw, 34px);
-    overflow: hidden;
-    color: var(--white);
-    transition: color 200ms steps(4);
-}
-
-.sp-way::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--tint);
-    transform: scaleY(0);
-    transform-origin: bottom;
-    transition: transform 260ms steps(6);
-}
-
-.sp-way-name {
-    font-family: var(--font-head);
-    font-size: clamp(20px, 2vw, 30px);
-    font-weight: 300;
-    line-height: 1.1;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-}
-
-.sp-way-note {
-    max-width: 34ch;
-    font-size: 15px;
-    line-height: 1.55;
-    color: rgba(234, 240, 252, .74);
-    transition: color 200ms steps(4);
-}
-
-.sp-way-go {
-    position: relative;
-    width: 34px;
-    height: 12px;
-    color: var(--amber);
-    transition: transform 240ms var(--ease-out), color 200ms steps(4);
-}
-
-.sp-way-go::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 0;
-    right: 1px;
-    height: 1.5px;
-    background: currentColor;
-    transform: translateY(-50%);
-}
-
-.sp-way-go::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: 1px;
-    width: 9px;
-    height: 9px;
-    border-top: 1.5px solid currentColor;
-    border-right: 1.5px solid currentColor;
-    transform: translateY(-50%) rotate(45deg);
-}
-
-.sp-way:active {
-    transform: scale(.99);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .sp-way:hover::before {
-        transform: scaleY(1);
-    }
-
-    .sp-way:hover,
-    .sp-way:hover .sp-way-note,
-    .sp-way:hover .sp-way-go {
-        color: var(--ink);
-    }
-
-    .sp-way:hover .sp-way-go {
-        transform: translateX(8px);
-    }
-}
-
-.sp-way:focus-visible {
-    outline-offset: -4px;
-}
-
 .sp-spec {
     padding-top: clamp(72px, 9vw, 130px);
 }
@@ -199,6 +77,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transform: scale(1.02);
 }
 
 .sp-go .hx-label {
@@ -270,7 +149,7 @@
     letter-spacing: .02em;
     color: var(--white);
     font-variant-numeric: tabular-nums;
-    transition: color 200ms steps(4);
+    transition: color 260ms steps(6);
 }
 
 .sp-tier.is-top .sp-tier-amt {
@@ -281,7 +160,7 @@
     font-size: clamp(15px, 1.25vw, 19px);
     font-weight: 400;
     letter-spacing: .14em;
-    transition: color 200ms steps(4);
+    transition: color 260ms steps(6);
 }
 
 .sp-tier-perks {
@@ -298,7 +177,7 @@
     font-size: 15px;
     line-height: 1.55;
     color: rgba(234, 240, 252, .78);
-    transition: color 200ms steps(4);
+    transition: color 260ms steps(6);
 }
 
 .sp-tier-perks li::before {
@@ -314,9 +193,14 @@
 
 .sp-tier-link {
     align-self: center;
+    transition: color 260ms steps(6);
 }
 
 @media (hover: hover) and (pointer: fine) {
+    .sp-tier {
+        cursor: pointer;
+    }
+
     .sp-tier:hover::before,
     .sp-tier:focus-within::before {
         transform: scaleX(1);
@@ -370,6 +254,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transform: scale(1.02);
     object-position: 60% 50%;
 }
 
@@ -417,129 +302,6 @@
     color: var(--white);
 }
 
-.sp-faq-list {
-    max-width: 960px;
-    border-top: 1px solid var(--line);
-}
-
-.sp-q {
-    border-bottom: 1px solid var(--line);
-}
-
-.sp-q-head {
-    margin: 0;
-    font: inherit;
-    text-transform: none;
-    letter-spacing: 0;
-}
-
-.sp-q-btn {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    width: 100%;
-    min-height: 64px;
-    padding: 20px 0;
-    font-family: var(--font-body);
-    font-size: clamp(17px, 1.5vw, 21px);
-    font-weight: 500;
-    line-height: 1.35;
-    text-align: left;
-    color: var(--white);
-    transition: color 200ms ease;
-}
-
-.sp-q-btn:focus-visible {
-    outline-offset: 4px;
-}
-
-.sp-q-icon {
-    position: relative;
-    flex: none;
-    width: 18px;
-    height: 18px;
-    color: var(--amber);
-}
-
-.sp-q-icon::before,
-.sp-q-icon::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 100%;
-    height: 1.5px;
-    margin-top: -.75px;
-    background: currentColor;
-    transition: transform 240ms var(--ease-out);
-}
-
-.sp-q-icon::after {
-    transform: rotate(90deg);
-}
-
-.sp-q.is-open .sp-q-icon::after {
-    transform: rotate(0deg);
-}
-
-.sp-q-panel {
-    display: grid;
-    grid-template-rows: 1fr;
-}
-
-.sp-q-inner {
-    min-height: 0;
-    overflow: hidden;
-}
-
-.sp-q-inner p {
-    max-width: 62ch;
-    padding: 0 0 26px;
-    font-size: 16px;
-    line-height: 1.65;
-    color: rgba(234, 240, 252, .78);
-}
-
-.sp-faq-list.is-ready .sp-q-panel {
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 260ms var(--ease-out);
-}
-
-.sp-faq-list.is-ready .sp-q-inner {
-    visibility: hidden;
-    opacity: 0;
-    transition: opacity 180ms ease, visibility 0s linear 260ms;
-}
-
-.sp-faq-list.is-ready .sp-q.is-open .sp-q-panel {
-    grid-template-rows: 1fr;
-}
-
-.sp-faq-list.is-ready .sp-q.is-open .sp-q-inner {
-    visibility: visible;
-    opacity: 1;
-    transition: opacity 220ms ease 40ms, visibility 0s linear 0s;
-}
-
-.sp-inline {
-    color: var(--white);
-    text-decoration: underline;
-    text-decoration-color: var(--amber);
-    text-underline-offset: 4px;
-    text-decoration-thickness: 1.5px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .sp-q-btn:hover {
-        color: var(--amber-soft);
-    }
-
-    .sp-inline:hover {
-        color: var(--amber);
-    }
-}
-
 .sp-cta {
     position: relative;
     isolation: isolate;
@@ -575,8 +337,37 @@
 
 .sp-cta-inner {
     display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(32px, 5vw, 88px);
+    align-items: end;
+}
+
+.sp-cta-body {
+    display: grid;
     gap: clamp(24px, 3vw, 40px);
     justify-items: start;
+}
+
+.sp-cta-media {
+    overflow: hidden;
+    aspect-ratio: 5 / 4;
+}
+
+.sp-cta-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.02);
+    object-position: 56% 72%;
+}
+
+.sp-cta.is-armed .sp-cta-media img {
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 280ms steps(7) 200ms;
+}
+
+.sp-cta.is-armed.is-in .sp-cta-media img {
+    clip-path: inset(0);
 }
 
 .sp-cta .et {
@@ -621,11 +412,13 @@
 @media (max-width: 1080px) {
     .sp-tier {
         grid-template-columns: minmax(0, 2fr) minmax(0, 5fr) auto;
+        grid-template-rows: auto 1fr;
     }
 
     .sp-tier-name {
         grid-column: 1;
         grid-row: 2;
+        align-self: start;
     }
 
     .sp-tier-perks {
@@ -642,27 +435,6 @@
 @media (max-width: 760px) {
     .page-support .pg-head-foot {
         gap: 28px;
-    }
-
-    .sp-ways-list {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .sp-way {
-        min-height: 0;
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-rows: auto auto;
-        column-gap: 20px;
-    }
-
-    .sp-way-note {
-        grid-column: 1;
-    }
-
-    .sp-way-go {
-        grid-column: 2;
-        grid-row: 1 / span 2;
-        align-self: center;
     }
 
     .sp-goes-list {
@@ -710,18 +482,22 @@
     .sp-kind-list {
         grid-template-columns: minmax(0, 1fr);
     }
+
+    .sp-cta-inner {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sp-cta-media {
+        display: none;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .sp-way,
-    .sp-way::before,
-    .sp-way-go,
     .sp-tier::before,
-    .sp-q-icon::before,
-    .sp-q-icon::after,
-    .sp-faq-list.is-ready .sp-q-panel,
-    .sp-faq-list.is-ready .sp-q-inner,
-    .sp-faq-list.is-ready .sp-q.is-open .sp-q-inner {
+    .sp-tier-amt,
+    .sp-tier-name,
+    .sp-tier-perks li,
+    .sp-tier-link {
         transition: none;
     }
 }
