@@ -7,10 +7,16 @@ const LINEUPS = lineups(PLACES);
 const MIN_GAP = 2 * FIGURE.radius + 0.06;
 const DT = 1 / 240;
 
+const OURS = 0;
+const ourLane = { lowest: Infinity, checked: 0 };
+
 function check(current, from, to, label) {
     let closest = Infinity;
     for (let t = from; t <= to + 1e-9; t += DT) {
         const figures = sample(current, t);
+        ourLane.lowest = Math.min(ourLane.lowest, figures[OURS].z);
+        ourLane.checked += 1;
+        assert.ok(figures[OURS].z >= -1e-9, `${label}: our figure went behind the steps (z=${figures[OURS].z.toFixed(3)}) at t=${t.toFixed(3)}`);
         figures.forEach((figure, i) => {
             assert.ok(!overlapsStep(figure), `${label}: figure ${i} inside a step at t=${t.toFixed(3)} ${JSON.stringify(figure)}`);
             for (let j = i + 1; j < figures.length; j++) {
@@ -96,6 +102,22 @@ test("random interruption fuzz (2000 sequences)", () => {
         }
         run(sequence, `fuzz #${n} ${JSON.stringify(sequence)}`);
     }
+});
+
+test("our figure always takes the front lane and rivals go behind", () => {
+    for (let a = 0; a < LINEUPS.length; a++) {
+        for (let b = 0; b < LINEUPS.length; b++) {
+            if (a === b) continue;
+            const current = plan(restingState(LINEUPS[a]), LINEUPS[b]);
+            current.paths.forEach((path, i) => {
+                if (!path.moving || path.home) return;
+                if (i === OURS) assert.ok(path.lane > 0, `${a}->${b}: our figure got lane ${path.lane}`);
+                else assert.ok(path.lane < 0, `${a}->${b}: rival ${i} got lane ${path.lane}`);
+            });
+        }
+    }
+    console.log(`  our lowest z over ${ourLane.checked} samples of every transition, skip, reversal, scrub and fuzz case: ${ourLane.lowest.toFixed(4)}`);
+    assert.ok(ourLane.checked > 100000 && ourLane.lowest >= -1e-9);
 });
 
 
@@ -210,7 +232,7 @@ test("figures step down to the floor, walk the lane on the floor and hop back up
                         floorTime += DT;
                     }
                     if (off && figure.y > 1e-6) airborne += DT;
-                    if (t > current.total / 2 && Math.abs(figure.x - target.x) < 0.05) climbPeak = Math.max(climbPeak, figure.y);
+                    if (t > path.delay + path.duration / 2 && Math.abs(figure.x - target.x) < 0.05) climbPeak = Math.max(climbPeak, figure.y);
                 }
                 assert.ok(floorTime > 0.3, `${a}->${b} figure ${i} spent only ${floorTime.toFixed(2)} s on the floor`);
                 assert.ok(airborne < 0.5, `${a}->${b} figure ${i} spent ${airborne.toFixed(2)} s off its step above the floor`);
