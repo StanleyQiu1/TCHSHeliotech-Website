@@ -206,6 +206,67 @@
         render();
     }
 
+    const hero = document.querySelector(".hx-hero");
+    if (hero && !reducedMotion) {
+        let heroFrame = 0;
+        const shrink = () => {
+            heroFrame = 0;
+            const rect = hero.getBoundingClientRect();
+            const travel = rect.height - window.innerHeight;
+            const x = travel > 0 ? clamp(-rect.top / travel) : 0;
+            hero.style.setProperty("--s", (x * x * (3 - 2 * x)).toFixed(4));
+        };
+        window.addEventListener("scroll", () => {
+            if (!heroFrame) heroFrame = requestAnimationFrame(shrink);
+        }, { passive: true });
+        window.addEventListener("resize", shrink);
+        shrink();
+    }
+
+    const podium = document.querySelector(".hx-podium");
+    if (podium) {
+        const items = [...podium.querySelectorAll(".hx-podium-data li")];
+        const head = podium.querySelector(".hx-podium-head");
+        const year = podium.querySelector(".hx-podium-year");
+        const division = podium.querySelector(".hx-podium-div");
+        const place = podium.querySelector(".hx-podium-place");
+        const now = podium.querySelector(".hx-podium-now");
+        const words = ["First place", "Second place", "Third place"];
+        let shown = 0;
+        let podiumFrame = 0;
+        const track = () => {
+            podiumFrame = 0;
+            const rect = podium.getBoundingClientRect();
+            const travel = rect.height - window.innerHeight;
+            const progress = travel > 0 ? clamp(-rect.top / travel) : 0;
+            podium.dataset.pp = progress.toFixed(4);
+            podium.style.setProperty("--pp", Math.max(.02, progress).toFixed(4));
+            const index = Math.min(items.length - 1, Math.round(progress * (items.length - 1)));
+            if (index === shown) return;
+            shown = index;
+            const item = items[index].dataset;
+            year.textContent = item.year;
+            division.textContent = item.division;
+            place.textContent = words[Number(item.place) - 1] || "";
+            now.textContent = String(index + 1).padStart(2, "0");
+            head.classList.remove("is-swap");
+            void head.offsetWidth;
+            head.classList.add("is-swap");
+        };
+        window.addEventListener("scroll", () => {
+            if (!podiumFrame) podiumFrame = requestAnimationFrame(track);
+        }, { passive: true });
+        track();
+        if ("IntersectionObserver" in window) {
+            const loadPodium = new IntersectionObserver(entries => {
+                if (!entries.some(entry => entry.isIntersecting)) return;
+                loadPodium.disconnect();
+                import("./js/podium.js?v=1").then(module => module.mountPodium(podium)).catch(() => podium.classList.add("no-webgl"));
+            }, { rootMargin: "600px 0px" });
+            loadPodium.observe(podium);
+        }
+    }
+
     const blinkTargets = reducedMotion ? [] : [...document.querySelectorAll("[data-blink]")];
     blinkTargets.forEach(el => {
         const words = el.textContent.trim().split(/\s+/);
