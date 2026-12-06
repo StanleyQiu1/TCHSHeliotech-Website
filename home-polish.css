@@ -241,6 +241,14 @@
         gap: 40px;
     }
 
+    .hx-spec.hp-spec {
+        padding-bottom: 40px;
+    }
+
+    .hx-spec + .hx-head {
+        padding-top: 56px;
+    }
+
     .hx-spec .hp-curtain {
         aspect-ratio: 3 / 2;
     }
