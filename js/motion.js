@@ -67,7 +67,7 @@
         syncTouch: false,
         anchors: { offset: 0 },
         stopInertiaOnNavigate: true,
-        prevent: node => node.closest && node.closest("[data-lenis-prevent], model-viewer, canvas[data-orbit]")
+        prevent: node => node.closest && node.closest("[data-lenis-prevent], canvas[data-orbit]")
     });
     HX.lenis = lenis;
 

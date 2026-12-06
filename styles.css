@@ -271,463 +271,19 @@ a:hover .link-icon {
 }
 
 
-/* =====================================================
-   TEXT FLICKER
-===================================================== */
-
-[data-flicker] {
+.hx-js [data-flicker] {
     opacity: 0;
+    translate: 0 18px;
+    transition:
+        opacity 700ms cubic-bezier(.22, 1, .36, 1),
+        translate 900ms cubic-bezier(.22, 1, .36, 1);
+    transition-delay: var(--rd, 0ms);
 }
 
-[data-flicker].flicker-visible {
-    animation:
-        flicker-in
-        .55s
-        linear
-        forwards;
+.hx-js [data-flicker].flicker-visible {
+    opacity: 1;
+    translate: none;
 }
-
-@keyframes flicker-in {
-
-    0% {
-        opacity: 0;
-    }
-
-    12% {
-        opacity: .40;
-    }
-
-    21% {
-        opacity: .08;
-    }
-
-    35% {
-        opacity: .65;
-    }
-
-    45% {
-        opacity: .18;
-    }
-
-    58% {
-        opacity: .86;
-    }
-
-    67% {
-        opacity: .43;
-    }
-
-    79% {
-        opacity: .95;
-    }
-
-    100% {
-        opacity: 1;
-    }
-
-}
-
-
-/* =====================================================
-   EXTRA FLICKER VARIANTS
-
-   Use by setting a value on the attribute, for example:
-   data-flicker="neon"   data-flicker="glitch"
-   data-flicker="strobe" data-flicker="slow"
-
-   A plain data-flicker (no value) keeps the original
-   effect above. These must stay AFTER that block.
-===================================================== */
-
-/* hard strobe: quick on/off blinks, then solid */
-[data-flicker="strobe"].flicker-visible {
-    animation:
-        flicker-strobe
-        .7s
-        steps(1, end)
-        forwards;
-}
-
-@keyframes flicker-strobe {
-
-    0% {
-        opacity: 0;
-    }
-
-    10% {
-        opacity: 1;
-    }
-
-    20% {
-        opacity: 0;
-    }
-
-    35% {
-        opacity: 1;
-    }
-
-    45% {
-        opacity: 0;
-    }
-
-    60% {
-        opacity: 1;
-    }
-
-    100% {
-        opacity: 1;
-    }
-
-}
-
-
-/* neon: slow warm-up with a glow, then a faint hum */
-[data-flicker="neon"].flicker-visible {
-    animation:
-        flicker-neon-on
-        1.1s
-        linear
-        forwards,
-
-        flicker-neon-hum
-        4s
-        ease-in-out
-        1.1s
-        infinite;
-}
-
-@keyframes flicker-neon-on {
-
-    0% {
-        opacity: 0;
-        text-shadow: none;
-    }
-
-    8% {
-        opacity: .9;
-        text-shadow: 0 0 18px #5c9fd0;
-    }
-
-    14% {
-        opacity: .1;
-        text-shadow: none;
-    }
-
-    30% {
-        opacity: .8;
-        text-shadow: 0 0 14px #5c9fd0;
-    }
-
-    38% {
-        opacity: .2;
-        text-shadow: none;
-    }
-
-    60% {
-        opacity: 1;
-        text-shadow: 0 0 20px #5c9fd0;
-    }
-
-    100% {
-        opacity: 1;
-        text-shadow: 0 0 12px rgba(92, 159, 208, .55);
-    }
-
-}
-
-@keyframes flicker-neon-hum {
-
-    0%,
-    100% {
-        opacity: 1;
-    }
-
-    48% {
-        opacity: 1;
-    }
-
-    50% {
-        opacity: .82;
-    }
-
-    52% {
-        opacity: 1;
-    }
-
-}
-
-
-/* glitch: jumps sideways with a color split, then settles */
-[data-flicker="glitch"].flicker-visible {
-    animation:
-        flicker-glitch
-        .8s
-        steps(1, end)
-        forwards;
-}
-
-@keyframes flicker-glitch {
-
-    0% {
-        opacity: 0;
-    }
-
-    10% {
-        opacity: 1;
-        transform: translateX(-6px);
-        text-shadow: 3px 0 #ff3b5c, -3px 0 #3bd0ff;
-    }
-
-    20% {
-        opacity: 1;
-        transform: translateX(5px);
-        text-shadow: -3px 0 #ff3b5c, 3px 0 #3bd0ff;
-    }
-
-    30% {
-        opacity: .3;
-        transform: none;
-        text-shadow: none;
-    }
-
-    45% {
-        opacity: 1;
-        transform: translateX(-3px);
-        text-shadow: 2px 0 #ff3b5c, -2px 0 #3bd0ff;
-    }
-
-    60% {
-        opacity: 1;
-        transform: none;
-        text-shadow: none;
-    }
-
-    100% {
-        opacity: 1;
-    }
-
-}
-
-
-/* slow: gentle fade-up with a soft flicker near the end */
-[data-flicker="slow"].flicker-visible {
-    animation:
-        flicker-slow
-        1.6s
-        ease-out
-        forwards;
-}
-
-@keyframes flicker-slow {
-
-    0% {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-
-    60% {
-        opacity: .85;
-        transform: translateY(0);
-    }
-
-    70% {
-        opacity: .55;
-    }
-
-    80% {
-        opacity: 1;
-    }
-
-    100% {
-        opacity: 1;
-    }
-
-}
-
-
-/* crt: squeezes open like an old screen powering on */
-@keyframes flicker-crt {
-
-    0% {
-        opacity: 0;
-        transform: scaleY(.02);
-        filter: brightness(3);
-    }
-
-    15% {
-        opacity: 1;
-        transform: scaleY(.02) scaleX(1.05);
-        filter: brightness(3);
-    }
-
-    40% {
-        opacity: .6;
-        transform: scaleY(1.08);
-        filter: brightness(1.8);
-    }
-
-    55% {
-        opacity: .25;
-        transform: scaleY(.97);
-        filter: brightness(1);
-    }
-
-    75% {
-        opacity: 1;
-        transform: scaleY(1.01);
-        filter: brightness(1.3);
-    }
-
-    100% {
-        opacity: 1;
-    }
-
-}
-
-
-/* blur: snaps into focus with a few flickers */
-@keyframes flicker-blur {
-
-    0% {
-        opacity: 0;
-        filter: blur(14px);
-    }
-
-    40% {
-        opacity: .7;
-        filter: blur(6px);
-    }
-
-    55% {
-        opacity: .3;
-        filter: blur(8px);
-    }
-
-    75% {
-        opacity: 1;
-        filter: blur(2px);
-    }
-
-    100% {
-        opacity: 1;
-    }
-
-}
-
-
-/* wipe: revealed left to right, flickering as it goes */
-@keyframes flicker-wipe {
-
-    0% {
-        opacity: 0;
-        clip-path: inset(0 100% 0 0);
-    }
-
-    20% {
-        opacity: 1;
-        clip-path: inset(0 70% 0 0);
-    }
-
-    35% {
-        opacity: .4;
-        clip-path: inset(0 55% 0 0);
-    }
-
-    55% {
-        opacity: 1;
-        clip-path: inset(0 25% 0 0);
-    }
-
-    70% {
-        opacity: .6;
-        clip-path: inset(0 10% 0 0);
-    }
-
-    100% {
-        opacity: 1;
-        clip-path: inset(-50px);
-    }
-
-}
-
-
-/* pulse: a few soft throbs while it fades in */
-@keyframes flicker-pulse {
-
-    0% {
-        opacity: 0;
-        transform: scale(.96);
-    }
-
-    20% {
-        opacity: 1;
-        transform: scale(1.02);
-    }
-
-    35% {
-        opacity: .35;
-        transform: scale(.99);
-    }
-
-    55% {
-        opacity: 1;
-        transform: scale(1.015);
-    }
-
-    70% {
-        opacity: .6;
-        transform: scale(1);
-    }
-
-    100% {
-        opacity: 1;
-    }
-
-}
-
-[data-flicker="crt"].flicker-visible {
-    transform-origin: center;
-    animation: flicker-crt .8s ease-out forwards;
-}
-
-[data-flicker="blur"].flicker-visible {
-    animation: flicker-blur .9s linear forwards;
-}
-
-[data-flicker="wipe"].flicker-visible {
-    animation: flicker-wipe .8s linear forwards;
-}
-
-[data-flicker="pulse"].flicker-visible {
-    animation: flicker-pulse .9s ease-out forwards;
-}
-
-
-/* =====================================================
-   ONE EFFECT PER PAGE
-
-   Each inner page has a body class (page-about, etc.).
-   These rules give every plain data-flicker on that page
-   the page's own effect. Elements that already have a
-   value, like data-flicker="neon", keep their own effect.
-   Contact uses the pulse; index.html keeps its own mix.
-===================================================== */
-
-.page-about     [data-flicker=""].flicker-visible { animation: flicker-slow   1.6s ease-out forwards; }
-
-.page-cars      [data-flicker=""].flicker-visible { animation: flicker-strobe .7s steps(1, end) forwards; }
-
-.page-technical [data-flicker=""].flicker-visible { animation: flicker-glitch .8s steps(1, end) forwards; }
-
-.page-team      [data-flicker=""].flicker-visible { transform-origin: center; animation: flicker-crt .8s ease-out forwards; }
-
-.page-media     [data-flicker=""].flicker-visible { animation: flicker-blur   .9s linear forwards; }
-
-.page-sponsors  [data-flicker=""].flicker-visible { animation: flicker-wipe   .8s linear forwards; }
-
-.page-support   [data-flicker=""].flicker-visible { animation: flicker-neon-on 1.1s linear forwards, flicker-neon-hum 4s ease-in-out 1.1s infinite; }
-
-.page-contact   [data-flicker=""].flicker-visible { animation: flicker-pulse  .9s ease-out forwards; }
 
 
 /* =====================================================
@@ -2306,6 +1862,8 @@ effect-composer {
     justify-content: center;
 
     opacity: 0;
+
+    transform: scale(.96);
 }
 
 .transition-logo-image {
@@ -2344,89 +1902,39 @@ effect-composer {
 }
 
 
-/* =====================================================
-   TRANSITION LOGO TIMING
-
-   Slanted panel begins FIRST.
-   Logo appears slightly later.
-===================================================== */
-
 .page-transition.is-entering
-.transition-brand {
-    opacity: 1;
-
-    animation:
-        transition-logo-single-flicker
-        .55s
-        linear
-        .14s
-        both;
-}
+.transition-brand,
 
 .page-transition.is-covering
 .transition-brand {
     opacity: 1;
-
-    animation:
-        transition-logo-single-flicker
-        .55s
-        linear
-        .18s
-        both;
+    transform: none;
+    transition:
+        opacity 560ms cubic-bezier(.22, 1, .36, 1) 140ms,
+        transform 820ms cubic-bezier(.22, 1, .36, 1) 140ms;
 }
-
-
-/*
-    Coming into another page:
-    keep logo solid.
-
-    This prevents the second flicker.
-*/
 
 .page-transition.is-arriving
 .transition-brand {
     opacity: 1;
-
-    animation: none;
+    transform: none;
+    transition: none;
 }
 
 .page-transition.is-preparing
-.transition-brand,
+.transition-brand {
+    opacity: 0;
+    transform: scale(.96);
+    transition: none;
+}
 
 .page-transition.is-revealed
 .transition-brand {
     opacity: 0;
-
-    animation: none;
-}
-
-
-/* =====================================================
-   SINGLE FLICKER
-===================================================== */
-
-@keyframes transition-logo-single-flicker {
-
-    0% {
-        opacity: 0;
-    }
-
-    18% {
-        opacity: 1;
-    }
-
-    32% {
-        opacity: .12;
-    }
-
-    47% {
-        opacity: 1;
-    }
-
-    100% {
-        opacity: 1;
-    }
-
+    transform: scale(1.02);
+    transition:
+        opacity 320ms ease-out,
+        transform 420ms cubic-bezier(.22, 1, .36, 1);
 }
 
 
@@ -2939,6 +2447,9 @@ effect-composer {
     [data-flicker] {
         opacity:
             1 !important;
+
+        translate:
+            none !important;
     }
 
 
