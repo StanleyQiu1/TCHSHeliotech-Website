@@ -234,45 +234,18 @@
 
     const podium = document.querySelector(".hx-podium");
     if (podium) {
-        const items = [...podium.querySelectorAll(".hx-podium-data li")];
-        const head = podium.querySelector(".hx-podium-head");
-        const year = podium.querySelector(".hx-podium-year");
-        const division = podium.querySelector(".hx-podium-div");
-        const place = podium.querySelector(".hx-podium-place");
-        const now = podium.querySelector(".hx-podium-now");
-        const words = ["First place", "Second place", "Third place"];
-        let shown = 0;
-        let podiumFrame = 0;
-        const track = () => {
-            podiumFrame = 0;
-            const rect = podium.getBoundingClientRect();
-            const travel = rect.height - window.innerHeight;
-            const progress = travel > 0 ? clamp(-rect.top / travel) : 0;
-            podium.dataset.pp = progress.toFixed(4);
-            podium.style.setProperty("--pp", Math.max(.02, progress).toFixed(4));
-            const index = Math.min(items.length - 1, Math.round(progress * (items.length - 1)));
-            if (index === shown) return;
-            shown = index;
-            const item = items[index].dataset;
-            year.textContent = item.year;
-            division.textContent = item.division;
-            place.textContent = words[Number(item.place) - 1] || "";
-            now.textContent = String(index + 1).padStart(2, "0");
-            head.classList.remove("is-swap");
-            void head.offsetWidth;
-            head.classList.add("is-swap");
-        };
-        window.addEventListener("scroll", () => {
-            if (!podiumFrame) podiumFrame = requestAnimationFrame(track);
-        }, { passive: true });
-        track();
+        const loadPodium = () => import("./js/podium.js?v=2")
+            .then(module => module.mountPodium(podium))
+            .catch(() => podium.classList.add("no-webgl"));
         if ("IntersectionObserver" in window) {
-            const loadPodium = new IntersectionObserver(entries => {
+            const nearPodium = new IntersectionObserver(entries => {
                 if (!entries.some(entry => entry.isIntersecting)) return;
-                loadPodium.disconnect();
-                import("./js/podium.js?v=1").then(module => module.mountPodium(podium)).catch(() => podium.classList.add("no-webgl"));
-            }, { rootMargin: "600px 0px" });
-            loadPodium.observe(podium);
+                nearPodium.disconnect();
+                loadPodium();
+            }, { rootMargin: "150% 0px" });
+            nearPodium.observe(podium);
+        } else {
+            loadPodium();
         }
     }
 
