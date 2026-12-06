@@ -1,166 +1,214 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Contact TCHS HelioTech about sponsorship, joining the team, or press.">
-<meta name="theme-color" content="#000000">
-<title>Contact — TCHS HelioTech</title>
-  
-    <!-- =================================================
-         FAVICON
-    ================================================== -->
-
-    <link
-        rel="icon"
-        type="image/png"
-        sizes="512x512"
-        href="images/favicon.png?v=4"
-    >
-
-    <link
-        rel="shortcut icon"
-        href="images/favicon.ico?v=4"
-    >
-
-    <link
-        rel="apple-touch-icon"
-        href="images/favicon.png?v=4"
-    >
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="contact.css">
-<script src="script.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Contact TCHS HelioTech about sponsorship, joining the team, or press.">
+    <meta name="theme-color" content="#020817">
+    <title>Contact | TCHS HelioTech</title>
+    <link rel="icon" type="image/png" sizes="512x512" href="images/favicon.png?v=4">
+    <link rel="shortcut icon" href="images/favicon.ico?v=4">
+    <link rel="apple-touch-icon" href="images/favicon.png?v=4">
+    <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css?v=24">
+    <link rel="stylesheet" href="css/pages/contact.css?v=1">
+    <script src="script.js" defer></script>
+    <script src="site.js?v=22" defer></script>
+    <script src="js/pages/contact.js?v=1" defer></script>
 </head>
-<body class="inner-page page-contact">
+
+<body class="page-inner page-contact">
+
 <a class="skip-link" href="#main">Skip to content</a>
+
 <header class="site-header">
-  <a class="brand" href="index.html" aria-label="HelioTech Home">
-    <img class="brand-logo" src="images/Heliotech-nobg.png" alt="TCHS HelioTech">
-  </a>
-  <nav id="navigation" aria-label="Main navigation">
-    <a href="about.html">About</a>
-    <a href="our%20cars.html">Our Cars</a>
-    <a href="Technical.html">
-          Technical
-    </a>
-    <a href="The%20team.html">Team</a>
-    <a href="media.html">Media</a>
-    <a href="sponsors.html">Sponsors</a>
-    <a href="contact.html" aria-current="page">Contact</a>
-    <a class="nav-support" href="Support%20us.html">Support <span class="link-icon">↗</span></a>
-  </nav>
-  <button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false">Menu +</button>
-  <div class="scroll-progress" aria-hidden="true"></div>
+    <div class="nav-scrim" aria-hidden="true"></div>
+    <div class="navbar">
+        <div class="navbar-top">
+            <button class="nav-toggle" type="button" aria-controls="navigation" aria-expanded="false"><span class="nav-toggle-icon" aria-hidden="true"></span><span class="nav-toggle-label"><span class="roll"><span>Menu</span><span aria-hidden="true">Menu</span></span></span></button>
+            <a class="brand" href="index.html" aria-label="HelioTech home"><img class="brand-logo" src="images/heliotech-logo.png" width="404" height="224" alt="TCHS HelioTech"></a>
+            <div class="navbar-ctas">
+                <a class="nav-btn nav-btn-ghost" href="sponsors.html"><span class="roll"><span>Sponsors</span><span aria-hidden="true">Sponsors</span></span></a>
+                <a class="nav-btn nav-btn-amber" href="contact.html"><span class="roll"><span>Contact us</span><span aria-hidden="true">Contact us</span></span></a>
+            </div>
+        </div>
+        <nav class="navbar-panel" id="navigation" aria-label="Main navigation">
+            <div class="navbar-panel-inner">
+                <div class="navbar-grid">
+                    <div class="panel-col panel-pages" style="--i:0">
+                        <p class="panel-label">Explore</p>
+                        <ul>
+                            <li><a href="about.html"><span class="nav-index" aria-hidden="true">01</span><span class="roll"><span>About</span><span aria-hidden="true">About</span></span></a></li>
+                            <li><a href="our%20cars.html"><span class="nav-index" aria-hidden="true">02</span><span class="roll"><span>Our Cars</span><span aria-hidden="true">Our Cars</span></span></a></li>
+                            <li><a href="Technical.html"><span class="nav-index" aria-hidden="true">03</span><span class="roll"><span>Technical</span><span aria-hidden="true">Technical</span></span></a></li>
+                            <li><a href="The%20team.html"><span class="nav-index" aria-hidden="true">04</span><span class="roll"><span>Team</span><span aria-hidden="true">Team</span></span></a></li>
+                            <li><a href="media.html"><span class="nav-index" aria-hidden="true">05</span><span class="roll"><span>Media</span><span aria-hidden="true">Media</span></span></a></li>
+                        </ul>
+                    </div>
+                    <div class="panel-col panel-more" style="--i:1">
+                        <p class="panel-label">Get involved</p>
+                        <ul>
+                            <li><a href="sponsors.html"><span class="roll"><span>Sponsors</span><span aria-hidden="true">Sponsors</span></span></a></li>
+                            <li><a href="contact.html" aria-current="page"><span class="roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a></li>
+                            <li><a href="Support%20us.html"><span class="roll"><span>Support us</span><span aria-hidden="true">Support us</span></span></a></li>
+                        </ul>
+                        <p class="panel-label">Follow</p>
+                        <ul>
+                            <li><a href="https://www.instagram.com/tchs.helio.tech/" target="_blank" rel="noopener"><span class="roll"><span>Instagram</span><span aria-hidden="true">Instagram</span></span></a></li>
+                            <li><a href="mailto:tchsheliotech@tcusd.net"><span class="roll"><span>Email the team</span><span aria-hidden="true">Email the team</span></span></a></li>
+                        </ul>
+                    </div>
+                    <a class="panel-feature" href="Support%20us.html" style="--i:2">
+                        <img src="images/800w/helio%20tech%20team%20photo.jpg" alt="" loading="lazy" decoding="async">
+                        <span class="panel-feature-title">Help us build the next car</span>
+                        <span class="panel-feature-cta">Support us</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
 </header>
+
 <main id="main">
-<section id="top" class="page-hero chapter">
-  <div class="hero-background-grid"></div>
-  <div class="hero-topline"><span>TEMPLE CITY HIGH SCHOOL</span><span>HELIOTECH</span><span>CONTACT</span></div>
-  <div class="page-hero-body">
-    <p class="eyebrow" data-flicker>TCHS HELIOTECH</p>
-    <h1 data-flicker>CONTACT<br><span>THE TEAM.</span></h1>
-    <p class="page-lead" data-flicker>Questions about sponsorship, joining the team, or press? Send us a message.</p>
-  </div>
+
+<section class="pg-head ct-head" aria-labelledby="contact-title">
+    <div class="pg-head-meta">
+        <span class="hx-label">Temple City High School</span>
+        <span class="hx-label">TCHS HelioTech</span>
+        <span class="hx-label">Temple City, California</span>
+    </div>
+    <h1 id="contact-title" class="pg-title" style="--ar:7113/1561"><svg class="pg-type" xmlns="http://www.w3.org/2000/svg" viewBox="0 -11 7113 1561" aria-hidden="true" focusable="false"><path d="M739 669.0 871 495.0H403C279 495.0 206 433.0 206 328.0C206 227.0 274 174.0 403 174.0H739L871 0.0H403C167 0.0 0 136.0 0 328.0C0 523.0 172 669.0 403 669.0Z"/><path d="M1366 -11.0C1034 -11.0 878 100.0 878 334.0C878 569.0 1035 680.0 1366 680.0C1698 680.0 1856 568.0 1856 334.0C1856 100.0 1698 -11.0 1366 -11.0ZM1366 163.0C1591 163.0 1649 198.0 1649 334.0C1649 470.0 1590 506.0 1366 506.0C1144 506.0 1084 470.0 1084 334.0C1084 199.0 1143 163.0 1366 163.0Z"/><path d="M1957 669.0H2156V280.0L2555 644.0C2583 670.0 2607 681.0 2638 681.0C2708 681.0 2751 632.0 2751 555.0V0.0H2553V390.0L2152 24.0C2125 -1.0 2101 -11.0 2070 -11.0C2000 -11.0 1957 37.0 1957 115.0Z"/><path d="M3352 669.0V174.0H3563L3699 0.0H2951L2815 174.0H3146V669.0Z"/><path d="M4547 669.0 4128 64.0C4099 22.0 4058 -11.0 3996 -11.0C3932 -11.0 3892 24.0 3863 64.0L3434 669.0H3676L3993 222.0L4182 495.0H3894L3770 669.0Z"/><path d="M5230 669.0 5362 495.0H4894C4770 495.0 4697 433.0 4697 328.0C4697 227.0 4765 174.0 4894 174.0H5230L5362 0.0H4894C4658 0.0 4491 136.0 4491 328.0C4491 523.0 4663 669.0 4894 669.0Z"/><path d="M5849 669.0V174.0H6060L6196 0.0H5448L5312 174.0H5643V669.0Z"/><path class="is-accent" d="M537 1538.7V1043.7H748L884 869.7H136L0 1043.7H331V1538.7Z"/><path class="is-accent" d="M1159 869.7H952V1538.7H1159V1280.7H1557V1538.7H1763V869.7H1557V1106.7H1159Z"/><path class="is-accent" d="M2097 1043.7H2531L2665 869.7H1890V1538.7H2534L2666 1364.7H2097V1277.7H2506L2626 1129.7H2097Z"/><path class="is-accent" d="M3599 1538.7V1043.7H3810L3946 869.7H3198L3062 1043.7H3393V1538.7Z"/><path class="is-accent" d="M4221 1043.7H4655L4789 869.7H4014V1538.7H4658L4790 1364.7H4221V1277.7H4630L4750 1129.7H4221Z"/><path class="is-accent" d="M5858 1538.7 5439 933.7C5410 891.7 5369 858.7 5307 858.7C5243 858.7 5203 893.7 5174 933.7L4745 1538.7H4987L5304 1091.7L5493 1364.7H5205L5081 1538.7Z"/><path class="is-accent" d="M7113 1538.7 6943 951.7C6927 894.7 6882 858.7 6825 858.7C6777 858.7 6738 882.7 6713 928.7L6499 1325.7L6286 928.7C6260 882.7 6222 858.7 6174 858.7C6116 858.7 6073 892.7 6056 951.7L5882 1538.7H6092L6201 1150.7L6371 1474.7C6401 1530.7 6433 1549.7 6495 1549.7C6556 1549.7 6588 1530.7 6619 1474.7L6793 1150.7L6899 1538.7Z"/></svg><span class="visually-hidden">Contact the team</span></h1>
+    <div class="pg-head-foot">
+        <p class="pg-intro">Questions about sponsorship, joining the team, or press? Send us a message, or reach the team directly below.</p>
+    </div>
 </section>
 
-<section class="standard-section chapter c-section">
-  <div class="section-header"><span>CONTACT</span><span>TEMPLE CITY, CALIFORNIA</span></div>
-  <div class="c-layout">
+<section class="pg-section ct-reach" aria-labelledby="reach-title">
+    <h2 id="reach-title" class="et is-sized ct-reach-title" style="--et:url('images/type/contact-reach-us.svg');--ar:6933/691;--cap:var(--cap-md);--k:1"><span class="visually-hidden">Reach us</span></h2>
+    <ul class="ct-list">
+        <li class="ct-row is-link">
+            <span class="ct-key hx-label">Email</span>
+            <a class="ct-val ct-stretch" href="mailto:tchsheliotech@tcusd.net"><span class="ct-hl">tchsheliotech@tcusd.net</span></a>
+            <button class="ct-copy" type="button" data-copy="tchsheliotech@tcusd.net" aria-describedby="ct-copy-status"><span class="ct-copy-label">Copy</span></button>
+        </li>
+        <li class="ct-row is-link">
+            <span class="ct-key hx-label">Instagram</span>
+            <a class="ct-val ct-stretch" href="https://www.instagram.com/tchs.helio.tech/" rel="noopener" target="_blank"><span class="ct-hl">@tchs.helio.tech</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+            <span class="ct-act hx-label" aria-hidden="true">Open</span>
+        </li>
+        <li class="ct-row">
+            <span class="ct-key hx-label">Location</span>
+            <p class="ct-val"><span class="ct-hl">Temple City High School</span><span class="ct-sub">9501 Lemon Ave., Temple City, California</span></p>
+        </li>
+        <li class="ct-row">
+            <span class="ct-key hx-label">Replies</span>
+            <p class="ct-val ct-note">We are a student team, so replies can take a few school days.</p>
+        </li>
+    </ul>
+    <p id="ct-copy-status" class="visually-hidden" role="status" aria-live="polite"></p>
+</section>
 
-    <dl class="c-info">
-      <div>
-        <dt class="c-label">Email</dt>
-        <dd><a href="mailto:tchsheliotech@tcusd.net">tchsheliotech@tcusd.net</a></dd>
-      </div>
-      <div>
-        <dt class="c-label">9501 Lemon Ave.</dt>
-        <dd>Temple City High School<br>Temple City, California</dd>
-      </div>
-      <div>
-        <dt class="c-label">Social</dt>
-        <dd class="c-social"><a href="https://www.instagram.com/tchs.helio.tech/">Instagram</a></dd>
-      </div>
-      <div>
-        <dt class="c-label">Replies</dt>
-        <dd class="c-muted">We are a student team, so replies can take a few school days.</dd>
-      </div>
-    </dl>
+<section class="pg-section ct-write" aria-labelledby="send-title">
+    <div class="ct-write-head">
+        <h2 id="send-title" class="et is-sized" style="--et:url('images/type/contact-send-a-message.svg');--ar:6735/1661;--cap:var(--cap-md);--k:2.40"><span class="visually-hidden">Send a message</span></h2>
+        <p class="ct-lede">Tell us who you are and what you need. A team member will reply by email.</p>
+    </div>
 
-    <form class="c-form" action="https://formspree.io/f/xwloelvy" method="POST">
-      <div class="c-form-head">
-        <h2 data-flicker>SEND A<br>MESSAGE.</h2>
-        <p>Tell us who you are and what you need. A team member will reply by email.</p>
-      </div>
+    <figure class="ct-photo" aria-hidden="true">
+        <img class="ct-photo-img is-top" src="images/gallery/800w/trophies-cruiser-sky.jpg" srcset="images/gallery/800w/trophies-cruiser-sky.jpg 800w, images/gallery/trophies-cruiser-sky.jpg 904w" sizes="(min-width: 960px) 38vw, 100vw" alt="" decoding="async" width="904" height="1342" data-topic="Sponsorship">
+        <img class="ct-photo-img" alt="" decoding="async" width="904" height="1342">
+    </figure>
 
-      <div class="c-field">
-        <label class="c-label" for="topic">Topic</label>
-        <select id="topic" name="topic">
-          <option>Sponsorship</option>
-          <option>Joining the team</option>
-          <option>Press and media</option>
-          <option>Other</option>
-        </select>
-      </div>
+    <form class="ct-form" action="https://formspree.io/f/xwloelvy" method="POST" data-ct-form>
+        <div class="ct-fields">
+            <fieldset class="ct-topics">
+                <legend class="hx-label ct-label">Topic</legend>
+                <div class="ct-topic-row">
+                    <label class="ct-topic"><input type="radio" name="topic" value="Sponsorship" checked data-photo="trophies-cruiser-sky" data-portrait><span>Sponsorship</span></label>
+                    <label class="ct-topic"><input type="radio" name="topic" value="Joining the team" data-photo="garage-whiteboard" data-portrait><span>Joining the team</span></label>
+                    <label class="ct-topic"><input type="radio" name="topic" value="Press and media" data-photo="team-around-cruiser"><span>Press and media</span></label>
+                    <label class="ct-topic"><input type="radio" name="topic" value="Other" data-photo="shop-shelving" data-portrait><span>Other</span></label>
+                </div>
+            </fieldset>
 
-      <div class="c-row">
-        <div class="c-field">
-          <label class="c-label" for="name">Name</label>
-          <input id="name" type="text" name="name" autocomplete="name" required>
+            <div class="ct-pair">
+                <div class="ct-field">
+                    <label class="hx-label ct-label" for="name">Name</label>
+                    <span class="ct-control"><input id="name" type="text" name="name" autocomplete="name" required aria-describedby="name-error"></span>
+                    <p id="name-error" class="ct-error" hidden></p>
+                </div>
+                <div class="ct-field">
+                    <label class="hx-label ct-label" for="email">Email</label>
+                    <span class="ct-control"><input id="email" type="email" name="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="email-error"></span>
+                    <p id="email-error" class="ct-error" hidden></p>
+                </div>
+            </div>
+
+            <div class="ct-field">
+                <label class="hx-label ct-label" for="message">Message</label>
+                <span class="ct-control"><textarea id="message" name="message" rows="7" required aria-describedby="message-error"></textarea></span>
+                <p id="message-error" class="ct-error" hidden></p>
+            </div>
+
+            <input class="ct-trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="ct-actions">
+                <button class="button button-amber ct-submit" type="submit"><span class="ct-submit-label">Send message</span></button>
+                <p class="ct-fine">All fields are required. We only use your details to reply to you.</p>
+            </div>
+            <p class="ct-status" role="status" aria-live="polite"></p>
         </div>
-        <div class="c-field">
-          <label class="c-label" for="email">Email</label>
-          <input id="email" type="email" name="email" autocomplete="email" required>
+
+        <div class="ct-sent" tabindex="-1" hidden>
+            <p class="hx-label ct-sent-label">Message sent</p>
+            <p class="ct-sent-text">Thanks for writing. A team member will reply by email. We are a student team, so replies can take a few school days.</p>
+            <button class="ct-again" type="button">Send another message</button>
         </div>
-      </div>
-
-      <div class="c-field">
-        <label class="c-label" for="message">Message</label>
-        <textarea id="message" name="message" rows="7" required></textarea>
-      </div>
-
-      <input class="c-trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-      <div class="c-actions">
-        <button class="support-button" type="submit">Send message <span class="link-icon">↗</span></button>
-        <span class="c-fine">We only use your details to reply to you.</span>
-      </div>
     </form>
-
-  </div>
 </section>
+
 </main>
+
 <footer class="site-footer">
-  <div>
-    <a class="footer-brand" href="index.html">HELIOTECH</a>
-    <p>Temple City High School<br>Temple City, California</p>
-  </div>
-  <div class="footer-links">
-    <a class="page-link" href="contact.html">Contact <span class="link-icon">↗</span></a>
-    <a class="page-link" href="media.html">Media <span class="link-icon">↗</span></a>
-    <a class="page-link" href="sponsors.html">Sponsors <span class="link-icon">↗</span></a>
-    <a href="#top">Back to top <span class="link-icon">↑</span></a>
-  </div>
-  <div class="footer-bottom">
-    <span>© 2026 TCHS HELIOTECH</span>
-    <span>STUDENT BUILT / SOLAR POWERED</span>
-  </div>
+    <a class="footer-wordmark et" href="#main" style="--et:url('images/type/heliotech.svg');--ar:7409/691"><span class="visually-hidden">Back to top</span></a>
+    <div class="hx-ruler" aria-hidden="true"></div>
+    <div class="footer-grid">
+        <nav class="footer-col" aria-label="Explore">
+            <h2>Explore</h2>
+            <ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="our%20cars.html">Our cars</a></li><li><a href="Technical.html">Technical</a></li></ul>
+        </nav>
+        <nav class="footer-col" aria-label="Team">
+            <h2>Team</h2>
+            <ul><li><a href="The%20team.html">The team</a></li><li><a href="media.html">Media</a></li></ul>
+        </nav>
+        <nav class="footer-col" aria-label="Get involved">
+            <h2>Get involved</h2>
+            <ul><li><a href="sponsors.html">Sponsors</a></li><li><a href="Support%20us.html">Support us</a></li><li><a href="contact.html">Contact</a></li></ul>
+        </nav>
+        <div class="footer-col footer-social">
+            <h2>Social</h2>
+            <ul><li><a href="https://www.instagram.com/tchs.helio.tech/" rel="noopener" target="_blank">Instagram</a></li></ul>
+        </div>
+        <div class="footer-col footer-contact">
+            <h2>Contact the team</h2>
+            <a class="footer-mail" href="mailto:tchsheliotech@tcusd.net"><span>tchsheliotech@tcusd.net</span><span class="footer-mail-cta">Email</span></a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span class="footer-legal">© 2026 TCHS HelioTech. Temple City High School</span>
+        <span class="footer-bottom-links"><a href="contact.html">Contact</a><a href="sponsors.html">Sponsors</a><a href="#main">Back to top</a></span>
+    </div>
 </footer>
+
 <div id="page-transition" class="page-transition" aria-hidden="true">
-  <div class="transition-grid"></div>
-  <div class="transition-brand">
-
-    <img
-      class="transition-logo-image"
-      src="images/Heliotech-nobg.png"
-      alt=""
-    >
-
-  </div>
-  <div class="transition-line"></div>
+    <div class="transition-grid"></div>
+    <div class="transition-brand">
+        <img class="transition-logo-image" src="images/Heliotech-nobg.png" alt="">
+    </div>
+    <div class="transition-line"></div>
 </div>
+
 </body>
 </html>
