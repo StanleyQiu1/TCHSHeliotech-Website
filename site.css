@@ -1771,26 +1771,59 @@ effect-composer {
     display: block;
     overflow: visible;
     padding: 0;
-    perspective: 1000px;
-    perspective-origin: 50% 40%;
+    perspective: 1500px;
+    perspective-origin: 50% 42%;
 }
 
 .hx-reel.is-3d .hx-reel-card {
     position: absolute;
     left: 50%;
-    top: calc(48% - min(40vw, 660px) * .3125);
-    width: min(40vw, 660px);
-    margin-left: calc(min(40vw, 660px) / -2);
-    transform-origin: 50% 40%;
-    will-change: transform, opacity;
+    top: 46%;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.hx-reel.is-3d .hx-reel-card a,
+.hx-reel.is-3d .hx-reel-frame {
+    display: block;
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+}
+
+.hx-reel.is-3d .hx-reel-frame {
+    overflow: visible;
+    aspect-ratio: auto;
+    background: none;
+    box-shadow: none;
 }
 
 .hx-reel.is-3d .hx-reel-frame img {
-    transform: none;
+    display: none;
+}
+
+.hx-strip {
+    position: absolute;
+    left: calc(var(--sw) / -2);
+    top: calc(var(--ch) / -2);
+    width: calc(var(--sw) + 1px);
+    height: var(--ch);
+    background-image: var(--img);
+    background-size: var(--cw) var(--ch);
+    background-position: var(--sx) 0;
+    backface-visibility: hidden;
+    filter: brightness(var(--shade, 1));
 }
 
 .hx-reel.is-3d .hx-reel-text {
+    position: absolute;
+    left: calc(var(--cw) / -2);
+    top: calc(var(--ch) / 2 + 16px);
+    width: var(--cw);
     opacity: var(--text-on, 0);
+    backface-visibility: hidden;
     transition: opacity 300ms ease;
 }
 
@@ -2621,9 +2654,7 @@ effect-composer {
     }
 
     .hx-reel.is-3d .hx-reel-card {
-        top: calc(46% - 24.4vw);
-        width: 78vw;
-        margin-left: -39vw;
+        top: 42%;
     }
 
     .hx-reel-foot {

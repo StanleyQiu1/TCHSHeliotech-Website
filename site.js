@@ -76,57 +76,89 @@
     if (reel && !reducedMotion) {
         const cards = [...reel.querySelectorAll(".hx-reel-card")];
         const now = reel.querySelector(".hx-reel-now");
-        const last = cards.length - 1;
+        const count = cards.length;
+        const step = 360 / count;
+        const slices = 18;
+        const toRad = Math.PI / 180;
+        const strips = cards.map(card => {
+            const frame = card.querySelector(".hx-reel-frame");
+            const image = frame.querySelector("img");
+            const source = image.currentSrc || image.src;
+            const list = [];
+            for (let k = 0; k < slices; k += 1) {
+                const strip = document.createElement("span");
+                strip.className = "hx-strip";
+                strip.setAttribute("aria-hidden", "true");
+                strip.style.setProperty("--k", k);
+                list.push(strip);
+                frame.append(strip);
+            }
+            card.style.setProperty("--img", `url("${source}")`);
+            return list;
+        });
         reel.classList.add("is-3d");
+        let size = { w: 0, h: 0, r: 0 };
         let frame = 0;
         let shown = -1;
-        const lerp = (a, b, t) => a + (b - a) * t;
+        let lastY = window.scrollY;
+        let bend = 0;
+        const measure = () => {
+            const w = window.innerWidth >= 760 ? Math.min(window.innerWidth * .46, 760) : window.innerWidth * .74;
+            const h = w * .625;
+            const arc = step * .84 * toRad;
+            size = { w, h, r: w / arc };
+            cards.forEach(card => {
+                card.style.setProperty("--cw", `${w.toFixed(1)}px`);
+                card.style.setProperty("--ch", `${h.toFixed(1)}px`);
+                card.style.setProperty("--sw", `${(w / slices).toFixed(2)}px`);
+            });
+            strips.forEach(list => list.forEach((strip, k) => {
+                strip.style.setProperty("--sx", `${(-k * w / slices).toFixed(2)}px`);
+            }));
+        };
         const render = () => {
             frame = 0;
             const rect = reel.getBoundingClientRect();
             const travel = rect.height - window.innerHeight;
             const progress = travel > 0 ? clamp(-rect.top / travel) : 0;
-            const camera = progress * last;
-            const wide = window.innerWidth >= 760;
-            const vw = window.innerWidth / 100;
+            const velocity = window.scrollY - lastY;
+            lastY = window.scrollY;
+            bend = bend * .86 + Math.min(Math.abs(velocity) * .012, 1.2) * .14;
+            const turn = progress * (count - 1) * step;
+            const { w, r } = size;
+            const local = r / (1 + bend * 1.6);
+            const slice = (w / slices) / local;
             cards.forEach((card, i) => {
-                const d = i - camera;
-                let x;
-                let z;
-                let rotate;
-                let opacity;
-                if (d >= 0) {
-                    const far = Math.min(d, 3.4);
-                    const screen = (wide ? -4 : 2) + (wide ? 50 : 34) * (far / (far + .6));
-                    z = -far * 500;
-                    x = screen * vw * (1 + far * .5);
-                    rotate = -12 - far * 3;
-                    opacity = clamp(3.4 - d);
-                } else {
-                    const t = Math.min(-d, 1.4);
-                    x = lerp((wide ? -4 : 2) * vw, -(wide ? 82 : 110) * vw, t);
-                    z = t * 420;
-                    rotate = lerp(-12, 30, t);
-                    opacity = clamp(1 - (t - .55) * 1.6);
-                }
-                card.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px) rotateY(${rotate.toFixed(2)}deg)`;
-                card.style.opacity = opacity.toFixed(3);
-                card.style.zIndex = String(Math.round(1000 - d * 100));
-                card.style.setProperty("--text-on", (d < 0 ? clamp(1 + d * 3) : clamp(1 - d * 1.8)).toFixed(3));
-                card.style.visibility = opacity <= 0 ? "hidden" : "visible";
+                const angle = i * step - turn;
+                const facing = Math.cos(angle * toRad);
+                card.style.transform = `translateZ(${(-r).toFixed(1)}px) rotateX(-7deg) rotateY(${angle.toFixed(2)}deg)`;
+                card.style.opacity = clamp(facing * 1.6 + .35).toFixed(3);
+                card.style.zIndex = String(Math.round(facing * 100) + 100);
+                card.style.setProperty("--text-on", clamp((facing - .94) * 16).toFixed(3));
+                strips[i].forEach((strip, k) => {
+                    const offset = (k - (slices - 1) / 2) * slice;
+                    strip.style.transform = `translateZ(${(r - local).toFixed(1)}px) rotateY(${(offset / toRad).toFixed(3)}deg) translateZ(${local.toFixed(1)}px)`;
+                    strip.style.setProperty("--shade", (.62 + .38 * Math.cos(angle * toRad + offset)).toFixed(3));
+                });
+                card.querySelector(".hx-reel-text").style.transform = `translateZ(${r.toFixed(1)}px)`;
             });
             reel.style.setProperty("--rp", Math.max(.02, progress).toFixed(4));
-            const index = Math.round(camera);
+            const index = Math.round(progress * (count - 1));
             if (index !== shown && now) {
                 shown = index;
                 now.textContent = String(index + 1).padStart(2, "0");
             }
+            if (bend > .002) schedule();
         };
         const schedule = () => {
             if (!frame) frame = requestAnimationFrame(render);
         };
+        measure();
         window.addEventListener("scroll", schedule, { passive: true });
-        window.addEventListener("resize", schedule);
+        window.addEventListener("resize", () => {
+            measure();
+            schedule();
+        });
         render();
     }
 
