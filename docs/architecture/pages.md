@@ -76,7 +76,7 @@ Sections: head (`ABOUT / HELIOTECH`), cover, facts strip (`hx-spec`), values (`p
 Page-only behaviour:
 - Stepped block wipe on the team photo. `about.js` lays night blocks over the photo and clears them in a random left-to-right sweep when 35% of it is in view. The grid is rebuilt for the current width before it runs. Not added under reduced motion.
 - Timeline: only 2025 and 2026 are links (both to Our cars, which credits its Cruiser with both titles). 2023, 2024 and 2027 are plain rows with `pointer-events: none`.
-- A page-scoped `.page-about .pg-index-float` override moves the hover image beside the cursor (see Shared changes still queued).
+- The shared `.pg-index-float` sits 32 px right of the cursor at `clamp(200px, 18vw, 280px)` on every page that uses `pg-index` (About, The team, Support us).
 
 ### The team
 
@@ -97,7 +97,8 @@ Page-only behaviour:
 - The tours reuse home's markup contract, so `script.js` drives them. Each tour is 1100vh of scroll; the jump nav lets visitors skip them.
 - Fleet photos get a two-layer stepped block wipe (cobalt, then amber) and a scale settle from an IntersectionObserver in `cars.js`.
 - `cars.js` uses a MutationObserver to add `is-left` to a tour while a left-hand story is active. Above 760 px this fades the loading copy so it never overlaps the story.
-- Story labels are set in uppercase Lexend Exa on this page only (home's still compute as Exo 2).
+- Story labels are uppercase Lexend Exa from `site.css`, as on home. `cars.css` only uppercases the loading title.
+- Under reduced motion both tours are static (still model, top bar, four stories in a grid), about 1.3 to 1.7 viewport heights.
 
 ### Technical
 
@@ -160,7 +161,7 @@ The site rules in [site.md](site.md#motion-rules) apply. The inner pages add the
 - Reveals only arm elements that start below the fold, so nothing visible at load is hidden. Without JS, nothing is hidden.
 - Under `prefers-reduced-motion`, page wipes, piles, pins and reveals are off and the static layout is complete. The power path is fully lit, the Media stage becomes a manual frame, and the Contact photo swaps instantly.
 - UI transitions stay under 300 ms. Exceptions are content transitions: the `pg-title` entrance (520 ms), the Media stage wipe (480 ms) and the Sponsors photo reveal (450 ms).
-- Known exception: the Our cars tours still scroll-drive the camera under reduced motion, as on home (see Shared changes still queued).
+- The vehicle tours (home and Our cars) are static under reduced motion: `script.js` skips the 1100vh height and the camera updates, and `site.css` lays them out in flow.
 
 ## Testing
 
@@ -178,7 +179,7 @@ The critics added their own Playwright scripts for hover, keyboard, reduced moti
 - Safari is untested. WebKit cannot be downloaded in the cloud container, so every Safari check has to run on Jayden's Mac.
 - The impeccable skill's launcher has no linux-x64 binary in the container. Agents read its reference docs by hand.
 - The pinned `pg-stack` has a fixed 100vh with hidden overflow. Keep stacks to one or two rows.
-- The team mugshots are 175 to 258 px wide and look soft on 2x screens.
+- The team mugshots are 175 to 258 px wide and look soft on 2x screens. `team.css` caps the deal's lift at 1.4 (`--lift-max`) to limit the upscaling.
 - The Technical schematic original is 6 MB. Only the loupe and the full-size link load it.
 - Many gallery photos have 1 to 6 px near-black bands at their edges. Support us and Contact hide them with a static `scale(1.02)` or `scale(1.03)` on the image. Re-exporting the trimmed photos would fix it everywhere.
 - On About, the hover image follows the cursor, so it can still cover the end of a long name.
@@ -188,16 +189,11 @@ The critics added their own Playwright scripts for hover, keyboard, reduced moti
 
 ## Shared changes still queued
 
-These touch `site.css`, `site.js` or `script.js`, so they wait for the smooth-scroll branch to land. None of them is in the code yet.
+These touch `site.css`, `site.js` or `script.js`. The index float size, `--lift-max` on team, static tours under reduced motion, Lexend story labels and 44 px nav and footer links shipped in the shared-fix-2 pass (ADR 11-shared-fix-2). What is left:
 
 | Change | Source | Then remove |
 | --- | --- | --- |
-| `.pg-index-float` at `clamp(200px, 18vw, 280px)`, offset 32 px right of the cursor. Do not add `overflow-x: clip` to `.pg-index`. | [01f1](../adr/pages/01f1-fix.md) | `.page-about .pg-index-float` in `about.css` |
 | `.pg-stack.is-live .pg-stack-card { grid-column: auto; grid-row: auto; }` | [02f1](../adr/pages/02f1-fix.md) | the phone `grid-column: auto` reset in `team.css` |
-| `--lift-max` read by `site.js` to cap the deal's lift scale; team would set 1.4 | [02f1](../adr/pages/02f1-fix.md) | |
-| Static vehicle tours under reduced motion (`is-static` in `script.js`, layout rules in `site.css`). Today `#vehicle` is 9900 px tall under reduced motion. | [03f1](../adr/pages/03f1-fix.md) | |
-| `font-family: var(--font-head)` on `.story-label` and `.placeholder-copy span` | [03f1](../adr/pages/03f1-fix.md) | the local font rule in `cars.css` |
-| Nav and footer links at least 44 px tall on phone (they measure 15 to 36 px) | [01c1](../adr/pages/01c1-critic.md) | |
 
 ## Open questions for Jayden
 
