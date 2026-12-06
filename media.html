@@ -83,9 +83,9 @@
     <div class="pg-head-foot">
         <p class="pg-intro">Photos and press coverage from race days and build nights.</p>
         <nav class="md-jump" aria-label="On this page">
-            <a href="#gallery"><span>Gallery</span></a>
-            <a href="#news"><span>In the news</span></a>
-            <a href="#press-kit"><span>Press kit</span></a>
+            <a href="#gallery"><span>Gallery</span><span class="md-ink" aria-hidden="true"><span>Gallery</span></span></a>
+            <a href="#news"><span>In the news</span><span class="md-ink" aria-hidden="true"><span>In the news</span></span></a>
+            <a href="#press-kit"><span>Press kit</span><span class="md-ink" aria-hidden="true"><span>Press kit</span></span></a>
         </nav>
     </div>
 </section>
@@ -130,7 +130,7 @@
                     <button class="md-stage-btn md-stage-prev" type="button" aria-label="Previous featured photo"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3L5 8l5 5"/></svg></button>
                     <button class="md-stage-btn md-stage-next" type="button" aria-label="Next featured photo"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3l5 5-5 5"/></svg></button>
                 </div>
-                <button class="md-open md-stage-open" type="button" aria-haspopup="dialog"><span>View full size</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+                <button class="md-open md-stage-open" type="button" aria-haspopup="dialog"><span>View full size</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><span class="md-ink" aria-hidden="true"><span>View full size</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></span></button>
             </div>
         </div>
     </div>
@@ -139,10 +139,10 @@
         <div class="md-archive-head">
             <h3 class="hx-h" id="archive-title">All photos</h3>
             <div class="md-filter" role="group" aria-label="Filter photos">
-                <button type="button" data-filter="all" aria-pressed="true"><span>All</span><sup>21</sup></button>
-                <button type="button" data-filter="build" aria-pressed="false"><span>Build</span><sup>8</sup></button>
-                <button type="button" data-filter="team" aria-pressed="false"><span>Team</span><sup>7</sup></button>
-                <button type="button" data-filter="car" aria-pressed="false"><span>The car</span><sup>6</sup></button>
+                <button type="button" data-filter="all" aria-pressed="true"><span>All</span><sup>21</sup><span class="md-ink" aria-hidden="true"><span>All</span><sup>21</sup></span></button>
+                <button type="button" data-filter="build" aria-pressed="false"><span>Build</span><sup>8</sup><span class="md-ink" aria-hidden="true"><span>Build</span><sup>8</sup></span></button>
+                <button type="button" data-filter="team" aria-pressed="false"><span>Team</span><sup>7</sup><span class="md-ink" aria-hidden="true"><span>Team</span><sup>7</sup></span></button>
+                <button type="button" data-filter="car" aria-pressed="false"><span>The car</span><sup>6</sup><span class="md-ink" aria-hidden="true"><span>The car</span><sup>6</sup></span></button>
             </div>
         </div>
         <p class="visually-hidden md-filter-status" aria-live="polite"></p>
@@ -191,7 +191,7 @@
             </li>
             <li class="md-card is-tall" data-cat="car" data-photo="7">
                 <figure>
-                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/trophies-cruiser-sky.jpg" srcset="images/gallery/800w/trophies-cruiser-sky.jpg 800w, images/gallery/1280w/trophies-cruiser-sky.jpg 1280w, images/gallery/trophies-cruiser-sky.jpg 904w" sizes="(max-width: 760px) 50vw, 25vw" alt="Two trophies standing on the back of the Cruiser against a blue sky" loading="lazy" decoding="async"></button>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/trophies-cruiser-sky.jpg" srcset="images/gallery/800w/trophies-cruiser-sky.jpg 800w, images/gallery/trophies-cruiser-sky.jpg 904w" sizes="(max-width: 760px) 50vw, 25vw" alt="Two trophies standing on the front of the Cruiser against a blue sky" loading="lazy" decoding="async"></button>
                     <figcaption><span>Trophies on the Cruiser</span><span class="hx-label">The car</span></figcaption>
                 </figure>
             </li>
@@ -227,7 +227,7 @@
             </li>
             <li class="md-card is-tall" data-cat="build" data-photo="13">
                 <figure>
-                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/cockpit-wiring.jpg" srcset="images/gallery/800w/cockpit-wiring.jpg 800w, images/gallery/1280w/cockpit-wiring.jpg 1280w, images/gallery/cockpit-wiring.jpg 896w" sizes="(max-width: 760px) 50vw, 25vw" alt="Wiring inside the cockpit of the car" loading="lazy" decoding="async"></button>
+                    <button class="md-card-btn" type="button" aria-haspopup="dialog"><img src="images/gallery/800w/cockpit-wiring.jpg" srcset="images/gallery/800w/cockpit-wiring.jpg 800w, images/gallery/cockpit-wiring.jpg 896w" sizes="(max-width: 760px) 50vw, 25vw" alt="Wiring inside the cockpit of the car" loading="lazy" decoding="async"></button>
                     <figcaption><span>Cockpit wiring</span><span class="hx-label">Build</span></figcaption>
                 </figure>
             </li>
@@ -283,21 +283,21 @@
         <p class="hx-label">Press coverage</p>
     </div>
     <div class="result-list md-list">
-        <a class="result-row md-row" href="#">
+        <div class="result-row md-row">
             <div class="result-cell"><span class="result-chev" aria-hidden="true">&raquo;</span><div class="hl" style="--d:0ms"><div class="md-meta"><span class="md-big">Outlet name</span><span class="hx-label">Date</span></div></div></div>
             <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized md-row-title" style="--et:url('images/type/media-article-headline.svg');--ar:12996/692;--cap:var(--md-cap)"><span class="visually-hidden">Article headline</span></h3><p>Short summary of the coverage.</p></div></div></div>
-            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Read</span></div></div>
-        </a>
-        <a class="result-row md-row" href="#">
+            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Coming soon</span></div></div>
+        </div>
+        <div class="result-row md-row">
             <div class="result-cell"><span class="result-chev" aria-hidden="true">&raquo;</span><div class="hl" style="--d:0ms"><div class="md-meta"><span class="md-big">Outlet name</span><span class="hx-label">Date</span></div></div></div>
             <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized md-row-title" style="--et:url('images/type/media-article-headline.svg');--ar:12996/692;--cap:var(--md-cap)"><span class="visually-hidden">Article headline</span></h3><p>Short summary of the coverage.</p></div></div></div>
-            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Read</span></div></div>
-        </a>
-        <a class="result-row md-row" href="#">
+            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Coming soon</span></div></div>
+        </div>
+        <div class="result-row md-row">
             <div class="result-cell"><span class="result-chev" aria-hidden="true">&raquo;</span><div class="hl" style="--d:0ms"><div class="md-meta"><span class="md-big">Outlet name</span><span class="hx-label">Date</span></div></div></div>
             <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized md-row-title" style="--et:url('images/type/media-article-headline.svg');--ar:12996/692;--cap:var(--md-cap)"><span class="visually-hidden">Article headline</span></h3><p>Short summary of the coverage.</p></div></div></div>
-            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Read</span></div></div>
-        </a>
+            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Coming soon</span></div></div>
+        </div>
     </div>
 </section>
 
@@ -307,21 +307,21 @@
         <p class="hx-label">For media use</p>
     </div>
     <div class="result-list md-list">
-        <a class="result-row md-row" href="#">
+        <div class="result-row md-row">
             <div class="result-cell"><span class="result-chev" aria-hidden="true">&raquo;</span><div class="hl" style="--d:0ms"><div class="md-meta"><span class="md-big">ZIP</span><span class="hx-label">Logos</span></div></div></div>
             <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized md-row-title" style="--et:url('images/type/media-logo-pack.svg');--ar:7820/691;--cap:var(--md-cap)"><span class="visually-hidden">Logo pack</span></h3><p>HelioTech logos in light and dark versions.</p></div></div></div>
-            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Download</span></div></div>
-        </a>
-        <a class="result-row md-row" href="#">
+            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Coming soon</span></div></div>
+        </div>
+        <div class="result-row md-row">
             <div class="result-cell"><span class="result-chev" aria-hidden="true">&raquo;</span><div class="hl" style="--d:0ms"><div class="md-meta"><span class="md-big">ZIP</span><span class="hx-label">Photos</span></div></div></div>
             <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized md-row-title" style="--et:url('images/type/media-photo-pack.svg');--ar:8801/691;--cap:var(--md-cap)"><span class="visually-hidden">Photo pack</span></h3><p>Approved high-resolution photos of the team and car.</p></div></div></div>
-            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Download</span></div></div>
-        </a>
-        <a class="result-row md-row" href="#">
+            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Coming soon</span></div></div>
+        </div>
+        <div class="result-row md-row">
             <div class="result-cell"><span class="result-chev" aria-hidden="true">&raquo;</span><div class="hl" style="--d:0ms"><div class="md-meta"><span class="md-big">PDF</span><span class="hx-label">Facts</span></div></div></div>
             <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized md-row-title" style="--et:url('images/type/media-fact-sheet.svg');--ar:8081/680;--cap:var(--md-cap)"><span class="visually-hidden">Fact sheet</span></h3><p>Team facts, results, and key vehicle figures.</p></div></div></div>
-            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Download</span></div></div>
-        </a>
+            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>Coming soon</span></div></div>
+        </div>
     </div>
     <p class="md-contact">For interviews or press questions, <a href="contact.html">contact the team</a>.</p>
 </section>
