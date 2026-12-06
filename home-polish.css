@@ -252,7 +252,7 @@
 }
 
 #systems .result-row {
-    padding: 20px 0;
+    padding: 22px 16px;
     background: transparent;
     box-shadow: inset 0 1px 0 rgba(234, 240, 252, .16);
 }
@@ -261,33 +261,50 @@
     box-shadow: inset 0 1px 0 rgba(234, 240, 252, .16), inset 0 -1px 0 rgba(234, 240, 252, .16);
 }
 
-#systems .hl,
-#systems .sys-label,
-#systems .sys-num,
-#systems .sys-head .et,
-#systems .result-text {
-    transition: color 220ms var(--ease-out);
+#systems .result-row::before {
+    content: "";
+    position: absolute;
+    inset: 1px 0 0;
+    background: var(--amber);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 320ms var(--ease-out);
+    pointer-events: none;
 }
 
-#systems .result-cell .hl {
-    margin: 0 -8px;
+#systems .result-row:last-child::before {
+    bottom: 1px;
 }
 
-#systems .result-cell:nth-child(2) .hl,
-#systems .result-cell:nth-child(1) .hl:has(.sys-head) {
-    width: calc(100% + 16px);
+#systems .hl {
+    overflow: visible;
+    transition: color 200ms var(--ease-out) calc((90ms - var(--d, 0ms)) * 1.3);
+}
+
+#systems .hl::before {
+    content: none;
 }
 
 #systems .hl > *,
 #systems .result-row:hover .hl > *,
 #systems .result-row:focus-visible .hl > * {
-    padding: 6px 8px;
+    padding: 0;
     transition: none;
 }
 
-#systems .hl::before {
-    background: var(--amber);
-    transition: transform 380ms var(--ease-out);
+#systems .result-cell:nth-child(2) {
+    padding-left: 8px;
+}
+
+#systems .result-chev {
+    display: none;
+}
+
+#systems .sys-label,
+#systems .sys-num,
+#systems .sys-head .et,
+#systems .result-text {
+    transition: color 200ms var(--ease-out) calc((90ms - var(--d, 0ms)) * 1.3);
 }
 
 #systems .sys-label {
@@ -298,7 +315,7 @@
 }
 
 #systems .sys-num {
-    color: rgba(255, 197, 107, .7);
+    color: var(--tint);
     font-variant-numeric: tabular-nums;
 }
 
@@ -338,15 +355,11 @@
     transform: translate(-.5px, -50%) rotate(45deg);
 }
 
-#systems .result-chev {
-    color: var(--amber);
-    transition: clip-path 320ms var(--ease-out), transform 420ms var(--ease-out);
-}
-
 @media (hover: hover) and (pointer: fine) and (min-width: 950px) {
-    #systems .result-row:hover .hl::before,
-    #systems .result-row:focus-visible .hl::before {
-        transition: transform 440ms var(--ease-out) var(--d, 0ms);
+    #systems .result-row:hover::before,
+    #systems .result-row:focus-visible::before {
+        transform: scaleX(1);
+        transition: transform 450ms var(--ease-out);
     }
 
     #systems .result-row:hover .hl,
@@ -359,23 +372,8 @@
     #systems .result-row:focus-visible .sys-head .et,
     #systems .result-row:hover .result-text,
     #systems .result-row:focus-visible .result-text {
-        transition: color 260ms var(--ease-out) calc(var(--d, 0ms) + 70ms);
-    }
-
-    #systems .result-row:hover .hl,
-    #systems .result-row:focus-visible .hl,
-    #systems .result-row:hover .sys-label,
-    #systems .result-row:focus-visible .sys-label,
-    #systems .result-row:hover .sys-head .et,
-    #systems .result-row:focus-visible .sys-head .et,
-    #systems .result-row:hover .result-text,
-    #systems .result-row:focus-visible .result-text {
         color: var(--ink);
-    }
-
-    #systems .result-row:hover .sys-num,
-    #systems .result-row:focus-visible .sys-num {
-        color: rgba(6, 20, 63, .62);
+        transition: color 200ms var(--ease-out) calc(var(--d, 0ms) * 1.9 + 20ms);
     }
 
     #systems .result-row:hover .sys-arrow,
