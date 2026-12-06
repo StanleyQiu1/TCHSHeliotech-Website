@@ -21,7 +21,7 @@ import {
     Vector3,
     WebGLRenderer
 } from "three";
-import { BOUNDS, FIGURE, SPOTS, STEP, TOP, TRAIL, floorHeight } from "./podium-choreo.js";
+import { FIGURE, TRAIL } from "./podium-choreo.js";
 import { buildFigure } from "./podium-figure.js";
 import { PARTICLE_FRAGMENT, particleVertex } from "./podium-shader.js";
 import { DIGITS } from "./podium-glyphs.js";
@@ -42,7 +42,6 @@ const FLOOR_LIFT = 48;
 const PHONE_WIDTH = 600;
 const lerp = (a, b, t) => a + (b - a) * t;
 const CANVAS_PAD = 28;
-const GROUND = { width: STEP.width * 3 + 0.9, depth: STEP.depth + 1.3 };
 
 function shadowTexture() {
     const canvas = document.createElement("canvas");
@@ -84,35 +83,35 @@ function numeralGeometry(char, capHeight) {
     return geometry;
 }
 
-function makeSteps(scene, shadowMap) {
+function makeSteps(scene, shadowMap, { spots, step }) {
     const stepMaterial = new MeshStandardMaterial({ color: mix(PALETTE.ink, PALETTE.deep, 0.55), roughness: 0.46, metalness: 0.05 });
     const edgeMaterial = new MeshBasicMaterial({ color: PALETTE.amber, toneMapped: false });
     const numeralMaterial = new MeshStandardMaterial({ color: PALETTE.amber, roughness: 0.32, metalness: 0.2, emissive: PALETTE.amber, emissiveIntensity: 0.3 });
     const ground = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false, opacity: 0.9 }));
     ground.rotation.x = -Math.PI / 2;
-    ground.scale.set(GROUND.width, GROUND.depth, 1);
+    ground.scale.set(step.width * 3 + 0.9, step.depth + 1.3, 1);
     ground.position.y = 0.001;
     scene.add(ground);
-    SPOTS.forEach((spot, index) => {
-        const box = new Mesh(roundedBox(STEP.width, spot.h, STEP.depth, 3, 0.05), stepMaterial);
+    spots.forEach((spot, index) => {
+        const box = new Mesh(roundedBox(step.width, spot.h, step.depth, 3, 0.05), stepMaterial);
         box.position.set(spot.x, spot.h / 2, 0);
         scene.add(box);
-        const edge = new Mesh(roundedBox(STEP.width - 0.16, 0.014, 0.014, 1, 0.006), edgeMaterial);
-        edge.position.set(spot.x, spot.h - 0.055, STEP.depth / 2 + 0.002);
+        const edge = new Mesh(roundedBox(step.width - 0.16, 0.014, 0.014, 1, 0.006), edgeMaterial);
+        edge.position.set(spot.x, spot.h - 0.055, step.depth / 2 + 0.002);
         scene.add(edge);
         const numeral = new Mesh(numeralGeometry(String(index + 1), Math.min(0.2, spot.h * 0.42)), numeralMaterial);
-        numeral.position.set(spot.x, (spot.h - 0.07) / 2, STEP.depth / 2 - 0.004);
+        numeral.position.set(spot.x, (spot.h - 0.07) / 2, step.depth / 2 - 0.004);
         scene.add(numeral);
     });
 }
 
-function restPoints() {
+function restPoints({ spots, step }) {
     const points = [];
-    SPOTS.forEach(spot => {
+    spots.forEach(spot => {
         for (const sx of [-1, 1]) {
             for (const sz of [-1, 1]) {
-                points.push(new Vector3(spot.x + (sx * STEP.width) / 2, 0, (sz * STEP.depth) / 2));
-                points.push(new Vector3(spot.x + (sx * STEP.width) / 2, spot.h, (sz * STEP.depth) / 2));
+                points.push(new Vector3(spot.x + (sx * step.width) / 2, 0, (sz * step.depth) / 2));
+                points.push(new Vector3(spot.x + (sx * step.width) / 2, spot.h, (sz * step.depth) / 2));
             }
             points.push(new Vector3(spot.x + sx * FIGURE.radius * 0.8, spot.h + FIGURE.height, 0));
         }
@@ -120,11 +119,11 @@ function restPoints() {
     return points;
 }
 
-function travelPoints() {
+function travelPoints({ bounds, top }) {
     const points = [];
-    for (const x of [-BOUNDS.x, 0, BOUNDS.x]) {
-        for (const z of [-BOUNDS.z, BOUNDS.z]) {
-            points.push(new Vector3(x, TOP, z));
+    for (const x of [-bounds.x, 0, bounds.x]) {
+        for (const z of [-bounds.z, bounds.z]) {
+            points.push(new Vector3(x, top, z));
             points.push(new Vector3(x, 0.3, z));
         }
     }
@@ -143,7 +142,7 @@ function probeWebGL() {
 
 const breathe = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
-export async function createScene(section, { gsap, count = 38000 }) {
+export async function createScene(section, { gsap, layout, count = 38000 }) {
     const stage = section.querySelector(".hx-podium-stage");
     const stick = section.querySelector(".hx-podium-stick");
     const head = section.querySelector(".hx-podium-head");
@@ -182,16 +181,16 @@ export async function createScene(section, { gsap, count = 38000 }) {
 
     const shadowMap = shadowTexture();
     const haloMap = haloTexture();
-    makeSteps(scene, shadowMap);
+    makeSteps(scene, shadowMap, layout);
     await breathe();
 
-        const built = buildFigure(software ? Math.min(count, 24000) : count);
+    const built = buildFigure(software ? Math.min(count, 24000) : count);
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new BufferAttribute(built.rest, 3));
     geometry.setAttribute("aSeed", new BufferAttribute(built.seeds, 4));
     geometry.setAttribute("aMeta", new BufferAttribute(built.meta, 4));
-    const uniforms = { uTime: { value: 0 }, uScale: { value: 1 }, uDpr: { value: renderer.getPixelRatio() }, uTrail: { value: new Float32Array(TRAIL * 2) } };
-    const particleMaterial = new ShaderMaterial({ uniforms, vertexShader: particleVertex(), fragmentShader: PARTICLE_FRAGMENT, transparent: true, depthWrite: false, blending: AdditiveBlending });
+    const uniforms = { uTime: { value: 0 }, uScale: { value: 1 }, uDpr: { value: renderer.getPixelRatio() }, uDir: { value: 0 }, uActive: { value: 0 }, uTrail: { value: new Float32Array(TRAIL * 2) } };
+    const particleMaterial = new ShaderMaterial({ uniforms, vertexShader: particleVertex(layout), fragmentShader: PARTICLE_FRAGMENT, transparent: true, depthWrite: false, blending: AdditiveBlending });
     const particles = new Points(geometry, particleMaterial);
     particles.frustumCulled = false;
     particles.renderOrder = 3;
@@ -205,8 +204,8 @@ export async function createScene(section, { gsap, count = 38000 }) {
     const camera = new PerspectiveCamera(28, 1, 0.1, 80);
     const aim = new Vector3(0, 1.0, 0.35);
     const direction = new Vector3();
-    const rest = restPoints();
-    const travel = travelPoints();
+    const rest = restPoints(layout);
+    const travel = travelPoints(layout);
     const projected = new Vector3();
 
     const bounds = (points, width, height) => {
@@ -250,7 +249,7 @@ export async function createScene(section, { gsap, count = 38000 }) {
             const moving = bounds(travel, width, height);
             const reachTop = Math.min(still.minY, moving.minY);
             const floor = Math.max(still.maxY, moving.maxY);
-            return still.maxX - still.minX <= roomWidth && moving.maxX - moving.minX <= width - 8 && floor - reachTop <= roomHeight;
+            return still.maxX - still.minX <= roomWidth && moving.maxX - moving.minX <= width - 14 && floor - reachTop <= roomHeight;
         };
         let near = 2;
         let far = 80;
@@ -284,8 +283,8 @@ export async function createScene(section, { gsap, count = 38000 }) {
         camera.updateProjectionMatrix();
         size = { width, height };
         uniforms.uScale.value = (renderer.getPixelRatio() * height) / (2 * Math.tan((camera.fov * Math.PI) / 360));
-        const figureTop = new Vector3(SPOTS[0].x, SPOTS[0].h + FIGURE.height, 0).project(camera);
-        const figureFoot = new Vector3(SPOTS[0].x, SPOTS[0].h, 0).project(camera);
+        const figureTop = new Vector3(layout.spots[0].x, layout.spots[0].h + FIGURE.height, 0).project(camera);
+        const figureFoot = new Vector3(layout.spots[0].x, layout.spots[0].h, 0).project(camera);
         frame = {
             top: Math.round(top),
             reachTop: Math.round(union.minY - shift),
@@ -299,11 +298,15 @@ export async function createScene(section, { gsap, count = 38000 }) {
     };
 
     const draw = (motion, now) => {
-        motion.trail(now, uniforms.uTrail.value);
+        const trail = motion.trail(now, uniforms.uTrail.value);
+        let widest = 0;
+        for (let k = 1; k < trail.length; k += 2) widest = Math.max(widest, trail[k]);
+        uniforms.uActive.value = widest > 0.002 ? 1 : 0;
+        uniforms.uDir.value = motion.direction();
         uniforms.uTime.value = now;
         const mid = motion.lagged(now, 0.5);
-        pad.position.set(mid.x, floorHeight(mid.x) + 0.004, 0);
-        pad.material.opacity = 0.22 * (1 - mid.w);
+        pad.position.set(mid.x, layout.floorHeight(mid.x) + 0.004, 0);
+        pad.material.opacity = 0.04 * (1 - mid.w);
     };
 
     let ready = false;
