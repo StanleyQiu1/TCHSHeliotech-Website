@@ -104,6 +104,12 @@ export async function openPage(browser, size, { reducedMotion = "no-preference",
     const page = await context.newPage();
     const errors = watchErrors(page);
     await page.goto(BASE_URL, { waitUntil: "load" });
+    await page.waitForFunction(() => {
+        const overlay = document.querySelector("#page-transition");
+        if (!overlay) return true;
+        const style = getComputedStyle(overlay);
+        return style.display === "none" || style.pointerEvents === "none";
+    }, null, { timeout: 8000 });
     return { context, page, errors };
 }
 
