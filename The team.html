@@ -12,13 +12,13 @@
     <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=29">
-    <link rel="stylesheet" href="css/pages/team.css?v=2">
+    <link rel="stylesheet" href="css/pages/team.css?v=3">
     <script src="js/vendor/gsap-3.15.1.min.js" defer></script>
     <script src="js/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
     <script src="js/vendor/lenis-1.3.30.min.js" defer></script>
     <script src="js/motion.js?v=2" defer></script>
     <script src="script.js?v=4" defer></script>
-    <script src="site.js?v=33" defer></script>
+    <script src="site.js?v=34" defer></script>
 </head>
 
 <body class="page-inner page-team">
@@ -87,7 +87,8 @@
         <p class="pg-intro"><span class="tm-lead">Different disciplines. One machine.</span>Captains are the highest leadership role at HelioTech, overseeing the management of the team. Leads work under the captains and focus on the technical development of their respective subteams.</p>
         <dl class="tm-facts">
             <div><dt class="hx-label">Structure</dt><dd>4 subteams</dd></div>
-            <div><dt class="hx-label">Leadership</dt><dd>7 positions</dd></div>
+            <div><dt class="hx-label">Captains</dt><dd>2</dd></div>
+            <div><dt class="hx-label">Leads</dt><dd>5</dd></div>
         </dl>
     </div>
 </section>
@@ -96,18 +97,20 @@
     <div class="pg-cover-frame"><img src="images/gallery/1280w/team-around-cruiser.jpg" srcset="images/gallery/800w/team-around-cruiser.jpg 800w, images/gallery/1280w/team-around-cruiser.jpg 1280w, images/gallery/team-around-cruiser.jpg 2026w" sizes="100vw" alt="HelioTech members gathered around the solar car outside the shop" decoding="async" fetchpriority="high"></div>
 </figure>
 
-<section class="pg-stack tm-stack" style="--n:5;--cols:5" aria-labelledby="crew-title">
+<section class="pg-stack tm-stack" style="--n:7" aria-labelledby="crew-title">
     <div class="pg-stack-stick">
         <div class="pg-stack-head">
             <h2 class="et tm-crew-title" id="crew-title" style="--et:url('images/type/team-meet-the-crew.svg');--ar:11245/691"><span class="visually-hidden">Meet the crew</span></h2>
-            <p class="tm-crew-note">The captains and leads behind electrical, mechanical and composites.</p>
+            <p class="tm-crew-note">Two team captains, and the leads behind electrical, mechanical, composites and operations.</p>
         </div>
         <ul class="pg-stack-track">
-            <li class="pg-stack-card"><a class="tm-card-link" href="#electrical" aria-label="Haley Han, electrical captain: contact details"><img src="images/HaleyMUG.png" alt="Portrait of Haley Han" loading="lazy" decoding="async"><div class="pg-stack-cap"><span class="tm-card-name">Haley Han</span><span class="tm-card-role">Electrical captain</span></div></a></li>
+            <li class="pg-stack-card is-captain"><a class="tm-card-link" href="#captains" aria-label="Haley Han, team captain: contact details"><img src="images/HaleyMUG.png" alt="Portrait of Haley Han" loading="lazy" decoding="async"><div class="pg-stack-cap"><span class="tm-card-name">Haley Han</span><span class="tm-card-role is-captain">Team captain</span></div></a></li>
+            <li class="pg-stack-card is-captain"><a class="tm-card-link" href="#captains" aria-label="Anson Wen, team captain: contact details"><img src="images/AnsonMUG.png" alt="Portrait of Anson Wen" loading="lazy" decoding="async"><div class="pg-stack-cap"><span class="tm-card-name">Anson Wen</span><span class="tm-card-role is-captain">Team captain</span></div></a></li>
             <li class="pg-stack-card"><a class="tm-card-link" href="#electrical" aria-label="Stanley Qiu, electrical lead: contact details"><img src="images/StanleyMUG.png" alt="Portrait of Stanley Qiu" loading="lazy" decoding="async"><div class="pg-stack-cap"><span class="tm-card-name">Stanley Qiu</span><span class="tm-card-role">Electrical lead</span></div></a></li>
-            <li class="pg-stack-card"><a class="tm-card-link" href="#mechanical" aria-label="Anson Wen, mechanical captain: contact details"><img src="images/AnsonMUG.png" alt="Portrait of Anson Wen" loading="lazy" decoding="async"><div class="pg-stack-cap"><span class="tm-card-name">Anson Wen</span><span class="tm-card-role">Mechanical captain</span></div></a></li>
             <li class="pg-stack-card"><a class="tm-card-link" href="#mechanical" aria-label="Charles Jett Li, mechanical lead: contact details"><img src="images/CharlesMUG.png" alt="Portrait of Charles Jett Li" loading="lazy" decoding="async"><div class="pg-stack-cap"><span class="tm-card-name">Charles Jett Li</span><span class="tm-card-role">Mechanical lead</span></div></a></li>
             <li class="pg-stack-card"><a class="tm-card-link" href="#composites" aria-label="Jillian Si, composites lead: contact details"><img src="images/JillianMUG.png" alt="Portrait of Jillian Si" loading="lazy" decoding="async"><div class="pg-stack-cap"><span class="tm-card-name">Jillian Si</span><span class="tm-card-role">Composites lead</span></div></a></li>
+            <li class="pg-stack-card"><a class="tm-card-link" href="#operations" aria-label="Johnathan Kong, operations lead: contact details"><span class="tm-card-blank" role="img" aria-label="Portrait of Johnathan Kong coming soon">JK</span><div class="pg-stack-cap"><span class="tm-card-name">Johnathan Kong</span><span class="tm-card-role">Operations lead</span></div></a></li>
+            <li class="pg-stack-card"><a class="tm-card-link" href="#operations" aria-label="Addison Garner, operations lead: contact details"><img src="images/AddisonMUG.jpg" alt="Portrait of Addison Garner" loading="lazy" decoding="async"><div class="pg-stack-cap"><span class="tm-card-name">Addison Garner</span><span class="tm-card-role">Operations lead</span></div></a></li>
         </ul>
     </div>
 </section>
@@ -115,14 +118,14 @@
 <section class="pg-section tm-subteams" aria-labelledby="subteams-title">
     <div class="pg-section-head">
         <h2 class="et is-sized" id="subteams-title" style="--et:url('images/type/team-subteams.svg');--ar:7868/1661;--cap:var(--cap-md);--k:2.40"><span class="visually-hidden">Four subteams</span></h2>
-        <p class="hx-p">Every captain and lead belongs to one of four subteams. Pick one to jump to its people and how to reach them.</p>
+        <p class="hx-p">Two captains run the whole team, and every lead belongs to one of four subteams. Pick one to jump to its people and how to reach them.</p>
     </div>
     <ol class="pg-index">
         <li class="pg-index-row">
             <a class="pg-index-link" href="#electrical">
                 <span class="pg-index-name">Electrical</span>
                 <span class="pg-index-note">PCB design, solar, power, wiring, sensing, and control</span>
-                <span class="pg-index-num">2 positions</span>
+                <span class="pg-index-num">1 position</span>
             </a>
             <img class="pg-index-img" src="images/gallery/1280w/electrical-enclosure-demo.jpg" srcset="images/gallery/800w/electrical-enclosure-demo.jpg 800w, images/gallery/1280w/electrical-enclosure-demo.jpg 1280w, images/gallery/electrical-enclosure-demo.jpg 2026w" sizes="(max-width: 760px) 92vw, 340px" alt="A member demonstrates an electrical enclosure to the team in the shop" loading="lazy" decoding="async">
         </li>
@@ -130,7 +133,7 @@
             <a class="pg-index-link" href="#mechanical">
                 <span class="pg-index-name">Mechanical</span>
                 <span class="pg-index-note">Structure, steering, suspension, and braking</span>
-                <span class="pg-index-num">2 positions</span>
+                <span class="pg-index-num">1 position</span>
             </a>
             <img class="pg-index-img" src="images/gallery/1280w/chassis-build.jpg" srcset="images/gallery/800w/chassis-build.jpg 800w, images/gallery/1280w/chassis-build.jpg 1280w, images/gallery/chassis-build.jpg 2026w" sizes="(max-width: 760px) 92vw, 340px" alt="Members work on the chassis in the shop" loading="lazy" decoding="async">
         </li>
@@ -156,19 +159,32 @@
 <section class="pg-section tm-roster" id="leaders" aria-labelledby="leaders-title">
     <div class="pg-section-head">
         <h2 class="et is-sized" id="leaders-title" style="--et:url('images/type/team-roster.svg');--ar:7950/1662;--cap:var(--cap-md);--k:2.40"><span class="visually-hidden">Captains and leads</span></h2>
-        <p class="hx-p">Seven positions across four subteams. Reach any of them directly.</p>
+        <p class="hx-p">Two captains and five leads across four subteams. Reach any of them directly.</p>
     </div>
-    <article class="tm-group" id="electrical" aria-labelledby="electrical-title">
+    <article class="tm-group" id="captains" aria-labelledby="captains-title">
         <div class="tm-group-head">
-            <h3 class="et tm-group-title" id="electrical-title" style="--et:url('images/type/electrical.svg');--ar:8196/680"><span class="visually-hidden">Electrical</span></h3>
-            <p class="hx-p">The electrical captain and lead manage the high voltage systems, including solar and powertrain. They also lead the development of low voltage systems, including the design and fabrication of custom PCBs.</p>
+            <h3 class="et tm-group-title" id="captains-title" style="--et:url('images/type/captains.svg');--ar:6849/692"><span class="visually-hidden">Captains</span></h3>
+            <p class="hx-p">The captains are the highest leadership role at HelioTech. They oversee the management of the whole team, and every lead works under them.</p>
         </div>
         <ol class="tm-people">
                 <li class="tm-person">
-                    <p class="tm-role hx-label">Electrical captain</p>
+                    <p class="tm-role hx-label">Team captain</p>
                     <h4 class="tm-name">Haley Han</h4>
                     <ul class="tm-links" aria-label="Contact Haley Han"><li><a class="bracket-link" href="mailto:Haleyhan02@gmail.com" aria-label="Email Haley Han">Email</a></li><li><a class="bracket-link" href="tel:+16269058682" aria-label="Call Haley Han">Call</a></li></ul>
                 </li>
+                <li class="tm-person">
+                    <p class="tm-role hx-label">Team captain</p>
+                    <h4 class="tm-name">Anson Wen</h4>
+                    <ul class="tm-links" aria-label="Contact Anson Wen"><li><a class="bracket-link" href="mailto:awen6669@gmail.com" aria-label="Email Anson Wen">Email</a></li></ul>
+                </li>
+        </ol>
+    </article>
+    <article class="tm-group" id="electrical" aria-labelledby="electrical-title">
+        <div class="tm-group-head">
+            <h3 class="et tm-group-title" id="electrical-title" style="--et:url('images/type/electrical.svg');--ar:8196/680"><span class="visually-hidden">Electrical</span></h3>
+            <p class="hx-p">The electrical lead manages the high voltage systems, including solar and powertrain, and leads the development of low voltage systems, including the design and fabrication of custom PCBs.</p>
+        </div>
+        <ol class="tm-people">
                 <li class="tm-person">
                     <p class="tm-role hx-label">Electrical lead, and developer of this website</p>
                     <h4 class="tm-name">Stanley Qiu</h4>
@@ -182,11 +198,6 @@
             <p class="hx-p">Every other system mounts to the chassis, so it has to be strong, light, and accurate from the first weld. Steering, suspension, and braking are tuned so the car stays predictable over a long race.</p>
         </div>
         <ol class="tm-people">
-                <li class="tm-person">
-                    <p class="tm-role hx-label">Mechanical captain</p>
-                    <h4 class="tm-name">Anson Wen</h4>
-                    <ul class="tm-links" aria-label="Contact Anson Wen"><li><a class="bracket-link" href="mailto:awen6669@gmail.com" aria-label="Email Anson Wen">Email</a></li></ul>
-                </li>
                 <li class="tm-person">
                     <p class="tm-role hx-label">Mechanical lead</p>
                     <h4 class="tm-name">Charles Jett Li</h4>
