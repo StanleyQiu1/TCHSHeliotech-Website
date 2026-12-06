@@ -38,33 +38,43 @@ const PALETTE = {
 };
 const mix = (a, b, t) => a.clone().lerp(b, t);
 export const MEDALS = [new Color("#ffb547"), new Color("#d6dff0"), new Color("#a8643a")];
+const OUR_MEDALS = [new Color("#ffe2a8"), MEDALS[1], MEDALS[2]];
+const medalFor = (figure, spot) => (figure === 0 ? OUR_MEDALS : MEDALS)[spot];
 const TEXT_GAP = 24;
+const FLOOR_LIFT = 48;
+const PHONE_WIDTH = 600;
+const FLOOR_SHADOW = { spread: 1.1, opacity: 0.9, settle: 0.25 };
+const lerp = (a, b, t) => a + (b - a) * t;
 const CANVAS_PAD = 28;
 const GROUND = { width: STEP.width * 3 + 0.9, depth: STEP.depth + 1.3 };
 
 function bodyProfile() {
     const curve = new SplineCurve([
         new Vector2(0.0, 0.0),
-        new Vector2(0.218, 0.0),
-        new Vector2(0.226, 0.006),
-        new Vector2(0.228, 0.03),
-        new Vector2(0.222, 0.044),
-        new Vector2(0.2, 0.05),
-        new Vector2(0.138, 0.058),
-        new Vector2(0.126, 0.08),
-        new Vector2(0.114, 0.24),
-        new Vector2(0.1, 0.44),
-        new Vector2(0.104, 0.56),
-        new Vector2(0.13, 0.72),
-        new Vector2(0.168, 0.86),
-        new Vector2(0.188, 0.93),
-        new Vector2(0.18, 0.985),
-        new Vector2(0.152, 1.035),
-        new Vector2(0.118, 1.075),
-        new Vector2(0.1, 1.12),
-        new Vector2(0.0, 1.125)
+        new Vector2(0.2, 0.0),
+        new Vector2(0.209, 0.007),
+        new Vector2(0.21, 0.028),
+        new Vector2(0.2, 0.038),
+        new Vector2(0.13, 0.046),
+        new Vector2(0.096, 0.068),
+        new Vector2(0.076, 0.13),
+        new Vector2(0.084, 0.25),
+        new Vector2(0.112, 0.39),
+        new Vector2(0.124, 0.47),
+        new Vector2(0.114, 0.55),
+        new Vector2(0.092, 0.62),
+        new Vector2(0.096, 0.69),
+        new Vector2(0.122, 0.79),
+        new Vector2(0.152, 0.875),
+        new Vector2(0.166, 0.925),
+        new Vector2(0.16, 0.958),
+        new Vector2(0.128, 0.982),
+        new Vector2(0.084, 1.0),
+        new Vector2(0.06, 1.03),
+        new Vector2(0.056, 1.07),
+        new Vector2(0.0, 1.08)
     ]);
-    return curve.getSpacedPoints(90);
+    return curve.getSpacedPoints(110);
 }
 
 function shadowTexture() {
@@ -109,8 +119,9 @@ function numeralGeometry(char, capHeight) {
     return geometry;
 }
 
-const HEAD = { radius: 0.15, y: 1.225 };
-const WAIST = 0.44;
+const HEAD = { radius: 0.13, y: 1.185 };
+const WAIST = 0.62;
+const BAND = { radius: 0.1, tube: 0.019 };
 
 function makeFigure(look, shadowMap, haloMap) {
     const group = new Group();
@@ -130,7 +141,7 @@ function makeFigure(look, shadowMap, haloMap) {
     visor.position.y = HEAD.y;
     lean.add(visor);
     const medalMaterial = new MeshStandardMaterial({ color: MEDALS[0].clone(), roughness: 0.4, metalness: 0.85, emissive: MEDALS[0].clone(), emissiveIntensity: 0.32, toneMapped: false });
-    const band = new Mesh(new TorusGeometry(0.108, 0.026, 16, 64), medalMaterial);
+    const band = new Mesh(new TorusGeometry(BAND.radius, BAND.tube, 16, 64), medalMaterial);
     band.rotation.x = Math.PI / 2;
     band.position.y = WAIST;
     lean.add(band);
@@ -296,12 +307,14 @@ export async function createScene(section, { gsap }) {
         if (!width || !height) return false;
         const stickBox = stick.getBoundingClientRect();
         const top = head.getBoundingClientRect().bottom - stickBox.top + TEXT_GAP;
-        const bottom = foot.getBoundingClientRect().top - stickBox.top - 12;
+        const portrait = width / height < 0.8;
+        const phone = portrait && width <= PHONE_WIDTH;
+        const bottom = foot.getBoundingClientRect().top - stickBox.top - (phone ? FLOOR_LIFT : 12);
         const sidePad = Math.max(8, width * 0.025);
         const roomWidth = width - sidePad * 2;
         const roomHeight = Math.max(80, bottom - top);
         camera.aspect = width / height;
-        direction.set(0, camera.aspect < 0.8 ? 0.4 : 0.3, 1).normalize();
+        direction.set(0, portrait ? 0.4 : 0.3, 1).normalize();
         camera.clearViewOffset();
         camera.updateProjectionMatrix();
         const fits = distance => {
@@ -331,7 +344,7 @@ export async function createScene(section, { gsap }) {
             maxY: Math.max(still.maxY, moving.maxY)
         };
         const spare = Math.max(0, roomHeight - (union.maxY - union.minY));
-        const shift = union.minY - (top + spare * (camera.aspect < 0.8 ? 0.3 : 0.42));
+        const shift = phone ? union.maxY - bottom : union.minY - (top + spare * (portrait ? 0.3 : 0.42));
         const rect = {
             x: Math.max(0, Math.floor(union.minX - CANVAS_PAD)),
             y: Math.max(0, Math.floor(union.minY - shift - CANVAS_PAD))
@@ -358,7 +371,7 @@ export async function createScene(section, { gsap }) {
     };
 
     const fromColors = figures.map(figure => figure.medalMaterial.color.clone());
-    const toColors = figures.map(() => MEDALS[0].clone());
+    const toColors = figures.map((figure, i) => medalFor(i, 0).clone());
     const pose = (positions, velocity, landing) => {
         positions.forEach((p, i) => {
             const figure = figures[i];
@@ -372,9 +385,10 @@ export async function createScene(section, { gsap }) {
             const above = Math.max(0, p.y - surface);
             const fade = Math.max(0, 1 - above / 0.9);
             figure.shadow.position.set(p.x, surface + 0.003, p.z);
-            const spread = 0.7 + above * 0.5;
+            const grounded = surface === 0 ? Math.max(0, 1 - above / FLOOR_SHADOW.settle) : 0;
+            const spread = lerp(0.7 + above * 0.5, FLOOR_SHADOW.spread, grounded);
             figure.shadow.scale.set(spread, spread * 0.92, 1);
-            figure.shadow.material.opacity = 0.7 * fade * fade;
+            figure.shadow.material.opacity = lerp(0.7 * fade * fade, FLOOR_SHADOW.opacity, grounded);
             figure.halo.position.set(p.x, surface + 0.006, p.z);
             figure.halo.material.color.copy(figure.medalMaterial.color);
             figure.halo.material.opacity = 0.9 * Math.pow(landing[i], 3) * Math.max(0, 1 - above / 0.05);
@@ -383,7 +397,7 @@ export async function createScene(section, { gsap }) {
     const aimMedals = (spots, instant) => {
         figures.forEach((figure, i) => {
             fromColors[i].copy(figure.medalMaterial.color);
-            toColors[i].copy(MEDALS[spots[i]]);
+            toColors[i].copy(medalFor(i, spots[i]));
             if (instant) fromColors[i].copy(toColors[i]);
         });
     };
