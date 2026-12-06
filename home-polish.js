@@ -12,8 +12,10 @@
             hits.sort((a, b) => reveals.indexOf(a) - reveals.indexOf(b));
             hits.filter(el => el.classList.contains("hp-stat")).forEach((el, k) => el.style.setProperty("--i", String(k)));
             hits.forEach(el => {
-                reveal(el);
                 io.unobserve(el);
+                const img = el.matches(".hp-spec-media") && el.querySelector("img");
+                if (!img || !img.decode) return reveal(el);
+                img.decode().catch(() => {}).then(() => reveal(el));
             });
         }, { threshold: .22, rootMargin: "0px 0px -6% 0px" });
         reveals.forEach(el => io.observe(el));
