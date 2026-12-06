@@ -1,62 +1,104 @@
-import { landsAt, lineups, plan, restingState, retarget, sample, velocities } from "./podium-choreo.js";
+import { createMotion, spotForPlace } from "./podium-choreo.js";
 import { createScene } from "./podium-scene.js";
 
+const PHONE_WIDTH = 600;
+const IDLE_EVERY = 2;
+
 export async function mountPodium(section, { gsap = window.gsap || null, reduced = false } = {}) {
-    const places = [...section.querySelectorAll(".hx-podium-data li")].map(li => Number(li.dataset.place) || 1);
-    if (!places.length) return null;
-    const lines = lineups(places);
+    const spots = [...section.querySelectorAll(".hx-podium-data li")].map(li => spotForPlace(li.dataset.place));
+    if (!spots.length) return null;
+    const stage = section.querySelector(".hx-podium-stage");
+    const count = stage && stage.clientWidth <= PHONE_WIDTH ? 16000 : 38000;
     let scene = null;
     try {
-        scene = await createScene(section, { gsap });
+        scene = await createScene(section, { gsap, count });
     } catch (error) {
         scene = null;
     }
     if (!scene) return null;
 
-    let current = plan(restingState(lines[0]), lines[0]);
-    const clock = { t: current.total };
-    let tween = null;
+    const motion = createMotion(spots[0]);
+    const clock = () => performance.now() / 1000;
     let shown = -1;
+    let visible = true;
+    let running = false;
+    let skip = 0;
+    let landsAt = 0;
+    let fade = null;
 
-    const draw = () => {
-        const positions = sample(current, clock.t);
-        scene.pose(positions, velocities(current, clock.t), positions.map(p => p.land));
+    const frame = () => {
+        const now = clock();
+        motion.tick(now);
+        if (!motion.busy(now)) {
+            if (!visible) return stop();
+            if (++skip % IDLE_EVERY) return;
+        }
+        scene.draw(motion, now);
+        scene.render();
+    };
+    const start = () => {
+        if (running) return;
+        running = true;
+        if (gsap) gsap.ticker.add(frame);
+        else loop();
+    };
+    let raf = 0;
+    const loop = () => {
+        if (!running) return;
+        frame();
+        raf = requestAnimationFrame(loop);
+    };
+    function stop() {
+        running = false;
+        if (gsap) gsap.ticker.remove(frame);
+        cancelAnimationFrame(raf);
+    }
+
+    const still = index => {
+        motion.settle(spots[index], clock());
+        scene.draw(motion, clock());
         scene.render();
     };
 
-    const settle = index => {
-        current = plan(restingState(lines[index]), lines[index]);
-        clock.t = current.total;
-        scene.aimMedals(lines[index], true);
-        draw();
-    };
-
     const show = (index, instant = false) => {
-        if (!lines[index]) return 0;
-        if (index === shown && !instant) return Math.max(0, landsAt(current) - clock.t);
+        if (!spots[index] && spots[index] !== 0) return 0;
+        if (index === shown && !instant) return Math.max(0, landsAt - clock());
         shown = index;
-        if (tween) tween.kill();
-        tween = null;
-        if (instant || !gsap) {
-            settle(index);
+        if (fade) fade.kill();
+        fade = null;
+        if (instant) {
+            still(index);
+            landsAt = 0;
             return 0;
         }
         if (reduced) {
-            tween = gsap.timeline()
+            landsAt = clock() + 0.22;
+            if (!gsap) {
+                still(index);
+                return 0;
+            }
+            fade = gsap.timeline()
                 .to(scene.canvas, { opacity: 0, duration: 0.16, ease: "power1.in" })
-                .add(() => settle(index))
+                .add(() => still(index))
                 .to(scene.canvas, { opacity: 1, duration: 0.22, ease: "power1.out" });
-            return 0;
+            return 0.22;
         }
-        current = retarget(current, Math.min(clock.t, current.total), lines[index]);
-        scene.aimMedals(lines[index], false);
-        clock.t = 0;
-        tween = gsap.to(clock, { t: current.total, duration: current.total, ease: "none", onUpdate: draw });
-        return landsAt(current);
+        const landing = motion.go(spots[index], clock());
+        landsAt = clock() + landing;
+        start();
+        return landing;
     };
 
+    if ("IntersectionObserver" in window) {
+        new IntersectionObserver(entries => {
+            visible = entries[entries.length - 1].isIntersecting;
+            if (visible) start();
+        }).observe(section);
+    }
+
     scene.resize();
-    settle(0);
+    still(0);
     shown = 0;
-    return { show, frame: scene.frame };
+    start();
+    return { show, frame: scene.frame, count: scene.count };
 }

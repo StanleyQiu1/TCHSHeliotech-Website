@@ -1,29 +1,29 @@
 import {
     AdditiveBlending,
+    BufferAttribute,
+    BufferGeometry,
     CanvasTexture,
     Color,
     DirectionalLight,
     ExtrudeGeometry,
     Fog,
-    Group,
     HemisphereLight,
-    LatheGeometry,
     Mesh,
     MeshBasicMaterial,
     MeshStandardMaterial,
     NeutralToneMapping,
     PerspectiveCamera,
     PlaneGeometry,
+    Points,
     Scene,
-    SphereGeometry,
-    SplineCurve,
+    ShaderMaterial,
     SRGBColorSpace,
-    TorusGeometry,
-    Vector2,
     Vector3,
     WebGLRenderer
 } from "three";
-import { BOUNDS, FIGURE, KICK, LANES, RAMP, REACH, SPOTS, STEP, surfaceUnder } from "./podium-choreo.js";
+import { BOUNDS, FIGURE, SPOTS, STEP, TOP, TRAIL, floorHeight } from "./podium-choreo.js";
+import { buildFigure } from "./podium-figure.js";
+import { PARTICLE_FRAGMENT, particleVertex } from "./podium-shader.js";
 import { DIGITS } from "./podium-glyphs.js";
 import { glyphShapes, roundedBox } from "./podium-shapes.js";
 
@@ -37,45 +37,12 @@ const PALETTE = {
     backdrop: new Color("#0d359d")
 };
 const mix = (a, b, t) => a.clone().lerp(b, t);
-export const MEDALS = [new Color("#ffb547"), new Color("#d6dff0"), new Color("#a8643a")];
-const OUR_MEDALS = [new Color("#ffe2a8"), MEDALS[1], MEDALS[2]];
-const medalFor = (figure, spot) => (figure === 0 ? OUR_MEDALS : MEDALS)[spot];
 const TEXT_GAP = 24;
 const FLOOR_LIFT = 48;
 const PHONE_WIDTH = 600;
-const FLOOR_SHADOW = { spread: 1.1, opacity: 0.9, settle: 0.25 };
 const lerp = (a, b, t) => a + (b - a) * t;
 const CANVAS_PAD = 28;
 const GROUND = { width: STEP.width * 3 + 0.9, depth: STEP.depth + 1.3 };
-
-function bodyProfile() {
-    const curve = new SplineCurve([
-        new Vector2(0.0, 0.0),
-        new Vector2(0.2, 0.0),
-        new Vector2(0.209, 0.007),
-        new Vector2(0.21, 0.028),
-        new Vector2(0.2, 0.038),
-        new Vector2(0.13, 0.046),
-        new Vector2(0.096, 0.068),
-        new Vector2(0.076, 0.13),
-        new Vector2(0.084, 0.25),
-        new Vector2(0.112, 0.39),
-        new Vector2(0.124, 0.47),
-        new Vector2(0.114, 0.55),
-        new Vector2(0.092, 0.62),
-        new Vector2(0.096, 0.69),
-        new Vector2(0.122, 0.79),
-        new Vector2(0.152, 0.875),
-        new Vector2(0.166, 0.925),
-        new Vector2(0.16, 0.958),
-        new Vector2(0.128, 0.982),
-        new Vector2(0.084, 1.0),
-        new Vector2(0.06, 1.03),
-        new Vector2(0.056, 1.07),
-        new Vector2(0.0, 1.08)
-    ]);
-    return curve.getSpacedPoints(110);
-}
 
 function shadowTexture() {
     const canvas = document.createElement("canvas");
@@ -97,10 +64,8 @@ function haloTexture() {
     canvas.width = canvas.height = 256;
     const ctx = canvas.getContext("2d");
     const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-    gradient.addColorStop(0, "rgba(255,255,255,0.0)");
-    gradient.addColorStop(0.5, "rgba(255,255,255,0.18)");
-    gradient.addColorStop(0.7, "rgba(255,255,255,1)");
-    gradient.addColorStop(0.76, "rgba(255,255,255,0.35)");
+    gradient.addColorStop(0, "rgba(255,255,255,0.9)");
+    gradient.addColorStop(0.4, "rgba(255,255,255,0.35)");
     gradient.addColorStop(1, "rgba(255,255,255,0)");
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 256, 256);
@@ -117,41 +82,6 @@ function numeralGeometry(char, capHeight) {
     const box = geometry.boundingBox;
     geometry.translate(-(box.min.x + box.max.x) / 2, -(box.min.y + box.max.y) / 2, -box.min.z);
     return geometry;
-}
-
-const HEAD = { radius: 0.13, y: 1.185 };
-const WAIST = 0.62;
-const BAND = { radius: 0.1, tube: 0.019 };
-
-function makeFigure(look, shadowMap, haloMap) {
-    const group = new Group();
-    const lean = new Group();
-    group.add(lean);
-    const satin = new MeshStandardMaterial({ color: look.body, roughness: look.roughness, metalness: look.metalness });
-    lean.add(new Mesh(new LatheGeometry(bodyProfile(), 64), satin));
-    const helmet = new Mesh(new SphereGeometry(HEAD.radius, 48, 32), new MeshStandardMaterial({ color: look.helmet, roughness: look.roughness - 0.12, metalness: look.metalness }));
-    helmet.scale.set(1, 1.05, 1);
-    helmet.position.y = HEAD.y;
-    lean.add(helmet);
-    const visor = new Mesh(
-        new SphereGeometry(HEAD.radius * 1.035, 48, 8, Math.PI * 0.14, Math.PI * 0.72, Math.PI * 0.42, Math.PI * 0.15),
-        new MeshStandardMaterial({ color: look.visor, roughness: 0.2, metalness: 0.2, emissive: look.visor, emissiveIntensity: look.visorGlow })
-    );
-    visor.scale.set(1, 1.05, 1);
-    visor.position.y = HEAD.y;
-    lean.add(visor);
-    const medalMaterial = new MeshStandardMaterial({ color: MEDALS[0].clone(), roughness: 0.4, metalness: 0.85, emissive: MEDALS[0].clone(), emissiveIntensity: 0.32, toneMapped: false });
-    const band = new Mesh(new TorusGeometry(BAND.radius, BAND.tube, 16, 64), medalMaterial);
-    band.rotation.x = Math.PI / 2;
-    band.position.y = WAIST;
-    lean.add(band);
-    const shadow = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false, opacity: 0.75 }));
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.renderOrder = 1;
-    const halo = new Mesh(new PlaneGeometry(0.62, 0.62), new MeshBasicMaterial({ map: haloMap, color: MEDALS[0].clone(), transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0, toneMapped: false }));
-    halo.rotation.x = -Math.PI / 2;
-    halo.renderOrder = 2;
-    return { group, lean, medalMaterial, shadow, halo };
 }
 
 function makeSteps(scene, shadowMap) {
@@ -184,7 +114,7 @@ function restPoints() {
                 points.push(new Vector3(spot.x + (sx * STEP.width) / 2, 0, (sz * STEP.depth) / 2));
                 points.push(new Vector3(spot.x + (sx * STEP.width) / 2, spot.h, (sz * STEP.depth) / 2));
             }
-            points.push(new Vector3(spot.x + sx * FIGURE.radius * 0.6, spot.h + FIGURE.height, 0));
+            points.push(new Vector3(spot.x + sx * FIGURE.radius * 0.8, spot.h + FIGURE.height, 0));
         }
     });
     return points;
@@ -192,18 +122,11 @@ function restPoints() {
 
 function travelPoints() {
     const points = [];
-    const xs = SPOTS.map(spot => spot.x);
-    const ledge = STEP.depth / 2 + FIGURE.radius + RAMP * 0.3;
-    const lanes = [BOUNDS.front, ...LANES.back.map(z => z - KICK.reach)];
-    for (let x = -BOUNDS.x; x <= BOUNDS.x + 1e-6; x += BOUNDS.x / 3) {
-        for (const z of lanes) {
-            points.push(new Vector3(x, FIGURE.height, z));
-            points.push(new Vector3(x + FIGURE.radius, 0, z + Math.sign(z) * FIGURE.radius));
-            points.push(new Vector3(x - FIGURE.radius, 0, z + Math.sign(z) * FIGURE.radius));
+    for (const x of [-BOUNDS.x, 0, BOUNDS.x]) {
+        for (const z of [-BOUNDS.z, BOUNDS.z]) {
+            points.push(new Vector3(x, TOP, z));
+            points.push(new Vector3(x, 0.3, z));
         }
-    }
-    for (const x of xs) {
-        for (const z of [-ledge, 0, ledge]) points.push(new Vector3(x, REACH + FIGURE.height, z));
     }
     return points;
 }
@@ -220,7 +143,7 @@ function probeWebGL() {
 
 const breathe = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
-export async function createScene(section, { gsap }) {
+export async function createScene(section, { gsap, count = 38000 }) {
     const stage = section.querySelector(".hx-podium-stage");
     const stick = section.querySelector(".hx-podium-stick");
     const head = section.querySelector(".hx-podium-head");
@@ -262,17 +185,21 @@ export async function createScene(section, { gsap }) {
     makeSteps(scene, shadowMap);
     await breathe();
 
-    const rival = mix(PALETTE.deep, PALETTE.ink, 0.25);
-    const looks = [
-        { body: PALETTE.gold, helmet: PALETTE.gold, visor: PALETTE.cobalt, visorGlow: 0.25, roughness: 0.45, metalness: 0.18 },
-        { body: rival, helmet: mix(rival, PALETTE.tint, 0.06), visor: PALETTE.ink, visorGlow: 0, roughness: 0.55, metalness: 0.08 },
-        { body: rival, helmet: mix(rival, PALETTE.tint, 0.06), visor: PALETTE.ink, visorGlow: 0, roughness: 0.55, metalness: 0.08 }
-    ];
-    const figures = looks.map(look => {
-        const figure = makeFigure(look, shadowMap, haloMap);
-        scene.add(figure.group, figure.shadow, figure.halo);
-        return figure;
-    });
+        const built = buildFigure(count);
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new BufferAttribute(built.rest, 3));
+    geometry.setAttribute("aSeed", new BufferAttribute(built.seeds, 4));
+    geometry.setAttribute("aMeta", new BufferAttribute(built.meta, 4));
+    const uniforms = { uTime: { value: 0 }, uScale: { value: 1 }, uDpr: { value: renderer.getPixelRatio() }, uTrail: { value: new Float32Array(TRAIL * 2) } };
+    const particleMaterial = new ShaderMaterial({ uniforms, vertexShader: particleVertex(), fragmentShader: PARTICLE_FRAGMENT, transparent: true, depthWrite: false, blending: AdditiveBlending });
+    const particles = new Points(geometry, particleMaterial);
+    particles.frustumCulled = false;
+    particles.renderOrder = 3;
+    scene.add(particles);
+    const pad = new Mesh(new PlaneGeometry(1.5, 1.5), new MeshBasicMaterial({ map: haloMap, color: PALETTE.amber, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0, toneMapped: false }));
+    pad.rotation.x = -Math.PI / 2;
+    pad.renderOrder = 2;
+    scene.add(pad);
     await breathe();
 
     const camera = new PerspectiveCamera(28, 1, 0.1, 80);
@@ -356,6 +283,7 @@ export async function createScene(section, { gsap }) {
         camera.setViewOffset(width, height, rect.x, rect.y + shift, rect.width, rect.height);
         camera.updateProjectionMatrix();
         size = { width, height };
+        uniforms.uScale.value = (renderer.getPixelRatio() * height) / (2 * Math.tan((camera.fov * Math.PI) / 360));
         const figureTop = new Vector3(SPOTS[0].x, SPOTS[0].h + FIGURE.height, 0).project(camera);
         const figureFoot = new Vector3(SPOTS[0].x, SPOTS[0].h, 0).project(camera);
         frame = {
@@ -370,36 +298,12 @@ export async function createScene(section, { gsap }) {
         return true;
     };
 
-    const fromColors = figures.map(figure => figure.medalMaterial.color.clone());
-    const toColors = figures.map((figure, i) => medalFor(i, 0).clone());
-    const pose = (positions, velocity, landing) => {
-        positions.forEach((p, i) => {
-            const figure = figures[i];
-            figure.group.position.set(p.x, p.y, p.z);
-            const v = velocity ? velocity[i] : { x: 0, z: 0 };
-            figure.lean.rotation.z = Math.max(-0.12, Math.min(0.12, -v.x * 0.03));
-            figure.lean.rotation.x = Math.max(-0.1, Math.min(0.1, v.z * 0.025));
-            figure.medalMaterial.color.copy(fromColors[i]).lerp(toColors[i], landing[i]);
-            figure.medalMaterial.emissive.copy(figure.medalMaterial.color);
-            const surface = surfaceUnder(p.x, p.z);
-            const above = Math.max(0, p.y - surface);
-            const fade = Math.max(0, 1 - above / 0.9);
-            figure.shadow.position.set(p.x, surface + 0.003, p.z);
-            const grounded = surface === 0 ? Math.max(0, 1 - above / FLOOR_SHADOW.settle) : 0;
-            const spread = lerp(0.7 + above * 0.5, FLOOR_SHADOW.spread, grounded);
-            figure.shadow.scale.set(spread, spread * 0.92, 1);
-            figure.shadow.material.opacity = lerp(0.7 * fade * fade, FLOOR_SHADOW.opacity, grounded);
-            figure.halo.position.set(p.x, surface + 0.006, p.z);
-            figure.halo.material.color.copy(figure.medalMaterial.color);
-            figure.halo.material.opacity = 0.9 * Math.pow(landing[i], 3) * Math.max(0, 1 - above / 0.05);
-        });
-    };
-    const aimMedals = (spots, instant) => {
-        figures.forEach((figure, i) => {
-            fromColors[i].copy(figure.medalMaterial.color);
-            toColors[i].copy(medalFor(i, spots[i]));
-            if (instant) fromColors[i].copy(toColors[i]);
-        });
+    const draw = (motion, now) => {
+        motion.trail(now, uniforms.uTrail.value);
+        uniforms.uTime.value = now;
+        const mid = motion.lagged(now, 0.5);
+        pad.position.set(mid.x, floorHeight(mid.x) + 0.004, 0);
+        pad.material.opacity = 0.22 * (1 - mid.w);
     };
 
     let ready = false;
@@ -428,7 +332,7 @@ export async function createScene(section, { gsap }) {
     const meshes = [];
     scene.traverse(object => {
         if (object.isLight) object.layers.enable(WARM);
-        if (object.isMesh) meshes.push(object);
+        if (object.isMesh || object.isPoints) meshes.push(object);
     });
     camera.layers.set(WARM);
     for (const mesh of meshes) {
@@ -443,5 +347,5 @@ export async function createScene(section, { gsap }) {
     observer.observe(stage);
     observer.observe(head);
 
-    return { canvas, pose, aimMedals, render, resize, frame: () => frame, camera };
+    return { canvas, draw, render, resize, frame: () => frame, camera, count };
 }
