@@ -208,22 +208,58 @@
         render();
     }
 
+    const blinkTargets = reducedMotion ? [] : [...document.querySelectorAll("[data-blink]")];
+    blinkTargets.forEach(el => {
+        const words = el.textContent.trim().split(/\s+/);
+        el.innerHTML = words.map((word, index) => `<span class="gw" style="--gi:${index}">${word}</span>`).join(" ");
+        el.classList.add("is-split");
+    });
+
+    const freeBlinks = blinkTargets.filter(el => !el.closest(".hx-feature"));
+    if (freeBlinks.length && "IntersectionObserver" in window) {
+        const blinkObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add("is-in");
+                blinkObserver.unobserve(entry.target);
+            });
+        }, { threshold: .4 });
+        freeBlinks.forEach(el => blinkObserver.observe(el));
+    } else {
+        freeBlinks.forEach(el => el.classList.add("is-in"));
+    }
+
     if (feature) {
         const slides = [...feature.querySelectorAll(".hx-slide")];
         const images = [...feature.querySelectorAll(".hx-feature-media img")];
-        let active = 0;
+        let active = -1;
+        let grown = false;
         let frame = 0;
+        const show = () => {
+            slides.forEach((slide, i) => {
+                const on = i === active;
+                slide.classList.toggle("is-active", on);
+                slide.querySelectorAll("[data-blink]").forEach(el => el.classList.toggle("is-in", on && grown));
+            });
+            images.forEach((image, i) => image.classList.toggle("is-active", i === active));
+        };
         const update = () => {
             frame = 0;
             const rect = feature.getBoundingClientRect();
+            const start = window.innerHeight * .75;
+            const x = clamp((start - rect.top) / start);
+            const g = reducedMotion ? 1 : x * x * (3 - 2 * x);
+            feature.style.setProperty("--g", g.toFixed(4));
             const travel = rect.height - window.innerHeight;
             const progress = travel > 0 ? clamp(-rect.top / travel) : 0;
             feature.style.setProperty("--fp", progress.toFixed(4));
             const index = Math.min(slides.length - 1, Math.floor(progress * slides.length));
-            if (index === active) return;
+            const isGrown = g > .85;
+            if (index === active && isGrown === grown) return;
             active = index;
-            slides.forEach((slide, i) => slide.classList.toggle("is-active", i === index));
-            images.forEach((image, i) => image.classList.toggle("is-active", i === index));
+            grown = isGrown;
+            feature.classList.toggle("is-grown", grown);
+            show();
         };
         const schedule = () => {
             if (!frame) frame = requestAnimationFrame(update);
@@ -231,6 +267,19 @@
         window.addEventListener("scroll", schedule, { passive: true });
         window.addEventListener("resize", schedule);
         update();
+    }
+
+    const footer = document.querySelector(".site-footer");
+    if (footer) {
+        const root = document.documentElement;
+        const fitFooter = () => {
+            const height = footer.offsetHeight;
+            root.style.setProperty("--footer-h", `${height}px`);
+            root.classList.toggle("has-footer-reveal", height <= window.innerHeight * .92);
+        };
+        fitFooter();
+        window.addEventListener("resize", fitFooter);
+        if ("ResizeObserver" in window) new ResizeObserver(fitFooter).observe(footer);
     }
 
     const crew = document.querySelector(".hx-crew");
