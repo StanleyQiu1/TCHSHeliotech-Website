@@ -47,7 +47,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 74%;
+    object-position: 50% 62%;
 }
 
 .hp-spec-media figcaption {
@@ -157,11 +157,10 @@
 .hp-d svg {
     display: block;
     max-width: none;
+    margin-bottom: -.0179em;
 }
 
 .hp-unit {
-    position: relative;
-    top: -.018em;
     margin-left: .3em;
     font-family: var(--font-head);
     font-size: max(16px, .34em);
@@ -247,7 +246,7 @@
     }
 
     .hp-curtain img {
-        object-position: 50% 72%;
+        object-position: 50% 62%;
     }
 
     .hx-spec .hp-stats {
@@ -575,12 +574,14 @@
     }
 
     .hp-js .hx-testimonial .hp-quote::after {
-        transform: scale(0);
-        transition: transform 700ms var(--ease-out) 650ms;
+        transform: scale(.6);
+        opacity: 0;
+        transition: transform 700ms var(--ease-out) 650ms, opacity 700ms var(--ease-out) 650ms;
     }
 
     .hp-js .hx-testimonial .hp-quote.is-in::after {
         transform: none;
+        opacity: 1;
     }
 }
 
