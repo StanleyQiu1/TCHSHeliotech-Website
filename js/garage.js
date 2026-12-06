@@ -6,8 +6,6 @@ if (section) {
     const status = section.querySelector(".garage-status");
     const skip = section.querySelector(".garage-skip");
     const picks = [...section.querySelectorAll(".garage-pick")];
-    const showcase = document.querySelector("#vehicle");
-    const after = document.querySelector("#systems");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const TOUR_LEAD = 1400;
@@ -22,6 +20,8 @@ if (section) {
     const motion = window.HX || null;
     const smooth = () => (motion && motion.lenis) || null;
 
+    let showcase = null;
+    let after = null;
     let garage = null;
     let busy = false;
     let tour = 0;
@@ -29,6 +29,7 @@ if (section) {
     let inView = false;
     let lastTop = null;
     let returning = false;
+    let wantFocus = false;
     let pickedAt = 0;
     let lastPointerMove = -Infinity;
     const box = { width: 0, height: 0 };
@@ -126,11 +127,13 @@ if (section) {
         const restore = () => {
             if (!returning || tour || pending) return;
             returning = false;
+            wantFocus = false;
             finishReset();
             if (moveFocus) picks.find(pick => pick.dataset.car === picked)?.focus({ preventScroll: true });
         };
         announce(`${nameOf(picked)} is back in its bay.`);
         returning = true;
+        wantFocus = moveFocus;
         if (garage) garage.home().then(restore);
         else restore();
     }
@@ -260,9 +263,26 @@ if (section) {
         showcase.focus({ preventScroll: true });
     }
 
+    function target(selector, fallback) {
+        if (selector) {
+            try {
+                const found = document.querySelector(selector);
+                if (found) return found;
+            } catch {}
+        }
+        return fallback;
+    }
+
+    function aim(id) {
+        const pick = picks.find(item => item.dataset.car === id);
+        showcase = target(pick?.dataset.tour, document.querySelector(".vehicle-story"));
+        after = target(pick?.dataset.tourEnd, showcase?.nextElementSibling || null);
+    }
+
     function choose(id) {
         if (busy) return;
         busy = true;
+        aim(id);
         section.dataset.picked = id;
         markHover(null);
         setPicksInert(true);
@@ -379,7 +399,7 @@ if (section) {
         }
         section.classList.add("is-loading");
         try {
-            const { createGarage } = await import("./garage-scene.js?v=4");
+            const { createGarage } = await import("./garage-scene.js?v=5");
             measure();
             garage = await createGarage(canvas, {
                 reducedMotion: reducedMotion.matches,
@@ -420,7 +440,11 @@ if (section) {
     new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting;
         if (garage) garage.setVisible(inView);
-        if (!inView) resetGarage();
-        else if (busy && !tour && !pending && !returning) bringBack(false);
+        if (!inView) {
+            const refocus = returning && wantFocus;
+            wantFocus = false;
+            resetGarage();
+            if (refocus && !returning) focusShowcase();
+        } else if (busy && !tour && !pending && !returning) bringBack(false);
     }).observe(section);
 }
