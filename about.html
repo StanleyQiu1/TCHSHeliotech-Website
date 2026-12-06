@@ -1,1083 +1,283 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <meta
-        name="description"
-        content="TCHS HelioTech is Temple City High School's student-led solar car program. We design, build, and race solar-powered vehicles and share what we learn with our community."
-    >
-
-    <meta
-        name="theme-color"
-        content="#000000"
-    >
-
-    <title>
-        About — TCHS HelioTech
-    </title>
-
-
-    <!-- =================================================
-         FAVICON
-    ================================================== -->
-
-    <link
-        rel="icon"
-        type="image/png"
-        sizes="512x512"
-        href="images/favicon.png?v=4"
-    >
-
-    <link
-        rel="shortcut icon"
-        href="images/favicon.ico?v=4"
-    >
-
-    <link
-        rel="apple-touch-icon"
-        href="images/favicon.png?v=4"
-    >
-
-
-    <!-- =================================================
-         FONTS
-    ================================================== -->
-
-    <link
-        rel="preconnect"
-        href="https://fonts.googleapis.com"
-    >
-
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin
-    >
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap"
-        rel="stylesheet"
-    >
-
-
-    <!-- =================================================
-         CSS
-    ================================================== -->
-
-    <link
-        rel="stylesheet"
-        href="styles.css"
-    >
-
-    <link
-        rel="stylesheet"
-        href="about.css"
-    >
-
-
-
-    <!-- =================================================
-         JAVASCRIPT
-    ================================================== -->
-
-    <script
-        src="script.js"
-        defer
-    ></script>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TCHS HelioTech is Temple City High School's student-led solar car program. We design, build, and race solar-powered vehicles and share what we learn with our community.">
+    <meta name="theme-color" content="#020817">
+    <title>About | TCHS HelioTech</title>
+    <link rel="icon" type="image/png" sizes="512x512" href="images/favicon.png?v=4">
+    <link rel="shortcut icon" href="images/favicon.ico?v=4">
+    <link rel="apple-touch-icon" href="images/favicon.png?v=4">
+    <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css?v=26">
+    <link rel="stylesheet" href="css/pages/about.css?v=1">
+    <script src="js/vendor/gsap-3.15.1.min.js" defer></script>
+    <script src="js/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
+    <script src="js/vendor/lenis-1.3.30.min.js" defer></script>
+    <script src="js/motion.js?v=2" defer></script>
+    <script src="script.js?v=3" defer></script>
+    <script src="site.js?v=25" defer></script>
+    <script src="js/pages/about.js?v=1" defer></script>
 </head>
 
+<body class="page-inner page-about">
 
-<body class="inner-page page-about">
-
-
-<!-- =====================================================
-     SKIP LINK
-===================================================== -->
-
-<a
-    class="skip-link"
-    href="#main"
->
-    Skip to content
-</a>
-
-
-
-<!-- =====================================================
-     HEADER
-===================================================== -->
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
-
-    <a
-        class="brand"
-        href="index.html"
-        aria-label="HelioTech Home"
-    >
-
-        <img
-            class="brand-logo"
-            src="images/Heliotech-nobg.png"
-            alt="TCHS HelioTech"
-        >
-
-    </a>
-
-
-    <nav
-        id="navigation"
-        aria-label="Main navigation"
-    >
-
-        <a
-            href="about.html"
-            aria-current="page"
-        >
-            About
-        </a>
-
-
-        <a href="our%20cars.html">
-            Our Cars
-        </a>
-
-        <a href="Technical.html">
-            Technical
-        </a>
-
-
-        <a href="The%20team.html">
-            Team
-        </a>
-
-
-        <a href="media.html">
-            Media
-        </a>
-
-
-        <a href="sponsors.html">
-            Sponsors
-        </a>
-
-
-        <a href="contact.html">
-            Contact
-        </a>
-
-
-        <a
-            class="nav-support"
-            href="Support%20us.html"
-        >
-            Support
-
-            <span class="link-icon">
-                ↗
-            </span>
-
-        </a>
-
-    </nav>
-
-
-    <button
-        class="menu-toggle"
-        type="button"
-        aria-controls="navigation"
-        aria-expanded="false"
-    >
-        Menu +
-    </button>
-
-
-    <div
-        class="scroll-progress"
-        aria-hidden="true"
-    ></div>
-
+    <div class="nav-scrim" aria-hidden="true"></div>
+    <div class="navbar">
+        <div class="navbar-top">
+            <button class="nav-toggle" type="button" aria-controls="navigation" aria-expanded="false"><span class="nav-toggle-icon" aria-hidden="true"></span><span class="nav-toggle-label"><span class="roll"><span>Menu</span><span aria-hidden="true">Menu</span></span></span></button>
+            <a class="brand" href="index.html" aria-label="HelioTech home"><img class="brand-logo" src="images/heliotech-logo.png" width="404" height="224" alt="TCHS HelioTech"></a>
+            <div class="navbar-ctas">
+                <a class="nav-btn nav-btn-ghost" href="sponsors.html"><span class="roll"><span>Sponsors</span><span aria-hidden="true">Sponsors</span></span></a>
+                <a class="nav-btn nav-btn-amber" href="contact.html"><span class="roll"><span>Contact us</span><span aria-hidden="true">Contact us</span></span></a>
+            </div>
+        </div>
+        <nav class="navbar-panel" id="navigation" aria-label="Main navigation">
+            <div class="navbar-panel-inner">
+                <div class="navbar-grid">
+                    <div class="panel-col panel-pages" style="--i:0">
+                        <p class="panel-label">Explore</p>
+                        <ul>
+                            <li><a href="about.html" aria-current="page"><span class="nav-index" aria-hidden="true">01</span><span class="roll"><span>About</span><span aria-hidden="true">About</span></span></a></li>
+                            <li><a href="our%20cars.html"><span class="nav-index" aria-hidden="true">02</span><span class="roll"><span>Our Cars</span><span aria-hidden="true">Our Cars</span></span></a></li>
+                            <li><a href="Technical.html"><span class="nav-index" aria-hidden="true">03</span><span class="roll"><span>Technical</span><span aria-hidden="true">Technical</span></span></a></li>
+                            <li><a href="The%20team.html"><span class="nav-index" aria-hidden="true">04</span><span class="roll"><span>Team</span><span aria-hidden="true">Team</span></span></a></li>
+                            <li><a href="media.html"><span class="nav-index" aria-hidden="true">05</span><span class="roll"><span>Media</span><span aria-hidden="true">Media</span></span></a></li>
+                        </ul>
+                    </div>
+                    <div class="panel-col panel-more" style="--i:1">
+                        <p class="panel-label">Get involved</p>
+                        <ul>
+                            <li><a href="sponsors.html"><span class="roll"><span>Sponsors</span><span aria-hidden="true">Sponsors</span></span></a></li>
+                            <li><a href="contact.html"><span class="roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a></li>
+                            <li><a href="Support%20us.html"><span class="roll"><span>Support us</span><span aria-hidden="true">Support us</span></span></a></li>
+                        </ul>
+                        <p class="panel-label">Follow</p>
+                        <ul>
+                            <li><a href="https://www.instagram.com/tchs.helio.tech/" target="_blank" rel="noopener"><span class="roll"><span>Instagram</span><span aria-hidden="true">Instagram</span></span></a></li>
+                            <li><a href="mailto:tchsheliotech@tcusd.net"><span class="roll"><span>Email the team</span><span aria-hidden="true">Email the team</span></span></a></li>
+                        </ul>
+                    </div>
+                    <a class="panel-feature" href="Support%20us.html" style="--i:2">
+                        <img src="images/800w/helio%20tech%20team%20photo.jpg" alt="" loading="lazy" decoding="async">
+                        <span class="panel-feature-title">Help us build the next car</span>
+                        <span class="panel-feature-cta">Support us</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
 </header>
-
-
-
-<!-- =====================================================
-     MAIN
-===================================================== -->
 
 <main id="main">
 
-
-<!-- =====================================================
-     HERO
-===================================================== -->
-
-<section
-    id="top"
-    class="about-hero chapter"
->
-
-    <div class="hero-background-grid"></div>
-
-
-    <div class="about-hero-topline">
-
-        <span>
-            TEMPLE CITY HIGH SCHOOL
-        </span>
-
-        <span>
-            ABOUT HELIOTECH
-        </span>
-
-        <span>
-            CALIFORNIA
-        </span>
-
+<section class="pg-head" aria-labelledby="about-title">
+    <div class="pg-head-meta">
+        <span class="hx-label">Temple City High School</span>
+        <span class="hx-label">About HelioTech</span>
+        <span class="hx-label">California</span>
     </div>
+    <h1 id="about-title" class="pg-title" style="--ar:7409/1561"><svg class="pg-type" xmlns="http://www.w3.org/2000/svg" viewBox="0 -11 7409 1561" aria-hidden="true" focusable="false"><path d="M1113 669.0 694 64.0C665 22.0 624 -11.0 562 -11.0C498 -11.0 458 24.0 429 64.0L0 669.0H242L559 222.0L748 495.0H460L336 669.0Z"/><path d="M1772 669.0C1955 669.0 2045 606.0 2045 477.0C2045 413.0 2015 359.0 1964 328.0C2006 297.0 2031 246.0 2031 184.0C2031 68.0 1935 0.0 1768 0.0H1327L1185 174.0H1780C1816 174.0 1835 189.0 1835 216.0C1835 245.0 1816 260.0 1779 260.0H1185V669.0ZM1779 407.0C1818 407.0 1838 422.0 1838 452.0C1838 480.0 1819 495.0 1780 495.0H1392V407.0Z"/><path d="M2608 -11.0C2276 -11.0 2120 100.0 2120 334.0C2120 569.0 2277 680.0 2608 680.0C2940 680.0 3098 568.0 3098 334.0C3098 100.0 2940 -11.0 2608 -11.0ZM2608 163.0C2833 163.0 2891 198.0 2891 334.0C2891 470.0 2832 506.0 2608 506.0C2386 506.0 2326 470.0 2326 334.0C2326 199.0 2385 163.0 2608 163.0Z"/><path d="M3864 377.0C3864 472.0 3805 506.0 3634 506.0C3461 506.0 3400 472.0 3400 377.0V0.0H3193V377.0C3193 587.0 3330 680.0 3634 680.0C3935 680.0 4070 586.0 4070 377.0V0.0H3864Z"/><path d="M4667 669.0V174.0H4878L5014 0.0H4266L4130 174.0H4461V669.0Z"/><path class="is-accent" d="M207 869.7H0V1538.7H207V1280.7H605V1538.7H811V869.7H605V1106.7H207Z"/><path class="is-accent" d="M1145 1043.7H1579L1713 869.7H938V1538.7H1582L1714 1364.7H1145V1277.7H1554L1674 1129.7H1145Z"/><path class="is-accent" d="M2377 1538.7 2510 1364.7H1992V869.7H1785V1538.7Z"/><path class="is-accent" d="M2788 1538.7V869.7H2581V1538.7Z"/><path class="is-accent" d="M3383 858.7C3051 858.7 2895 969.7 2895 1203.7C2895 1438.7 3052 1549.7 3383 1549.7C3715 1549.7 3873 1437.7 3873 1203.7C3873 969.7 3715 858.7 3383 858.7ZM3383 1032.7C3608 1032.7 3666 1067.7 3666 1203.7C3666 1339.7 3607 1375.7 3383 1375.7C3161 1375.7 3101 1339.7 3101 1203.7C3101 1068.7 3160 1032.7 3383 1032.7Z"/><path class="is-accent" d="M4426 1538.7V1043.7H4637L4773 869.7H4025L3889 1043.7H4220V1538.7Z"/><path class="is-accent" d="M5048 1043.7H5482L5616 869.7H4841V1538.7H5485L5617 1364.7H5048V1277.7H5457L5577 1129.7H5048Z"/><path class="is-accent" d="M6393 1538.7 6525 1364.7H6057C5933 1364.7 5860 1302.7 5860 1197.7C5860 1096.7 5928 1043.7 6057 1043.7H6393L6525 869.7H6057C5821 869.7 5654 1005.7 5654 1197.7C5654 1392.7 5826 1538.7 6057 1538.7Z"/><path class="is-accent" d="M6805 869.7H6598V1538.7H6805V1280.7H7203V1538.7H7409V869.7H7203V1106.7H6805Z"/></svg><span class="visually-hidden">About HelioTech</span></h1>
+    <div class="pg-head-foot">
+        <p class="hx-lead ab-motto">A student movement, powered by the sun.</p>
+        <p class="pg-intro">TCHS HelioTech is Temple City High School's student-led solar car program. We design, build, and race solar-powered vehicles, and we share what we learn with our community to inspire the next generation of engineers.</p>
+    </div>
+</section>
 
+<figure class="pg-cover">
+    <div class="pg-cover-frame">
+        <img src="images/gallery/1280w/cruiser-through-trophies.jpg" srcset="images/gallery/800w/cruiser-through-trophies.jpg 800w, images/gallery/1280w/cruiser-through-trophies.jpg 1280w, images/gallery/cruiser-through-trophies.jpg 2026w" sizes="100vw" alt="The HelioTech Cruiser framed between two championship trophies" fetchpriority="high" decoding="async">
+    </div>
+</figure>
 
-    <div class="about-hero-content">
+<section class="hx-spec ab-facts" aria-labelledby="facts-title">
+    <h2 id="facts-title" class="visually-hidden">HelioTech at a glance</h2>
+    <dl>
+        <div><dt>Founded</dt><dd>2023</dd></div>
+        <div><dt>Founding students</dt><dd>29</dd></div>
+        <div><dt>Students reached</dt><dd>10,000+</dd></div>
+        <div><dt>National champions</dt><dd>2&times;</dd></div>
+    </dl>
+</section>
 
+<section class="pg-section ab-values" aria-labelledby="values-title">
+    <div class="ab-head">
+        <h2 id="values-title" class="et is-sized" style="--et:url('images/type/about-why-we-race.svg');--ar:9895/691;--cap:var(--cap-lg)"><span class="visually-hidden">Why we race</span></h2>
+        <p class="hx-label">Our values</p>
+    </div>
+    <ol class="pg-index">
+        <li class="pg-index-row">
+            <img class="pg-index-img" src="images/gallery/800w/cruiser-solar-roof.jpg" srcset="images/gallery/800w/cruiser-solar-roof.jpg 800w, images/gallery/1280w/cruiser-solar-roof.jpg 1280w" sizes="(hover: none) 100vw, 340px" alt="" loading="lazy" decoding="async">
+            <a class="pg-index-link" href="our%20cars.html"><span class="pg-index-name">Awareness</span><span class="pg-index-note">Greenhouse gases are on the rise. Our solar-powered vehicles show there's a practical alternative to carbon-based fuels and point toward a cleaner, emission-free future.</span><span class="pg-index-num">01</span></a>
+        </li>
+        <li class="pg-index-row">
+            <img class="pg-index-img" src="images/gallery/800w/chassis-build.jpg" srcset="images/gallery/800w/chassis-build.jpg 800w, images/gallery/1280w/chassis-build.jpg 1280w" sizes="(hover: none) 100vw, 340px" alt="" loading="lazy" decoding="async">
+            <a class="pg-index-link" href="Technical.html"><span class="pg-index-name">Innovation</span><span class="pg-index-note">We pick up next-generation technical skills through hands-on work, teamwork, and critical thinking. Students engineer real systems against real race deadlines.</span><span class="pg-index-num">02</span></a>
+        </li>
+        <li class="pg-index-row">
+            <img class="pg-index-img" src="images/gallery/800w/electrical-enclosure-demo.jpg" srcset="images/gallery/800w/electrical-enclosure-demo.jpg 800w, images/gallery/1280w/electrical-enclosure-demo.jpg 1280w" sizes="(hover: none) 100vw, 340px" alt="" loading="lazy" decoding="async">
+            <a class="pg-index-link" href="media.html"><span class="pg-index-name">Outreach</span><span class="pg-index-note">At elementary schools, STEM nights, and community events, we've reached more than 10,000 students and shown them how engineering and renewable energy work.</span><span class="pg-index-num">03</span></a>
+        </li>
+    </ol>
+</section>
 
-        <div>
-
-            <p
-                class="eyebrow"
-                data-flicker
-            >
-                ABOUT HELIOTECH
-            </p>
-
-
-            <h1
-                data-flicker
-            >
-                A STUDENT<br>
-                MOVEMENT,<br>
-                <span>POWERED BY THE SUN.</span>
-            </h1>
-
+<section class="hx-press ab-story" aria-labelledby="story-title">
+    <div class="ab-story-head">
+        <h2 id="story-title" class="et is-sized" style="--et:url('images/type/about-first-car.svg');--ar:13225/2631;--cap:var(--cap-md);--k:3.80"><span class="visually-hidden">From a first car to back-to-back titles</span></h2>
+        <p class="hx-label">Our story <span class="ab-range">2023-2027</span></p>
+    </div>
+    <div class="hx-press-body result-list ab-timeline">
+        <div class="result-row is-podium">
+            <div class="result-cell"><div class="hl" style="--d:0ms"><span class="result-year">2023</span></div></div>
+            <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized result-place" style="--et:url('images/type/about-founded.svg');--ar:6382/692;--cap:var(--cap-xs)"><span class="visually-hidden">Founded</span></h3><p>HelioTech is founded at Temple City High School with 29 students and one goal: build a drivable solar car. Our first car, “Bob,” was named in honor of the late Bob Westgate (“Hawaiian Bob”), a beloved Dr. Doug Sears Learning Center principal.</p></div></div></div>
         </div>
-
-
-        <div class="about-hero-copy">
-
-            <p
-                class="about-hero-lead"
-                data-flicker
-            >
-                TCHS HelioTech is Temple City High School's
-                student-led solar car program. We design, build,
-                and race solar-powered vehicles, and we share what
-                we learn with our community to inspire the next
-                generation of engineers.
-            </p>
-
+        <div class="result-row is-podium">
+            <div class="result-cell"><div class="hl" style="--d:0ms"><span class="result-year">2024</span></div></div>
+            <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized result-place" style="--et:url('images/type/about-rookie-season.svg');--ar:11304/692;--cap:var(--cap-xs)"><span class="visually-hidden">Rookie season</span></h3><p>In our rookie season, we take 2nd place nationally in the Classic Division at Texas Motor Speedway with 293 laps (439.5 miles).</p></div></div></div>
         </div>
-
-
-    </div>
-
-</section>
-
-<!-- =====================================================
-     AT A GLANCE
-===================================================== -->
-
-<section
-    class="about-stats chapter"
-    aria-label="HelioTech at a glance"
->
-
-    <div class="about-stat">
-        <strong>2023</strong>
-        <span>FOUNDED</span>
-    </div>
-
-    <div class="about-stat">
-        <strong>29</strong>
-        <span>FOUNDING STUDENTS</span>
-    </div>
-
-    <div class="about-stat">
-        <strong>10,000+</strong>
-        <span>STUDENTS REACHED</span>
-    </div>
-
-    <div class="about-stat">
-        <strong>2&times;</strong>
-        <span>NATIONAL CHAMPIONS</span>
-    </div>
-
-</section>
-
-
-
-
-
-<!-- =====================================================
-     OUR VALUES
-===================================================== -->
-
-<section
-    class="about-section chapter"
->
-
-    <div class="about-section-header">
-
-        <span>
-            OUR VALUES
-        </span>
-
-        <span>
-            WHY WE RACE
-        </span>
-
-    </div>
-
-
-    <div class="about-discipline-grid about-values-grid">
-
-
-        <article class="about-discipline-card">
-
-            <span>
-                01
-            </span>
-
-            <h3>
-                AWARENESS
-            </h3>
-
-            <p>
-                Greenhouse gases are on the rise. Our
-                solar-powered vehicles show there's a practical
-                alternative to carbon-based fuels and point toward
-                a cleaner, emission-free future.
-            </p>
-
-        </article>
-
-
-
-        <article class="about-discipline-card">
-
-            <span>
-                02
-            </span>
-
-            <h3>
-                INNOVATION
-            </h3>
-
-            <p>
-                We pick up next-generation technical skills
-                through hands-on work, teamwork, and critical
-                thinking. Students engineer real systems against
-                real race deadlines.
-            </p>
-
-        </article>
-
-
-
-        <article class="about-discipline-card">
-
-            <span>
-                03
-            </span>
-
-            <h3>
-                OUTREACH
-            </h3>
-
-            <p>
-                At elementary schools, STEM nights, and community
-                events, we've reached more than 10,000 students
-                and shown them how engineering and renewable
-                energy work.
-            </p>
-
-        </article>
-
-
-    </div>
-
-</section>
-
-
-
-<!-- =====================================================
-     OUR STORY
-===================================================== -->
-
-<section
-    class="about-section chapter"
->
-
-    <div class="about-section-header">
-
-        <span>
-            OUR STORY
-        </span>
-
-        <span>
-            2023 — 2027
-        </span>
-
-    </div>
-
-
-    <div class="about-highlight">
-
-
-        <span class="about-label">
-            OUR STORY
-        </span>
-
-
-        <h2
-            data-flicker
-        >
-            FROM A FIRST CAR<br>
-            TO BACK-TO-BACK<br>
-            TITLES.
-        </h2>
-
-
-    </div>
-
-
-    <div class="about-results-grid">
-
-
-        <article>
-
-            <strong>
-                2023
-            </strong>
-
-            <span>
-                FOUNDED
-            </span>
-
-            <p>
-                HelioTech is founded at Temple City High School
-                with 29 students and one goal: build a drivable
-                solar car. Our first car, “Bob,” was named in
-                honor of the late Bob Westgate (“Hawaiian Bob”),
-                a beloved Dr. Doug Sears Learning Center
-                principal.
-            </p>
-
-        </article>
-
-
-        <article>
-
-            <strong>
-                2024
-            </strong>
-
-            <span>
-                ROOKIE SEASON
-            </span>
-
-            <p>
-                In our rookie season, we take 2nd place
-                nationally in the Classic Division at Texas Motor
-                Speedway with 293 laps (439.5 miles).
-            </p>
-
-        </article>
-
-
-        <article>
-
-            <strong>
-                2025
-            </strong>
-
-            <span>
-                TWO CARS
-            </span>
-
-            <p>
-                We race two cars. “Lightning McQueen” wins the
-                Cruiser Division national championship, and “The
-                Roach” takes 2nd in the Classic Division with 445
-                laps (667.5 miles).
-            </p>
-
-        </article>
-
-
-        <article>
-
-            <strong>
-                2026
-            </strong>
-
-            <span>
-                TWO-TIME CHAMPIONS
-            </span>
-
-            <p>
-                Our new four-seat Cruiser wins the Cruiser
-                Division on the 30th-anniversary cross-country
-                route, making us two-time national champions.
-            </p>
-
-        </article>
-
-
-        <article>
-
-            <strong>
-                2027
-            </strong>
-
-            <span>
-                NEXT
-            </span>
-
-            <p>
-                Next, we move up to a new division with a
-                carbon fiber monocoque single-seater.
-            </p>
-
-        </article>
-
-
-    </div>
-
-</section>
-
-
-
-<!-- =====================================================
-     TEAM PHOTO
-===================================================== -->
-
-<section class="about-photo chapter">
-
-    <figure>
-
-        <img
-            src="images/helio%20tech%20team%20photo.jpg"
-            srcset="images/1280w/helio%20tech%20team%20photo.jpg 1280w, images/helio%20tech%20team%20photo.jpg 2560w"
-            sizes="100vw"
-            alt="HelioTech team photo at the solar car challenge"
-            loading="lazy"
-        >
-
-        <figcaption>
-            <span>THE TEAM</span>
-            <span>SOLAR CAR CHALLENGE</span>
-        </figcaption>
-
-    </figure>
-
-</section>
-
-
-
-<!-- =====================================================
-     HOW WE'RE ORGANIZED
-===================================================== -->
-
-<section
-    class="about-section chapter"
->
-
-    <div class="about-section-header">
-
-        <span>
-            HOW WE'RE ORGANIZED
-        </span>
-
-        <span>
-            TWO TEAMS
-        </span>
-
-    </div>
-
-
-    <div class="about-split">
-
-
-        <div>
-
-            <span class="about-label">
-                STRUCTURE
-            </span>
-
-
-            <h2
-                data-flicker
-            >
-                TWO TEAMS,<br>
-                ONE CAR.
-            </h2>
-
-        </div>
-
-
-        <div class="about-copy">
-
-            <p
-                class="about-lead"
-                data-flicker
-            >
-                HelioTech runs like a small engineering company.
-                Every student belongs to a team with real
-                responsibilities.
-            </p>
-
-        </div>
-
-
-    </div>
-
-
-    <div class="about-discipline-grid about-team-grid">
-
-
-        <article class="about-discipline-card">
-
-            <span>
-                TECHNICAL TEAM
-            </span>
-
-            <h3>
-                THE ENGINEERS WHO BUILD THE CAR.
-            </h3>
-
-            <ul class="about-list">
-
-                <li>
-                    <strong>Mechanical:</strong>
-                    chassis, suspension, steering, brakes,
-                    wheels, and welding
-                </li>
-
-                <li>
-                    <strong>Composites:</strong>
-                    molds, carbon fiber layups, cores, and
-                    body shell
-                </li>
-
-                <li>
-                    <strong>Electrical &amp; Solar:</strong>
-                    battery, motor, wiring, MPPTs, solar array,
-                    and encapsulation
-                </li>
-
-            </ul>
-
-        </article>
-
-
-
-        <article class="about-discipline-card">
-
-            <span>
-                OPERATIONS TEAM
-            </span>
-
-            <h3>
-                THE CREW THAT KEEPS THE PROGRAM RUNNING.
-            </h3>
-
-            <ul class="about-list">
-
-                <li>
-                    <strong>Sponsorship &amp; fundraising:</strong>
-                    sponsor outreach, grants, and giveback
-                </li>
-
-                <li>
-                    <strong>Media &amp; outreach:</strong>
-                    social media, newsletters, events, and
-                    school visits
-                </li>
-
-                <li>
-                    <strong>Logistics &amp; finance:</strong>
-                    registration, travel to Texas, budgeting,
-                    and invoices
-                </li>
-
-            </ul>
-
-        </article>
-
-
-    </div>
-
-</section>
-
-
-
-<!-- =====================================================
-     LEADERSHIP
-===================================================== -->
-
-<section
-    class="about-section chapter"
->
-
-    <div class="about-section-header">
-
-        <span>
-            LEADERSHIP
-        </span>
-
-        <span>
-            2026–27
-        </span>
-
-    </div>
-
-
-    <div class="about-discipline-grid about-leaders-grid">
-
-
-        <article class="about-discipline-card">
-
-            <span>
-                TEAM CAPTAINS
-            </span>
-
-            <ul class="about-list">
-                <li>Haley Han</li>
-                <li>Anson Wen</li>
-            </ul>
-
-        </article>
-
-
-
-        <article class="about-discipline-card">
-
-            <span>
-                TECHNICAL LEADS
-            </span>
-
-            <ul class="about-list">
-                <li>Charles Li</li>
-                <li>Jillian Si</li>
-                <li>Stanley Qiu</li>
-            </ul>
-
-        </article>
-
-
-
-        <article class="about-discipline-card">
-
-            <span>
-                OPERATIONS LEADS
-            </span>
-
-            <ul class="about-list">
-                <li>Jonathan Kong</li>
-                <li>Addison Garner</li>
-            </ul>
-
-        </article>
-
-
-
-        <article class="about-discipline-card">
-
-            <span>
-                FACULTY ADVISORS
-            </span>
-
-            <ul class="about-list">
-                <li>Mr. Vinson Bell</li>
-                <li>Mr. Elias Bourjeili</li>
-            </ul>
-
-        </article>
-
-
-    </div>
-
-</section>
-
-
-
-<!-- =====================================================
-     IN THEIR WORDS
-===================================================== -->
-
-<section
-    class="about-section chapter"
->
-
-    <div class="about-section-header">
-
-        <span>
-            VOICES
-        </span>
-
-        <span>
-            IN THEIR WORDS
-        </span>
-
-    </div>
-
-
-    <div class="about-split">
-
-
-        <div>
-
-            <span class="about-label">
-                WHAT PEOPLE SAY
-            </span>
-
-
-            <h2
-                data-flicker
-            >
-                IN THEIR<br>
-                WORDS.
-            </h2>
-
-        </div>
-
-
-        <div class="about-copy">
-
-
-            <blockquote class="about-quote">
-
-                <p
-                    class="about-lead"
-                    data-flicker
-                >
-                    “We are so proud of the HelioTech team. They
-                    are an impressive group of students and with
-                    the tremendous progress they've made, we fully
-                    expect them to dominate!”
-                </p>
-
-                <footer>
-                    Dr. Art Cunha, Superintendent,
-                    Temple City Unified School District
-                </footer>
-
-            </blockquote>
-
-
-            <blockquote class="about-quote">
-
-                <p
-                    class="about-lead"
-                    data-flicker
-                >
-                    “Being on the cutting edge of solar racing at
-                    the high school level… Plus, who doesn't love
-                    a solar car!”
-                </p>
-
-                <footer>
-                    Kylie Bell, CalSol Solar Car Team member
-                </footer>
-
-            </blockquote>
-
-
-        </div>
-
-
-    </div>
-
-</section>
-
-
-
-<!-- =====================================================
-     NEXT
-===================================================== -->
-
-<section
-    class="about-next chapter"
->
-
-    <div>
-
-        <span class="support-label">
-            NEXT
-        </span>
-
-
-        <h2
-            data-flicker
-        >
-            MEET THE<br>
-            TEAM.
-        </h2>
-
-    </div>
-
-
-    <div class="about-next-copy">
-
-        <p>
-            Get to know the students behind every subsystem
-            of the car.
-        </p>
-
-
-        <a
-            class="support-button page-link"
-            href="The%20team.html"
-        >
-            Meet the team
-
-            <span class="link-icon">
-                ↗
-            </span>
-
+        <a class="result-row" href="our%20cars.html">
+            <div class="result-cell"><span class="result-chev" aria-hidden="true">»</span><div class="hl" style="--d:0ms"><span class="result-year">2025</span></div></div>
+            <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized result-place" style="--et:url('images/type/about-two-cars.svg');--ar:7490/691;--cap:var(--cap-xs)"><span class="visually-hidden">Two cars</span></h3><p>We race two cars. “Lightning McQueen” wins the Cruiser Division national championship, and “The Roach” takes 2nd in the Classic Division with 445 laps (667.5 miles).</p></div></div></div>
+            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>View</span></div></div>
         </a>
-
+        <a class="result-row" href="our%20cars.html">
+            <div class="result-cell"><span class="result-chev" aria-hidden="true">»</span><div class="hl" style="--d:0ms"><span class="result-year">2026</span></div></div>
+            <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized result-place" style="--et:url('images/type/about-two-time-champions.svg');--ar:15749/692;--cap:var(--cap-xs)"><span class="visually-hidden">Two-time champions</span></h3><p>Our new four-seat Cruiser wins the Cruiser Division on the 30th-anniversary cross-country route, making us two-time national champions.</p></div></div></div>
+            <div class="result-cell result-view"><div class="hl" style="--d:90ms"><span>View</span></div></div>
+        </a>
+        <div class="result-row is-podium is-next">
+            <div class="result-cell"><div class="hl" style="--d:0ms"><span class="result-year">2027</span></div></div>
+            <div class="result-cell"><div class="hl" style="--d:45ms"><div class="result-text"><h3 class="et is-sized result-place" style="--et:url('images/type/about-next.svg');--ar:3498/692;--cap:var(--cap-xs)"><span class="visually-hidden">Next</span></h3><p>Next, we move up to a new division with a carbon fiber monocoque single-seater.</p></div></div></div>
+        </div>
     </div>
-
 </section>
 
+<figure class="ab-wipe">
+    <div class="ab-wipe-frame">
+        <img src="images/1280w/helio%20tech%20team%20photo.jpg" srcset="images/800w/helio%20tech%20team%20photo.jpg 800w, images/1280w/helio%20tech%20team%20photo.jpg 1280w, images/helio%20tech%20team%20photo.jpg 2560w" sizes="100vw" alt="HelioTech team photo at the solar car challenge" loading="lazy" decoding="async">
+    </div>
+    <figcaption><span class="hx-label">The team</span><span class="hx-label">Solar Car Challenge</span></figcaption>
+</figure>
+
+<section class="pg-section ab-teams" aria-labelledby="teams-title">
+    <div class="ab-head">
+        <h2 id="teams-title" class="et is-sized" style="--et:url('images/type/about-two-teams.svg');--ar:8840/1662;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">Two teams, one car</span></h2>
+        <p class="hx-label">How we're organized</p>
+    </div>
+    <p class="ab-lead" data-blink>HelioTech runs like a small engineering company. Every student belongs to a team with real responsibilities.</p>
+    <div class="ab-teams-grid">
+        <article class="ab-team" aria-labelledby="tech-title">
+            <img class="ab-team-img" src="images/gallery/800w/welding-station.jpg" srcset="images/gallery/800w/welding-station.jpg 800w, images/gallery/1280w/welding-station.jpg 1280w" sizes="(max-width: 760px) 100vw, 46vw" alt="A HelioTech student at the welding station in the shop" loading="lazy" decoding="async">
+            <h3 id="tech-title" class="et is-sized" style="--et:url('images/type/about-technical-team.svg');--ar:12053/692;--cap:var(--cap-sm)"><span class="visually-hidden">Technical team</span></h3>
+            <p class="ab-team-sub">The engineers who build the car.</p>
+            <dl class="ab-disc">
+                <div><dt>Mechanical</dt><dd>Chassis, suspension, steering, brakes, wheels, and welding.</dd></div>
+                <div><dt>Composites</dt><dd>Molds, carbon fiber layups, cores, and body shell.</dd></div>
+                <div><dt>Electrical &amp; solar</dt><dd>Battery, motor, wiring, MPPTs, solar array, and encapsulation.</dd></div>
+            </dl>
+        </article>
+        <article class="ab-team" aria-labelledby="ops-title">
+            <img class="ab-team-img" src="images/gallery/800w/shop-race-strategy.jpg" srcset="images/gallery/800w/shop-race-strategy.jpg 800w, images/gallery/1280w/shop-race-strategy.jpg 1280w" sizes="(max-width: 760px) 100vw, 46vw" alt="HelioTech students planning around a whiteboard in the shop" loading="lazy" decoding="async">
+            <h3 id="ops-title" class="et is-sized" style="--et:url('images/type/about-operations-team.svg');--ar:13342/692;--cap:var(--cap-sm)"><span class="visually-hidden">Operations team</span></h3>
+            <p class="ab-team-sub">The crew that keeps the program running.</p>
+            <dl class="ab-disc">
+                <div><dt>Sponsorship &amp; fundraising</dt><dd>Sponsor outreach, grants, and giveback.</dd></div>
+                <div><dt>Media &amp; outreach</dt><dd>Social media, newsletters, events, and school visits.</dd></div>
+                <div><dt>Logistics &amp; finance</dt><dd>Registration, travel to Texas, budgeting, and invoices.</dd></div>
+            </dl>
+        </article>
+    </div>
+</section>
+
+<section class="pg-section ab-leaders" aria-labelledby="leaders-title">
+    <div class="ab-head">
+        <h2 id="leaders-title" class="et is-sized" style="--et:url('images/type/about-leadership.svg');--ar:8656/680;--cap:var(--cap-lg)"><span class="visually-hidden">Leadership</span></h2>
+        <p class="hx-label">2026-27</p>
+    </div>
+    <dl class="ab-roster">
+        <div class="ab-roster-row"><dt class="hx-label">Team captains</dt><dd><ul><li>Haley Han</li><li>Anson Wen</li></ul></dd></div>
+        <div class="ab-roster-row"><dt class="hx-label">Technical leads</dt><dd><ul><li>Charles Li</li><li>Jillian Si</li><li>Stanley Qiu</li></ul></dd></div>
+        <div class="ab-roster-row"><dt class="hx-label">Operations leads</dt><dd><ul><li>Jonathan Kong</li><li>Addison Garner</li></ul></dd></div>
+        <div class="ab-roster-row"><dt class="hx-label">Faculty advisors</dt><dd><ul><li>Mr. Vinson Bell</li><li>Mr. Elias Bourjeili</li></ul></dd></div>
+    </dl>
+</section>
+
+<section class="ab-voices" aria-labelledby="voices-title">
+    <img class="ab-voices-img" src="images/gallery/1280w/team-briefing-outdoors.jpg" srcset="images/gallery/800w/team-briefing-outdoors.jpg 800w, images/gallery/1280w/team-briefing-outdoors.jpg 1280w, images/gallery/team-briefing-outdoors.jpg 2026w" sizes="100vw" alt="" loading="lazy" decoding="async">
+    <div class="ab-voices-inner">
+        <div class="ab-head">
+            <h2 id="voices-title" class="et is-sized" style="--et:url('images/type/about-in-their-words.svg');--ar:5596/1661;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">In their words</span></h2>
+            <p class="hx-label">What people say</p>
+        </div>
+        <div class="ab-quotes">
+            <figure class="ab-quote">
+                <blockquote><p>“We are so proud of the HelioTech team. They are an impressive group of students and with the tremendous progress they've made, we fully expect them to dominate!”</p></blockquote>
+                <figcaption><span class="ab-quote-name">Dr. Art Cunha</span><span class="hx-label">Superintendent, Temple City Unified School District</span></figcaption>
+            </figure>
+            <figure class="ab-quote">
+                <blockquote><p>“Being on the cutting edge of solar racing at the high school level… Plus, who doesn't love a solar car!”</p></blockquote>
+                <figcaption><span class="ab-quote-name">Kylie Bell</span><span class="hx-label">CalSol Solar Car Team member</span></figcaption>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<section class="hx-prefooter ab-next" aria-labelledby="next-title">
+    <img class="hx-prefooter-img" src="images/gallery/1280w/shop-huddle.jpg" srcset="images/gallery/800w/shop-huddle.jpg 800w, images/gallery/1280w/shop-huddle.jpg 1280w, images/gallery/shop-huddle.jpg 2026w" sizes="100vw" alt="" loading="lazy" decoding="async">
+    <div class="hx-prefooter-copy">
+        <h2 id="next-title" class="et is-sized" style="--et:url('images/type/about-meet-the-team.svg');--ar:6816/1661;--cap:var(--cap-xl);--k:2.40"><span class="visually-hidden">Meet the team</span></h2>
+        <p class="hx-label">Next</p>
+        <p class="hx-p">Get to know the students behind every subsystem of the car.</p>
+        <a class="button button-amber" href="The%20team.html">Meet the team</a>
+    </div>
+</section>
 
 </main>
 
-
-
-<!-- =====================================================
-     FOOTER
-===================================================== -->
-
 <footer class="site-footer">
-
-
-    <div class="footer-brand-area">
-
-        <a
-            class="footer-logo-link"
-            href="index.html"
-            aria-label="HelioTech Home"
-        >
-
-            <img
-                class="footer-logo"
-                src="images/Heliotech-nobg.png"
-                alt="TCHS HelioTech"
-            >
-
-        </a>
-
-
-        <p>
-            Temple City High School<br>
-            Temple City, California
-        </p>
-
+    <a class="footer-wordmark et" href="#main" style="--et:url('images/type/heliotech.svg');--ar:7409/691"><span class="visually-hidden">Back to top</span></a>
+    <div class="hx-ruler" aria-hidden="true"></div>
+    <div class="footer-grid">
+        <nav class="footer-col" aria-label="Explore">
+            <h2>Explore</h2>
+            <ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="our%20cars.html">Our cars</a></li><li><a href="Technical.html">Technical</a></li></ul>
+        </nav>
+        <nav class="footer-col" aria-label="Team">
+            <h2>Team</h2>
+            <ul><li><a href="The%20team.html">The team</a></li><li><a href="media.html">Media</a></li></ul>
+        </nav>
+        <nav class="footer-col" aria-label="Get involved">
+            <h2>Get involved</h2>
+            <ul><li><a href="sponsors.html">Sponsors</a></li><li><a href="Support%20us.html">Support us</a></li><li><a href="contact.html">Contact</a></li></ul>
+        </nav>
+        <div class="footer-col footer-social">
+            <h2>Social</h2>
+            <ul><li><a href="https://www.instagram.com/tchs.helio.tech/" rel="noopener" target="_blank">Instagram</a></li></ul>
+        </div>
+        <div class="footer-col footer-contact">
+            <h2>Contact the team</h2>
+            <a class="footer-mail" href="mailto:tchsheliotech@tcusd.net"><span>tchsheliotech@tcusd.net</span><span class="footer-mail-cta">Email</span></a>
+        </div>
     </div>
-
-
-    <div class="footer-links">
-
-        <a
-            class="page-link"
-            href="contact.html"
-        >
-            Contact
-            <span class="link-icon">↗</span>
-        </a>
-
-
-        <a
-            class="page-link"
-            href="media.html"
-        >
-            Media
-            <span class="link-icon">↗</span>
-        </a>
-
-
-        <a
-            class="page-link"
-            href="sponsors.html"
-        >
-            Sponsors
-            <span class="link-icon">↗</span>
-        </a>
-
-
-        <a href="#top">
-            Back to top
-            <span class="link-icon">↑</span>
-        </a>
-
-    </div>
-
-
     <div class="footer-bottom">
-
-        <span>
-            © 2026 TCHS HELIOTECH
-        </span>
-
-        <span>
-            STUDENT BUILT / SOLAR POWERED
-        </span>
-
+        <span class="footer-legal">© 2026 TCHS HelioTech. Temple City High School</span>
+        <span class="footer-bottom-links"><a href="contact.html">Contact</a><a href="sponsors.html">Sponsors</a><a href="#main">Back to top</a></span>
     </div>
-
-
 </footer>
 
-
-
-<!-- =====================================================
-     PAGE TRANSITION
-===================================================== -->
-
-<div
-    id="page-transition"
-    class="page-transition"
-    aria-hidden="true"
->
-
+<div id="page-transition" class="page-transition" aria-hidden="true">
     <div class="transition-grid"></div>
-
-
     <div class="transition-brand">
-
-        <img
-            class="transition-logo-image"
-            src="images/Heliotech-nobg.png"
-            alt=""
-        >
-
+        <img class="transition-logo-image" src="images/Heliotech-nobg.png" alt="">
     </div>
-
-
     <div class="transition-line"></div>
-
 </div>
 
-
 </body>
-
 </html>

@@ -1,1332 +1,303 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <meta
-        name="description"
-        content="Support the TCHS HelioTech solar car team."
-    >
-
-    <meta
-        name="theme-color"
-        content="#000000"
-    >
-
-    <title>
-        Support Us — TCHS HelioTech
-    </title>
-
-
-    <!-- =================================================
-         FAVICON
-    ================================================== -->
-
-    <link
-        rel="icon"
-        type="image/png"
-        sizes="512x512"
-        href="images/favicon.png?v=4"
-    >
-
-    <link
-        rel="shortcut icon"
-        href="images/favicon.ico?v=4"
-    >
-
-    <link
-        rel="apple-touch-icon"
-        href="images/favicon.png?v=4"
-    >
-
-
-    <!-- =================================================
-         FONTS
-    ================================================== -->
-
-    <link
-        rel="preconnect"
-        href="https://fonts.googleapis.com"
-    >
-
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin
-    >
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap"
-        rel="stylesheet"
-    >
-
-
-    <!-- =================================================
-         CSS
-    ================================================== -->
-
-    <link
-        rel="stylesheet"
-        href="styles.css"
-    >
-
-    <link
-        rel="stylesheet"
-        href="support.css"
-    >
-
-
-    <!-- =================================================
-         JAVASCRIPT
-    ================================================== -->
-
-    <script
-        src="script.js"
-        defer
-    ></script>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Support the TCHS HelioTech solar car team: sponsorship levels from $100 to $10,000+, in-kind donations of materials, tools and expertise, and where your support goes.">
+    <meta name="theme-color" content="#020817">
+    <title>Support us | TCHS HelioTech</title>
+    <link rel="icon" type="image/png" sizes="512x512" href="images/favicon.png?v=4">
+    <link rel="shortcut icon" href="images/favicon.ico?v=4">
+    <link rel="apple-touch-icon" href="images/favicon.png?v=4">
+    <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css?v=26">
+    <link rel="stylesheet" href="css/pages/support.css?v=1">
+    <script src="js/pages/support.js?v=1" defer></script>
+    <script src="js/vendor/gsap-3.15.1.min.js" defer></script>
+    <script src="js/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
+    <script src="js/vendor/lenis-1.3.30.min.js" defer></script>
+    <script src="js/motion.js?v=2" defer></script>
+    <script src="script.js?v=3" defer></script>
+    <script src="site.js?v=25" defer></script>
 </head>
 
+<body class="page-inner page-support">
 
-<body class="inner-page page-support">
-
-
-<!-- =====================================================
-     SKIP LINK
-===================================================== -->
-
-<a
-    class="skip-link"
-    href="#main"
->
-    Skip to content
-</a>
-
-
-
-<!-- =====================================================
-     HEADER
-===================================================== -->
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
-
-    <a
-        class="brand"
-        href="index.html"
-        aria-label="HelioTech Home"
-    >
-
-        <img
-            class="brand-logo"
-            src="images/Heliotech-nobg.png"
-            alt="TCHS HelioTech"
-        >
-
-    </a>
-
-
-    <nav
-        id="navigation"
-        aria-label="Main navigation"
-    >
-
-        <a href="about.html">
-            About
-        </a>
-
-        <a href="our%20cars.html">
-            Our Cars
-        </a>
-
-        <a href="Technical.html">
-            Technical
-        </a>
-
-        <a href="The%20team.html">
-            Team
-        </a>
-
-        <a href="media.html">
-            Media
-        </a>
-
-        <a href="sponsors.html">
-            Sponsors
-        </a>
-
-        <a href="contact.html">
-            Contact
-        </a>
-
-        <a
-            class="nav-support"
-            href="Support%20us.html"
-            aria-current="page"
-        >
-            Support
-
-            <span class="link-icon">
-                ↗
-            </span>
-
-        </a>
-
-    </nav>
-
-
-    <button
-        class="menu-toggle"
-        type="button"
-        aria-controls="navigation"
-        aria-expanded="false"
-    >
-        Menu +
-    </button>
-
-
-    <div
-        class="scroll-progress"
-        aria-hidden="true"
-    ></div>
-
+    <div class="nav-scrim" aria-hidden="true"></div>
+    <div class="navbar">
+        <div class="navbar-top">
+            <button class="nav-toggle" type="button" aria-controls="navigation" aria-expanded="false"><span class="nav-toggle-icon" aria-hidden="true"></span><span class="nav-toggle-label"><span class="roll"><span>Menu</span><span aria-hidden="true">Menu</span></span></span></button>
+            <a class="brand" href="index.html" aria-label="HelioTech home"><img class="brand-logo" src="images/heliotech-logo.png" width="404" height="224" alt="TCHS HelioTech"></a>
+            <div class="navbar-ctas">
+                <a class="nav-btn nav-btn-ghost" href="sponsors.html"><span class="roll"><span>Sponsors</span><span aria-hidden="true">Sponsors</span></span></a>
+                <a class="nav-btn nav-btn-amber" href="contact.html"><span class="roll"><span>Contact us</span><span aria-hidden="true">Contact us</span></span></a>
+            </div>
+        </div>
+        <nav class="navbar-panel" id="navigation" aria-label="Main navigation">
+            <div class="navbar-panel-inner">
+                <div class="navbar-grid">
+                    <div class="panel-col panel-pages" style="--i:0">
+                        <p class="panel-label">Explore</p>
+                        <ul>
+                            <li><a href="about.html"><span class="nav-index" aria-hidden="true">01</span><span class="roll"><span>About</span><span aria-hidden="true">About</span></span></a></li>
+                            <li><a href="our%20cars.html"><span class="nav-index" aria-hidden="true">02</span><span class="roll"><span>Our Cars</span><span aria-hidden="true">Our Cars</span></span></a></li>
+                            <li><a href="Technical.html"><span class="nav-index" aria-hidden="true">03</span><span class="roll"><span>Technical</span><span aria-hidden="true">Technical</span></span></a></li>
+                            <li><a href="The%20team.html"><span class="nav-index" aria-hidden="true">04</span><span class="roll"><span>Team</span><span aria-hidden="true">Team</span></span></a></li>
+                            <li><a href="media.html"><span class="nav-index" aria-hidden="true">05</span><span class="roll"><span>Media</span><span aria-hidden="true">Media</span></span></a></li>
+                        </ul>
+                    </div>
+                    <div class="panel-col panel-more" style="--i:1">
+                        <p class="panel-label">Get involved</p>
+                        <ul>
+                            <li><a href="sponsors.html"><span class="roll"><span>Sponsors</span><span aria-hidden="true">Sponsors</span></span></a></li>
+                            <li><a href="contact.html"><span class="roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a></li>
+                            <li><a href="Support%20us.html" aria-current="page"><span class="roll"><span>Support us</span><span aria-hidden="true">Support us</span></span></a></li>
+                        </ul>
+                        <p class="panel-label">Follow</p>
+                        <ul>
+                            <li><a href="https://www.instagram.com/tchs.helio.tech/" target="_blank" rel="noopener"><span class="roll"><span>Instagram</span><span aria-hidden="true">Instagram</span></span></a></li>
+                            <li><a href="mailto:tchsheliotech@tcusd.net"><span class="roll"><span>Email the team</span><span aria-hidden="true">Email the team</span></span></a></li>
+                        </ul>
+                    </div>
+                    <a class="panel-feature" href="Support%20us.html" style="--i:2">
+                        <img src="images/800w/helio%20tech%20team%20photo.jpg" alt="" loading="lazy" decoding="async">
+                        <span class="panel-feature-title">Help us build the next car</span>
+                        <span class="panel-feature-cta">Support us</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
 </header>
-
-
-
-<!-- =====================================================
-     MAIN
-===================================================== -->
 
 <main id="main">
 
-
-<!-- =====================================================
-     HERO
-===================================================== -->
-
-<section
-    id="top"
-    class="support-hero chapter"
->
-
-    <div class="hero-background-grid"></div>
-
-
-    <div class="support-hero-topline">
-
-        <span>
-            TEMPLE CITY HIGH SCHOOL
-        </span>
-
-        <span>
-            HELIOTECH
-        </span>
-
-        <span>
-            SUPPORT
-        </span>
-
+<section class="pg-head" aria-labelledby="support-title">
+    <div class="pg-head-meta">
+        <span class="hx-label">Temple City High School</span>
+        <span class="hx-label">HelioTech</span>
+        <span class="hx-label">Support</span>
     </div>
-
-
-    <div class="support-hero-content">
-
-
-        <div>
-
-            <p
-                class="eyebrow"
-                data-flicker
-            >
-                SUPPORT THE PROGRAM
-            </p>
-
-
-            <h1
-                data-flicker
-            >
-                THERE IS<br>
-                MORE LEFT<br>
-                <span>TO BUILD.</span>
-            </h1>
-
+    <h1 id="support-title" class="pg-title" style="--ar:10747/1561"><svg class="pg-type" xmlns="http://www.w3.org/2000/svg" viewBox="0 -11 10747 1561" aria-hidden="true" focusable="false"><path d="M537 669.0V174.0H748L884 0.0H136L0 174.0H331V669.0Z"/><path d="M1159 0.0H952V669.0H1159V411.0H1557V669.0H1763V0.0H1557V237.0H1159Z"/><path d="M2097 174.0H2531L2665 0.0H1890V669.0H2534L2666 495.0H2097V408.0H2506L2626 260.0H2097Z"/><path d="M3644 244.0C3644 91.0 3517 0.0 3307 0.0H2873L2735 174.0H3327C3402 174.0 3437 198.0 3437 252.0C3437 302.0 3404 324.0 3328 324.0H2735V669.0H2941V491.0H3244L3412 669.0H3685L3483 463.0C3585 424.0 3644 348.0 3644 244.0Z"/><path d="M3967 174.0H4401L4535 0.0H3760V669.0H4404L4536 495.0H3967V408.0H4376L4496 260.0H3967Z"/><path d="M5200 669.0V0.0H4993V669.0Z"/><path d="M5928 669.0C6114 669.0 6198 602.0 6198 455.0C6198 328.0 6110 261.0 5944 261.0H5579C5536 261.0 5516 247.0 5516 217.0C5516 188.0 5536 174.0 5579 174.0H6047L6180 0.0H5595C5406 0.0 5313 69.0 5313 207.0C5313 334.0 5407 408.0 5570 408.0H5932C5975 408.0 5995 421.0 5995 452.0C5995 482.0 5976 495.0 5934 495.0H5422L5289 669.0Z"/><path d="M7858 669.0 7688 82.0C7672 25.0 7627 -11.0 7570 -11.0C7522 -11.0 7483 13.0 7458 59.0L7244 456.0L7031 59.0C7005 13.0 6967 -11.0 6919 -11.0C6861 -11.0 6818 23.0 6801 82.0L6627 669.0H6837L6946 281.0L7116 605.0C7146 661.0 7178 680.0 7240 680.0C7301 680.0 7333 661.0 7364 605.0L7538 281.0L7644 669.0Z"/><path d="M8354 -11.0C8022 -11.0 7866 100.0 7866 334.0C7866 569.0 8023 680.0 8354 680.0C8686 680.0 8844 568.0 8844 334.0C8844 100.0 8686 -11.0 8354 -11.0ZM8354 163.0C8579 163.0 8637 198.0 8637 334.0C8637 470.0 8578 506.0 8354 506.0C8132 506.0 8072 470.0 8072 334.0C8072 199.0 8131 163.0 8354 163.0Z"/><path d="M9855 244.0C9855 91.0 9728 0.0 9518 0.0H9084L8946 174.0H9538C9613 174.0 9648 198.0 9648 252.0C9648 302.0 9615 324.0 9539 324.0H8946V669.0H9152V491.0H9455L9623 669.0H9896L9694 463.0C9796 424.0 9855 348.0 9855 244.0Z"/><path d="M10178 174.0H10612L10746 0.0H9971V669.0H10615L10747 495.0H10178V408.0H10587L10707 260.0H10178Z"/><path d="M592 1538.7 725 1364.7H207V869.7H0V1538.7Z"/><path d="M1000 1043.7H1434L1568 869.7H793V1538.7H1437L1569 1364.7H1000V1277.7H1409L1529 1129.7H1000Z"/><path d="M1847 1043.7H2257L2390 869.7H1640V1538.7H1847V1298.7H2223L2352 1133.7H1847Z"/><path d="M2873 1538.7V1043.7H3084L3220 869.7H2472L2336 1043.7H2667V1538.7Z"/><path d="M4150 1538.7V1043.7H4361L4497 869.7H3749L3613 1043.7H3944V1538.7Z"/><path d="M4927 858.7C4595 858.7 4439 969.7 4439 1203.7C4439 1438.7 4596 1549.7 4927 1549.7C5259 1549.7 5417 1437.7 5417 1203.7C5417 969.7 5259 858.7 4927 858.7ZM4927 1032.7C5152 1032.7 5210 1067.7 5210 1203.7C5210 1339.7 5151 1375.7 4927 1375.7C4705 1375.7 4645 1339.7 4645 1203.7C4645 1068.7 4704 1032.7 4927 1032.7Z"/><path class="is-accent" d="M6491 1538.7C6674 1538.7 6764 1475.7 6764 1346.7C6764 1282.7 6734 1228.7 6683 1197.7C6725 1166.7 6750 1115.7 6750 1053.7C6750 937.7 6654 869.7 6487 869.7H6046L5904 1043.7H6499C6535 1043.7 6554 1058.7 6554 1085.7C6554 1114.7 6535 1129.7 6498 1129.7H5904V1538.7ZM6498 1276.7C6537 1276.7 6557 1291.7 6557 1321.7C6557 1349.7 6538 1364.7 6499 1364.7H6111V1276.7Z"/><path class="is-accent" d="M7529 1246.7C7529 1341.7 7470 1375.7 7299 1375.7C7126 1375.7 7065 1341.7 7065 1246.7V869.7H6858V1246.7C6858 1456.7 6995 1549.7 7299 1549.7C7600 1549.7 7735 1455.7 7735 1246.7V869.7H7529Z"/><path class="is-accent" d="M8063 1538.7V869.7H7856V1538.7Z"/><path class="is-accent" d="M8783 1538.7 8916 1364.7H8398V869.7H8191V1538.7Z"/><path class="is-accent" d="M9432 1538.7C9663 1538.7 9835 1392.7 9835 1197.7C9835 1005.7 9668 869.7 9432 869.7H9117L8984 1043.7H9432C9553 1043.7 9628 1102.7 9628 1197.7C9628 1305.7 9560 1364.7 9432 1364.7H9191V1125.7H8984V1538.7Z"/><path class="is-accent" d="M9975 1356.7C9909 1356.7 9863 1395.7 9863 1453.7C9863 1511.7 9908 1549.7 9975 1549.7C10042 1549.7 10086 1511.7 10086 1453.7C10086 1395.7 10042 1356.7 9975 1356.7Z"/></svg><span class="visually-hidden">Support us. There is more left to build.</span></h1>
+    <div class="pg-head-foot">
+        <p class="pg-intro">Our program is district-funded, but most of our resources come from fundraisers and sponsors. Every dollar and every donated material goes straight into building and racing our solar cars.</p>
+        <div class="sp-head-actions">
+            <a class="button button-amber" href="contact.html">Contact the team</a>
+            <a class="bracket-link" href="#levels">See the levels</a>
+            <a class="bracket-link" href="#in-kind">Give in kind</a>
         </div>
-
-
-        <div class="support-hero-copy">
-
-            <p
-                data-flicker
-            >
-                Our program is district-funded, but most of our
-                resources come from fundraisers and sponsors.
-                Every dollar and every donated material goes
-                straight into building and racing our solar cars.
-            </p>
-
-
-            <a
-                class="support-primary-link page-link"
-                href="contact.html"
-            >
-                Talk with the team
-
-                <span>
-                    ↗
-                </span>
-            </a>
-
-        </div>
-
-
     </div>
-
 </section>
 
-
-
-<!-- =====================================================
-     AT A GLANCE
-===================================================== -->
-
-<section
-    class="support-stats chapter"
-    aria-label="HelioTech at a glance"
->
-
-    <div class="support-stat">
-        <strong>2&times;</strong>
-        <span>National champions, Solar Car Challenge</span>
+<figure class="pg-cover">
+    <div class="pg-cover-frame">
+        <img src="images/gallery/1280w/team-briefing-pointing.jpg" srcset="images/gallery/800w/team-briefing-pointing.jpg 800w, images/gallery/1280w/team-briefing-pointing.jpg 1280w, images/gallery/team-briefing-pointing.jpg 2026w" sizes="100vw" alt="A HelioTech student points across the lot while teammates gather for a briefing" decoding="async" fetchpriority="high">
     </div>
+</figure>
 
-    <div class="support-stat">
-        <strong>65</strong>
-        <span>Student team members</span>
-    </div>
-
-    <div class="support-stat">
-        <strong>10,000+</strong>
-        <span>Students reached through outreach</span>
-    </div>
-
-    <div class="support-stat">
-        <strong>$48K</strong>
-        <span>2026&ndash;2027 season budget</span>
-    </div>
-
+<section class="hx-spec sp-spec" aria-labelledby="spec-title">
+    <h2 id="spec-title" class="hx-h">HelioTech at a glance</h2>
+    <dl>
+        <div><dt>National champions, Solar Car Challenge</dt><dd>2&times;</dd></div>
+        <div><dt>Student team members</dt><dd>65</dd></div>
+        <div><dt>Students reached through outreach</dt><dd>10,000+</dd></div>
+        <div><dt>2026-2027 season budget</dt><dd>$48K</dd></div>
+    </dl>
 </section>
 
-
-
-
-<!-- =====================================================
-     WHERE SUPPORT GOES
-===================================================== -->
-
-<section
-    class="support-impact chapter"
->
-
-    <div class="support-section-bar">
-
-        <span>
-            IMPACT
-        </span>
-
-        <span>
-            WHERE SUPPORT GOES
-        </span>
-
+<section class="pg-section sp-goes" aria-labelledby="goes-title">
+    <div class="sp-head">
+        <h2 id="goes-title" class="et is-sized" style="--et:url('images/type/support-where-it-goes.svg');--ar:12151/1661;--cap:var(--cap-md);--k:2.40"><span class="visually-hidden">Where support goes</span></h2>
     </div>
-
-
-    <div class="impact-list">
-
-
-        <div
-            class="impact-item"
-            data-flicker
-        >
-
-            <span class="impact-label">
-                ELECTRICAL
-            </span>
-
-            <h2>
-                Electronics + PCBs
-            </h2>
-
-            <p>
-                Components, custom circuit boards,
-                sensors, wiring, power systems,
-                and vehicle electronics.
-            </p>
-
-        </div>
-
-
-
-        <div
-            class="impact-item"
-            data-flicker
-        >
-
-            <span class="impact-label">
-                FABRICATION
-            </span>
-
-            <h2>
-                Materials
-            </h2>
-
-            <p>
-                Composite materials, structural parts,
-                fasteners, machining, and fabrication supplies.
-            </p>
-
-        </div>
-
-
-
-        <div
-            class="impact-item"
-            data-flicker
-        >
-
-            <span class="impact-label">
-                COMPETITION
-            </span>
-
-            <h2>
-                Race Travel
-            </h2>
-
-            <p>
-                Transportation, logistics,
-                competition preparation,
-                and race-week operations.
-            </p>
-
-        </div>
-
-
-
-        <div
-            class="impact-item"
-            data-flicker
-        >
-
-            <span class="impact-label">
-                DEVELOPMENT
-            </span>
-
-            <h2>
-                Tools + Testing
-            </h2>
-
-            <p>
-                Equipment, measurement tools,
-                prototypes, test hardware,
-                and engineering resources.
-            </p>
-
-        </div>
-
-
-    </div>
-
+    <ul class="sp-goes-list" data-sp-reveal>
+        <li class="sp-go" style="--i:0">
+            <div class="sp-go-frame"><img src="images/gallery/800w/cockpit-wiring.jpg" srcset="images/gallery/800w/cockpit-wiring.jpg 800w, images/gallery/cockpit-wiring.jpg 896w" sizes="(max-width: 760px) 50vw, 25vw" alt="Wiring and electronics inside the cockpit of a HelioTech car" loading="lazy" decoding="async"></div>
+            <p class="hx-label">Electrical</p>
+            <h3 class="hx-h">Electronics and PCBs</h3>
+            <p class="sp-go-note">Components, custom circuit boards, sensors, wiring, power systems, and vehicle electronics.</p>
+        </li>
+        <li class="sp-go" style="--i:1">
+            <div class="sp-go-frame"><img src="images/gallery/800w/carbon-fiber-bin.jpg" srcset="images/gallery/800w/carbon-fiber-bin.jpg 800w, images/gallery/carbon-fiber-bin.jpg 900w" sizes="(max-width: 760px) 50vw, 25vw" alt="A student sorting carbon fiber stock from a storage bin" loading="lazy" decoding="async"></div>
+            <p class="hx-label">Fabrication</p>
+            <h3 class="hx-h">Materials</h3>
+            <p class="sp-go-note">Composite materials, structural parts, fasteners, machining, and fabrication supplies.</p>
+        </li>
+        <li class="sp-go" style="--i:2">
+            <div class="sp-go-frame"><img src="images/gallery/800w/trophies-cruiser-sky.jpg" srcset="images/gallery/800w/trophies-cruiser-sky.jpg 800w, images/gallery/trophies-cruiser-sky.jpg 904w" sizes="(max-width: 760px) 50vw, 25vw" alt="Championship trophies in front of the Cruiser under an open sky" loading="lazy" decoding="async"></div>
+            <p class="hx-label">Competition</p>
+            <h3 class="hx-h">Race travel</h3>
+            <p class="sp-go-note">Transportation, logistics, competition preparation, and race-week operations.</p>
+        </li>
+        <li class="sp-go" style="--i:3">
+            <div class="sp-go-frame"><img src="images/gallery/800w/shop-shelving.jpg" srcset="images/gallery/800w/shop-shelving.jpg 800w, images/gallery/shop-shelving.jpg 906w" sizes="(max-width: 760px) 50vw, 25vw" alt="A student working at the shop shelves among tools and parts" loading="lazy" decoding="async"></div>
+            <p class="hx-label">Development</p>
+            <h3 class="hx-h">Tools and testing</h3>
+            <p class="sp-go-note">Equipment, measurement tools, prototypes, test hardware, and engineering resources.</p>
+        </li>
+    </ul>
 </section>
 
-
-
-<!-- =====================================================
-     SPONSORSHIP LEVELS
-===================================================== -->
-
-<section
-    class="support-levels chapter"
->
-
-    <div class="support-section-bar">
-
-        <span>
-            SPONSORSHIP
-        </span>
-
-        <span>
-            LEVELS
-        </span>
-
+<section class="pg-section sp-levels" id="levels" aria-labelledby="levels-title">
+    <div class="sp-levels-head">
+        <h2 id="levels-title" class="et is-sized" style="--et:url('images/type/support-levels.svg');--ar:7013/1661;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">Ways to support</span></h2>
+        <p class="hx-p">Each level includes every benefit from the levels below it. All sponsorships last one year and must be renewed to keep their benefits.</p>
     </div>
-
-
-    <div class="support-level-heading">
-
-        <div>
-
-            <span class="support-kicker">
-                WHAT YOU GET
-            </span>
-
-
-            <h2
-                data-flicker
-            >
-                WAYS TO<br>
-                SUPPORT.
-            </h2>
-
-        </div>
-
-
-        <p
-            data-flicker
-        >
-            Each level includes every benefit from the levels
-            below it. All sponsorships last one year and must be
-            renewed to keep their benefits.
-        </p>
-
-    </div>
-
-
-    <div class="level-list">
-
-
-        <!-- DIAMOND -->
-
-        <article
-            class="level-row level-row-title"
-            data-flicker
-        >
-
-            <div class="level-name">
-
-                <span>
-                    DIAMOND
-                </span>
-
-                <strong>
-                    $10,000+
-                </strong>
-
-            </div>
-
-
-            <div class="level-details">
-
-                <ul>
-
-                    <li>
-                        Priority access and invitations to major events, exhibitions, and competitions
-                    </li>
-
-                    <li>
-                        Media mentions in press releases, on our website, and across social media
-                    </li>
-
-                    <li>
-                        Logo banner on the website homepage
-                    </li>
-                </ul>
-
-            </div>
-
-
-            <a
-                class="level-link page-link"
-                href="contact.html"
-            >
-                Contact
-
-                <span>
-                    ↗
-                </span>
-            </a>
-
-        </article>
-
-
-        <!-- PLATINUM -->
-
-        <article
-            class="level-row"
-            data-flicker
-        >
-
-            <div class="level-name">
-
-                <span>
-                    PLATINUM
-                </span>
-
-                <strong>
-                    $5,000+
-                </strong>
-
-            </div>
-
-
-            <div class="level-details">
-
-                <ul>
-
-                    <li>
-                        Dedicated section on our website for your company and partnership
-                    </li>
-
-                    <li>
-                        Invitations to Innovation Days: prototypes, design presentations, and hands-on time during the build
-                    </li>
-                </ul>
-
-            </div>
-
-
-            <a
-                class="level-link page-link"
-                href="contact.html"
-            >
-                Contact
-
-                <span>
-                    ↗
-                </span>
-            </a>
-
-        </article>
-
-
-        <!-- GOLD -->
-
-        <article
-            class="level-row"
-            data-flicker
-        >
-
-            <div class="level-name">
-
-                <span>
-                    GOLD
-                </span>
-
-                <strong>
-                    $3,000+
-                </strong>
-
-            </div>
-
-
-            <div class="level-details">
-
-                <ul>
-
-                    <li>
-                        Invitations to team events and test days
-                    </li>
-
-                    <li>
-                        Logo on custom-designed team shirts
-                    </li>
-                </ul>
-
-            </div>
-
-
-            <a
-                class="level-link page-link"
-                href="contact.html"
-            >
-                Contact
-
-                <span>
-                    ↗
-                </span>
-            </a>
-
-        </article>
-
-
-        <!-- SILVER -->
-
-        <article
-            class="level-row"
-            data-flicker
-        >
-
-            <div class="level-name">
-
-                <span>
-                    SILVER
-                </span>
-
-                <strong>
-                    $1,000+
-                </strong>
-
-            </div>
-
-
-            <div class="level-details">
-
-                <ul>
-
-                    <li>
-                        Logo on our banner at competitions, presentations, and public demonstrations
-                    </li>
-
-                    <li>
-                        Name on the team equipment trailer
-                    </li>
-
-                    <li>
-                        Name on our solar cars
-                    </li>
-
-                    <li>
-                        Priority logo placement on the car, with size and placement options
-                    </li>
-                </ul>
-
-            </div>
-
-
-            <a
-                class="level-link page-link"
-                href="contact.html"
-            >
-                Contact
-
-                <span>
-                    ↗
-                </span>
-            </a>
-
-        </article>
-
-
-        <!-- BRONZE -->
-
-        <article
-            class="level-row"
-            data-flicker
-        >
-
-            <div class="level-name">
-
-                <span>
-                    BRONZE
-                </span>
-
-                <strong>
-                    $500+
-                </strong>
-
-            </div>
-
-
-            <div class="level-details">
-
-                <ul>
-
-                    <li>
-                        Tax deduction
-                    </li>
-
-                    <li>
-                        Sponsor spotlight on our social media
-                    </li>
-
-                    <li>
-                        Car updates on social media and the website
-                    </li>
-
-                    <li>
-                        Logo on our website
-                    </li>
-
-                    <li>
-                        Logo on our 2-time national champion 4-seater and our new 1-seater Classified car
-                    </li>
-
-                    <li>
-                        Logo on team race uniforms
-                    </li>
-                </ul>
-
-            </div>
-
-
-            <a
-                class="level-link page-link"
-                href="contact.html"
-            >
-                Contact
-
-                <span>
-                    ↗
-                </span>
-            </a>
-
-        </article>
-
-
-        <!-- VISIONARY -->
-
-        <article
-            class="level-row"
-            data-flicker
-        >
-
-            <div class="level-name">
-
-                <span>
-                    VISIONARY
-                </span>
-
-                <strong>
-                    $400+
-                </strong>
-
-            </div>
-
-
-            <div class="level-details">
-
-                <ul>
-
-                    <li>
-                        Partner spotlight on social media, shared with schools, universities, and industry
-                    </li>
-                </ul>
-
-            </div>
-
-
-            <a
-                class="level-link page-link"
-                href="contact.html"
-            >
-                Contact
-
-                <span>
-                    ↗
-                </span>
-            </a>
-
-        </article>
-
-
-        <!-- INNOVATOR -->
-
-        <article
-            class="level-row"
-            data-flicker
-        >
-
-            <div class="level-name">
-
-                <span>
-                    INNOVATOR
-                </span>
-
-                <strong>
-                    $250+
-                </strong>
-
-            </div>
-
-
-            <div class="level-details">
-
-                <ul>
-
-                    <li>
-                        Logo on team race uniforms, worn at interviews, outreach events, and the race
-                    </li>
-                </ul>
-
-            </div>
-
-
-            <a
-                class="level-link page-link"
-                href="contact.html"
-            >
-                Contact
-
-                <span>
-                    ↗
-                </span>
-            </a>
-
-        </article>
-
-
-        <!-- SUPPORTER -->
-
-        <article
-            class="level-row"
-            data-flicker
-        >
-
-            <div class="level-name">
-
-                <span>
-                    SUPPORTER
-                </span>
-
-                <strong>
-                    $100+
-                </strong>
-
-            </div>
-
-
-            <div class="level-details">
-
-                <ul>
-
-                    <li>
-                        Tax deduction
-                    </li>
-
-                    <li>
-                        Logo on our website
-                    </li>
-                </ul>
-
-            </div>
-
-
-            <a
-                class="level-link page-link"
-                href="contact.html"
-            >
-                Contact
-
-                <span>
-                    ↗
-                </span>
-            </a>
-
-        </article>
-
-
-    </div>
-
+    <ol class="sp-tiers">
+        <li class="sp-tier is-top" style="--i:0">
+            <p class="sp-tier-amt">$10,000+</p>
+            <h3 class="sp-tier-name">Diamond</h3>
+            <ul class="sp-tier-perks"><li>Priority access and invitations to major events, exhibitions, and competitions</li><li>Media mentions in press releases, on our website, and across social media</li><li>Logo banner on the website homepage</li></ul>
+            <a class="bracket-link sp-tier-link" href="contact.html" aria-label="Contact the team about Diamond sponsorship">Contact</a>
+        </li>
+        <li class="sp-tier is-top" style="--i:1">
+            <p class="sp-tier-amt">$5,000+</p>
+            <h3 class="sp-tier-name">Platinum</h3>
+            <ul class="sp-tier-perks"><li>Dedicated section on our website for your company and partnership</li><li>Invitations to Innovation Days: prototypes, design presentations, and hands-on time during the build</li></ul>
+            <a class="bracket-link sp-tier-link" href="contact.html" aria-label="Contact the team about Platinum sponsorship">Contact</a>
+        </li>
+        <li class="sp-tier is-top" style="--i:2">
+            <p class="sp-tier-amt">$3,000+</p>
+            <h3 class="sp-tier-name">Gold</h3>
+            <ul class="sp-tier-perks"><li>Invitations to team events and test days</li><li>Logo on custom-designed team shirts</li></ul>
+            <a class="bracket-link sp-tier-link" href="contact.html" aria-label="Contact the team about Gold sponsorship">Contact</a>
+        </li>
+        <li class="sp-tier" style="--i:3">
+            <p class="sp-tier-amt">$1,000+</p>
+            <h3 class="sp-tier-name">Silver</h3>
+            <ul class="sp-tier-perks"><li>Logo on our banner at competitions, presentations, and public demonstrations</li><li>Name on the team equipment trailer</li><li>Name on our solar cars</li><li>Priority logo placement on the car, with size and placement options</li></ul>
+            <a class="bracket-link sp-tier-link" href="contact.html" aria-label="Contact the team about Silver sponsorship">Contact</a>
+        </li>
+        <li class="sp-tier" style="--i:4">
+            <p class="sp-tier-amt">$500+</p>
+            <h3 class="sp-tier-name">Bronze</h3>
+            <ul class="sp-tier-perks"><li>Tax deduction</li><li>Sponsor spotlight on our social media</li><li>Car updates on social media and the website</li><li>Logo on our website</li><li>Logo on our 2-time national champion 4-seater and our new 1-seater Classified car</li><li>Logo on team race uniforms</li></ul>
+            <a class="bracket-link sp-tier-link" href="contact.html" aria-label="Contact the team about Bronze sponsorship">Contact</a>
+        </li>
+        <li class="sp-tier" style="--i:5">
+            <p class="sp-tier-amt">$400+</p>
+            <h3 class="sp-tier-name">Visionary</h3>
+            <ul class="sp-tier-perks"><li>Partner spotlight on social media, shared with schools, universities, and industry</li></ul>
+            <a class="bracket-link sp-tier-link" href="contact.html" aria-label="Contact the team about Visionary sponsorship">Contact</a>
+        </li>
+        <li class="sp-tier" style="--i:6">
+            <p class="sp-tier-amt">$250+</p>
+            <h3 class="sp-tier-name">Innovator</h3>
+            <ul class="sp-tier-perks"><li>Logo on team race uniforms, worn at interviews, outreach events, and the race</li></ul>
+            <a class="bracket-link sp-tier-link" href="contact.html" aria-label="Contact the team about Innovator sponsorship">Contact</a>
+        </li>
+        <li class="sp-tier" style="--i:7">
+            <p class="sp-tier-amt">$100+</p>
+            <h3 class="sp-tier-name">Supporter</h3>
+            <ul class="sp-tier-perks"><li>Tax deduction</li><li>Logo on our website</li></ul>
+            <a class="bracket-link sp-tier-link" href="contact.html" aria-label="Contact the team about Supporter sponsorship">Contact</a>
+        </li>
+    </ol>
 </section>
 
-
-
-<!-- =====================================================
-     WHY PARTNER
-===================================================== -->
-
-<section
-    class="support-impact support-why chapter"
->
-
-    <div class="support-section-bar">
-
-        <span>
-            PARTNERSHIP
-        </span>
-
-        <span>
-            WHY PARTNER?
-        </span>
-
+<section class="pg-section sp-why" aria-labelledby="why-title">
+    <div class="sp-head">
+        <h2 id="why-title" class="et is-sized" style="--et:url('images/type/support-why.svg');--ar:10876/692;--cap:var(--cap-md)"><span class="visually-hidden">Why partner?</span></h2>
     </div>
-
-
-    <div class="impact-list">
-
-
-        <div
-            class="impact-item"
-            data-flicker
-        >
-
-            <span class="impact-label">
-                01
-            </span>
-
-            <h2>
-                Awareness
-            </h2>
-
-            <p>
-                Each solar vehicle shows that people can travel
-                without burning carbon. Your brand moves alongside
-                our cars and sparks conversations in the
-                communities we pass through.
-            </p>
-
-        </div>
-
-
-
-        <div
-            class="impact-item"
-            data-flicker
-        >
-
-            <span class="impact-label">
-                02
-            </span>
-
-            <h2>
-                Innovation
-            </h2>
-
-            <p>
-                Students engineer real systems against real race
-                deadlines. Your support invests in the engineers
-                who will shape tomorrow’s technology.
-            </p>
-
-        </div>
-
-
-
-        <div
-            class="impact-item"
-            data-flicker
-        >
-
-            <span class="impact-label">
-                03
-            </span>
-
-            <h2>
-                Outreach
-            </h2>
-
-            <p>
-                Through elementary schools, STEM nights, and
-                community events, HelioTech has reached over
-                10,000 students. Your support carries that spark
-                into more classrooms.
-            </p>
-
-        </div>
-
-
-
-        <div
-            class="impact-item"
-            data-flicker
-        >
-
-            <span class="impact-label">
-                04
-            </span>
-
-            <h2>
-                Publicity
-            </h2>
-
-            <p>
-                We showcase partners on Instagram, YouTube, and
-                this website. Our work has been featured by NBC
-                and ABC, and in a recent U.S. Army commercial
-                shoot.
-            </p>
-
-        </div>
-
-
-    </div>
-
+    <ol class="pg-index">
+        <li class="pg-index-row">
+            <img class="pg-index-img" src="images/gallery/1280w/temple-city-wrap.jpg" srcset="images/gallery/800w/temple-city-wrap.jpg 800w, images/gallery/1280w/temple-city-wrap.jpg 1280w, images/gallery/temple-city-wrap.jpg 2026w" sizes="(hover: none) 100vw, 340px" alt="" loading="lazy" decoding="async">
+            <a class="pg-index-link" href="our%20cars.html"><span class="pg-index-name">Awareness</span><span class="pg-index-note">Each solar vehicle shows that people can travel without burning carbon. Your brand moves alongside our cars and sparks conversations in the communities we pass through.</span><span class="pg-index-num">01</span></a>
+        </li>
+        <li class="pg-index-row">
+            <img class="pg-index-img" src="images/gallery/1280w/team-body-shell.jpg" srcset="images/gallery/800w/team-body-shell.jpg 800w, images/gallery/1280w/team-body-shell.jpg 1280w, images/gallery/team-body-shell.jpg 2024w" sizes="(hover: none) 100vw, 340px" alt="" loading="lazy" decoding="async">
+            <a class="pg-index-link" href="Technical.html"><span class="pg-index-name">Innovation</span><span class="pg-index-note">Students engineer real systems against real race deadlines. Your support invests in the engineers who will shape tomorrow’s technology.</span><span class="pg-index-num">02</span></a>
+        </li>
+        <li class="pg-index-row">
+            <img class="pg-index-img" src="images/gallery/1280w/team-briefing-outdoors.jpg" srcset="images/gallery/800w/team-briefing-outdoors.jpg 800w, images/gallery/1280w/team-briefing-outdoors.jpg 1280w, images/gallery/team-briefing-outdoors.jpg 2026w" sizes="(hover: none) 100vw, 340px" alt="" loading="lazy" decoding="async">
+            <a class="pg-index-link" href="about.html"><span class="pg-index-name">Outreach</span><span class="pg-index-note">Through elementary schools, STEM nights, and community events, HelioTech has reached over 10,000 students. Your support carries that spark into more classrooms.</span><span class="pg-index-num">03</span></a>
+        </li>
+        <li class="pg-index-row">
+            <img class="pg-index-img" src="images/gallery/1280w/heliotech-sign.jpg" srcset="images/gallery/800w/heliotech-sign.jpg 800w, images/gallery/1280w/heliotech-sign.jpg 1280w, images/gallery/heliotech-sign.jpg 2026w" sizes="(hover: none) 100vw, 340px" alt="" loading="lazy" decoding="async">
+            <a class="pg-index-link" href="media.html"><span class="pg-index-name">Publicity</span><span class="pg-index-note">We showcase partners on Instagram, YouTube, and this website. Our work has been featured by NBC and ABC, and in a recent U.S. Army commercial shoot.</span><span class="pg-index-num">04</span></a>
+        </li>
+    </ol>
 </section>
 
-
-
-<!-- =====================================================
-     IN-KIND SUPPORT
-===================================================== -->
-
-<section
-    class="support-in-kind chapter"
->
-
-    <div class="support-section-bar">
-
-        <span>
-            OTHER SUPPORT
-        </span>
-
-        <span>
-            IN-KIND
-        </span>
-
+<section class="pg-section sp-kind" id="in-kind" aria-labelledby="kind-title">
+    <div class="sp-kind-media" data-sp-reveal>
+        <img src="images/gallery/1280w/welding-station.jpg" srcset="images/gallery/800w/welding-station.jpg 800w, images/gallery/1280w/welding-station.jpg 1280w, images/gallery/welding-station.jpg 2026w" sizes="(max-width: 760px) 100vw, 45vw" alt="A HelioTech student at the welding station in the team shop" loading="lazy" decoding="async">
     </div>
+    <div class="sp-kind-body">
+        <h2 id="kind-title" class="et is-sized" style="--et:url('images/type/support-in-kind.svg');--ar:8274/2631;--cap:var(--cap-md);--k:3.80"><span class="visually-hidden">Materials. Tools. Expertise.</span></h2>
+        <p class="sp-kind-lead">Not all support is financial. Companies and individuals can support HelioTech in ways beyond direct sponsorship.</p>
+        <ul class="sp-kind-list">
+            <li>Materials</li>
+            <li>Machining</li>
+            <li>Electronics</li>
+            <li>Engineering advice</li>
+            <li>Manufacturing</li>
+            <li>Volunteer time</li>
+        </ul>
+        <p class="hx-p">If your organization has a resource that could help the team, we would like to hear from you.</p>
+    </div>
+</section>
 
-
-    <div class="support-in-kind-layout">
-
-
-        <div>
-
-            <span class="support-kicker">
-                NOT ALL SUPPORT IS FINANCIAL
-            </span>
-
-
-            <h2
-                data-flicker
-            >
-                MATERIALS.<br>
-                TOOLS.<br>
-                EXPERTISE.
-            </h2>
-
-        </div>
-
-
-        <div class="support-in-kind-copy">
-
-            <p
-                class="support-in-kind-lead"
-                data-flicker
-            >
-                Companies and individuals can support
-                HelioTech in ways beyond direct sponsorship.
-            </p>
-
-
-            <div class="in-kind-list">
-
-                <div>
-                    Materials
-                </div>
-
-                <div>
-                    Machining
-                </div>
-
-                <div>
-                    Electronics
-                </div>
-
-                <div>
-                    Engineering advice
-                </div>
-
-                <div>
-                    Manufacturing
-                </div>
-
-                <div>
-                    Volunteer time
-                </div>
-
+<section class="sp-cta" aria-labelledby="cta-title" data-sp-reveal>
+    <div class="sp-cta-inner">
+        <div class="sp-cta-body">
+            <h2 id="cta-title" class="et is-sized" style="--et:url('images/type/support-lets-talk.svg');--ar:7674/691;--cap:var(--cap-xl)"><span class="visually-hidden">Let's talk.</span></h2>
+            <p class="sp-cta-copy">Contributions are tax-deductible through the Temple City Unified School District, and both money and material donations are welcome. Tell us how you would like to support HelioTech and we will follow up with partnership information.</p>
+            <div class="sp-cta-actions">
+                <a class="button sp-btn-ink" href="contact.html">Contact the team</a>
+                <a class="bracket-link" href="sponsors.html">See our sponsors</a>
             </div>
-
-
-            <p>
-                If your organization has a resource
-                that could help the team,
-                we would like to hear from you.
-            </p>
-
         </div>
-
-
+        <div class="sp-cta-media">
+            <img src="images/gallery/1280w/team-around-cruiser.jpg" srcset="images/gallery/800w/team-around-cruiser.jpg 800w, images/gallery/1280w/team-around-cruiser.jpg 1280w, images/gallery/team-around-cruiser.jpg 2022w" sizes="40vw" alt="The HelioTech team gathered around the Cruiser in the school lot" loading="lazy" decoding="async">
+        </div>
     </div>
-
 </section>
-
-
-
-<!-- =====================================================
-     FINAL CTA
-===================================================== -->
-
-<section
-    class="support-contact chapter"
->
-
-    <div>
-
-        <span class="support-label">
-            NEXT
-        </span>
-
-
-        <h2
-            data-flicker
-        >
-            LET'S<br>
-            TALK.
-        </h2>
-
-    </div>
-
-
-    <div class="support-contact-copy">
-
-        <p>
-            Contributions are tax-deductible through the
-            Temple City Unified School District, and both money
-            and material donations are welcome. Tell us how you
-            would like to support HelioTech and we will follow up
-            with partnership information.
-        </p>
-
-
-        <a
-            class="support-contact-link page-link"
-            href="contact.html"
-        >
-            Contact the team
-
-            <span>
-                ↗
-            </span>
-        </a>
-
-
-        <a
-            class="support-contact-link page-link"
-            href="sponsors.html"
-        >
-            See our sponsors
-
-            <span>
-                ↗
-            </span>
-        </a>
-
-    </div>
-
-</section>
-
 
 </main>
 
-
-
-<!-- =====================================================
-     FOOTER
-===================================================== -->
-
 <footer class="site-footer">
-
-
-    <div class="footer-brand-area">
-
-        <a
-            class="footer-logo-link"
-            href="index.html"
-            aria-label="HelioTech Home"
-        >
-
-            <img
-                class="footer-logo"
-                src="images/Heliotech-nobg.png"
-                alt="TCHS HelioTech"
-            >
-
-        </a>
-
-
-        <p>
-            Temple City High School<br>
-            Temple City, California
-        </p>
-
+    <a class="footer-wordmark et" href="#main" style="--et:url('images/type/heliotech.svg');--ar:7409/691"><span class="visually-hidden">Back to top</span></a>
+    <div class="hx-ruler" aria-hidden="true"></div>
+    <div class="footer-grid">
+        <nav class="footer-col" aria-label="Explore">
+            <h2>Explore</h2>
+            <ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="our%20cars.html">Our cars</a></li><li><a href="Technical.html">Technical</a></li></ul>
+        </nav>
+        <nav class="footer-col" aria-label="Team">
+            <h2>Team</h2>
+            <ul><li><a href="The%20team.html">The team</a></li><li><a href="media.html">Media</a></li></ul>
+        </nav>
+        <nav class="footer-col" aria-label="Get involved">
+            <h2>Get involved</h2>
+            <ul><li><a href="sponsors.html">Sponsors</a></li><li><a href="Support%20us.html">Support us</a></li><li><a href="contact.html">Contact</a></li></ul>
+        </nav>
+        <div class="footer-col footer-social">
+            <h2>Social</h2>
+            <ul><li><a href="https://www.instagram.com/tchs.helio.tech/" rel="noopener" target="_blank">Instagram</a></li></ul>
+        </div>
+        <div class="footer-col footer-contact">
+            <h2>Contact the team</h2>
+            <a class="footer-mail" href="mailto:tchsheliotech@tcusd.net"><span>tchsheliotech@tcusd.net</span><span class="footer-mail-cta">Email</span></a>
+        </div>
     </div>
-
-
-    <div class="footer-links">
-
-        <a
-            class="page-link"
-            href="contact.html"
-        >
-            Contact
-            <span class="link-icon">↗</span>
-        </a>
-
-        <a
-            class="page-link"
-            href="media.html"
-        >
-            Media
-            <span class="link-icon">↗</span>
-        </a>
-
-        <a
-            class="page-link"
-            href="sponsors.html"
-        >
-            Sponsors
-            <span class="link-icon">↗</span>
-        </a>
-
-        <a href="#top">
-            Back to top
-            <span class="link-icon">↑</span>
-        </a>
-
-    </div>
-
-
     <div class="footer-bottom">
-
-        <span>
-            © 2026 TCHS HELIOTECH
-        </span>
-
-        <span>
-            STUDENT BUILT / SOLAR POWERED
-        </span>
-
+        <span class="footer-legal">© 2026 TCHS HelioTech. Temple City High School</span>
+        <span class="footer-bottom-links"><a href="contact.html">Contact</a><a href="sponsors.html">Sponsors</a><a href="#main">Back to top</a></span>
     </div>
-
-
 </footer>
 
-
-
-<!-- =====================================================
-     PAGE TRANSITION
-===================================================== -->
-
-<div
-    id="page-transition"
-    class="page-transition"
-    aria-hidden="true"
->
-
+<div id="page-transition" class="page-transition" aria-hidden="true">
     <div class="transition-grid"></div>
-
-
     <div class="transition-brand">
-
-        <img
-            class="transition-logo-image"
-            src="images/Heliotech-nobg.png"
-            alt=""
-        >
-
+        <img class="transition-logo-image" src="images/Heliotech-nobg.png" alt="">
     </div>
-
-
     <div class="transition-line"></div>
-
 </div>
 
-
 </body>
-
 </html>
