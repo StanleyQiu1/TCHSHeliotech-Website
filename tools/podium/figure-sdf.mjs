@@ -49,7 +49,7 @@ const blend = (parts, k) => p => parts.reduce((acc, part) => (acc === null ? par
 const side = (build) => (s) => build(s);
 
 const head = blend([
-    ellipsoid([0, 1.66, 0.006], [0.074, 0.093, 0.09]),
+    ellipsoid([0, 1.657, 0.006], [0.074, 0.093, 0.09]),
     ellipsoid([0, 1.605, 0.02], [0.058, 0.066, 0.064])
 ], 0.03);
 

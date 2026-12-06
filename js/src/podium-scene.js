@@ -9,6 +9,7 @@ import {
     Fog,
     HemisphereLight,
     Mesh,
+    NormalBlending,
     MeshBasicMaterial,
     MeshStandardMaterial,
     NeutralToneMapping,
@@ -21,9 +22,8 @@ import {
     Vector3,
     WebGLRenderer
 } from "three";
-import { FIGURE, TRAIL } from "./podium-choreo.js";
-import { buildFigure } from "./podium-figure.js";
-import { PARTICLE_FRAGMENT, particleVertex } from "./podium-shader.js";
+import { FIGURE, SCRUB, TRAIL } from "./podium-choreo.js";
+import { MOTE_FRAGMENT, PARTICLE_FRAGMENT, motesVertex, particleVertex } from "./podium-shader.js";
 import { DIGITS } from "./podium-glyphs.js";
 import { glyphShapes, roundedBox } from "./podium-shapes.js";
 
@@ -34,7 +34,8 @@ const PALETTE = {
     tint: new Color("#eaf0fc"),
     amber: new Color("#ff9f1c"),
     gold: new Color("#ffad33"),
-    backdrop: new Color("#0d359d")
+    backdrop: new Color("#0d359d"),
+    glow: new Color("#3d6ae0")
 };
 const mix = (a, b, t) => a.clone().lerp(b, t);
 const TEXT_GAP = 24;
@@ -42,6 +43,8 @@ const FLOOR_LIFT = 48;
 const PHONE_WIDTH = 600;
 const lerp = (a, b, t) => a + (b - a) * t;
 const CANVAS_PAD = 28;
+const SPRITE_PX = 1.5;
+const COVERAGE = 0.9;
 
 function shadowTexture() {
     const canvas = document.createElement("canvas");
@@ -59,15 +62,22 @@ function shadowTexture() {
 }
 
 function haloTexture() {
+    const size = 256;
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 256;
+    canvas.width = canvas.height = size;
     const ctx = canvas.getContext("2d");
-    const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-    gradient.addColorStop(0, "rgba(255,255,255,0.9)");
-    gradient.addColorStop(0.4, "rgba(255,255,255,0.35)");
-    gradient.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 256, 256);
+    const image = ctx.createImageData(size, size);
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+            const r = Math.min(1, Math.hypot(x - size / 2, y - size / 2) / (size / 2));
+            const fall = Math.pow(1 - r * r, 2.2);
+            const alpha = Math.max(0, Math.min(255, fall * 255 + (Math.random() - 0.5) * 3));
+            const i = (y * size + x) * 4;
+            image.data[i] = image.data[i + 1] = image.data[i + 2] = 255;
+            image.data[i + 3] = alpha;
+        }
+    }
+    ctx.putImageData(image, 0, 0);
     const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
     return texture;
@@ -142,7 +152,7 @@ function probeWebGL() {
 
 const breathe = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
-export async function createScene(section, { gsap, layout, count = 38000 }) {
+export async function createScene(section, { gsap, layout, build }) {
     const stage = section.querySelector(".hx-podium-stage");
     const stick = section.querySelector(".hx-podium-stick");
     const head = section.querySelector(".hx-podium-head");
@@ -151,6 +161,7 @@ export async function createScene(section, { gsap, layout, count = 38000 }) {
     if (!support) return null;
     await breathe();
     const { software } = support;
+    const { figure, motes } = build(software);
     let renderer;
     try {
         renderer = new WebGLRenderer({ antialias: !software, alpha: true });
@@ -184,17 +195,38 @@ export async function createScene(section, { gsap, layout, count = 38000 }) {
     makeSteps(scene, shadowMap, layout);
     await breathe();
 
-    const built = buildFigure(software ? Math.min(count, 24000) : count);
     const geometry = new BufferGeometry();
-    geometry.setAttribute("position", new BufferAttribute(built.rest, 3));
-    geometry.setAttribute("aSeed", new BufferAttribute(built.seeds, 4));
-    geometry.setAttribute("aMeta", new BufferAttribute(built.meta, 4));
-    const uniforms = { uTime: { value: 0 }, uScale: { value: 1 }, uDpr: { value: renderer.getPixelRatio() }, uDir: { value: 0 }, uActive: { value: 0 }, uTrail: { value: new Float32Array(TRAIL * 2) } };
-    const particleMaterial = new ShaderMaterial({ uniforms, vertexShader: particleVertex(layout), fragmentShader: PARTICLE_FRAGMENT, transparent: true, depthWrite: false, blending: AdditiveBlending });
+    geometry.setAttribute("position", new BufferAttribute(figure.position, 3));
+    geometry.setAttribute("aNormal", new BufferAttribute(figure.normal, 3));
+    geometry.setAttribute("aSeed", new BufferAttribute(figure.seed, 4));
+    geometry.setAttribute("aMeta", new BufferAttribute(figure.meta, 4));
+    const trail = new Float32Array(TRAIL * 2);
+    const uniforms = { uTime: { value: 0 }, uScale: { value: 1 }, uDpr: { value: renderer.getPixelRatio() }, uDir: { value: 0 }, uActive: { value: 0 }, uAlpha: { value: 1 }, uSize: { value: 0.0065 }, uTrail: { value: trail } };
+    const particleMaterial = new ShaderMaterial({ uniforms, vertexShader: particleVertex(layout), fragmentShader: PARTICLE_FRAGMENT, transparent: true, depthWrite: false, blending: NormalBlending });
     const particles = new Points(geometry, particleMaterial);
     particles.frustumCulled = false;
     particles.renderOrder = 3;
     scene.add(particles);
+
+    const moteGeometry = new BufferGeometry();
+    moteGeometry.setAttribute("position", new BufferAttribute(motes.position, 3));
+    moteGeometry.setAttribute("aSeed", new BufferAttribute(motes.seed, 4));
+    moteGeometry.setAttribute("aMote", new BufferAttribute(motes.mote, 4));
+    const moteUniforms = { uTime: uniforms.uTime, uScale: uniforms.uScale, uDpr: uniforms.uDpr, uActive: uniforms.uActive, uAlpha: { value: 0.8 }, uTrail: uniforms.uTrail };
+    const moteMaterial = new ShaderMaterial({ uniforms: moteUniforms, vertexShader: motesVertex(layout), fragmentShader: MOTE_FRAGMENT, transparent: true, depthWrite: false, blending: AdditiveBlending });
+    const dust = new Points(moteGeometry, moteMaterial);
+    dust.frustumCulled = false;
+    dust.renderOrder = 4;
+    scene.add(dust);
+
+    const haze = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: haloMap, color: PALETTE.glow, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0.5, toneMapped: false, fog: false }));
+    haze.scale.set(2.5, 1.55, 1);
+    haze.renderOrder = 1;
+    scene.add(haze);
+    const core = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: haloMap, color: PALETTE.amber, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0.16, toneMapped: false, fog: false }));
+    core.scale.set(1.0, 1.1, 1);
+    core.renderOrder = 1;
+    scene.add(core);
     const pad = new Mesh(new PlaneGeometry(1.5, 1.5), new MeshBasicMaterial({ map: haloMap, color: PALETTE.amber, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0, toneMapped: false }));
     pad.rotation.x = -Math.PI / 2;
     pad.renderOrder = 2;
@@ -283,6 +315,9 @@ export async function createScene(section, { gsap, layout, count = 38000 }) {
         camera.updateProjectionMatrix();
         size = { width, height };
         uniforms.uScale.value = (renderer.getPixelRatio() * height) / (2 * Math.tan((camera.fov * Math.PI) / 360));
+        const figurePx = ((new Vector3(0, layout.spots[0].h + FIGURE.height, 0).project(camera).y - new Vector3(0, layout.spots[0].h, 0).project(camera).y) / 2) * rect.height;
+        const overlap = (figure.count * SPRITE_PX * SPRITE_PX * 0.45) / Math.max(1, figurePx * figurePx * 0.28);
+        uniforms.uAlpha.value = Math.min(0.9, Math.max(0.05, 1 - Math.pow(1 - COVERAGE, 1 / overlap)));
         const figureTop = new Vector3(layout.spots[0].x, layout.spots[0].h + FIGURE.height, 0).project(camera);
         const figureFoot = new Vector3(layout.spots[0].x, layout.spots[0].h, 0).project(camera);
         frame = {
@@ -297,16 +332,21 @@ export async function createScene(section, { gsap, layout, count = 38000 }) {
         return true;
     };
 
-    const draw = (motion, now) => {
-        const trail = motion.trail(now, uniforms.uTrail.value);
+    const draw = (path, s, now) => {
+        path.trail(s, trail);
         let widest = 0;
         for (let k = 1; k < trail.length; k += 2) widest = Math.max(widest, trail[k]);
-        uniforms.uActive.value = widest > 0.002 ? 1 : 0;
-        uniforms.uDir.value = motion.direction();
+        uniforms.uActive.value = widest > SCRUB.glow ? 1 : 0;
+        uniforms.uDir.value = path.direction(s);
         uniforms.uTime.value = now;
-        const mid = motion.lagged(now, 0.5);
-        pad.position.set(mid.x, layout.floorHeight(mid.x) + 0.004, 0);
+        const mid = path.channel(s, 0.5);
+        const base = layout.floorHeight(mid.x);
+        pad.position.set(mid.x, base + 0.004, 0);
         pad.material.opacity = 0.04 * (1 - mid.w);
+        haze.position.set(mid.x, base + FIGURE.height * 0.78, -0.45);
+        haze.material.opacity = 0.5 * (1 - 0.65 * mid.w);
+        core.position.set(mid.x, base + FIGURE.height * 0.8, -0.3);
+        core.material.opacity = 0.16 * (1 - 0.8 * mid.w);
     };
 
     let ready = false;
@@ -350,5 +390,5 @@ export async function createScene(section, { gsap, layout, count = 38000 }) {
     observer.observe(stage);
     observer.observe(head);
 
-    return { canvas, draw, render, resize, frame: () => frame, camera, count: built.count, software };
+    return { canvas, draw, render, resize, frame: () => frame, camera, count: figure.count, motes: motes.count, software, uniforms };
 }

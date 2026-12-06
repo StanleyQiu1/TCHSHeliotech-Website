@@ -1,45 +1,82 @@
-import { createLayout, createMotion, spotForPlace } from "./podium-choreo.js";
+import { SCRUB, createLayout, createPath, spotForPlace } from "./podium-choreo.js";
+import { buildMotes, buildPoints, decodeFigure } from "./podium-points.js";
 import { createScene } from "./podium-scene.js";
 
 const PHONE_WIDTH = 600;
-const IDLE_EVERY = 2;
-const IDLE_SECONDS = 4;
+const QUIET_SECONDS = 4;
+const SETS = {
+    desktop: { take: 30000, expand: 3, sparks: 1800, bokeh: 36 },
+    phone: { take: 10000, expand: 3, sparks: 640, bokeh: 24 },
+    software: { take: 8000, expand: 3, sparks: 500, bokeh: 20 }
+};
+const FIGURE_URL = new URL("../models/podium-figure-points.bin?v=1", import.meta.url);
 
-export async function mountPodium(section, { gsap = window.gsap || null, reduced = false } = {}) {
-    const spots = [...section.querySelectorAll(".hx-podium-data li")].map(li => spotForPlace(li.dataset.place));
-    if (!spots.length) return null;
+async function loadFigure() {
+    const response = await fetch(FIGURE_URL);
+    if (!response.ok) throw new Error("figure points missing");
+    return decodeFigure(await response.arrayBuffer());
+}
+
+export async function mountPodium(section, { gsap = window.gsap || null, reduced = false, edge = SCRUB.edge } = {}) {
+    const places = [...section.querySelectorAll(".hx-podium-data li")].map(li => spotForPlace(li.dataset.place));
+    if (places.length < 1) return null;
     const stage = section.querySelector(".hx-podium-stage");
     const compact = Boolean(stage) && stage.clientWidth <= PHONE_WIDTH;
     const layout = createLayout(compact ? "compact" : "wide");
-    const count = compact ? 16000 : 38000;
+    const path = createPath(layout, places, edge);
+    let decoded;
+    try {
+        decoded = await loadFigure();
+    } catch (error) {
+        return null;
+    }
     let scene = null;
     try {
-        scene = await createScene(section, { gsap, layout, count });
+        scene = await createScene(section, {
+            gsap,
+            layout,
+            build: software => {
+                const set = software ? SETS.software : compact ? SETS.phone : SETS.desktop;
+                return { figure: buildPoints(decoded, set), motes: buildMotes(set.sparks, set.bokeh) };
+            }
+        });
     } catch (error) {
         scene = null;
     }
     if (!scene) return null;
 
-    const motion = createMotion(layout, spots[0]);
     const clock = () => performance.now() / 1000;
-    let shown = -1;
+    let position = 0;
+    let drawn = Number.NaN;
     let visible = true;
     let running = false;
     let skip = 0;
     let quietSince = 0;
-    let landsAt = 0;
     let fade = null;
+    let raf = 0;
+
+    const paint = now => {
+        drawn = position;
+        scene.draw(path, position, now);
+        scene.render();
+    };
 
     const frame = () => {
         const now = clock();
-        motion.tick(now);
-        if (motion.busy(now)) quietSince = now;
-        else {
-            if (!visible || scene.software || now - quietSince > IDLE_SECONDS) return stop();
-            if (++skip % IDLE_EVERY) return;
+        if (position !== drawn) {
+            quietSince = now;
+            skip = 0;
+            return paint(now);
         }
-        scene.draw(motion, now);
-        scene.render();
+        if (!visible || scene.software || reduced) return stop();
+        const every = now - quietSince > QUIET_SECONDS ? 4 : 2;
+        if (++skip % every) return;
+        paint(now);
+    };
+    const loop = () => {
+        if (!running) return;
+        frame();
+        raf = requestAnimationFrame(loop);
     };
     const start = () => {
         if (running) return;
@@ -48,51 +85,33 @@ export async function mountPodium(section, { gsap = window.gsap || null, reduced
         if (gsap) gsap.ticker.add(frame);
         else loop();
     };
-    let raf = 0;
-    const loop = () => {
-        if (!running) return;
-        frame();
-        raf = requestAnimationFrame(loop);
-    };
     function stop() {
         running = false;
         if (gsap) gsap.ticker.remove(frame);
         cancelAnimationFrame(raf);
     }
 
-    const still = index => {
-        motion.settle(spots[index], clock());
-        scene.draw(motion, clock());
-        scene.render();
+    const scrub = value => {
+        position = value;
+        start();
     };
 
+    const still = index => {
+        position = index;
+        paint(clock());
+    };
+
+    let shown = -1;
     const show = (index, instant = false) => {
-        if (!spots[index] && spots[index] !== 0) return 0;
-        if (index === shown && !instant) return Math.max(0, landsAt - clock());
+        if (index === shown && !instant) return;
         shown = index;
         if (fade) fade.kill();
         fade = null;
-        if (instant) {
-            still(index);
-            landsAt = 0;
-            return 0;
-        }
-        if (reduced) {
-            landsAt = clock() + 0.22;
-            if (!gsap) {
-                still(index);
-                return 0;
-            }
-            fade = gsap.timeline()
-                .to(scene.canvas, { opacity: 0, duration: 0.16, ease: "power1.in" })
-                .add(() => still(index))
-                .to(scene.canvas, { opacity: 1, duration: 0.22, ease: "power1.out" });
-            return 0.22;
-        }
-        const landing = motion.go(spots[index], clock());
-        landsAt = clock() + landing;
-        start();
-        return landing;
+        if (instant || !gsap) return still(index);
+        fade = gsap.timeline()
+            .to(scene.canvas, { opacity: 0, duration: 0.16, ease: "power1.in" })
+            .add(() => still(index))
+            .to(scene.canvas, { opacity: 1, duration: 0.22, ease: "power1.out" });
     };
 
     if ("IntersectionObserver" in window) {
@@ -103,8 +122,7 @@ export async function mountPodium(section, { gsap = window.gsap || null, reduced
     }
 
     scene.resize();
-    still(0);
-    shown = 0;
+    paint(clock());
     start();
-    return { show, frame: scene.frame, count: scene.count };
+    return { show, scrub, frame: scene.frame, count: scene.count, motes: scene.motes };
 }
