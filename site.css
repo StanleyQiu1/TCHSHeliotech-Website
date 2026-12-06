@@ -1626,8 +1626,7 @@ effect-composer {
 }
 
 .hx-reel-card a {
-    display: grid;
-    gap: 14px;
+    display: block;
 }
 
 .hx-reel-frame {
@@ -1645,63 +1644,17 @@ effect-composer {
     transition: transform 700ms var(--ease-out);
 }
 
-.hx-reel-text {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 16px;
-    align-items: start;
-}
 
-.hx-reel-title {
-    font-family: var(--font-head);
-    font-size: clamp(16px, 1.5vw, 22px);
-    font-weight: 300;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--white);
-}
 
-.hx-reel-meta {
-    grid-column: 1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 14px;
-    font-family: var(--font-head);
-    font-size: 11px;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: rgba(234, 240, 252, .78);
-}
 
-.hx-reel-meta span + span::before {
-    content: "/";
-    margin-right: 14px;
-    color: var(--amber);
-}
 
-.hx-reel-arrow {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    color: var(--amber);
-}
 
-.hx-reel-arrow span {
-    display: block;
-    transition: transform 200ms var(--ease-out);
-}
 
 @media (hover: hover) and (pointer: fine) {
     .hx-reel-card a:hover .hx-reel-frame img {
         transform: scale(1.04);
     }
 
-    .hx-reel-card a:hover .hx-reel-arrow span {
-        transform: translate(3px, -3px);
-    }
-
-    .hx-reel.is-3d .hx-reel-card a:hover .hx-reel-frame {
-        transform: scale(1.018);
-    }
 }
 
 .hx-reel-foot {
@@ -1833,7 +1786,7 @@ effect-composer {
     left: calc(var(--cw) / -2);
     top: calc(var(--ch) / -2);
     width: var(--cw);
-    height: calc(var(--ch) + var(--gap) + var(--cap));
+    height: var(--ch);
     transform-style: preserve-3d;
 }
 
@@ -1841,13 +1794,11 @@ effect-composer {
     pointer-events: none;
 }
 
-.hx-reel.is-3d .is-off .hx-reel-frame,
-.hx-reel.is-3d .is-off .hx-reel-text {
+.hx-reel.is-3d .is-off .hx-reel-frame {
     visibility: hidden;
 }
 
 .hx-reel.is-3d .hx-reel-frame {
-    transition: transform 360ms var(--ease-out);
     position: absolute;
     left: 0;
     top: 0;
@@ -1883,24 +1834,8 @@ effect-composer {
     backface-visibility: hidden;
 }
 
-.hx-reel.is-3d .hx-reel-text {
-    position: absolute;
-    left: 0;
-    top: calc(var(--ch) + var(--gap));
-    width: var(--cw);
-    transform: translateZ(1px);
-}
 
-.hx-reel.is-3d .hx-reel-title,
-.hx-reel.is-3d .hx-reel-meta,
-.hx-reel.is-3d .hx-reel-arrow {
-    opacity: 0;
-}
 
-.hx-reel.is-3d .hx-reel-arrow {
-    font-size: clamp(18px, 1.6vw, 24px);
-    line-height: 1;
-}
 
 
 .hx-head {
