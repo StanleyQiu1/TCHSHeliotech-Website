@@ -226,7 +226,7 @@
         const counts = items.map((item, index) => String(index + 1).padStart(2, "0"));
 
         const PITCH = 160;
-        const PLACE_LEAD = 0.2;
+        const PLACE_LEAD = 0.4;
         const MAX_LAG = 0.25;
         const runs = values => {
             const strip = [];
@@ -428,7 +428,7 @@
 
         const loadScene = () => {
             if (window.performance && performance.mark) performance.mark("podium-mount");
-            return import("./js/podium.js?v=7")
+            return import("./js/podium.js?v=8")
                 .then(module => module.mountPodium(podium, { gsap, reduced: reducedMotion }))
                 .then(mounted => {
                     scene = mounted;
