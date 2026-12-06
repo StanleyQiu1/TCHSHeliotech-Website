@@ -358,39 +358,6 @@
         if ("ResizeObserver" in window) new ResizeObserver(fitFooter).observe(footer);
     }
 
-    const crew = document.querySelector(".hx-crew");
-    if (crew) {
-        const tabs = [...crew.querySelectorAll("[role=tab]")];
-        const panels = [...crew.querySelectorAll("[role=tabpanel]")];
-        const images = [...crew.querySelectorAll(".hx-crew-media img")];
-        const dots = [...crew.querySelectorAll(".hx-dots span")];
-        const select = (index, focus) => {
-            tabs.forEach((tab, i) => {
-                const on = i === index;
-                tab.setAttribute("aria-selected", String(on));
-                tab.tabIndex = on ? 0 : -1;
-                panels[i].hidden = !on;
-                panels[i].classList.toggle("is-active", on);
-                images[i].classList.toggle("is-active", on);
-                dots[i].classList.toggle("is-active", on);
-            });
-            if (focus) tabs[index].focus();
-        };
-        tabs.forEach((tab, i) => {
-            tab.addEventListener("click", () => select(i, false));
-            tab.addEventListener("keydown", event => {
-                const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-                if (event.key === "Home" || event.key === "End") {
-                    event.preventDefault();
-                    select(event.key === "Home" ? 0 : tabs.length - 1, true);
-                } else if (step) {
-                    event.preventDefault();
-                    select((i + step + tabs.length) % tabs.length, true);
-                }
-            });
-        });
-    }
-
     const pageTitles = reducedMotion ? [] : [...document.querySelectorAll(".pg-title")];
     pageTitles.forEach(title => {
         const glyphs = [...title.querySelectorAll(".pg-type path")];
