@@ -37,6 +37,33 @@ if (section) {
     const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
     const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const nameOf = id => picks.find(pick => pick.dataset.car === id)?.dataset.name || id;
+    const walks = [...document.querySelectorAll("[data-garage-walk]")];
+
+    function openWalk(id) {
+        let changed = false;
+        walks.forEach(walk => {
+            const open = walk.dataset.garageWalk === id;
+            if (walk.classList.contains("is-open") !== open) changed = true;
+            walk.classList.toggle("is-open", open);
+        });
+        if (!changed) return;
+        smooth()?.resize?.();
+        motion?.ScrollTrigger?.refresh?.();
+        window.dispatchEvent(new Event("resize"));
+    }
+
+    const walkFor = href => walks.find(walk => walk.id && `#${walk.id}` === href);
+
+    if (walks.length) {
+        document.documentElement.classList.add("garage-gate");
+        const linked = walkFor(window.location.hash);
+        if (linked) openWalk(linked.dataset.garageWalk);
+        document.addEventListener("click", event => {
+            const link = event.target.closest?.("a[href^='#']");
+            const walk = link && walkFor(link.getAttribute("href"));
+            if (walk) openWalk(walk.dataset.garageWalk);
+        }, true);
+    }
 
     function announce(text) {
         if (status) status.textContent = text;
@@ -282,6 +309,7 @@ if (section) {
     function choose(id) {
         if (busy) return;
         busy = true;
+        openWalk(id);
         aim(id);
         section.dataset.picked = id;
         markHover(null);
@@ -399,7 +427,7 @@ if (section) {
         }
         section.classList.add("is-loading");
         try {
-            const { createGarage } = await import("./garage-scene.js?v=6");
+            const { createGarage } = await import("./garage-scene.js?v=7");
             measure();
             garage = await createGarage(canvas, {
                 reducedMotion: reducedMotion.matches,
