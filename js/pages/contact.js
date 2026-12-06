@@ -56,31 +56,104 @@
         });
     });
 
+    const list = document.querySelector("[data-ct-list]");
+    const later = list && !reduced && "IntersectionObserver" in window
+        ? [...list.children].filter(row => row.getBoundingClientRect().top > window.innerHeight)
+        : [];
+    if (later.length) {
+        later.forEach(row => row.classList.add("is-armed"));
+        let pending = later.slice();
+        const reveal = () => {
+            const edge = window.innerHeight;
+            const entering = pending.filter(row => {
+                const box = row.getBoundingClientRect();
+                return box.top < edge - box.height * .35;
+            });
+            if (!entering.length) return;
+            pending = pending.filter(row => !entering.includes(row));
+            if (!pending.length) listObserver.disconnect();
+            entering.forEach((row, index) => {
+                row.style.setProperty("--ct-i", index);
+                requestAnimationFrame(() => row.classList.add("is-in"));
+                setTimeout(() => {
+                    row.classList.remove("is-armed", "is-in");
+                    row.style.removeProperty("--ct-i");
+                }, 240 + index * 40 + 160);
+            });
+        };
+        const listObserver = new IntersectionObserver(reveal, { threshold: Array.from({ length: 21 }, (_, step) => step / 20) });
+        listObserver.observe(list);
+    }
+
     const form = document.querySelector("[data-ct-form]");
     if (!form) return;
 
+    const write = form.closest(".ct-write");
     const photo = document.querySelector(".ct-photo");
     const layers = photo ? [...photo.querySelectorAll(".ct-photo-img")] : [];
+    const bands = photo ? [...photo.querySelectorAll(".ct-bands i")] : [];
     let shown = layers.find(img => img.classList.contains("is-top"));
     let busy = false;
     let queued = null;
 
     const sourceFor = input => {
         const name = input.dataset.photo;
-        const portrait = input.hasAttribute("data-portrait");
+        const width = input.dataset.w;
+        const portrait = "portrait" in input.dataset;
         return {
             src: `images/gallery/800w/${name}.jpg`,
             srcset: portrait
-                ? `images/gallery/800w/${name}.jpg 800w, images/gallery/${name}.jpg 904w`
-                : `images/gallery/800w/${name}.jpg 800w, images/gallery/1280w/${name}.jpg 1280w, images/gallery/${name}.jpg 2022w`
+                ? `images/gallery/800w/${name}.jpg 800w, images/gallery/${name}.jpg ${width}w`
+                : `images/gallery/800w/${name}.jpg 800w, images/gallery/1280w/${name}.jpg 1280w, images/gallery/${name}.jpg ${width}w`
         };
     };
 
-    const finish = (next, prev) => {
-        prev.classList.remove("is-top");
-        next.classList.remove("is-in");
-        next.classList.add("is-top");
-        shown = next;
+    const wipe = atCover => {
+        if (reduced || !bands.length || typeof bands[0].animate !== "function") {
+            atCover();
+            return Promise.resolve();
+        }
+        const count = bands.length;
+        const leg = 48;
+        const inStep = 24;
+        const outStep = 12;
+        const cover = (count - 1) * inStep + leg;
+        const hold = 16;
+        const total = cover + hold + (count - 1) * outStep + leg;
+        const runs = bands.map((band, index) => {
+            const order = count - 1 - index;
+            const inAt = order * inStep;
+            const outAt = cover + hold + order * outStep;
+            return band.animate([
+                { offset: 0, transform: "scaleY(0)", transformOrigin: "50% 100%" },
+                { offset: inAt / total, transform: "scaleY(0)", transformOrigin: "50% 100%", easing: "steps(3, jump-end)" },
+                { offset: (inAt + leg) / total, transform: "scaleY(1)", transformOrigin: "50% 100%" },
+                { offset: outAt / total, transform: "scaleY(1)", transformOrigin: "50% 0%", easing: "steps(3, jump-end)" },
+                { offset: (outAt + leg) / total, transform: "scaleY(0)", transformOrigin: "50% 0%" },
+                { offset: 1, transform: "scaleY(0)", transformOrigin: "50% 0%" }
+            ], { duration: total, fill: "none" });
+        });
+        const clock = runs[0];
+        let covered = false;
+        const watch = () => {
+            if (covered) return;
+            if ((clock.currentTime || 0) >= cover || clock.playState === "finished") {
+                covered = true;
+                atCover();
+                return;
+            }
+            requestAnimationFrame(watch);
+        };
+        requestAnimationFrame(watch);
+        return Promise.all(runs.map(run => run.finished)).then(() => {
+            if (!covered) {
+                covered = true;
+                atCover();
+            }
+        });
+    };
+
+    const settle = () => {
         busy = false;
         if (queued) {
             const input = queued;
@@ -100,34 +173,23 @@
         const prev = shown;
         const source = sourceFor(input);
         busy = true;
-        next.classList.remove("is-top", "is-in");
+        next.classList.remove("is-top");
         next.sizes = prev.sizes;
         next.srcset = source.srcset;
         next.src = source.src;
         next.dataset.topic = input.value;
         const ready = next.decode ? next.decode() : Promise.resolve();
-        ready.then(() => {
-            next.getBoundingClientRect();
-            requestAnimationFrame(() => {
-                next.classList.add("is-in");
-                if (reduced) {
-                    finish(next, prev);
-                    return;
-                }
-                let settled = false;
-                const settle = () => {
-                    if (settled) return;
-                    settled = true;
-                    finish(next, prev);
-                };
-                next.addEventListener("transitionend", settle, { once: true });
-                setTimeout(settle, 360);
-            });
-        }, () => {
+        ready.then(() => wipe(() => {
+            next.classList.add("is-top");
+            prev.classList.remove("is-top");
+            shown = next;
+        })).then(settle, () => {
             busy = false;
             queued = null;
         });
     };
+
+    const thanks = { value: "sent", dataset: { photo: "team-around-cruiser", w: "2022" } };
 
     const topics = [...form.querySelectorAll('input[name="topic"]')];
     topics.forEach(input => input.addEventListener("change", () => {
@@ -163,17 +225,18 @@
 
     const fields = Object.keys(rules).map(name => {
         const control = form.elements[name];
+        const wrap = control.closest(".ct-field");
         return {
             name,
             control,
-            wrap: control.closest(".ct-field"),
+            wrap,
+            label: wrap.querySelector(".ct-label").textContent.trim().toLowerCase(),
             error: document.getElementById(`${name}-error`),
             touched: false
         };
     });
 
-    const check = field => {
-        const message = rules[field.name](field.control.value.trim());
+    const setError = (field, message) => {
         const invalid = Boolean(message);
         field.wrap.classList.toggle("is-invalid", invalid);
         if (invalid) {
@@ -191,12 +254,11 @@
         return !invalid;
     };
 
+    const check = field => setError(field, rules[field.name](field.control.value.trim()));
+
     const clear = field => {
         field.touched = false;
-        field.wrap.classList.remove("is-invalid");
-        field.control.removeAttribute("aria-invalid");
-        field.error.hidden = true;
-        field.error.textContent = "";
+        setError(field, "");
     };
 
     fields.forEach(field => {
@@ -228,19 +290,68 @@
         }
     };
 
-    const failText = "Your message did not send. Check your connection and try again, or email ";
+    const address = "tchsheliotech@tcusd.net";
 
-    const showFailure = detail => {
+    const say = (lead, tail) => {
         status.textContent = "";
-        const text = document.createTextNode(detail ? `${detail} ` : failText);
-        status.appendChild(text);
-        if (!detail) {
-            const link = document.createElement("a");
-            link.href = "mailto:tchsheliotech@tcusd.net";
-            link.textContent = "tchsheliotech@tcusd.net";
-            status.appendChild(link);
-            status.appendChild(document.createTextNode("."));
-        }
+        status.appendChild(document.createTextNode(`${lead} ${tail} `));
+        const link = document.createElement("a");
+        link.href = `mailto:${address}`;
+        link.textContent = address;
+        status.appendChild(link);
+        status.appendChild(document.createTextNode("."));
+    };
+
+    const showFailure = () => say("Your message did not send.", "Check your connection and try again, or email");
+
+    const sentence = text => {
+        const trimmed = String(text).trim().replace(/[.\s]+$/, "");
+        return trimmed ? `${trimmed.charAt(0).toUpperCase()}${trimmed.slice(1)}.` : "";
+    };
+
+    const showRejected = errors => {
+        const others = [];
+        const flagged = [];
+        errors.forEach(item => {
+            const detail = item && item.message ? String(item.message).trim().replace(/[.\s]+$/, "") : "";
+            const field = item && fields.find(entry => entry.name === item.field);
+            if (field) {
+                field.touched = true;
+                setError(field, `Check your ${field.label}: ${detail || "this was not accepted"}.`);
+                if (!flagged.includes(field)) flagged.push(field);
+            } else if (detail) {
+                others.push(sentence(detail));
+            }
+        });
+        const parts = [];
+        if (flagged.length) parts.push(flagged.length === 1 ? "One field needs attention." : `${flagged.length} fields need attention.`);
+        parts.push(...others);
+        say(parts.join(" "), "If it still will not send, email");
+        const first = fields.find(field => flagged.includes(field));
+        if (first) first.control.focus();
+    };
+
+    const nativePost = () => {
+        form.removeAttribute("novalidate");
+        HTMLFormElement.prototype.submit.call(form);
+    };
+
+    window.addEventListener("pageshow", event => {
+        if (!event.persisted) return;
+        form.setAttribute("novalidate", "");
+        setBusy(false);
+    });
+
+    const showSent = () => {
+        form.reset();
+        fields.forEach(clear);
+        form.classList.add("is-sent");
+        if (write) write.classList.add("is-sent");
+        sent.hidden = false;
+        swap(thanks);
+        sent.focus({ preventScroll: true });
+        const wide = write && window.matchMedia("(min-width: 960px)").matches;
+        (wide ? write : sent).scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
     };
 
     form.addEventListener("submit", event => {
@@ -261,7 +372,11 @@
 
         setBusy(true);
         const controller = "AbortController" in window ? new AbortController() : null;
-        const timeout = setTimeout(() => controller && controller.abort(), 15000);
+        let timedOut = false;
+        const timeout = setTimeout(() => {
+            timedOut = true;
+            if (controller) controller.abort();
+        }, 15000);
         fetch(form.action, {
             method: "POST",
             body: new FormData(form),
@@ -271,33 +386,36 @@
             clearTimeout(timeout);
             if (response.ok) {
                 setBusy(false);
-                form.reset();
-                fields.forEach(clear);
-                const first = topics.find(input => input.checked);
-                if (first) swap(first);
-                form.classList.add("is-sent");
-                sent.hidden = false;
-                sent.focus({ preventScroll: true });
-                sent.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+                showSent();
                 return;
             }
-            return response.json().catch(() => ({})).then(data => {
+            return response.json().catch(() => null).then(data => {
+                const errors = data && Array.isArray(data.errors) ? data.errors : [];
+                if (!errors.some(item => item && item.field)) {
+                    nativePost();
+                    return;
+                }
                 setBusy(false);
-                const list = data && Array.isArray(data.errors) ? data.errors.map(item => item.message).filter(Boolean) : [];
-                showFailure(list.length ? `${list.join(" ")}.`.replace(/\.\.$/, ".") : "");
+                showRejected(errors);
             });
-        }).catch(() => {
+        }, () => {
             clearTimeout(timeout);
-            setBusy(false);
-            showFailure("");
+            if (timedOut || navigator.onLine === false) {
+                setBusy(false);
+                showFailure();
+                return;
+            }
+            nativePost();
         });
     });
 
     again.addEventListener("click", () => {
         sent.hidden = true;
         form.classList.remove("is-sent");
+        if (write) write.classList.remove("is-sent");
         status.textContent = "";
         fieldsBox.hidden = false;
+        swap(topics.find(input => input.checked));
         form.elements.name.focus();
     });
 })();
