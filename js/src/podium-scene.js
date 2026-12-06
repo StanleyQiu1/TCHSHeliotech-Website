@@ -39,6 +39,8 @@ const PALETTE = {
 const mix = (a, b, t) => a.clone().lerp(b, t);
 export const MEDALS = [new Color("#ffb547"), new Color("#d6dff0"), new Color("#a8643a")];
 const TEXT_GAP = 24;
+const FLOOR_LIFT = 48;
+const PHONE_WIDTH = 600;
 const CANVAS_PAD = 28;
 const GROUND = { width: STEP.width * 3 + 0.9, depth: STEP.depth + 1.3 };
 
@@ -296,12 +298,14 @@ export async function createScene(section, { gsap }) {
         if (!width || !height) return false;
         const stickBox = stick.getBoundingClientRect();
         const top = head.getBoundingClientRect().bottom - stickBox.top + TEXT_GAP;
-        const bottom = foot.getBoundingClientRect().top - stickBox.top - 12;
+        const portrait = width / height < 0.8;
+        const phone = portrait && width <= PHONE_WIDTH;
+        const bottom = foot.getBoundingClientRect().top - stickBox.top - (phone ? FLOOR_LIFT : 12);
         const sidePad = Math.max(8, width * 0.025);
         const roomWidth = width - sidePad * 2;
         const roomHeight = Math.max(80, bottom - top);
         camera.aspect = width / height;
-        direction.set(0, camera.aspect < 0.8 ? 0.4 : 0.3, 1).normalize();
+        direction.set(0, portrait ? 0.4 : 0.3, 1).normalize();
         camera.clearViewOffset();
         camera.updateProjectionMatrix();
         const fits = distance => {
@@ -331,7 +335,7 @@ export async function createScene(section, { gsap }) {
             maxY: Math.max(still.maxY, moving.maxY)
         };
         const spare = Math.max(0, roomHeight - (union.maxY - union.minY));
-        const shift = union.minY - (top + spare * (camera.aspect < 0.8 ? 0.3 : 0.42));
+        const shift = phone ? union.maxY - bottom : union.minY - (top + spare * (portrait ? 0.3 : 0.42));
         const rect = {
             x: Math.max(0, Math.floor(union.minX - CANVAS_PAD)),
             y: Math.max(0, Math.floor(union.minY - shift - CANVAS_PAD))
