@@ -43,6 +43,10 @@
     color: var(--white);
 }
 
+.tm-stack {
+    --lift-max: 1.4;
+}
+
 .tm-stack .pg-stack-head {
     display: grid;
     gap: 22px;
