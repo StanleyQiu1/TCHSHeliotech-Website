@@ -968,6 +968,63 @@ effect-composer {
     font-size: 16px;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .vehicle-story {
+        height: auto;
+    }
+
+    .vehicle-story .vehicle-sticky {
+        position: relative;
+        height: auto;
+    }
+
+    .vehicle-story .vehicle-model-layer {
+        position: relative;
+        height: clamp(360px, 70vh, 680px);
+    }
+
+    .vehicle-story .vehicle-interface {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(36px, 4vw, 56px) clamp(24px, 5vw, 80px);
+        padding: 0 var(--gutter) clamp(48px, 6vw, 88px);
+        pointer-events: auto;
+    }
+
+    .vehicle-story .vehicle-topbar {
+        top: 18px;
+        z-index: 15;
+    }
+
+    .vehicle-story .vehicle-bottom {
+        display: none;
+    }
+
+    .vehicle-story .model-story {
+        position: static;
+        width: auto;
+        padding: 22px 0 0;
+        border: 0;
+        border-top: 1px solid var(--line);
+        background: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 760px) {
+    .vehicle-story .vehicle-model-layer {
+        height: clamp(320px, 56vh, 520px);
+    }
+
+    .vehicle-story .vehicle-interface {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .page-transition {
     position: fixed;
 

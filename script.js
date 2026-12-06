@@ -134,7 +134,9 @@
         let widthAxis = "x";
         let heightAxis = "y";
 
-        story.style.height = VEHICLE_SCROLL_HEIGHT;
+        const isStatic = reducedMotion.matches;
+
+        story.style.height = isStatic ? "" : VEHICLE_SCROLL_HEIGHT;
 
         /* ---------- placeholder ---------- */
 
@@ -467,6 +469,8 @@
         }
 
        function update() {
+
+    if (isStatic) return;
 
     const progress = progressOf();
 
