@@ -1,1435 +1,278 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <meta
-        name="description"
-        content="Meet the leadership of TCHS HelioTech."
-    >
-
-    <meta
-        name="theme-color"
-        content="#000000"
-    >
-
-    <title>
-        The Team — TCHS HelioTech
-    </title>
-
-
-    <!-- =================================================
-         FAVICON
-    ================================================== -->
-
-    <link
-        rel="icon"
-        type="image/png"
-        sizes="512x512"
-        href="images/favicon.png?v=4"
-    >
-
-    <link
-        rel="shortcut icon"
-        href="images/favicon.ico?v=4"
-    >
-
-    <link
-        rel="apple-touch-icon"
-        href="images/favicon.png?v=4"
-    >
-
-
-    <!-- =================================================
-         FONTS
-    ================================================== -->
-
-    <link
-        rel="preconnect"
-        href="https://fonts.googleapis.com"
-    >
-
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin
-    >
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Anton&display=swap"
-        rel="stylesheet"
-    >
-
-
-    <!-- =================================================
-         CSS
-    ================================================== -->
-
-    <link
-        rel="stylesheet"
-        href="styles.css"
-    >
-
-    <link
-        rel="stylesheet"
-        href="team.css"
-    >
-
-
-    <!-- =================================================
-         JAVASCRIPT
-    ================================================== -->
-
-    <script
-        src="script.js"
-        defer
-    ></script>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Meet the captains and leads of TCHS HelioTech across electrical, mechanical, composites and operations.">
+    <meta name="theme-color" content="#020817">
+    <title>The team | TCHS HelioTech</title>
+    <link rel="icon" type="image/png" sizes="512x512" href="images/favicon.png?v=4">
+    <link rel="shortcut icon" href="images/favicon.ico?v=4">
+    <link rel="apple-touch-icon" href="images/favicon.png?v=4">
+    <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css?v=24">
+    <link rel="stylesheet" href="css/pages/team.css?v=1">
+    <script src="script.js" defer></script>
+    <script src="site.js?v=22" defer></script>
 </head>
 
+<body class="page-inner page-team">
 
-<body class="inner-page page-team">
-
-
-<!-- =====================================================
-     SKIP LINK
-===================================================== -->
-
-<a
-    class="skip-link"
-    href="#main"
->
-    Skip to content
-</a>
-
-
-<!-- =====================================================
-     HEADER
-===================================================== -->
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
-
-    <a
-        class="brand"
-        href="index.html"
-        aria-label="HelioTech Home"
-    >
-
-        <img
-            class="brand-logo"
-            src="images/Heliotech-nobg.png"
-            alt="TCHS HelioTech"
-        >
-
-    </a>
-
-
-    <nav
-        id="navigation"
-        aria-label="Main navigation"
-    >
-
-        <a href="about.html">
-            About
-        </a>
-
-
-        <a href="our%20cars.html">
-            Our Cars
-        </a>
-
-
-        <a href="Technical.html">
-            Technical
-        </a>
-
-
-        <a
-            href="The%20team.html"
-            aria-current="page"
-        >
-            Team
-        </a>
-
-
-        <a href="media.html">
-            Media
-        </a>
-
-
-        <a href="sponsors.html">
-            Sponsors
-        </a>
-
-
-        <a href="contact.html">
-            Contact
-        </a>
-
-
-        <a
-            class="nav-support"
-            href="Support%20us.html"
-        >
-            Support
-
-            <span class="link-icon">
-                ↗
-            </span>
-        </a>
-
-    </nav>
-
-
-    <button
-        class="menu-toggle"
-        type="button"
-        aria-controls="navigation"
-        aria-expanded="false"
-    >
-        Menu +
-    </button>
-
-
-    <div
-        class="scroll-progress"
-        aria-hidden="true"
-    ></div>
-
+    <div class="nav-scrim" aria-hidden="true"></div>
+    <div class="navbar">
+        <div class="navbar-top">
+            <button class="nav-toggle" type="button" aria-controls="navigation" aria-expanded="false"><span class="nav-toggle-icon" aria-hidden="true"></span><span class="nav-toggle-label"><span class="roll"><span>Menu</span><span aria-hidden="true">Menu</span></span></span></button>
+            <a class="brand" href="index.html" aria-label="HelioTech home"><img class="brand-logo" src="images/heliotech-logo.png" width="404" height="224" alt="TCHS HelioTech"></a>
+            <div class="navbar-ctas">
+                <a class="nav-btn nav-btn-ghost" href="sponsors.html"><span class="roll"><span>Sponsors</span><span aria-hidden="true">Sponsors</span></span></a>
+                <a class="nav-btn nav-btn-amber" href="contact.html"><span class="roll"><span>Contact us</span><span aria-hidden="true">Contact us</span></span></a>
+            </div>
+        </div>
+        <nav class="navbar-panel" id="navigation" aria-label="Main navigation">
+            <div class="navbar-panel-inner">
+                <div class="navbar-grid">
+                    <div class="panel-col panel-pages" style="--i:0">
+                        <p class="panel-label">Explore</p>
+                        <ul>
+                            <li><a href="about.html"><span class="nav-index" aria-hidden="true">01</span><span class="roll"><span>About</span><span aria-hidden="true">About</span></span></a></li>
+                            <li><a href="our%20cars.html"><span class="nav-index" aria-hidden="true">02</span><span class="roll"><span>Our Cars</span><span aria-hidden="true">Our Cars</span></span></a></li>
+                            <li><a href="Technical.html"><span class="nav-index" aria-hidden="true">03</span><span class="roll"><span>Technical</span><span aria-hidden="true">Technical</span></span></a></li>
+                            <li><a href="The%20team.html" aria-current="page"><span class="nav-index" aria-hidden="true">04</span><span class="roll"><span>Team</span><span aria-hidden="true">Team</span></span></a></li>
+                            <li><a href="media.html"><span class="nav-index" aria-hidden="true">05</span><span class="roll"><span>Media</span><span aria-hidden="true">Media</span></span></a></li>
+                        </ul>
+                    </div>
+                    <div class="panel-col panel-more" style="--i:1">
+                        <p class="panel-label">Get involved</p>
+                        <ul>
+                            <li><a href="sponsors.html"><span class="roll"><span>Sponsors</span><span aria-hidden="true">Sponsors</span></span></a></li>
+                            <li><a href="contact.html"><span class="roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a></li>
+                            <li><a href="Support%20us.html"><span class="roll"><span>Support us</span><span aria-hidden="true">Support us</span></span></a></li>
+                        </ul>
+                        <p class="panel-label">Follow</p>
+                        <ul>
+                            <li><a href="https://www.instagram.com/tchs.helio.tech/" target="_blank" rel="noopener"><span class="roll"><span>Instagram</span><span aria-hidden="true">Instagram</span></span></a></li>
+                            <li><a href="mailto:tchsheliotech@tcusd.net"><span class="roll"><span>Email the team</span><span aria-hidden="true">Email the team</span></span></a></li>
+                        </ul>
+                    </div>
+                    <a class="panel-feature" href="Support%20us.html" style="--i:2">
+                        <img src="images/800w/helio%20tech%20team%20photo.jpg" alt="" loading="lazy" decoding="async">
+                        <span class="panel-feature-title">Help us build the next car</span>
+                        <span class="panel-feature-cta">Support us</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
 </header>
-
-
-<!-- =====================================================
-     MAIN
-===================================================== -->
 
 <main id="main">
 
-
-<!-- =====================================================
-     HERO
-===================================================== -->
-
-<section
-    id="top"
-    class="team-hero chapter"
->
-
-    <div class="hero-background-grid"></div>
-
-
-    <div class="team-hero-topline">
-
-        <span>
-            TEMPLE CITY HIGH SCHOOL
-        </span>
-
-        <span>
-            HELIOTECH
-        </span>
-
-        <span>
-            LEADERSHIP
-        </span>
-
+<section class="pg-head" aria-labelledby="team-title">
+    <div class="pg-head-meta">
+        <span class="hx-label">Temple City High School</span>
+        <span class="hx-label">HelioTech</span>
+        <span class="hx-label">Team leadership</span>
     </div>
-
-
-    <div class="team-hero-content">
-
-
-        <div>
-
-            <p
-                class="eyebrow"
-                data-flicker
-            >
-                TEAM LEADERSHIP
-            </p>
-
-
-            <h1
-                data-flicker
-            >
-                DIFFERENT<br>
-                DISCIPLINES.<br>
-                <span>ONE MACHINE.</span>
-            </h1>
-
-        </div>
-
-
-        <div class="team-hero-copy">
-
-            <p
-                class="team-hero-lead"
-                data-flicker
-            >
-                Captains are the highest leadership role at
-                HelioTech, overseeing the management of the team.
-                Leads work under the captains and focus on the
-                technical development of their respective subteams.
-            </p>
-
-
-            <div class="team-hero-stats">
-
-
-                <div>
-
-                    <span>
-                        STRUCTURE
-                    </span>
-
-                    <strong>
-                        4 SUBTEAMS
-                    </strong>
-
-                </div>
-
-
-                <div>
-
-                    <span>
-                        LEADERSHIP
-                    </span>
-
-                    <strong>
-                        7 POSITIONS
-                    </strong>
-
-                </div>
-
-
-            </div>
-
-        </div>
-
-
+    <h1 class="pg-title" id="team-title" style="--ar:7113/691"><svg class="pg-type" xmlns="http://www.w3.org/2000/svg" viewBox="0 -11 7113 691" aria-hidden="true" focusable="false"><path d="M537 669.0V174.0H748L884 0.0H136L0 174.0H331V669.0Z"/><path d="M1159 0.0H952V669.0H1159V411.0H1557V669.0H1763V0.0H1557V237.0H1159Z"/><path d="M2097 174.0H2531L2665 0.0H1890V669.0H2534L2666 495.0H2097V408.0H2506L2626 260.0H2097Z"/><path class="is-accent" d="M3599 669.0V174.0H3810L3946 0.0H3198L3062 174.0H3393V669.0Z"/><path class="is-accent" d="M4221 174.0H4655L4789 0.0H4014V669.0H4658L4790 495.0H4221V408.0H4630L4750 260.0H4221Z"/><path class="is-accent" d="M5858 669.0 5439 64.0C5410 22.0 5369 -11.0 5307 -11.0C5243 -11.0 5203 24.0 5174 64.0L4745 669.0H4987L5304 222.0L5493 495.0H5205L5081 669.0Z"/><path class="is-accent" d="M7113 669.0 6943 82.0C6927 25.0 6882 -11.0 6825 -11.0C6777 -11.0 6738 13.0 6713 59.0L6499 456.0L6286 59.0C6260 13.0 6222 -11.0 6174 -11.0C6116 -11.0 6073 23.0 6056 82.0L5882 669.0H6092L6201 281.0L6371 605.0C6401 661.0 6433 680.0 6495 680.0C6556 680.0 6588 661.0 6619 605.0L6793 281.0L6899 669.0Z"/></svg><span class="visually-hidden">The team</span></h1>
+    <div class="pg-head-foot">
+        <p class="pg-intro">Captains are the highest leadership role at HelioTech, overseeing the management of the team. Leads work under the captains and focus on the technical development of their respective subteams.</p>
+        <dl class="tm-facts">
+            <div><dt class="hx-label">Structure</dt><dd>4 subteams</dd></div>
+            <div><dt class="hx-label">Leadership</dt><dd>7 positions</dd></div>
+        </dl>
     </div>
-
 </section>
 
+<figure class="pg-cover">
+    <div class="pg-cover-frame"><img src="images/gallery/1280w/team-around-cruiser.jpg" srcset="images/gallery/800w/team-around-cruiser.jpg 800w, images/gallery/1280w/team-around-cruiser.jpg 1280w, images/gallery/team-around-cruiser.jpg 2026w" sizes="100vw" alt="HelioTech members gathered around the solar car outside the shop" decoding="async" fetchpriority="high"></div>
+    <figcaption><span class="hx-label">Different disciplines</span><span class="hx-label">One machine</span></figcaption>
+</figure>
 
-<!-- =====================================================
-     ELECTRICAL
-===================================================== -->
-
-<section
-    class="leadership-section chapter"
->
-
-    <div class="leadership-header">
-
-        <span>
-            ELECTRICAL
-        </span>
-
-        <span>
-            LEADERSHIP
-        </span>
-
-    </div>
-
-
-    <div class="leadership-layout">
-
-
-        <div class="leadership-intro">
-
-            <span class="leadership-label">
-                ELECTRICAL SYSTEMS
-            </span>
-
-
-            <h2
-                data-flicker
-            >
-                ELECTRICAL
-            </h2>
-
-
-            <p
-                data-flicker
-            >
-                The electrical captain and lead manage
-                the high voltage systems, including solar
-                and powertrain. They also lead the development
-                of low voltage systems, including the design
-                and fabrication of custom PCBs.
-            </p>
-
+<section class="pg-stack tm-stack" style="--n:5;--cols:5" aria-labelledby="crew-title">
+    <div class="pg-stack-stick">
+        <div class="pg-stack-head">
+            <h2 class="et tm-crew-title" id="crew-title" style="--et:url('images/type/team-meet-the-crew.svg');--ar:11245/691"><span class="visually-hidden">Meet the crew</span></h2>
+            <p class="tm-crew-note">The captains and leads behind electrical, mechanical and composites.</p>
         </div>
-
-
-        <div class="leadership-grid">
-
-
-            <!-- =================================================
-                 HALEY HAN
-            ================================================== -->
-
-            <article class="leader-card">
-
-
-                <div class="leader-photo-placeholder">
-
-                    <span>
-                        <img
-                            src="images/HaleyMUG.png"
-                            alt=""
-                            loading="eager"
-                            fetchpriority="high"
-                        >
-                    </span>
-
-                </div>
-
-
-                <div class="leader-card-bottom">
-
-
-                    <div>
-
-                        <span class="leader-role">
-                            ELECTRICAL CAPTAIN
-                        </span>
-
-
-                        <h3>
-                            HALEY HAN
-                        </h3>
-
-
-                        <div
-                            class="leader-socials"
-                            aria-label="Haley Han links"
-                        >
-
-
-                            <!-- MAIL -->
-
-                            <a
-                                class="leader-social"
-                                href="mailto:Haleyhan02@gmail.com"
-                                aria-label="Email"
-                                title="Email"
-                            >
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 2v.51l9 5.63 9-5.63V7H3Zm18 10V9.87l-8.47 5.29a1 1 0 0 1-1.06 0L3 9.87V17h18Z"/>
-                                </svg>
-                            </a>
-                            <!--phone-->
-                            <a
-                                class="leader-social"
-                                href="tel:+16269058682"
-                                aria-label="Phone"
-                                title="Phone"
-                            >
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M6.62 10.79a15.46 15.46 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24 11.36 11.36 0 0 0 3.56.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.49a1 1 0 0 1 1 1 11.36 11.36 0 0 0 .57 3.56 1 1 0 0 1-.24 1.01l-2.2 2.22Z"/>
-                                </svg>
-                            </a>
-
-                        </div>
-
-                    </div>
-
-
-                    <span class="leader-index">
-                        01
-                    </span>
-
-
-                </div>
-
-
-            </article>
-
-
-            <!-- =================================================
-                 STANLEY QIU
-            ================================================== -->
-
-            <article class="leader-card">
-
-
-                <div class="leader-photo-placeholder">
-
-                    <span>
-                        <img
-                            src="images/StanleyMUG.png"
-                            alt=""
-                            loading="eager"
-                            fetchpriority="high"
-                        >
-                    </span>
-
-                </div>
-
-
-                <div class="leader-card-bottom">
-
-
-                    <div>
-
-                        <span class="leader-role">
-                            ELECTRICAL LEAD (AND DEVELOPER OF THIS WEBSITE)
-                        </span>
-
-
-                        <h3>
-                            STANLEY QIU
-                        </h3>
-
-
-                        <div
-                            class="leader-socials"
-                            aria-label="Stanley Qiu links"
-                        >
-
-
-                            <a
-                                class="leader-social"
-                                href="https://www.linkedin.com/in/stanley-qiu-92088b377/"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Stanley Qiu LinkedIn"
-                                title="LinkedIn"
-                            >
-
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M6.94 8.5H3.56V20h3.38V8.5ZM5.25 3A2.03 2.03 0 1 0 5.3 7.06 2.03 2.03 0 0 0 5.25 3ZM20.44 12.73c0-3.46-1.85-5.07-4.32-5.07-1.99 0-2.88 1.1-3.38 1.87V8.5H9.36c.04.68 0 11.5 0 11.5h3.38v-6.42c0-.34.02-.68.13-.92.27-.68.88-1.39 1.9-1.39 1.34 0 1.88 1.02 1.88 2.53V20H20V13.4c0-.23.01-.45.01-.67h.43Z"/>
-                                </svg>
-
-                            </a>
-
-
-                            <a
-                                class="leader-social"
-                                href="https://www.instagram.com/stranded_stanley/"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Stanley Qiu Instagram"
-                                title="Instagram"
-                            >
-
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M7.75 2h8.5A5.76 5.76 0 0 1 22 7.75v8.5A5.76 5.76 0 0 1 16.25 22h-8.5A5.76 5.76 0 0 1 2 16.25v-8.5A5.76 5.76 0 0 1 7.75 2Zm0 1.8A3.96 3.96 0 0 0 3.8 7.75v8.5a3.96 3.96 0 0 0 3.95 3.95h8.5a3.96 3.96 0 0 0 3.95-3.95v-8.5a3.96 3.96 0 0 0-3.95-3.95Zm8.95 1.35a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3ZM12 6.6A5.4 5.4 0 1 1 6.6 12 5.4 5.4 0 0 1 12 6.6Zm0 1.8A3.6 3.6 0 1 0 15.6 12 3.6 3.6 0 0 0 12 8.4Z"/>
-                                </svg>
-
-                            </a>
-
-
-                            <a
-                                class="leader-social"
-                                href="https://stanleyqiu1.github.io/"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Stanley Qiu Website"
-                                title="Website"
-                            >
-
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm6.93 9h-3.04a15.79 15.79 0 0 0-1.35-5.03A8.03 8.03 0 0 1 18.93 11ZM12 4.07c.93 1.07 1.99 3.29 2.36 6.93H9.64C10.01 7.36 11.07 5.14 12 4.07ZM4.07 13h3.04a15.79 15.79 0 0 0 1.35 5.03A8.03 8.03 0 0 1 4.07 13Zm3.04-2H4.07a8.03 8.03 0 0 1 4.39-5.03A15.79 15.79 0 0 0 7.11 11ZM12 19.93c-.93-1.07-1.99-3.29-2.36-6.93h4.72c-.37 3.64-1.43 5.86-2.36 6.93ZM15.54 18.03A15.79 15.79 0 0 0 16.89 13h3.04a8.03 8.03 0 0 1-4.39 5.03Z"/>
-                                </svg>
-
-                            </a>
-
-                            <a
-                                class="leader-social"
-                                href="mailto:Stanleyqiu11@gmail.com"
-                                aria-label="Email"
-                                title="Email"
-                            >
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 2v.51l9 5.63 9-5.63V7H3Zm18 10V9.87l-8.47 5.29a1 1 0 0 1-1.06 0L3 9.87V17h18Z"/>
-                                </svg>
-                            </a>
-
-                            <a
-                                class="leader-social"
-                                href="tel:+16265572004"
-                                aria-label="Phone"
-                                title="Phone"
-                            >
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M6.62 10.79a15.46 15.46 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24 11.36 11.36 0 0 0 3.56.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.49a1 1 0 0 1 1 1 11.36 11.36 0 0 0 .57 3.56 1 1 0 0 1-.24 1.01l-2.2 2.22Z"/>
-                                </svg>
-                            </a>
-
-                            <a
-                                class="leader-social"
-                                href="https://github.com/stanleyqiu1"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Stanley Qiu GitHub"
-                                title="GitHub"
-                            >
-                            
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.71.5.09.68-.22.68-.49 0-.24-.01-1.04-.01-1.89-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .08 1.53 1.05 1.53 1.05.89 1.57 2.34 1.12 2.91.86.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.93c.85 0 1.71.12 2.51.36 1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.07.36.32.68.95.68 1.92 0 1.39-.01 2.5-.01 2.84 0 .27.18.59.69.49A10.25 10.25 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z"/>
-                                </svg>
-                            
-                            </a>
-
-
-                        </div>
-
-                    </div>
-
-
-                    <span class="leader-index">
-                        02
-                    </span>
-
-
-                </div>
-
-
-            </article>
-
-
-        </div>
-
-
+        <ul class="pg-stack-track">
+            <li class="pg-stack-card"><img src="images/HaleyMUG.png" alt="Portrait of Haley Han" loading="lazy" decoding="async"><div class="pg-stack-cap"><span class="tm-card-name">Haley Han</span><span class="tm-card-role">Electrical captain</span></div></li>
+            <li class="pg-stack-card"><img src="images/StanleyMUG.png" alt="Portrait of Stanley Qiu" loading="lazy" decoding="async"><div class="pg-stack-cap"><span class="tm-card-name">Stanley Qiu</span><span class="tm-card-role">Electrical lead</span></div></li>
+            <li class="pg-stack-card"><img src="images/AnsonMUG.png" alt="Portrait of Anson Wen" loading="lazy" decoding="async"><div class="pg-stack-cap"><span class="tm-card-name">Anson Wen</span><span class="tm-card-role">Mechanical captain</span></div></li>
+            <li class="pg-stack-card"><img src="images/CharlesMUG.png" alt="Portrait of Charles Jett Li" loading="lazy" decoding="async"><div class="pg-stack-cap"><span class="tm-card-name">Charles Jett Li</span><span class="tm-card-role">Mechanical lead</span></div></li>
+            <li class="pg-stack-card"><img src="images/JillianMUG.png" alt="Portrait of Jillian Si" loading="lazy" decoding="async"><div class="pg-stack-cap"><span class="tm-card-name">Jillian Si</span><span class="tm-card-role">Composites lead</span></div></li>
+        </ul>
     </div>
-
 </section>
 
-
-<!-- =====================================================
-     MECHANICAL
-===================================================== -->
-
-<section
-    class="leadership-section chapter"
->
-
-    <div class="leadership-header">
-
-        <span>
-            MECHANICAL
-        </span>
-
-        <span>
-            LEADERSHIP
-        </span>
-
+<section class="pg-section tm-subteams" aria-labelledby="subteams-title">
+    <div class="pg-section-head">
+        <h2 class="et is-sized" id="subteams-title" style="--et:url('images/type/team-subteams.svg');--ar:7868/1661;--cap:var(--cap-md);--k:2.40"><span class="visually-hidden">Four subteams</span></h2>
+        <p class="hx-p">Every captain and lead belongs to one of four subteams. Pick one to jump to its people and how to reach them.</p>
     </div>
-
-
-    <div class="leadership-layout">
-
-
-        <div class="leadership-intro">
-
-            <span class="leadership-label">
-                VEHICLE SYSTEMS
-            </span>
-
-
-            <h2
-                data-flicker
-            >
-                MECHANICAL
-            </h2>
-
-
-            <p
-                data-flicker
-            >
-                [PLACEHOLDER — Add a short description
-                of the Mechanical leadership role.]
-            </p>
-
-        </div>
-
-
-        <div class="leadership-grid">
-
-
-            <!-- =================================================
-                 ANSON WEN
-            ================================================== -->
-
-            <article class="leader-card">
-
-
-                <div class="leader-photo-placeholder">
-
-                    <span>
-                        <img
-                            src="images/AnsonMUG.png"
-                            alt=""
-                            loading="eager"
-                            fetchpriority="high"
-                        >
-                    </span>
-
-                </div>
-
-
-                <div class="leader-card-bottom">
-
-
-                    <div>
-
-                        <span class="leader-role">
-                            MECHANICAL CAPTAIN
-                        </span>
-
-
-                        <h3>
-                            ANSON WEN
-                        </h3>
-
-
-                        <div
-                            class="leader-socials"
-                            aria-label="Anson Wen links"
-                        >
-
-
-                            <a
-                                class="leader-social"
-                                href="mailto:awen6669@gmail.com"
-                                aria-label="Email"
-                                title="Email"
-                            >
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 2v.51l9 5.63 9-5.63V7H3Zm18 10V9.87l-8.47 5.29a1 1 0 0 1-1.06 0L3 9.87V17h18Z"/>
-                                </svg>
-                            </a>
-
-
-                        </div>
-
-                    </div>
-
-
-                    <span class="leader-index">
-                        01
-                    </span>
-
-
-                </div>
-
-
-            </article>
-
-
-            <!-- =================================================
-                 CHARLES LI
-            ================================================== -->
-
-            <article class="leader-card">
-
-
-                <div class="leader-photo-placeholder">
-
-                    <span>
-                        <img
-                            src="images/CharlesMUG.png"
-                            alt=""
-                            loading="eager"
-                            fetchpriority="high"
-                        >
-                    </span>
-
-                </div>
-
-
-                <div class="leader-card-bottom">
-
-
-                    <div>
-
-                        <span class="leader-role">
-                            MECHANICAL LEAD
-                        </span>
-
-
-                        <h3>
-                            CHARLES JETT LI
-                        </h3>
-
-
-                        <div
-                            class="leader-socials"
-                            aria-label="Charles Li links"
-                        >
-
-
-                            <a
-                                class="leader-social"
-                                href="https://www.linkedin.com/in/charlesjettli/"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Charles Li LinkedIn"
-                                title="LinkedIn"
-                            >
-
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M6.94 8.5H3.56V20h3.38V8.5ZM5.25 3A2.03 2.03 0 1 0 5.3 7.06 2.03 2.03 0 0 0 5.25 3ZM20.44 12.73c0-3.46-1.85-5.07-4.32-5.07-1.99 0-2.88 1.1-3.38 1.87V8.5H9.36c.04.68 0 11.5 0 11.5h3.38v-6.42c0-.34.02-.68.13-.92.27-.68.88-1.39 1.9-1.39 1.34 0 1.88 1.02 1.88 2.53V20H20V13.4c0-.23.01-.45.01-.67h.43Z"/>
-                                </svg>
-
-                            </a>
-
-
-                            <a
-                                class="leader-social"
-                                href="https://www.instagram.com/chjett/"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Charles Li Instagram"
-                                title="Instagram"
-                            >
-
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M7.75 2h8.5A5.76 5.76 0 0 1 22 7.75v8.5A5.76 5.76 0 0 1 16.25 22h-8.5A5.76 5.76 0 0 1 2 16.25v-8.5A5.76 5.76 0 0 1 7.75 2Zm0 1.8A3.96 3.96 0 0 0 3.8 7.75v8.5a3.96 3.96 0 0 0 3.95 3.95h8.5a3.96 3.96 0 0 0 3.95-3.95v-8.5a3.96 3.96 0 0 0-3.95-3.95Zm8.95 1.35a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3ZM12 6.6A5.4 5.4 0 1 1 6.6 12 5.4 5.4 0 0 1 12 6.6Zm0 1.8A3.6 3.6 0 1 0 15.6 12 3.6 3.6 0 0 0 12 8.4Z"/>
-                                </svg>
-
-                            </a>
-
-
-                            <a
-                                class="leader-social"
-                                href="mailto:charles228828@gmail.com"
-                                aria-label="Email"
-                                title="Email"
-                            >
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 2v.51l9 5.63 9-5.63V7H3Zm18 10V9.87l-8.47 5.29a1 1 0 0 1-1.06 0L3 9.87V17h18Z"/>
-                                </svg>
-                            </a>
-
-                        </div>
-
-                    </div>
-
-
-                    <span class="leader-index">
-                        02
-                    </span>
-
-
-                </div>
-
-
-            </article>
-
-
-        </div>
-
-
-    </div>
-
+    <ol class="pg-index">
+        <li class="pg-index-row">
+            <a class="pg-index-link" href="#electrical">
+                <span class="pg-index-name">Electrical</span>
+                <span class="pg-index-note">Captain Haley Han and lead Stanley Qiu</span>
+                <span class="pg-index-num">2 positions</span>
+            </a>
+            <img class="pg-index-img" src="images/gallery/1280w/electrical-enclosure-demo.jpg" srcset="images/gallery/800w/electrical-enclosure-demo.jpg 800w, images/gallery/1280w/electrical-enclosure-demo.jpg 1280w, images/gallery/electrical-enclosure-demo.jpg 2026w" sizes="(max-width: 760px) 92vw, 340px" alt="A member demonstrates an electrical enclosure to the team in the shop" loading="lazy" decoding="async">
+        </li>
+        <li class="pg-index-row">
+            <a class="pg-index-link" href="#mechanical">
+                <span class="pg-index-name">Mechanical</span>
+                <span class="pg-index-note">Captain Anson Wen and lead Charles Jett Li</span>
+                <span class="pg-index-num">2 positions</span>
+            </a>
+            <img class="pg-index-img" src="images/gallery/1280w/chassis-build.jpg" srcset="images/gallery/800w/chassis-build.jpg 800w, images/gallery/1280w/chassis-build.jpg 1280w, images/gallery/chassis-build.jpg 2026w" sizes="(max-width: 760px) 92vw, 340px" alt="Members work on the chassis in the shop" loading="lazy" decoding="async">
+        </li>
+        <li class="pg-index-row">
+            <a class="pg-index-link" href="#composites">
+                <span class="pg-index-name">Composites</span>
+                <span class="pg-index-note">Lead Jillian Si</span>
+                <span class="pg-index-num">1 position</span>
+            </a>
+            <img class="pg-index-img" src="images/gallery/1280w/carbon-fiber-bin.jpg" srcset="images/gallery/800w/carbon-fiber-bin.jpg 800w, images/gallery/1280w/carbon-fiber-bin.jpg 1280w, images/gallery/carbon-fiber-bin.jpg 2026w" sizes="(max-width: 760px) 92vw, 340px" alt="Reaching into a bin of carbon fiber on the shop shelves" loading="lazy" decoding="async">
+        </li>
+        <li class="pg-index-row">
+            <a class="pg-index-link" href="#operations">
+                <span class="pg-index-name">Operations</span>
+                <span class="pg-index-note">Leads Johnathan Kong and Addison Garner</span>
+                <span class="pg-index-num">2 positions</span>
+            </a>
+            <img class="pg-index-img" src="images/gallery/1280w/shop-race-strategy.jpg" srcset="images/gallery/800w/shop-race-strategy.jpg 800w, images/gallery/1280w/shop-race-strategy.jpg 1280w, images/gallery/shop-race-strategy.jpg 2026w" sizes="(max-width: 760px) 92vw, 340px" alt="The team plans race strategy at the shop whiteboard" loading="lazy" decoding="async">
+        </li>
+    </ol>
 </section>
 
-
-<!-- =====================================================
-     COMPOSITES
-===================================================== -->
-
-<section
-    class="leadership-section chapter"
->
-
-    <div class="leadership-header">
-
-        <span>
-            COMPOSITES
-        </span>
-
-        <span>
-            LEADERSHIP
-        </span>
-
+<section class="pg-section tm-roster" id="leaders" aria-labelledby="leaders-title">
+    <div class="pg-section-head">
+        <h2 class="et is-sized" id="leaders-title" style="--et:url('images/type/team-roster.svg');--ar:7950/1662;--cap:var(--cap-md);--k:2.40"><span class="visually-hidden">Captains and leads</span></h2>
+        <p class="hx-p">Seven positions across four subteams. Reach any of them directly.</p>
     </div>
-
-
-    <div class="leadership-layout">
-
-
-        <div class="leadership-intro">
-
-            <span class="leadership-label">
-                FABRICATION
-            </span>
-
-
-            <h2
-                data-flicker
-            >
-                COMPOSITES
-            </h2>
-
-
-            <p
-                data-flicker
-            >
-                The composite lead manages and designs fabrication of the carbon chassis and shell, 
-                accounting for aerodynamics, structural integrity, weight efficiency and distribution
-                when combining matrix and reinforcement. Any structural features (ex: dashboards, mounts, array) 
-                required by other subteams for their systems are fabricated as well.
-            </p>
-
+    <article class="tm-group" id="electrical" aria-labelledby="electrical-title">
+        <div class="tm-group-head">
+            <h3 class="et tm-group-title" id="electrical-title" style="--et:url('images/type/electrical.svg');--ar:8196/680"><span class="visually-hidden">Electrical</span></h3>
+            <p class="hx-p">The electrical captain and lead manage the high voltage systems, including solar and powertrain. They also lead the development of low voltage systems, including the design and fabrication of custom PCBs.</p>
         </div>
-
-
-        <div class="leadership-grid">
-
-
-            <!-- =================================================
-                 JILLIAN SI
-            ================================================== -->
-
-            <article class="leader-card">
-
-
-                <div class="leader-photo-placeholder">
-
-                    <span>
-                        <img
-                            src="images/JillianMUG.png"
-                            alt=""
-                            loading="eager"
-                            fetchpriority="high"
-                        >
-                    </span>
-
-                </div>
-
-
-                <div class="leader-card-bottom">
-
-
-                    <div>
-
-                        <span class="leader-role">
-                            COMPOSITES LEAD
-                        </span>
-
-
-                        <h3>
-                            JILLIAN SI
-                        </h3>
-
-
-                        <div
-                            class="leader-socials"
-                            aria-label="Jillian Si links"
-                        >
-
-
-                            <a
-                                class="leader-social"
-                                href="https://www.instagram.com/the_breaded_cat/"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Jillian Si Instagram"
-                                title="Instagram"
-                            >
-
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M7.75 2h8.5A5.76 5.76 0 0 1 22 7.75v8.5A5.76 5.76 0 0 1 16.25 22h-8.5A5.76 5.76 0 0 1 2 16.25v-8.5A5.76 5.76 0 0 1 7.75 2Zm0 1.8A3.96 3.96 0 0 0 3.8 7.75v8.5a3.96 3.96 0 0 0 3.95 3.95h8.5a3.96 3.96 0 0 0 3.95-3.95v-8.5a3.96 3.96 0 0 0-3.95-3.95Zm8.95 1.35a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3ZM12 6.6A5.4 5.4 0 1 1 6.6 12 5.4 5.4 0 0 1 12 6.6Zm0 1.8A3.6 3.6 0 1 0 15.6 12 3.6 3.6 0 0 0 12 8.4Z"/>
-                                </svg>
-
-                            </a>
-                            <!--phone-->
-                            <a
-                                class="leader-social"
-                                href="tel:+16267265408"
-                                aria-label="Phone"
-                                title="Phone"
-                            >
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M6.62 10.79a15.46 15.46 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24 11.36 11.36 0 0 0 3.56.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.49a1 1 0 0 1 1 1 11.36 11.36 0 0 0 .57 3.56 1 1 0 0 1-.24 1.01l-2.2 2.22Z"/>
-                                </svg>
-                            </a>
-
-                            <a
-                                class="leader-social"
-                                href="mailto:Jilliansi626@gmail.com"
-                                aria-label="Email"
-                                title="Email"
-                            >
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 2v.51l9 5.63 9-5.63V7H3Zm18 10V9.87l-8.47 5.29a1 1 0 0 1-1.06 0L3 9.87V17h18Z"/>
-                                </svg>
-                            </a>
-
-
-                        </div>
-
-                    </div>
-
-
-                    <span class="leader-index">
-                        01
-                    </span>
-
-
-                </div>
-
-
-            </article>
-
-
+        <ol class="tm-people">
+                <li class="tm-person">
+                    <p class="tm-role hx-label">Electrical captain</p>
+                    <h4 class="tm-name">Haley Han</h4>
+                    <ul class="tm-links" aria-label="Contact Haley Han"><li><a class="bracket-link" href="mailto:Haleyhan02@gmail.com" aria-label="Email Haley Han">Email</a></li><li><a class="bracket-link" href="tel:+16269058682" aria-label="Call Haley Han">Call</a></li></ul>
+                </li>
+                <li class="tm-person">
+                    <p class="tm-role hx-label">Electrical lead, and developer of this website</p>
+                    <h4 class="tm-name">Stanley Qiu</h4>
+                    <ul class="tm-links" aria-label="Contact Stanley Qiu"><li><a class="bracket-link" href="https://www.linkedin.com/in/stanley-qiu-92088b377/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile of Stanley Qiu">LinkedIn</a></li><li><a class="bracket-link" href="https://www.instagram.com/stranded_stanley/" target="_blank" rel="noopener noreferrer" aria-label="Instagram of Stanley Qiu">Instagram</a></li><li><a class="bracket-link" href="https://stanleyqiu1.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Website of Stanley Qiu">Website</a></li><li><a class="bracket-link" href="mailto:Stanleyqiu11@gmail.com" aria-label="Email Stanley Qiu">Email</a></li><li><a class="bracket-link" href="tel:+16265572004" aria-label="Call Stanley Qiu">Call</a></li><li><a class="bracket-link" href="https://github.com/stanleyqiu1" target="_blank" rel="noopener noreferrer" aria-label="GitHub of Stanley Qiu">GitHub</a></li></ul>
+                </li>
+        </ol>
+    </article>
+    <article class="tm-group" id="mechanical" aria-labelledby="mechanical-title">
+        <div class="tm-group-head">
+            <h3 class="et tm-group-title" id="mechanical-title" style="--et:url('images/type/mechanical.svg');--ar:9096/692"><span class="visually-hidden">Mechanical</span></h3>
+            <p class="hx-p">Vehicle systems: structure, steering, suspension, and braking.</p>
         </div>
-
-
-    </div>
-
+        <ol class="tm-people">
+                <li class="tm-person">
+                    <p class="tm-role hx-label">Mechanical captain</p>
+                    <h4 class="tm-name">Anson Wen</h4>
+                    <ul class="tm-links" aria-label="Contact Anson Wen"><li><a class="bracket-link" href="mailto:awen6669@gmail.com" aria-label="Email Anson Wen">Email</a></li></ul>
+                </li>
+                <li class="tm-person">
+                    <p class="tm-role hx-label">Mechanical lead</p>
+                    <h4 class="tm-name">Charles Jett Li</h4>
+                    <ul class="tm-links" aria-label="Contact Charles Jett Li"><li><a class="bracket-link" href="https://www.linkedin.com/in/charlesjettli/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile of Charles Jett Li">LinkedIn</a></li><li><a class="bracket-link" href="https://www.instagram.com/chjett/" target="_blank" rel="noopener noreferrer" aria-label="Instagram of Charles Jett Li">Instagram</a></li><li><a class="bracket-link" href="mailto:charles228828@gmail.com" aria-label="Email Charles Jett Li">Email</a></li></ul>
+                </li>
+        </ol>
+    </article>
+    <article class="tm-group" id="composites" aria-labelledby="composites-title">
+        <div class="tm-group-head">
+            <h3 class="et tm-group-title" id="composites-title" style="--et:url('images/type/composites.svg');--ar:9119/691"><span class="visually-hidden">Composites</span></h3>
+            <p class="hx-p">The composites lead manages and designs fabrication of the carbon chassis and shell, accounting for aerodynamics, structural integrity, weight efficiency and distribution when combining matrix and reinforcement. Any structural features other subteams need for their systems, such as dashboards, mounts and the array, are fabricated here as well.</p>
+        </div>
+        <ol class="tm-people">
+                <li class="tm-person">
+                    <p class="tm-role hx-label">Composites lead</p>
+                    <h4 class="tm-name">Jillian Si</h4>
+                    <ul class="tm-links" aria-label="Contact Jillian Si"><li><a class="bracket-link" href="https://www.instagram.com/the_breaded_cat/" target="_blank" rel="noopener noreferrer" aria-label="Instagram of Jillian Si">Instagram</a></li><li><a class="bracket-link" href="tel:+16267265408" aria-label="Call Jillian Si">Call</a></li><li><a class="bracket-link" href="mailto:Jilliansi626@gmail.com" aria-label="Email Jillian Si">Email</a></li></ul>
+                </li>
+        </ol>
+    </article>
+    <article class="tm-group" id="operations" aria-labelledby="operations-title">
+        <div class="tm-group-head">
+            <h3 class="et tm-group-title" id="operations-title" style="--et:url('images/type/operations.svg');--ar:8872/692"><span class="visually-hidden">Operations</span></h3>
+            <p class="hx-p">Team operations: logistics, sponsors, documentation, and race execution.</p>
+        </div>
+        <ol class="tm-people">
+                <li class="tm-person">
+                    <p class="tm-role hx-label">Operations lead</p>
+                    <h4 class="tm-name">Johnathan Kong</h4>
+                    <ul class="tm-links" aria-label="Contact Johnathan Kong"><li><a class="bracket-link" href="https://www.instagram.com/just_jonny10/" target="_blank" rel="noopener noreferrer" aria-label="Instagram of Johnathan Kong">Instagram</a></li><li><a class="bracket-link" href="mailto:urbuddyjon@gmail.com" aria-label="Email Johnathan Kong">Email</a></li><li><a class="bracket-link" href="tel:+16269002798" aria-label="Call Johnathan Kong">Call</a></li></ul>
+                </li>
+                <li class="tm-person">
+                    <p class="tm-role hx-label">Operations lead</p>
+                    <h4 class="tm-name">Addison Garner</h4>
+                    <ul class="tm-links" aria-label="Contact Addison Garner"><li><a class="bracket-link" href="mailto:ajggarner18@gmail.com" aria-label="Email Addison Garner">Email</a></li></ul>
+                </li>
+        </ol>
+    </article>
 </section>
 
-
-<!-- =====================================================
-     OPERATIONS
-===================================================== -->
-
-<section
-    class="leadership-section chapter"
->
-
-    <div class="leadership-header">
-
-        <span>
-            OPERATIONS
-        </span>
-
-        <span>
-            LEADERSHIP
-        </span>
-
+<section class="hx-prefooter tm-join" aria-labelledby="join-title">
+    <img class="hx-prefooter-img" src="images/gallery/1280w/team-briefing-pointing.jpg" srcset="images/gallery/800w/team-briefing-pointing.jpg 800w, images/gallery/1280w/team-briefing-pointing.jpg 1280w, images/gallery/team-briefing-pointing.jpg 2026w" sizes="100vw" alt="" loading="lazy" decoding="async">
+    <div class="hx-prefooter-copy">
+        <h2 class="et is-sized" id="join-title" style="--et:url('images/type/team-join-the-build.svg');--ar:6087/1661;--cap:var(--cap-xl);--k:2.40"><span class="visually-hidden">Join the build</span></h2>
+        <p class="hx-p">Want to join HelioTech or ask the team a question? Start on the contact page.</p>
+        <a class="button button-amber" href="contact.html">Contact us</a>
     </div>
-
-
-    <div class="leadership-layout">
-
-
-        <div class="leadership-intro">
-
-            <span class="leadership-label">
-                TEAM OPERATIONS
-            </span>
-
-
-            <h2
-                data-flicker
-            >
-                OPERATIONS
-            </h2>
-
-
-            <p
-                data-flicker
-            >
-                [PLACEHOLDER — Add a short description
-                of the Operations leadership role.]
-            </p>
-
-        </div>
-
-
-        <div class="leadership-grid">
-
-
-            <!-- =================================================
-                 JOHNATHAN KONG
-            ================================================== -->
-
-            <article class="leader-card">
-
-
-                <div class="leader-photo-placeholder">
-
-                    <span>
-                        PHOTO
-                    </span>
-
-                </div>
-
-
-                <div class="leader-card-bottom">
-
-
-                    <div>
-
-                        <span class="leader-role">
-                            OPERATIONS LEAD
-                        </span>
-
-
-                        <h3>
-                            JOHNATHAN KONG
-                        </h3>
-
-
-                        <div
-                            class="leader-socials"
-                            aria-label="Johnathan Kong links"
-                        >
-
-
-                            <a
-                                class="leader-social"
-                                href="https://www.instagram.com/just_jonny10/"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Johnathan Kong Instagram"
-                                title="Instagram"
-                            >
-
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M7.75 2h8.5A5.76 5.76 0 0 1 22 7.75v8.5A5.76 5.76 0 0 1 16.25 22h-8.5A5.76 5.76 0 0 1 2 16.25v-8.5A5.76 5.76 0 0 1 7.75 2Zm0 1.8A3.96 3.96 0 0 0 3.8 7.75v8.5a3.96 3.96 0 0 0 3.95 3.95h8.5a3.96 3.96 0 0 0 3.95-3.95v-8.5a3.96 3.96 0 0 0-3.95-3.95Zm8.95 1.35a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3ZM12 6.6A5.4 5.4 0 1 1 6.6 12 5.4 5.4 0 0 1 12 6.6Zm0 1.8A3.6 3.6 0 1 0 15.6 12 3.6 3.6 0 0 0 12 8.4Z"/>
-                                </svg>
-
-                            </a>
-
-                             <a
-                                class="leader-social"
-                                href="mailto:urbuddyjon@gmail.com"
-                                aria-label="Email"
-                                title="Email"
-                            >
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 2v.51l9 5.63 9-5.63V7H3Zm18 10V9.87l-8.47 5.29a1 1 0 0 1-1.06 0L3 9.87V17h18Z"/>
-                                </svg>
-                            </a>
-
-                            <a
-                                class="leader-social"
-                                href="tel:+16269002798"
-                                aria-label="Phone"
-                                title="Phone"
-                            >
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M6.62 10.79a15.46 15.46 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24 11.36 11.36 0 0 0 3.56.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.49a1 1 0 0 1 1 1 11.36 11.36 0 0 0 .57 3.56 1 1 0 0 1-.24 1.01l-2.2 2.22Z"/>
-                                </svg>
-                            </a>
-
-
-
-                        </div>
-
-                    </div>
-
-
-                    <span class="leader-index">
-                        01
-                    </span>
-
-
-                </div>
-
-
-            </article>
-
-
-            <!-- =================================================
-                 ADDISON GARNER
-            ================================================== -->
-
-            <article class="leader-card">
-
-
-                <div class="leader-photo-placeholder">
-
-                    <span>
-                        PHOTO
-                    </span>
-
-                </div>
-
-
-                <div class="leader-card-bottom">
-
-
-                    <div>
-
-                        <span class="leader-role">
-                            OPERATIONS LEAD
-                        </span>
-
-
-                        <h3>
-                            ADDISON GARNER
-                        </h3>
-
-
-                        <div
-                            class="leader-socials"
-                            aria-label="Addison Garner links"
-                        >
-
-                            <a
-                                class="leader-social"
-                                href="mailto:ajggarner18@gmail.com"
-                                aria-label="Email"
-                                title="Email"
-                            >
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 2v.51l9 5.63 9-5.63V7H3Zm18 10V9.87l-8.47 5.29a1 1 0 0 1-1.06 0L3 9.87V17h18Z"/>
-                                </svg>
-                            </a>
-
-                        </div>
-
-                    </div>
-
-
-                    <span class="leader-index">
-                        02
-                    </span>
-
-
-                </div>
-
-
-            </article>
-
-
-        </div>
-
-
-    </div>
-
 </section>
-
-
-<!-- =====================================================
-     NEXT
-===================================================== -->
-
-<section
-    class="team-next chapter"
->
-
-    <div>
-
-        <span class="support-label">
-            NEXT
-        </span>
-
-
-        <h2
-            data-flicker
-        >
-            JOIN THE<br>
-            BUILD.
-        </h2>
-
-    </div>
-
-
-    <div class="team-next-copy">
-
-        <p>
-            [PLACEHOLDER — Add a short message about
-            contacting or supporting HelioTech.]
-        </p>
-
-
-        <a
-            class="support-button page-link"
-            href="contact.html"
-        >
-            Contact us
-
-            <span class="link-icon">
-                ↗
-            </span>
-
-        </a>
-
-    </div>
-
-</section>
-
 
 </main>
 
-
-<!-- =====================================================
-     FOOTER
-===================================================== -->
-
 <footer class="site-footer">
-
-
-    <div class="footer-brand-area">
-
-        <a
-            class="footer-logo-link"
-            href="index.html"
-            aria-label="HelioTech Home"
-        >
-
-            <img
-                class="footer-logo"
-                src="images/Heliotech-nobg.png"
-                alt="TCHS HelioTech"
-            >
-
-        </a>
-
-
-        <p>
-            Temple City High School<br>
-            Temple City, California
-        </p>
-
+    <a class="footer-wordmark et" href="#main" style="--et:url('images/type/heliotech.svg');--ar:7409/691"><span class="visually-hidden">Back to top</span></a>
+    <div class="hx-ruler" aria-hidden="true"></div>
+    <div class="footer-grid">
+        <nav class="footer-col" aria-label="Explore">
+            <h2>Explore</h2>
+            <ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="our%20cars.html">Our cars</a></li><li><a href="Technical.html">Technical</a></li></ul>
+        </nav>
+        <nav class="footer-col" aria-label="Team">
+            <h2>Team</h2>
+            <ul><li><a href="The%20team.html">The team</a></li><li><a href="media.html">Media</a></li></ul>
+        </nav>
+        <nav class="footer-col" aria-label="Get involved">
+            <h2>Get involved</h2>
+            <ul><li><a href="sponsors.html">Sponsors</a></li><li><a href="Support%20us.html">Support us</a></li><li><a href="contact.html">Contact</a></li></ul>
+        </nav>
+        <div class="footer-col footer-social">
+            <h2>Social</h2>
+            <ul><li><a href="https://www.instagram.com/tchs.helio.tech/" rel="noopener" target="_blank">Instagram</a></li></ul>
+        </div>
+        <div class="footer-col footer-contact">
+            <h2>Contact the team</h2>
+            <a class="footer-mail" href="mailto:tchsheliotech@tcusd.net"><span>tchsheliotech@tcusd.net</span><span class="footer-mail-cta">Email</span></a>
+        </div>
     </div>
-
-
-    <div class="footer-links">
-
-        <a
-            class="page-link"
-            href="contact.html"
-        >
-            Contact
-            <span class="link-icon">↗</span>
-        </a>
-
-
-        <a
-            class="page-link"
-            href="media.html"
-        >
-            Media
-            <span class="link-icon">↗</span>
-        </a>
-
-
-        <a
-            class="page-link"
-            href="sponsors.html"
-        >
-            Sponsors
-            <span class="link-icon">↗</span>
-        </a>
-
-
-        <a href="#top">
-            Back to top
-            <span class="link-icon">↑</span>
-        </a>
-
-    </div>
-
-
     <div class="footer-bottom">
-
-        <span>
-            © 2026 TCHS HELIOTECH
-        </span>
-
-        <span>
-            STUDENT BUILT / SOLAR POWERED
-        </span>
-
+        <span class="footer-legal">© 2026 TCHS HelioTech. Temple City High School</span>
+        <span class="footer-bottom-links"><a href="contact.html">Contact</a><a href="sponsors.html">Sponsors</a><a href="#main">Back to top</a></span>
     </div>
-
-
 </footer>
 
-
-<!-- =====================================================
-     PAGE TRANSITION
-===================================================== -->
-
-<div
-    id="page-transition"
-    class="page-transition"
-    aria-hidden="true"
->
-
+<div id="page-transition" class="page-transition" aria-hidden="true">
     <div class="transition-grid"></div>
-
-
     <div class="transition-brand">
-
-        <img
-            class="transition-logo-image"
-            src="images/Heliotech-nobg.png"
-            alt=""
-        >
-
+        <img class="transition-logo-image" src="images/Heliotech-nobg.png" alt="">
     </div>
-
-
     <div class="transition-line"></div>
-
 </div>
 
-
 </body>
-
 </html>

@@ -1,0 +1,332 @@
+.page-team .pg-head {
+    padding-bottom: clamp(36px, 5vw, 72px);
+}
+
+.tm-facts {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 0;
+    margin: 0;
+    border-top: 1px solid var(--line);
+}
+
+.tm-facts div {
+    padding: 16px clamp(20px, 2.4vw, 36px) 0 0;
+}
+
+.tm-facts div + div {
+    padding-left: clamp(20px, 2.4vw, 36px);
+    border-left: 1px solid var(--line);
+}
+
+.tm-facts dd {
+    margin: 8px 0 0;
+    font-family: var(--font-head);
+    font-size: clamp(17px, 1.5vw, 22px);
+    font-weight: 300;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--white);
+    font-variant-numeric: tabular-nums;
+}
+
+.tm-stack {
+    --tm-cap: 56px;
+}
+
+.tm-stack .pg-stack-head {
+    display: grid;
+    gap: 14px;
+}
+
+.tm-crew-title {
+    width: min(100%, 1120px);
+    -webkit-mask-position: left center;
+    mask-position: left center;
+}
+
+.tm-crew-note {
+    max-width: 52ch;
+    margin: 0;
+    font-size: clamp(15px, 1.2vw, 17px);
+    line-height: 1.55;
+    color: rgba(234, 240, 252, .78);
+}
+
+.tm-stack .pg-stack-track {
+    max-width: 1180px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.tm-stack .pg-stack-card img {
+    background: var(--ink);
+}
+
+.tm-stack .pg-stack-cap {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    height: var(--tm-cap);
+    overflow: hidden;
+}
+
+.tm-card-name {
+    font-family: var(--font-head);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--white);
+}
+
+.tm-card-role {
+    font-size: 14px;
+    line-height: 1.35;
+    color: rgba(234, 240, 252, .74);
+}
+
+.tm-stack.is-live .pg-stack-card img {
+    height: calc(100% - var(--tm-cap));
+}
+
+.tm-stack.is-live .pg-stack-card.is-dealt .pg-stack-cap {
+    opacity: 1;
+}
+
+.tm-subteams .pg-index-num {
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.tm-roster {
+    padding-top: clamp(32px, 5vw, 72px);
+}
+
+.tm-group {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 28px clamp(24px, 4vw, 64px);
+    padding: clamp(36px, 5vw, 72px) 0;
+    border-top: 1px solid var(--line);
+    scroll-margin-top: calc(var(--header) + 16px);
+}
+
+.tm-group-head {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+}
+
+.tm-group-title {
+    width: min(100%, 320px);
+    -webkit-mask-position: left center;
+    mask-position: left center;
+}
+
+.tm-group-head .hx-p {
+    margin: 0;
+}
+
+.tm-people {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tm-person {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "role links" "name links";
+    gap: 6px clamp(20px, 3vw, 40px);
+    align-items: center;
+    padding: clamp(18px, 2vw, 26px) 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.tm-person:first-child {
+    padding-top: 0;
+}
+
+.tm-person::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--gutter) * -.5);
+    z-index: -1;
+    background: var(--tint);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 260ms steps(6);
+}
+
+.tm-role {
+    grid-area: role;
+    align-self: end;
+    margin: 0;
+    color: rgba(234, 240, 252, .72);
+    transition: color 120ms steps(2);
+}
+
+.tm-name {
+    grid-area: name;
+    align-self: start;
+    margin: 0;
+    font-family: var(--font-head);
+    font-size: clamp(22px, 2.6vw, 40px);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--white);
+    transition: color 120ms steps(2);
+}
+
+.tm-links {
+    grid-area: links;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 18px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tm-links .bracket-link {
+    min-height: 44px;
+    font-family: var(--font-head);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: .14em;
+}
+
+.tm-links .bracket-link:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .tm-person:hover::before,
+    .tm-person:focus-within::before {
+        transform: scaleX(1);
+    }
+
+    .tm-person:hover .tm-name,
+    .tm-person:focus-within .tm-name,
+    .tm-person:hover .tm-links .bracket-link,
+    .tm-person:focus-within .tm-links .bracket-link {
+        color: var(--ink);
+    }
+
+    .tm-person:hover .tm-role,
+    .tm-person:focus-within .tm-role {
+        color: var(--deep);
+    }
+
+    .tm-person:hover .bracket-link::before,
+    .tm-person:hover .bracket-link::after,
+    .tm-person:focus-within .bracket-link::before,
+    .tm-person:focus-within .bracket-link::after {
+        color: var(--cobalt);
+    }
+
+    .tm-person:hover .tm-links .bracket-link:hover {
+        color: var(--cobalt);
+    }
+
+    .tm-person:focus-within .tm-links .bracket-link:focus-visible {
+        outline-color: var(--ink);
+    }
+}
+
+.tm-join .hx-prefooter-copy {
+    width: min(100%, 720px);
+}
+
+.tm-join .hx-prefooter-copy .et {
+    width: min(100%, 460px);
+}
+
+@media (max-width: 1000px) {
+    .tm-person {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "role" "name" "links";
+    }
+
+    .tm-links {
+        justify-content: flex-start;
+        margin-top: 6px;
+    }
+}
+
+@media (max-width: 760px) {
+    .tm-subteams .pg-index-link {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px 16px;
+    }
+
+    .tm-subteams .pg-index-note {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .tm-facts {
+        justify-self: start;
+    }
+
+    .tm-stack {
+        --tm-cap: 64px;
+    }
+
+    .tm-stack .pg-stack-track {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 18px 10px;
+    }
+
+    .tm-stack .pg-stack-card {
+        grid-column: span 2;
+    }
+
+    .tm-stack .pg-stack-card:nth-child(4) {
+        grid-column: 2 / span 2;
+    }
+
+    .tm-stack.is-live .pg-stack-card,
+    .tm-stack.is-live .pg-stack-card:nth-child(4) {
+        grid-column: auto;
+    }
+
+    .tm-card-name {
+        font-size: 10px;
+        letter-spacing: .08em;
+    }
+
+    .tm-card-role {
+        font-size: 12px;
+    }
+
+    .tm-group {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tm-group-title {
+        width: min(100%, 240px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tm-person::before {
+        transition: none;
+    }
+
+    .tm-role,
+    .tm-name {
+        transition: none;
+    }
+}
