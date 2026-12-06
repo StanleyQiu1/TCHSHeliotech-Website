@@ -70,6 +70,7 @@ html {
 
 body {
     margin: 0;
+    isolation: isolate;
     background: var(--night);
     color: var(--text-on-dark);
     font-family: var(--font-body);
@@ -370,14 +371,9 @@ a {
     padding: clamp(80px, 11vw, 150px) var(--gutter);
 }
 
-.lit {
-    background: var(--lit);
-}
-
+.lit,
 .sunlit {
-    background:
-        radial-gradient(ellipse 80% 60% at 62% 0%, rgba(255, 170, 90, .16), transparent 70%),
-        var(--lit);
+    background: rgba(11, 29, 82, .35);
 }
 
 .section-inner {
@@ -442,133 +438,85 @@ a {
     background: var(--night);
 }
 
-.sky,
-.sky-dawn,
-.sky-day {
+.hero-photo,
+.hero-grade,
+.hero-night,
+.hero-dawn,
+.hero-scrim {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
 }
 
-.sky {
-    background: linear-gradient(180deg, #03071a 0%, #061033 58%, #0b1a4a 78%, #10225a 100%);
+.hero-photo {
+    object-fit: cover;
+    object-position: 56% 62%;
+    transform: scale(calc(1.08 - var(--p) * .08));
+    transform-origin: 56% 62%;
 }
 
-.sky-dawn {
-    background: linear-gradient(180deg, #071640 0%, #102a72 34%, #2c4a9a 52%, #8d7f98 64%, #e2a06e 71%, #f3b57a 74%);
-    opacity: clamp(0, calc(var(--p) * 2.2 - .2), 1);
+.hero-grade {
+    background: var(--deep);
+    mix-blend-mode: color;
+    opacity: calc(.75 - var(--p) * .4);
 }
 
-.sky-day {
-    background: linear-gradient(180deg, #14398f 0%, #2a58bd 32%, #5f86d2 52%, #b8b3bd 64%, #f2c48f 71%, #ffd6a0 74%);
-    opacity: clamp(0, calc(var(--p) * 2 - 1), .92);
+.hero-night {
+    background: linear-gradient(180deg, rgba(2, 8, 23, .95) 0%, rgba(6, 20, 63, .88) 55%, rgba(2, 8, 23, .92) 100%);
+    opacity: clamp(.12, calc(1 - var(--p) * 1.25), 1);
 }
 
-.stars {
-    position: absolute;
-    inset: 0 0 35% 0;
-    opacity: clamp(0, calc(.9 - var(--p) * 2.4), .9);
-    background-image:
-        radial-gradient(1px 1px at 8% 14%, rgba(255, 255, 255, .9) 50%, transparent 51%),
-        radial-gradient(1px 1px at 17% 38%, rgba(255, 255, 255, .6) 50%, transparent 51%),
-        radial-gradient(1.5px 1.5px at 26% 9%, rgba(255, 255, 255, .85) 50%, transparent 51%),
-        radial-gradient(1px 1px at 33% 27%, rgba(255, 255, 255, .5) 50%, transparent 51%),
-        radial-gradient(1px 1px at 41% 52%, rgba(255, 255, 255, .45) 50%, transparent 51%),
-        radial-gradient(1.5px 1.5px at 49% 18%, rgba(255, 255, 255, .8) 50%, transparent 51%),
-        radial-gradient(1px 1px at 57% 41%, rgba(255, 255, 255, .55) 50%, transparent 51%),
-        radial-gradient(1px 1px at 63% 7%, rgba(255, 255, 255, .7) 50%, transparent 51%),
-        radial-gradient(1.5px 1.5px at 72% 24%, rgba(255, 255, 255, .8) 50%, transparent 51%),
-        radial-gradient(1px 1px at 80% 47%, rgba(255, 255, 255, .5) 50%, transparent 51%),
-        radial-gradient(1px 1px at 86% 12%, rgba(255, 255, 255, .75) 50%, transparent 51%),
-        radial-gradient(1px 1px at 93% 33%, rgba(255, 255, 255, .55) 50%, transparent 51%),
-        radial-gradient(1px 1px at 4% 46%, rgba(255, 255, 255, .4) 50%, transparent 51%),
-        radial-gradient(1px 1px at 68% 58%, rgba(255, 255, 255, .35) 50%, transparent 51%);
-}
-
-.sun {
-    --horizon: 74vh;
-    position: absolute;
-    left: 62%;
-    top: 0;
-    width: clamp(56px, 5.2vw, 92px);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(circle, #fffbea 0%, #ffe9b8 30%, rgba(255, 196, 110, .9) 52%, rgba(255, 150, 60, .35) 64%, rgba(255, 140, 50, 0) 74%);
-    transform: translate(-50%, calc(var(--horizon) + 4vh - var(--p) * 17vh));
-    mix-blend-mode: screen;
-}
-
-.sun::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 1400%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(circle, rgba(255, 214, 150, .55) 0%, rgba(255, 170, 90, .22) 18%, rgba(255, 140, 70, .08) 38%, transparent 62%);
-    opacity: clamp(0, calc(var(--p) * 3 - .3), 1);
-}
-
-.sun::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 2600%;
-    height: 34%;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(ellipse, rgba(255, 236, 200, .55) 0%, rgba(255, 200, 140, .12) 35%, transparent 70%);
-    opacity: clamp(0, calc(var(--p) * 2.4 - .5), .8);
-}
-
-.horizon-haze {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(74vh - 18vh);
-    height: 36vh;
-    background: radial-gradient(ellipse 70% 50% at 62% 50%, rgba(255, 196, 120, .6) 0%, rgba(240, 150, 100, .22) 40%, transparent 75%);
-    opacity: clamp(0, calc(var(--p) * 2.6 - .25), 1);
-    mix-blend-mode: screen;
-    pointer-events: none;
-}
-
-.ground {
-    position: absolute;
-    inset: 74vh 0 0 0;
-    background: linear-gradient(180deg, #050b22 0%, #030716 100%);
-}
-
-.ground::before,
-.ground::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-}
-
-.ground::before {
+.hero-dawn {
     background:
-        radial-gradient(ellipse 4% 60% at 62% 0%, rgba(255, 220, 160, .55), transparent 70%),
-        linear-gradient(180deg, rgba(255, 176, 100, .38) 0%, transparent 42%);
-    opacity: clamp(0, calc(var(--p) * 2.4 - .45), 1);
+        radial-gradient(ellipse 95% 95% at 92% -4%, rgba(255, 214, 150, .95) 0%, rgba(255, 170, 60, .45) 30%, rgba(255, 140, 40, .12) 55%, transparent 78%),
+        linear-gradient(200deg, rgba(255, 170, 90, .22) 0%, transparent 60%);
     mix-blend-mode: screen;
+    opacity: clamp(0, calc(var(--p) * 1.5 - .15), 1);
 }
 
-.ground::after {
-    background: linear-gradient(180deg, #1a2f6e 0%, var(--lit) 100%);
-    opacity: clamp(0, calc(var(--p) * 2.2 - 1.15), 1);
+.hero-scrim {
+    background: linear-gradient(180deg, rgba(2, 8, 23, .55) 0%, transparent 22%, transparent 42%, rgba(2, 8, 23, .82) 82%, rgba(2, 8, 23, .94) 100%);
 }
 
-.horizon-line {
+@property --day {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+
+@supports (animation-timeline: scroll()) {
+    html {
+        animation: day-progress linear both;
+        animation-timeline: scroll(root);
+    }
+}
+
+@keyframes day-progress {
+    from { --day: 0; }
+    to { --day: 1; }
+}
+
+.sunlight {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.sunlight-glow {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 74vh;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 220, 170, calc(.15 + var(--p) * .6)) 62%, transparent);
+    left: 100%;
+    top: 0;
+    width: 120vmax;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 214, 156, .75) 0%, rgba(255, 170, 60, .32) 20%, rgba(255, 140, 60, .1) 40%, transparent 62%);
+    transform: translate3d(calc(-50% - 14vw), calc(-50% + (1 - clamp(0, var(--day) * 3, 1)) * 85vh), 0);
+    opacity: clamp(.35, calc(.35 + var(--day) * 1.6), 1);
+    will-change: transform, opacity;
 }
 
 .grain {
@@ -727,7 +675,7 @@ a {
 }
 
 .spec {
-    background: var(--cobalt);
+    background: rgba(15, 63, 181, .84);
     color: var(--white);
     padding: clamp(48px, 7vw, 96px) var(--gutter);
 }
@@ -780,7 +728,6 @@ a {
 .vehicle-story {
     position: relative;
     height: 1100vh;
-    background: var(--night);
 }
 
 .vehicle-sticky {
@@ -789,7 +736,7 @@ a {
     width: 100%;
     height: 100vh;
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 60%, #0a1f5c 0%, var(--night) 70%);
+    background: radial-gradient(ellipse at 50% 60%, rgba(10, 31, 92, .7) 0%, transparent 70%);
 }
 
 .vehicle-model-layer {
@@ -1155,20 +1102,8 @@ effect-composer {
 .cta {
     position: relative;
     overflow: hidden;
-    background: var(--cobalt);
+    background: rgba(15, 63, 181, .8);
     color: var(--white);
-}
-
-.cta::before {
-    content: "";
-    position: absolute;
-    right: -10vw;
-    bottom: -70%;
-    width: 80vw;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 190, 110, .5) 0%, rgba(255, 159, 28, .14) 35%, transparent 65%);
-    pointer-events: none;
 }
 
 .cta .section-inner {
@@ -1186,7 +1121,6 @@ effect-composer {
 .site-footer {
     position: relative;
     padding: clamp(60px, 8vw, 110px) var(--gutter) 28px;
-    background: var(--night);
     color: rgba(255, 255, 255, .7);
     overflow: hidden;
 }
@@ -1552,8 +1486,8 @@ effect-composer {
         border-radius: 16px;
     }
 
-    .sun {
-        left: 70%;
+    .hero-photo {
+        object-position: 52% 60%;
     }
 
     .sunrise-wordmark {
@@ -1584,6 +1518,10 @@ effect-composer {
     *::after {
         animation: none !important;
         transition-duration: 1ms !important;
+    }
+
+    html {
+        --day: .5;
     }
 
     .sunrise {

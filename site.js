@@ -30,7 +30,7 @@
         }).observe(sentinel);
     }
 
-    if (!reducedMotion && !scrollTimelines && (sunrise || shrinkFrames.length)) {
+    if (!reducedMotion && !scrollTimelines) {
         const progressThrough = element => {
             const rect = element.getBoundingClientRect();
             const travel = rect.height - window.innerHeight;
@@ -40,6 +40,8 @@
         let frame = 0;
         const update = () => {
             frame = 0;
+            const travel = document.documentElement.scrollHeight - window.innerHeight;
+            document.documentElement.style.setProperty("--day", (travel > 0 ? clamp(window.scrollY / travel) : 0).toFixed(4));
             if (sunrise) sunrise.style.setProperty("--p", progressThrough(sunrise).toFixed(4));
             shrinkFrames.forEach(el => el.style.setProperty("--s", progressThrough(el).toFixed(4)));
         };
