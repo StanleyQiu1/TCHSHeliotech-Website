@@ -1920,8 +1920,15 @@ effect-composer {
 }
 
 .hx-small-text {
+    max-width: 34em;
     margin-top: -12px;
-    --gc: rgba(234, 240, 252, .58);
+    font-family: var(--font-body);
+    font-size: clamp(18px, 1.55vw, 24px);
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: 0;
+    text-transform: none;
+    --gc: rgba(234, 240, 252, .72);
 }
 
 .is-split .gw {
