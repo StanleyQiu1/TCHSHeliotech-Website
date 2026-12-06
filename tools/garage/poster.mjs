@@ -3,7 +3,10 @@ import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { chromium } from "/opt/node-tools/node_modules/playwright/index.mjs";
+import { existsSync } from "node:fs";
+
+const PLAYWRIGHT = process.env.PLAYWRIGHT_MODULE || ["/opt/node-tools/node_modules/playwright/index.mjs"].find(existsSync) || "playwright";
+const { chromium } = await import(PLAYWRIGHT);
 
 const here = dirname(fileURLToPath(import.meta.url));
 const site = normalize(join(here, "..", ".."));
