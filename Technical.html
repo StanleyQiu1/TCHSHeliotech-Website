@@ -1,365 +1,310 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Technical overview of the TCHS HelioTech solar cars: energy, electronics, mechanical systems, body, and telemetry.">
-<meta name="theme-color" content="#0b1f4b">
-<title>Technical — TCHS HelioTech</title>
-
-<!-- FAVICON -->
-<link rel="icon" type="image/png" sizes="512x512" href="images/favicon.png?v=4">
-<link rel="shortcut icon" href="images/favicon.ico?v=4">
-<link rel="apple-touch-icon" href="images/favicon.png?v=4">
-
-<!-- FONTS -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-
-<!-- CSS -->
-<link rel="stylesheet" href="styles.css?v=3">
-<link rel="stylesheet" href="Technical.css?v=3">
-
-<script src="script.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="How the TCHS HelioTech solar cars work: the power path, the five subsystems, the 12 V schematic and the engineering documents.">
+    <meta name="theme-color" content="#020817">
+    <title>Technical | TCHS HelioTech</title>
+    <link rel="icon" type="image/png" sizes="512x512" href="images/favicon.png?v=4">
+    <link rel="shortcut icon" href="images/favicon.ico?v=4">
+    <link rel="apple-touch-icon" href="images/favicon.png?v=4">
+    <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css?v=24">
+    <link rel="stylesheet" href="css/pages/technical.css?v=1">
+    <script src="script.js" defer></script>
+    <script src="site.js?v=22" defer></script>
+    <script src="js/pages/technical.js?v=1" defer></script>
 </head>
 
-<body class="inner-page page-technical">
+<body class="page-inner page-technical">
 
 <a class="skip-link" href="#main">Skip to content</a>
 
-<!-- HEADER -->
 <header class="site-header">
-  <a class="brand" href="index.html" aria-label="HelioTech Home">
-    <img class="brand-logo" src="images/Heliotech-nobg.png" alt="TCHS HelioTech">
-  </a>
-  <nav id="navigation" aria-label="Main navigation">
-    <a href="about.html">About</a>
-    <a href="our%20cars.html">Our Cars</a>
-    <a href="Technical.html" aria-current="page">Technical</a>
-    <a href="The%20team.html">Team</a>
-    <a href="media.html">Media</a>
-    <a href="sponsors.html">Sponsors</a>
-    <a href="contact.html">Contact</a>
-    <a class="nav-support" href="Support%20us.html">Support <span class="link-icon">↗</span></a>
-  </nav>
-  <button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false">Menu +</button>
-  <div class="scroll-progress" aria-hidden="true"></div>
+    <div class="nav-scrim" aria-hidden="true"></div>
+    <div class="navbar">
+        <div class="navbar-top">
+            <button class="nav-toggle" type="button" aria-controls="navigation" aria-expanded="false"><span class="nav-toggle-icon" aria-hidden="true"></span><span class="nav-toggle-label"><span class="roll"><span>Menu</span><span aria-hidden="true">Menu</span></span></span></button>
+            <a class="brand" href="index.html" aria-label="HelioTech home"><img class="brand-logo" src="images/heliotech-logo.png" width="404" height="224" alt="TCHS HelioTech"></a>
+            <div class="navbar-ctas">
+                <a class="nav-btn nav-btn-ghost" href="sponsors.html"><span class="roll"><span>Sponsors</span><span aria-hidden="true">Sponsors</span></span></a>
+                <a class="nav-btn nav-btn-amber" href="contact.html"><span class="roll"><span>Contact us</span><span aria-hidden="true">Contact us</span></span></a>
+            </div>
+        </div>
+        <nav class="navbar-panel" id="navigation" aria-label="Main navigation">
+            <div class="navbar-panel-inner">
+                <div class="navbar-grid">
+                    <div class="panel-col panel-pages" style="--i:0">
+                        <p class="panel-label">Explore</p>
+                        <ul>
+                            <li><a href="about.html"><span class="nav-index" aria-hidden="true">01</span><span class="roll"><span>About</span><span aria-hidden="true">About</span></span></a></li>
+                            <li><a href="our%20cars.html"><span class="nav-index" aria-hidden="true">02</span><span class="roll"><span>Our Cars</span><span aria-hidden="true">Our Cars</span></span></a></li>
+                            <li><a href="Technical.html" aria-current="page"><span class="nav-index" aria-hidden="true">03</span><span class="roll"><span>Technical</span><span aria-hidden="true">Technical</span></span></a></li>
+                            <li><a href="The%20team.html"><span class="nav-index" aria-hidden="true">04</span><span class="roll"><span>Team</span><span aria-hidden="true">Team</span></span></a></li>
+                            <li><a href="media.html"><span class="nav-index" aria-hidden="true">05</span><span class="roll"><span>Media</span><span aria-hidden="true">Media</span></span></a></li>
+                        </ul>
+                    </div>
+                    <div class="panel-col panel-more" style="--i:1">
+                        <p class="panel-label">Get involved</p>
+                        <ul>
+                            <li><a href="sponsors.html"><span class="roll"><span>Sponsors</span><span aria-hidden="true">Sponsors</span></span></a></li>
+                            <li><a href="contact.html"><span class="roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a></li>
+                            <li><a href="Support%20us.html"><span class="roll"><span>Support us</span><span aria-hidden="true">Support us</span></span></a></li>
+                        </ul>
+                        <p class="panel-label">Follow</p>
+                        <ul>
+                            <li><a href="https://www.instagram.com/tchs.helio.tech/" target="_blank" rel="noopener"><span class="roll"><span>Instagram</span><span aria-hidden="true">Instagram</span></span></a></li>
+                            <li><a href="mailto:tchsheliotech@tcusd.net"><span class="roll"><span>Email the team</span><span aria-hidden="true">Email the team</span></span></a></li>
+                        </ul>
+                    </div>
+                    <a class="panel-feature" href="Support%20us.html" style="--i:2">
+                        <img src="images/800w/helio%20tech%20team%20photo.jpg" alt="" loading="lazy" decoding="async">
+                        <span class="panel-feature-title">Help us build the next car</span>
+                        <span class="panel-feature-cta">Support us</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
 </header>
 
 <main id="main">
 
-<!-- HERO -->
-<section id="top" class="technical-hero chapter">
-  <div class="hero-background-grid"></div>
-
-  <div class="technical-hero-topline">
-    <span>TEMPLE CITY HIGH SCHOOL</span>
-    <span>HELIOTECH</span>
-    <span>TECHNICAL</span>
-  </div>
-
-  <div class="technical-hero-content">
-    <div>
-      <p class="eyebrow" data-flicker>ENGINEERING OVERVIEW</p>
-      <h1 data-flicker>BUILT ON<br><span>ENGINEERING.</span></h1>
+<section class="pg-head tc-head" aria-labelledby="tc-title">
+    <div class="pg-head-meta">
+        <span class="hx-label">Engineering overview</span>
+        <span class="hx-label">Temple City High School</span>
+        <span class="hx-label">HelioTech technical</span>
     </div>
-
-    <div class="technical-hero-copy">
-      <p data-flicker>
-        A solar car is one system: power in, motion out, and data to
-        prove it works. This page covers how each part of the
-        HelioTech car is designed and how the parts fit together.
-      </p>
+    <h1 class="pg-title" id="tc-title" style="--ar:8798/1562"><svg class="pg-type" xmlns="http://www.w3.org/2000/svg" viewBox="0 -11 8798 1562" aria-hidden="true" focusable="false"><path d="M587 669.0C770 669.0 860 606.0 860 477.0C860 413.0 830 359.0 779 328.0C821 297.0 846 246.0 846 184.0C846 68.0 750 0.0 583 0.0H142L0 174.0H595C631 174.0 650 189.0 650 216.0C650 245.0 631 260.0 594 260.0H0V669.0ZM594 407.0C633 407.0 653 422.0 653 452.0C653 480.0 634 495.0 595 495.0H207V407.0Z"/><path d="M1625 377.0C1625 472.0 1566 506.0 1395 506.0C1222 506.0 1161 472.0 1161 377.0V0.0H954V377.0C954 587.0 1091 680.0 1395 680.0C1696 680.0 1831 586.0 1831 377.0V0.0H1625Z"/><path d="M2159 669.0V0.0H1952V669.0Z"/><path d="M2879 669.0 3012 495.0H2494V0.0H2287V669.0Z"/><path d="M3312 669.0V174.0H3523L3659 0.0H2911L2775 174.0H3106V669.0Z"/><path d="M4577 -11.0C4245 -11.0 4089 100.0 4089 334.0C4089 569.0 4246 680.0 4577 680.0C4909 680.0 5067 568.0 5067 334.0C5067 100.0 4909 -11.0 4577 -11.0ZM4577 163.0C4802 163.0 4860 198.0 4860 334.0C4860 470.0 4801 506.0 4577 506.0C4355 506.0 4295 470.0 4295 334.0C4295 199.0 4354 163.0 4577 163.0Z"/><path d="M5168 669.0H5367V280.0L5766 644.0C5794 670.0 5818 681.0 5849 681.0C5919 681.0 5962 632.0 5962 555.0V0.0H5764V390.0L5363 24.0C5336 -1.0 5312 -11.0 5281 -11.0C5211 -11.0 5168 37.0 5168 115.0Z"/><path class="is-accent" d="M207 1043.7H641L775 869.7H0V1538.7H644L776 1364.7H207V1277.7H616L736 1129.7H207Z"/><path class="is-accent" d="M844 1538.7H1043V1149.7L1442 1513.7C1470 1539.7 1494 1550.7 1525 1550.7C1595 1550.7 1638 1501.7 1638 1424.7V869.7H1440V1259.7L1039 893.7C1012 868.7 988 858.7 957 858.7C887 858.7 844 906.7 844 984.7Z"/><path class="is-accent" d="M2601 1538.7V1130.7H2184L2056 1275.7H2394V1364.7H2142C2024 1364.7 1945 1301.7 1945 1206.7C1945 1112.7 2030 1043.7 2142 1043.7H2486L2620 869.7H2142C1906 869.7 1739 1005.7 1739 1197.7C1739 1392.7 1911 1538.7 2142 1538.7Z"/><path class="is-accent" d="M2929 1538.7V869.7H2722V1538.7Z"/><path class="is-accent" d="M3054 1538.7H3253V1149.7L3652 1513.7C3680 1539.7 3704 1550.7 3735 1550.7C3805 1550.7 3848 1501.7 3848 1424.7V869.7H3650V1259.7L3249 893.7C3222 868.7 3198 858.7 3167 858.7C3097 858.7 3054 906.7 3054 984.7Z"/><path class="is-accent" d="M4177 1043.7H4611L4745 869.7H3970V1538.7H4614L4746 1364.7H4177V1277.7H4586L4706 1129.7H4177Z"/><path class="is-accent" d="M5024 1043.7H5458L5592 869.7H4817V1538.7H5461L5593 1364.7H5024V1277.7H5433L5553 1129.7H5024Z"/><path class="is-accent" d="M6571 1113.7C6571 960.7 6444 869.7 6234 869.7H5800L5662 1043.7H6254C6329 1043.7 6364 1067.7 6364 1121.7C6364 1171.7 6331 1193.7 6255 1193.7H5662V1538.7H5868V1360.7H6171L6339 1538.7H6612L6410 1332.7C6512 1293.7 6571 1217.7 6571 1113.7Z"/><path class="is-accent" d="M6897 1538.7V869.7H6690V1538.7Z"/><path class="is-accent" d="M7022 1538.7H7221V1149.7L7620 1513.7C7648 1539.7 7672 1550.7 7703 1550.7C7773 1550.7 7816 1501.7 7816 1424.7V869.7H7618V1259.7L7217 893.7C7190 868.7 7166 858.7 7135 858.7C7065 858.7 7022 906.7 7022 984.7Z"/><path class="is-accent" d="M8779 1538.7V1130.7H8362L8234 1275.7H8572V1364.7H8320C8202 1364.7 8123 1301.7 8123 1206.7C8123 1112.7 8208 1043.7 8320 1043.7H8664L8798 869.7H8320C8084 869.7 7917 1005.7 7917 1197.7C7917 1392.7 8089 1538.7 8320 1538.7Z"/></svg><span class="visually-hidden">Built on engineering</span></h1>
+    <div class="pg-head-foot">
+        <p class="pg-intro">A solar car is one system: power in, motion out, and data to prove it works. This page covers how each part of the HelioTech car is designed and how the parts fit together.</p>
+        <nav class="tc-jump" aria-label="On this page">
+            <a href="#summary">Summary</a>
+            <a href="#architecture">Power path</a>
+            <a href="#systems">Subsystems</a>
+            <a href="#schematic">Schematic</a>
+        </nav>
     </div>
-  </div>
 </section>
 
-<!-- SUMMARY -->
-<section id="summary" class="technical-summary chapter">
-  <div class="technical-section-line">
-    <span>VEHICLE SUMMARY</span>
-    <span>CURRENT CAR + NEXT BUILD</span>
-  </div>
+<figure class="pg-cover">
+    <div class="pg-cover-frame"><img src="images/gallery/1280w/electrical-enclosure-demo.jpg" srcset="images/gallery/800w/electrical-enclosure-demo.jpg 800w, images/gallery/1280w/electrical-enclosure-demo.jpg 1280w, images/gallery/electrical-enclosure-demo.jpg 2026w" sizes="100vw" alt="A HelioTech student walks teammates through the electrical enclosure in the shop" decoding="async" fetchpriority="high"></div>
+</figure>
 
-  <!-- Current car -->
-  <span class="technical-kicker">2026 FOUR-SEAT CRUISER · 2026 NATIONAL CHAMPION</span>
-  <dl class="summary-grid" data-flicker>
-    <div><dt>DIVISION</dt><dd>Cruiser</dd></div>
-    <div><dt>SOLAR ARRAY</dt><dd>6.7 <span>m²</span></dd></div>
-    <div><dt>BATTERY</dt><dd>≈10 <span>kWh</span></dd></div>
-    <div><dt>MOTOR</dt><dd>20.5 <span>kW cont.</span></dd></div>
-    <div><dt>VEHICLE MASS</dt><dd>430 <span>kg</span></dd></div>
-    <div><dt>TOP SPEED</dt><dd>— <span>MPH</span></dd></div>
-  </dl>
-
-  <!-- Next build -->
-  <span class="technical-kicker">2027 CLASSIFIED SINGLE-SEATER · IN DEVELOPMENT</span>
-  <dl class="summary-grid summary-grid--text" data-flicker>
-    <div><dt>DIVISION</dt><dd>Classified</dd></div>
-    <div><dt>CHASSIS</dt><dd>Carbon <span>fiber monocoque</span></dd></div>
-    <div><dt>DRIVETRAIN</dt><dd>Hub <span>motors</span></dd></div>
-    <div><dt>SUSPENSION</dt><dd>Custom <span>student-designed</span></dd></div>
-    <div><dt>SEATING</dt><dd>Single <span>seater</span></dd></div>
-    <div><dt>STATUS</dt><dd>2027 <span>in development</span></dd></div>
-  </dl>
-</section>
-
-<!-- ARCHITECTURE -->
-<section id="architecture" class="technical-architecture chapter">
-  <div class="technical-section-line">
-    <span>ENERGY ARCHITECTURE</span>
-    <span>POWER PATH</span>
-  </div>
-
-  <div class="architecture-heading">
-    <div>
-      <span class="technical-kicker">FROM SUNLIGHT TO MOTION</span>
-      <h2 data-flicker>ONE PATH<br>FOR POWER.</h2>
+<section id="summary" class="pg-section tc-summary" aria-labelledby="tc-summary-title">
+    <div class="tc-line"><span class="hx-label">Vehicle summary</span><span class="hx-label">Current car + next build</span></div>
+    <h2 id="tc-summary-title" class="et is-sized" style="--et:url('images/type/technical-summary.svg');--ar:7465/1650;--cap:var(--cap-lg);--k:2.38"><span class="visually-hidden">Vehicle summary</span></h2>
+    <div class="tc-cars">
+        <article class="tc-car">
+            <header class="tc-car-head"><h3 class="hx-h">2026 four-seat Cruiser</h3><p class="tc-car-tag">2026 National Champion</p></header>
+            <dl class="tc-figs">
+                <div><dt>Division</dt><dd class="is-word">Cruiser</dd></div>
+                <div><dt>Solar array</dt><dd>6.7<small>m²</small></dd></div>
+                <div><dt>Battery</dt><dd>≈10<small>kWh</small></dd></div>
+                <div><dt>Motor</dt><dd>20.5<small>kW cont.</small></dd></div>
+                <div><dt>Vehicle mass</dt><dd>430<small>kg</small></dd></div>
+                <div><dt>Top speed</dt><dd class="is-open">Not yet published</dd></div>
+            </dl>
+        </article>
+        <article class="tc-car">
+            <header class="tc-car-head"><h3 class="hx-h">2027 Classified single-seater</h3><p class="tc-car-tag">In development</p></header>
+            <dl class="tc-figs is-text">
+                <div><dt>Division</dt><dd>Classified</dd></div>
+                <div><dt>Chassis</dt><dd>Carbon<small>fiber monocoque</small></dd></div>
+                <div><dt>Drivetrain</dt><dd>Hub<small>motors</small></dd></div>
+                <div><dt>Suspension</dt><dd>Custom<small>student-designed</small></dd></div>
+                <div><dt>Seating</dt><dd>Single<small>seater</small></dd></div>
+                <div><dt>Status</dt><dd>2027<small>in development</small></dd></div>
+            </dl>
+        </article>
     </div>
-    <p>
-      Energy travels one way through the car: collected by the array,
-      conditioned, stored, and delivered to the wheels. Each stage is
-      designed to waste as little as possible.
-    </p>
-  </div>
-
-  <ol class="power-path" data-flicker>
-    <li>
-      <span class="power-path-index">STAGE 1</span>
-      <strong>Solar array</strong>
-      <p>Converts sunlight into electrical power.</p>
-    </li>
-    <li>
-      <span class="power-path-index">STAGE 2</span>
-      <strong>Power conditioning</strong>
-      <p>Matches array output to the battery voltage.</p>
-    </li>
-    <li>
-      <span class="power-path-index">STAGE 3</span>
-      <strong>Battery pack</strong>
-      <p>Stores energy and is monitored for safety.</p>
-    </li>
-    <li>
-      <span class="power-path-index">STAGE 4</span>
-      <strong>Motor controller</strong>
-      <p>Turns driver input into motor commands.</p>
-    </li>
-    <li>
-      <span class="power-path-index">STAGE 5</span>
-      <strong>Electric motor</strong>
-      <p>Converts electrical power into motion.</p>
-    </li>
-  </ol>
 </section>
 
-<!-- SYSTEM SPECIFICATIONS -->
-<section id="systems" class="technical-systems chapter">
-  <div class="technical-section-line">
-    <span>SYSTEM SPECIFICATIONS</span>
-    <span>2026 CRUISER · 5 SUBSYSTEMS</span>
-  </div>
-
-  <div class="technical-systems-layout">
-
-    <aside class="technical-index" aria-label="Subsystem index">
-      <span class="technical-index-label">JUMP TO</span>
-      <nav aria-label="Subsystems">
-        <a href="#energy"><span>01</span>Energy and power</a>
-        <a href="#electronics"><span>02</span>Electronics and control</a>
-        <a href="#mechanical"><span>03</span>Mechanical systems</a>
-        <a href="#body"><span>04</span>Body and fabrication</a>
-        <a href="#telemetry"><span>05</span>Telemetry and data</a>
-      </nav>
-    </aside>
-
-    <div class="technical-groups">
-
-      <article id="energy" class="technical-group">
-        <div class="technical-group-heading">
-          <div>
-            <span class="technical-group-number">SUBSYSTEM 01</span>
-            <h2 data-flicker>ENERGY<br>AND POWER.</h2>
-          </div>
-          <p>Generates, manages, and stores the electricity the car runs on.</p>
-        </div>
-        <table class="spec-table">
-          <tbody>
-            <tr><th scope="row">Solar cell type</th><td>Renogy panels, 19.2% efficiency</td></tr>
-            <tr><th scope="row">Array output</th><td>4 panels, 6.7 m² integrated array</td></tr>
-            <tr><th scope="row">Battery chemistry</th><td>CALB cells</td></tr>
-            <tr><th scope="row">Battery capacity</th><td>130 Ah @ 76.8 V (≈10 kWh)</td></tr>
-            <tr><th scope="row">Power management</th><td>—</td></tr>
-          </tbody>
-        </table>
-      </article>
-
-      <article id="electronics" class="technical-group">
-        <div class="technical-group-heading">
-          <div>
-            <span class="technical-group-number">SUBSYSTEM 02</span>
-            <h2 data-flicker>ELECTRONICS<br>AND CONTROL.</h2>
-          </div>
-          <p>Coordinates the car's electrical systems and keeps them communicating reliably.</p>
-        </div>
-        <table class="spec-table">
-          <tbody>
-            <tr><th scope="row">Main controller</th><td>—</td></tr>
-            <tr><th scope="row">Motor controller</th><td>—</td></tr>
-            <tr><th scope="row">Custom PCBs</th><td>—</td></tr>
-            <tr><th scope="row">Electrical protection</th><td>—</td></tr>
-            <tr><th scope="row">Wiring architecture</th><td>—</td></tr>
-          </tbody>
-        </table>
-      </article>
-
-      <article id="mechanical" class="technical-group">
-        <div class="technical-group-heading">
-          <div>
-            <span class="technical-group-number">SUBSYSTEM 03</span>
-            <h2 data-flicker>MECHANICAL<br>SYSTEMS.</h2>
-          </div>
-          <p>The frame, drivetrain, steering, suspension, and brakes that carry the driver.</p>
-        </div>
-        <table class="spec-table">
-          <tbody>
-            <tr><th scope="row">Chassis design</th><td>Four-seat, four-door Cruiser · 4.98 m × 1.6 m × 1.47 m (L × W × H)</td></tr>
-            <tr><th scope="row">Frame material</th><td>—</td></tr>
-            <tr><th scope="row">Motor type</th><td>27.5 hp continuous / 70 hp peak</td></tr>
-            <tr><th scope="row">Drivetrain</th><td>—</td></tr>
-            <tr><th scope="row">Steering</th><td>—</td></tr>
-            <tr><th scope="row">Suspension</th><td>—</td></tr>
-            <tr><th scope="row">Braking</th><td>Hydraulic, front and rear</td></tr>
-          </tbody>
-        </table>
-      </article>
-
-      <article id="body" class="technical-group">
-        <div class="technical-group-heading">
-          <div>
-            <span class="technical-group-number">SUBSYSTEM 04</span>
-            <h2 data-flicker>BODY AND<br>FABRICATION.</h2>
-          </div>
-          <p>Balances strength, weight, and airflow in the shell around the car.</p>
-        </div>
-        <table class="spec-table">
-          <tbody>
-            <tr><th scope="row">Body material</th><td>Carbon fiber, with resin and peel ply donated by Sherfab</td></tr>
-            <tr><th scope="row">Composite layup</th><td>—</td></tr>
-            <tr><th scope="row">Manufacturing method</th><td>—</td></tr>
-            <tr><th scope="row">Aerodynamic design</th><td>—</td></tr>
-            <tr><th scope="row">Drag coefficient</th><td>—</td></tr>
-          </tbody>
-        </table>
-      </article>
-
-      <article id="telemetry" class="technical-group">
-        <div class="technical-group-heading">
-          <div>
-            <span class="technical-group-number">SUBSYSTEM 05</span>
-            <h2 data-flicker>TELEMETRY<br>AND DATA.</h2>
-          </div>
-          <p>Lets the team monitor the car and learn from every test and race.</p>
-        </div>
-        <table class="spec-table">
-          <tbody>
-            <tr><th scope="row">Data collection</th><td>—</td></tr>
-            <tr><th scope="row">Communication method</th><td>—</td></tr>
-            <tr><th scope="row">Monitored parameters</th><td>—</td></tr>
-            <tr><th scope="row">Data logging</th><td>—</td></tr>
-            <tr><th scope="row">Monitoring software</th><td>—</td></tr>
-          </tbody>
-        </table>
-      </article>
-
+<section id="architecture" class="pg-section tc-power" aria-labelledby="tc-power-title">
+    <div class="tc-power-head">
+        <p class="hx-label">From sunlight to motion</p>
+        <h2 id="tc-power-title" class="et is-sized" style="--et:url('images/type/technical-power.svg');--ar:8563/1661;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">One path for power.</span></h2>
+        <p class="hx-p">Energy travels one way through the car: collected by the array, conditioned, stored, and delivered to the wheels. Each stage is designed to waste as little as possible.</p>
     </div>
-  </div>
+    <ol class="tc-path">
+        <li class="tc-node" style="--i:0"><i class="tc-mark" aria-hidden="true"></i><span class="tc-node-num">01</span><h3 class="tc-node-name">Solar array</h3><p>Converts sunlight into electrical power.</p></li>
+        <li class="tc-node" style="--i:1"><i class="tc-mark" aria-hidden="true"></i><span class="tc-node-num">02</span><h3 class="tc-node-name">Power conditioning</h3><p>Matches array output to the battery voltage.</p></li>
+        <li class="tc-node" style="--i:2"><i class="tc-mark" aria-hidden="true"></i><span class="tc-node-num">03</span><h3 class="tc-node-name">Battery pack</h3><p>Stores energy and is monitored for safety.</p></li>
+        <li class="tc-node" style="--i:3"><i class="tc-mark" aria-hidden="true"></i><span class="tc-node-num">04</span><h3 class="tc-node-name">Motor controller</h3><p>Turns driver input into motor commands.</p></li>
+        <li class="tc-node" style="--i:4"><i class="tc-mark" aria-hidden="true"></i><span class="tc-node-num">05</span><h3 class="tc-node-name">Electric motor</h3><p>Converts electrical power into motion.</p></li>
+    </ol>
 </section>
 
-<!-- DOCUMENTATION -->
-<section id="documents" class="technical-documents chapter">
-  <div class="technical-section-line">
-    <span>DOCUMENTATION</span>
-    <span>ENGINEERING RESOURCES</span>
-  </div>
-
-  <div class="document-list" data-flicker>
-    <a class="document-row" href="#">
-      <span class="document-type">PDF</span>
-      <div>
-        <h3>Electrical schematics</h3>
-        <p>Circuit diagrams for the power and control systems.</p>
-      </div>
-      <span class="document-arrow" aria-hidden="true">↓</span>
-    </a>
-    <a class="document-row" href="#">
-      <span class="document-type">CAD</span>
-      <div>
-        <h3>Design files</h3>
-        <p>Vehicle models, component drawings, and assemblies.</p>
-      </div>
-      <span class="document-arrow" aria-hidden="true">↓</span>
-    </a>
-    <a class="document-row" href="#">
-      <span class="document-type">PDF</span>
-      <div>
-        <h3>Testing and performance</h3>
-        <p>Test results, performance data, and analysis.</p>
-      </div>
-      <span class="document-arrow" aria-hidden="true">↓</span>
-    </a>
-    <a class="document-row" href="#">
-      <span class="document-type">PDF</span>
-      <div>
-        <h3>Engineering report</h3>
-        <p>Design decisions and technical documentation for the car.</p>
-      </div>
-      <span class="document-arrow" aria-hidden="true">↓</span>
-    </a>
-  </div>
+<section id="systems" class="pg-section tc-sys" aria-labelledby="tc-sys-title">
+    <div class="tc-line"><span class="hx-label">System specifications</span><span class="hx-label">2026 Cruiser</span></div>
+    <h2 id="tc-sys-title" class="et is-sized" style="--et:url('images/type/technical-systems.svg');--ar:9545/1650;--cap:var(--cap-lg);--k:2.38"><span class="visually-hidden">Five subsystems</span></h2>
+    <div class="tc-sys-body">
+        <div class="tc-tabs" role="tablist" aria-label="Subsystems" aria-orientation="vertical" hidden>
+        <button class="tc-tab" type="button" role="tab" id="tc-tab-energy" aria-controls="energy" aria-selected="true"><span class="tc-tab-name">Energy and power</span><span class="tc-tab-num">01</span></button>
+        <button class="tc-tab" type="button" role="tab" id="tc-tab-electronics" aria-controls="electronics" aria-selected="false" tabindex="-1"><span class="tc-tab-name">Electronics and control</span><span class="tc-tab-num">02</span></button>
+        <button class="tc-tab" type="button" role="tab" id="tc-tab-mechanical" aria-controls="mechanical" aria-selected="false" tabindex="-1"><span class="tc-tab-name">Mechanical systems</span><span class="tc-tab-num">03</span></button>
+        <button class="tc-tab" type="button" role="tab" id="tc-tab-body" aria-controls="body" aria-selected="false" tabindex="-1"><span class="tc-tab-name">Body and fabrication</span><span class="tc-tab-num">04</span></button>
+        <button class="tc-tab" type="button" role="tab" id="tc-tab-telemetry" aria-controls="telemetry" aria-selected="false" tabindex="-1"><span class="tc-tab-name">Telemetry and data</span><span class="tc-tab-num">05</span></button>
+        </div>
+        <div class="tc-panels">
+        <article class="tc-panel" id="energy">
+            <div class="tc-panel-media"><img src="images/gallery/1280w/cruiser-solar-roof.jpg" srcset="images/gallery/800w/cruiser-solar-roof.jpg 800w, images/gallery/1280w/cruiser-solar-roof.jpg 1280w, images/gallery/cruiser-solar-roof.jpg 2026w" sizes="(max-width: 899px) 100vw, 46vw" alt="The HelioTech Cruiser from behind, with the solar array across its roof" loading="lazy" decoding="async"></div>
+            <div class="tc-panel-copy">
+                <div class="tc-panel-intro">
+                    <p class="tc-panel-num hx-label">Subsystem 01</p>
+                    <h3 class="et is-sized" style="--et:url('images/type/technical-energy.svg');--ar:8495/1662;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">Energy and power</span></h3>
+                    <p class="tc-panel-lead">Generates, manages, and stores the electricity the car runs on.</p>
+                </div>
+                <div class="tc-panel-data">
+                    <dl class="tc-specs"><div><dt>Solar cell type</dt><dd>Renogy panels, 19.2% efficiency</dd></div><div><dt>Array output</dt><dd>4 panels, 6.7 m² integrated array</dd></div><div><dt>Battery chemistry</dt><dd>CALB cells</dd></div><div><dt>Battery capacity</dt><dd>130 Ah at 76.8 V (about 10 kWh)</dd></div></dl>
+                    <div class="tc-pending"><p class="hx-label">Not yet published</p><ul><li>Power management</li></ul></div>
+                </div>
+            </div>
+        </article>
+        <article class="tc-panel" id="electronics">
+            <div class="tc-panel-media"><img src="images/gallery/800w/cockpit-wiring.jpg" srcset="images/gallery/800w/cockpit-wiring.jpg 800w, images/gallery/cockpit-wiring.jpg 896w" sizes="(max-width: 899px) 100vw, 46vw" alt="Wiring routed through the cockpit of the car" loading="lazy" decoding="async"></div>
+            <div class="tc-panel-copy">
+                <div class="tc-panel-intro">
+                    <p class="tc-panel-num hx-label">Subsystem 02</p>
+                    <h3 class="et is-sized" style="--et:url('images/type/technical-electronics.svg');--ar:9871/1662;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">Electronics and control</span></h3>
+                    <p class="tc-panel-lead">Coordinates the car's electrical systems and keeps them communicating reliably.</p>
+                </div>
+                <div class="tc-panel-data">
+                    <div class="tc-pending"><p class="hx-label">Not yet published</p><ul><li>Main controller</li><li>Motor controller</li><li>Custom PCBs</li><li>Electrical protection</li><li>Wiring architecture</li></ul></div>
+                    <a class="bracket-link" href="#schematic">See the 12 V schematic</a>
+                </div>
+            </div>
+        </article>
+        <article class="tc-panel" id="mechanical">
+            <div class="tc-panel-media"><img src="images/gallery/1280w/chassis-build.jpg" srcset="images/gallery/800w/chassis-build.jpg 800w, images/gallery/1280w/chassis-build.jpg 1280w, images/gallery/chassis-build.jpg 2024w" sizes="(max-width: 899px) 100vw, 46vw" alt="Students working on the chassis of the car in the shop" loading="lazy" decoding="async"></div>
+            <div class="tc-panel-copy">
+                <div class="tc-panel-intro">
+                    <p class="tc-panel-num hx-label">Subsystem 03</p>
+                    <h3 class="et is-sized" style="--et:url('images/type/technical-mechanical.svg');--ar:9096/1661;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">Mechanical systems</span></h3>
+                    <p class="tc-panel-lead">The frame, drivetrain, steering, suspension, and brakes that carry the driver.</p>
+                </div>
+                <div class="tc-panel-data">
+                    <dl class="tc-specs"><div><dt>Chassis design</dt><dd>Four-seat, four-door Cruiser. 4.98 m × 1.6 m × 1.47 m (L × W × H)</dd></div><div><dt>Motor type</dt><dd>27.5 hp continuous, 70 hp peak</dd></div><div><dt>Braking</dt><dd>Hydraulic, front and rear</dd></div></dl>
+                    <div class="tc-pending"><p class="hx-label">Not yet published</p><ul><li>Frame material</li><li>Drivetrain</li><li>Steering</li><li>Suspension</li></ul></div>
+                </div>
+            </div>
+        </article>
+        <article class="tc-panel" id="body">
+            <div class="tc-panel-media"><img src="images/gallery/1280w/team-body-shell.jpg" srcset="images/gallery/800w/team-body-shell.jpg 800w, images/gallery/1280w/team-body-shell.jpg 1280w, images/gallery/team-body-shell.jpg 2024w" sizes="(max-width: 899px) 100vw, 46vw" alt="The team gathered around the car's carbon fiber body shell" loading="lazy" decoding="async"></div>
+            <div class="tc-panel-copy">
+                <div class="tc-panel-intro">
+                    <p class="tc-panel-num hx-label">Subsystem 04</p>
+                    <h3 class="et is-sized" style="--et:url('images/type/technical-body.svg');--ar:8817/1662;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">Body and fabrication</span></h3>
+                    <p class="tc-panel-lead">Balances strength, weight, and airflow in the shell around the car.</p>
+                </div>
+                <div class="tc-panel-data">
+                    <dl class="tc-specs"><div><dt>Body material</dt><dd>Carbon fiber, with resin and peel ply donated by Sherfab</dd></div></dl>
+                    <div class="tc-pending"><p class="hx-label">Not yet published</p><ul><li>Composite layup</li><li>Manufacturing method</li><li>Aerodynamic design</li><li>Drag coefficient</li></ul></div>
+                </div>
+            </div>
+        </article>
+        <article class="tc-panel" id="telemetry">
+            <div class="tc-panel-media"><img src="images/gallery/1280w/shop-race-strategy.jpg" srcset="images/gallery/800w/shop-race-strategy.jpg 800w, images/gallery/1280w/shop-race-strategy.jpg 1280w, images/gallery/shop-race-strategy.jpg 2026w" sizes="(max-width: 899px) 100vw, 46vw" alt="Students reviewing plans together in the shop" loading="lazy" decoding="async"></div>
+            <div class="tc-panel-copy">
+                <div class="tc-panel-intro">
+                    <p class="tc-panel-num hx-label">Subsystem 05</p>
+                    <h3 class="et is-sized" style="--et:url('images/type/technical-telemetry.svg');--ar:8139/1662;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">Telemetry and data</span></h3>
+                    <p class="tc-panel-lead">Lets the team monitor the car and learn from every test and race.</p>
+                </div>
+                <div class="tc-panel-data">
+                    <div class="tc-pending"><p class="hx-label">Not yet published</p><ul><li>Data collection</li><li>Communication method</li><li>Monitored parameters</li><li>Data logging</li><li>Monitoring software</li></ul></div>
+                </div>
+            </div>
+        </article>
+        </div>
+    </div>
 </section>
 
-<!-- NEXT -->
-<section id="next" class="technical-next chapter">
-  <div>
-    <span class="support-label">NEXT</span>
-    <h2 data-flicker>SEE THE<br>CARS.</h2>
-  </div>
+<section id="schematic" class="pg-section tc-sch" aria-labelledby="tc-sch-title">
+    <div class="tc-sch-head">
+        <h2 id="tc-sch-title" class="et is-sized" style="--et:url('images/type/technical-schematic.svg');--ar:8196/1661;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">Electrical schematic</span></h2>
+        <p class="hx-p">The 12 V subsystem for the Classified car, drawn in KiCad. One sheet covers the main processor, the relays and 12 V systems, the buck converters, and the communication lines to the wheel, screen, MPPT, Raspberry Pi and speed data.</p>
+        <dl class="tc-sch-meta">
+            <div><dt>Sheet</dt><dd>Gilbert V3.0</dd></div>
+            <div><dt>Revision</dt><dd>B</dd></div>
+            <div><dt>Drawn by</dt><dd>Stanley Qiu</dd></div>
+            <div><dt>Dated</dt><dd>10/8/2026</dd></div>
+        </dl>
+    </div>
+    <figure class="tc-sheet">
+        <div class="tc-sheet-frame" tabindex="0" role="region" aria-label="Schematic, scroll to pan">
+            <img class="tc-sheet-img" src="images/HeliotechV3.0%20RevB%20SCH.jpg" width="7016" height="4961" alt="Gilbert V3.0 schematic of the 12 V subsystem for the Classified car, Rev B" loading="lazy" decoding="async">
+        </div>
+        <figcaption>
+            <span class="hx-label tc-sheet-hint" data-fine="Move over the sheet to magnify" data-coarse="Drag sideways to pan the sheet">Drag sideways to pan the sheet</span>
+            <a class="bracket-link" href="images/HeliotechV3.0%20RevB%20SCH.jpg" target="_blank" rel="noopener">Open full size</a>
+        </figcaption>
+    </figure>
+</section>
 
-  <div class="technical-next-copy">
-    <p>See the vehicles these systems come together in, with 3D models and specs for each car.</p>
-    <a class="technical-next-link page-link" href="our%20cars.html">
-      Our cars <span aria-hidden="true">↗</span>
-    </a>
-  </div>
+<section id="documents" class="pg-section tc-docs" aria-labelledby="tc-docs-title">
+    <div class="tc-line"><span class="hx-label">Engineering resources</span></div>
+    <h2 id="tc-docs-title" class="et is-sized" style="--et:url('images/type/technical-docs.svg');--ar:11448/692;--cap:var(--cap-md);--k:1.00"><span class="visually-hidden">Documentation</span></h2>
+    <ul class="tc-doc-list">
+        <li class="tc-doc"><span class="tc-doc-type">PDF</span><h3 class="tc-doc-name">Electrical schematics</h3><p>Circuit diagrams for the power and control systems.</p><a class="bracket-link" href="#schematic">View the 12 V sheet</a></li>
+        <li class="tc-doc"><span class="tc-doc-type">CAD</span><h3 class="tc-doc-name">Design files</h3><p>Vehicle models, component drawings, and assemblies.</p><span class="tc-doc-status hx-label">Not yet posted</span></li>
+        <li class="tc-doc"><span class="tc-doc-type">PDF</span><h3 class="tc-doc-name">Testing and performance</h3><p>Test results, performance data, and analysis.</p><span class="tc-doc-status hx-label">Not yet posted</span></li>
+        <li class="tc-doc"><span class="tc-doc-type">PDF</span><h3 class="tc-doc-name">Engineering report</h3><p>Design decisions and technical documentation for the car.</p><span class="tc-doc-status hx-label">Not yet posted</span></li>
+    </ul>
+</section>
+
+<section id="next" class="hx-prefooter tc-next">
+    <img class="hx-prefooter-img" src="images/gallery/1280w/cruiser-front-quarter.jpg" srcset="images/gallery/800w/cruiser-front-quarter.jpg 800w, images/gallery/1280w/cruiser-front-quarter.jpg 1280w, images/gallery/cruiser-front-quarter.jpg 2026w" sizes="100vw" alt="" loading="lazy" decoding="async">
+    <div class="hx-prefooter-copy">
+        <h2 class="et is-sized" style="--et:url('images/type/technical-next.svg');--ar:5688/1650;--cap:var(--cap-xl);--k:2.38"><span class="visually-hidden">See the cars.</span></h2>
+        <p class="hx-p">See the vehicles these systems come together in, with 3D models and specs for each car.</p>
+        <a class="button button-amber" href="our%20cars.html">Our cars</a>
+    </div>
 </section>
 
 </main>
 
-<!-- FOOTER -->
 <footer class="site-footer">
-  <div>
-    <a class="footer-brand" href="index.html">HELIOTECH</a>
-    <p>Temple City High School<br>Temple City, California</p>
-  </div>
-  <div class="footer-links">
-    <a class="page-link" href="contact.html">Contact <span class="link-icon">↗</span></a>
-    <a class="page-link" href="media.html">Media <span class="link-icon">↗</span></a>
-    <a class="page-link" href="sponsors.html">Sponsors <span class="link-icon">↗</span></a>
-    <a href="#top">Back to top <span class="link-icon">↑</span></a>
-  </div>
-  <div class="footer-bottom">
-    <span>© 2026 TCHS HELIOTECH</span>
-    <span>STUDENT BUILT / SOLAR POWERED</span>
-  </div>
+    <a class="footer-wordmark et" href="#main" style="--et:url('images/type/heliotech.svg');--ar:7409/691"><span class="visually-hidden">Back to top</span></a>
+    <div class="hx-ruler" aria-hidden="true"></div>
+    <div class="footer-grid">
+        <nav class="footer-col" aria-label="Explore">
+            <h2>Explore</h2>
+            <ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="our%20cars.html">Our cars</a></li><li><a href="Technical.html">Technical</a></li></ul>
+        </nav>
+        <nav class="footer-col" aria-label="Team">
+            <h2>Team</h2>
+            <ul><li><a href="The%20team.html">The team</a></li><li><a href="media.html">Media</a></li></ul>
+        </nav>
+        <nav class="footer-col" aria-label="Get involved">
+            <h2>Get involved</h2>
+            <ul><li><a href="sponsors.html">Sponsors</a></li><li><a href="Support%20us.html">Support us</a></li><li><a href="contact.html">Contact</a></li></ul>
+        </nav>
+        <div class="footer-col footer-social">
+            <h2>Social</h2>
+            <ul><li><a href="https://www.instagram.com/tchs.helio.tech/" rel="noopener" target="_blank">Instagram</a></li></ul>
+        </div>
+        <div class="footer-col footer-contact">
+            <h2>Contact the team</h2>
+            <a class="footer-mail" href="mailto:tchsheliotech@tcusd.net"><span>tchsheliotech@tcusd.net</span><span class="footer-mail-cta">Email</span></a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span class="footer-legal">© 2026 TCHS HelioTech. Temple City High School</span>
+        <span class="footer-bottom-links"><a href="contact.html">Contact</a><a href="sponsors.html">Sponsors</a><a href="#main">Back to top</a></span>
+    </div>
 </footer>
 
 <div id="page-transition" class="page-transition" aria-hidden="true">
-  <div class="transition-grid"></div>
-  <div class="transition-brand">
-    <img class="transition-logo-image" src="images/Heliotech-nobg.png" alt="">
-  </div>
-  <div class="transition-line"></div>
+    <div class="transition-grid"></div>
+    <div class="transition-brand">
+        <img class="transition-logo-image" src="images/Heliotech-nobg.png" alt="">
+    </div>
+    <div class="transition-line"></div>
 </div>
 
 </body>
