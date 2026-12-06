@@ -659,10 +659,6 @@
         navigateWithTransition(targetURL.href);
     });
 
-    /* =====================================================
-       TEXT REVEAL
-    ===================================================== */
-
     if (flickerElements.length && !reducedMotion.matches && "IntersectionObserver" in window) {
 
         const revealObserver = new IntersectionObserver(

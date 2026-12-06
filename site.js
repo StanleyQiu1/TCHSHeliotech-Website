@@ -25,17 +25,28 @@
         measurers.forEach(fn => fn());
     };
     const docTop = el => el.getBoundingClientRect().top + window.scrollY;
-    let resizeFrame = 0;
-    window.addEventListener("resize", () => {
-        if (resizeFrame) return;
-        resizeFrame = requestAnimationFrame(() => {
-            resizeFrame = 0;
-            remeasure();
+    if (HX && HX.ScrollTrigger) {
+        HX.ScrollTrigger.addEventListener("refresh", remeasure);
+        if (!HX.lenis && document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+    } else {
+        let resizeFrame = 0;
+        let lastWidth = window.innerWidth;
+        let lastHeight = window.innerHeight;
+        window.addEventListener("resize", () => {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            const toolbarOnly = width === lastWidth && Math.abs(height - lastHeight) < 160 && window.matchMedia("(pointer: coarse)").matches;
+            if (toolbarOnly || resizeFrame) return;
+            lastWidth = width;
+            lastHeight = height;
+            resizeFrame = requestAnimationFrame(() => {
+                resizeFrame = 0;
+                remeasure();
+            });
         });
-    });
-    window.addEventListener("load", remeasure, { once: true });
-    if (HX && HX.ScrollTrigger) HX.ScrollTrigger.addEventListener("refresh", remeasure);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+        window.addEventListener("load", remeasure, { once: true });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+    }
 
     const header = document.querySelector(".site-header");
     const feature = document.querySelector(".hx-feature");
@@ -194,32 +205,6 @@
             top = docTop(hero);
             travel = Math.max(1, hero.offsetHeight - height);
             last = -1;
-            render(window.scrollY);
-        });
-        onScroll(render);
-    }
-
-    const about = document.querySelector(".hx-small");
-    const aboutImage = about && about.querySelector(".hx-small-media img");
-    if (aboutImage && !reducedMotion) {
-        let top = 0;
-        let span = 1;
-        let range = 0;
-        let last = null;
-        aboutImage.style.willChange = "transform";
-        const render = y => {
-            const p = clamp((y - top) / span);
-            const shift = ((p - .5) * 2 * range).toFixed(1);
-            if (shift === last) return;
-            last = shift;
-            aboutImage.style.transform = `translate3d(0, ${shift}px, 0)`;
-        };
-        onMeasure(() => {
-            const viewport = window.innerHeight;
-            top = docTop(about) - viewport;
-            span = Math.max(1, about.offsetHeight + viewport);
-            range = about.offsetHeight * .08;
-            last = null;
             render(window.scrollY);
         });
         onScroll(render);

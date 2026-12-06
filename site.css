@@ -1679,6 +1679,10 @@ effect-composer {
     .hx-reel-card a:hover .hx-reel-arrow span {
         transform: translate(3px, -3px);
     }
+
+    .hx-reel.is-3d .hx-reel-card a:hover .hx-reel-frame {
+        transform: scale(1.018);
+    }
 }
 
 .hx-reel-foot {
@@ -1751,7 +1755,7 @@ effect-composer {
     position: sticky;
     top: 0;
     height: 100vh;
-    height: 100dvh;
+    padding-bottom: calc(28px + 100vh - 100svh);
     grid-template-rows: auto 1fr auto;
     overflow: hidden;
     contain: layout paint;
@@ -1836,6 +1840,7 @@ effect-composer {
 }
 
 .hx-reel.is-3d .hx-reel-frame {
+    transition: transform 360ms var(--ease-out);
     position: absolute;
     left: 0;
     top: 0;
@@ -3006,12 +3011,27 @@ effect-composer {
 @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
 
+        .hx-small {
+            view-timeline: --hx-about block;
+        }
+
+        .hx-small-media img {
+            animation: hx-about-drift linear both;
+            animation-timeline: --hx-about;
+            animation-range: cover 0% cover 100%;
+        }
+
         .hx-parallax-img {
             animation: hx-parallax linear both;
             animation-timeline: view();
             animation-range: cover 0% cover 100%;
         }
     }
+}
+
+@keyframes hx-about-drift {
+    from { transform: translate3d(0, -6.8%, 0); }
+    to { transform: translate3d(0, 6.8%, 0); }
 }
 
 @keyframes hx-parallax {
@@ -3072,6 +3092,7 @@ effect-composer {
 
     .hx-feature-copy {
         bottom: 32px;
+        bottom: calc(32px + 100vh - 100svh);
     }
 
     .hx-feature-progress {
