@@ -383,6 +383,148 @@
         });
     }
 
+    const pageTitles = reducedMotion ? [] : [...document.querySelectorAll(".pg-title")];
+    pageTitles.forEach(title => {
+        const glyphs = [...title.querySelectorAll(".pg-type path")];
+        glyphs.forEach((glyph, i) => {
+            const key = Math.abs(Math.sin((i + 1) * 78.233) * 43758.5453) % 1;
+            glyph.style.setProperty("--gd", `${Math.round(120 + key * 640)}ms`);
+        });
+        title.classList.add("is-armed");
+        requestAnimationFrame(() => requestAnimationFrame(() => title.classList.add("is-in")));
+    });
+
+    const covers = reducedMotion ? [] : [...document.querySelectorAll(".pg-cover")];
+    if (covers.length) {
+        let coverFrame = 0;
+        const growCovers = () => {
+            coverFrame = 0;
+            const vh = window.innerHeight;
+            covers.forEach(cover => {
+                const top = cover.getBoundingClientRect().top;
+                const g = clamp((vh - top) / (vh * .75));
+                cover.style.setProperty("--g", (g * g * (3 - 2 * g)).toFixed(4));
+            });
+        };
+        window.addEventListener("scroll", () => {
+            if (!coverFrame) coverFrame = requestAnimationFrame(growCovers);
+        }, { passive: true });
+        window.addEventListener("resize", growCovers);
+        growCovers();
+    }
+
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    document.querySelectorAll(".pg-index").forEach(list => {
+        if (!finePointer || reducedMotion) return;
+        const float = document.createElement("div");
+        float.className = "pg-index-float";
+        float.setAttribute("aria-hidden", "true");
+        list.append(float);
+        const rows = [...list.querySelectorAll(".pg-index-row")];
+        let x = 0;
+        let y = 0;
+        let fx = 0;
+        let fy = 0;
+        let raf = 0;
+        let active = null;
+        const follow = () => {
+            fx += (x - fx) * .18;
+            fy += (y - fy) * .18;
+            float.style.transform = `translate3d(${fx.toFixed(1)}px, ${fy.toFixed(1)}px, 0)`;
+            raf = Math.abs(x - fx) + Math.abs(y - fy) > .5 ? requestAnimationFrame(follow) : 0;
+        };
+        const move = event => {
+            const rect = list.getBoundingClientRect();
+            x = event.clientX - rect.left;
+            y = event.clientY - rect.top;
+            if (!raf) raf = requestAnimationFrame(follow);
+        };
+        rows.forEach(row => {
+            const image = row.querySelector(".pg-index-img");
+            if (!image) return;
+            row.addEventListener("pointerenter", event => {
+                const rect = list.getBoundingClientRect();
+                if (!active) {
+                    fx = x = event.clientX - rect.left;
+                    fy = y = event.clientY - rect.top;
+                    float.style.transform = `translate3d(${fx}px, ${fy}px, 0)`;
+                }
+                active = row;
+                float.style.setProperty("--img", `url("${image.currentSrc || image.src}")`);
+                float.classList.remove("is-swap");
+                void float.offsetWidth;
+                float.classList.add("is-on", "is-swap");
+            });
+        });
+        list.addEventListener("pointermove", move);
+        list.addEventListener("pointerleave", () => {
+            active = null;
+            float.classList.remove("is-on");
+        });
+    });
+
+    document.querySelectorAll(".pg-stack").forEach(stack => {
+        if (reducedMotion) return;
+        const stick = stack.querySelector(".pg-stack-stick");
+        const track = stack.querySelector(".pg-stack-track");
+        const cards = [...stack.querySelectorAll(".pg-stack-card")];
+        if (!stick || !track || !cards.length) return;
+        stack.classList.add("is-ready");
+        let slots = [];
+        let center = { x: 0, y: 0 };
+        let frame = 0;
+        const tilt = cards.map((card, i) => (i % 2 ? 1 : -1) * (3 + (i * 7 % 5)));
+        const measure = () => {
+            stack.classList.remove("is-live");
+            track.style.height = "";
+            cards.forEach(card => { card.style.cssText = ""; });
+            const base = stick.getBoundingClientRect();
+            slots = cards.map(card => {
+                const r = card.getBoundingClientRect();
+                return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height };
+            });
+            const box = track.getBoundingClientRect();
+            center = { x: box.left - base.left + box.width / 2, y: box.top - base.top + box.height / 2 };
+            track.style.height = `${box.height}px`;
+            stack.classList.add("is-live");
+            cards.forEach((card, i) => {
+                card.style.width = `${slots[i].w}px`;
+                card.style.height = `${slots[i].h}px`;
+            });
+            render();
+        };
+        const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const render = () => {
+            frame = 0;
+            const rect = stack.getBoundingClientRect();
+            const travel = rect.height - window.innerHeight;
+            const p = travel > 0 ? clamp(-rect.top / travel) : 1;
+            const n = cards.length;
+            const lift = Math.min(2.2, Math.max(1, (stick.clientHeight * .5) / (slots[0] ? slots[0].h : 1)));
+            cards.forEach((card, i) => {
+                const s = slots[i];
+                const drop = i === 0 ? 1 : clamp((p - (i - 1) * (.5 / n)) / (.5 / n + .08));
+                const spread = ease(clamp((p - .55 - i * .025) / .35));
+                const sx = center.x - s.w / 2;
+                const sy = center.y - s.h / 2;
+                const x = sx + (s.x - sx) * spread;
+                const y = sy + (s.y - sy) * spread + (1 - ease(drop)) * window.innerHeight * .9;
+                const r = tilt[i] * (1 - spread);
+                const grow = 1 + (lift - 1) * (1 - spread);
+                card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${r.toFixed(2)}deg) scale(${grow.toFixed(3)})`;
+                card.style.zIndex = String(i + 1);
+                card.classList.toggle("is-dealt", spread > .98);
+            });
+        };
+        window.addEventListener("scroll", () => {
+            if (!frame) frame = requestAnimationFrame(render);
+        }, { passive: true });
+        window.addEventListener("resize", measure);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+        window.addEventListener("load", measure);
+        measure();
+    });
+
     const revealTargets = document.querySelectorAll(".reveal-lines, .fade-up, .brighten");
 
     if (reducedMotion || !("IntersectionObserver" in window)) {
