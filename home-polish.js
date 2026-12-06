@@ -44,8 +44,10 @@
     const panels = [...crew.querySelectorAll("[role=tabpanel]")];
     const media = crew.querySelector(".hx-crew-media");
     const dots = [...crew.querySelectorAll(".hx-dots span")];
-    const CURTAIN = .98;
-    const WIPE = "power4.inOut";
+    const CURTAIN = .9;
+    const WIPE = "power4.out";
+    const DRIFT = -50;
+    const EXIT = .08;
     const OUT = "expo.out";
     const LEAVE = "power2.inOut";
     let current = Math.max(0, tabs.findIndex(tab => tab.getAttribute("aria-selected") === "true"));
@@ -65,12 +67,17 @@
     });
     const ready = s => s.img.complete && s.img.naturalWidth > 0;
     slides.forEach((s, i) => {
-        if (ready(s) || !gsap) return;
+        const mark = () => s.slide.classList.add("is-ready");
+        if (ready(s)) return mark();
+        if (!gsap) return s.img.addEventListener("load", mark, { once: true });
         s.img.addEventListener("load", () => gsap.to(s.img, {
             opacity: 1,
             duration: .4,
             ease: "power1.out",
-            onComplete: () => { if (!tl && current === i) settle(); }
+            onComplete: () => {
+                mark();
+                if (!tl && current === i) settle();
+            }
         }), { once: true });
     });
 
@@ -170,7 +177,7 @@
             s.cut.style.right = dir > 0 ? "auto" : "0";
             gsap.set(s.slide, { opacity: 1, zIndex: ++z, xPercent: dir * 100 });
             gsap.set(s.inner, { xPercent: 0 });
-            gsap.set(s.img, { xPercent: dir * -78, scale: 1.08, opacity: ready(s) ? 1 : 0 });
+            gsap.set(s.img, { xPercent: dir * DRIFT, scale: 1.08, opacity: ready(s) ? 1 : 0 });
             gsap.set(s.shade, { opacity: 0 });
             gsap.set(s.cut, { opacity: 1 });
             shown.add(index);
@@ -181,14 +188,15 @@
                 const u = slides[i];
                 tl.set(u.cut, { opacity: 1 }, 0);
                 tl.to(u.slide, { xPercent: u.dir * 100, duration: CURTAIN * .8, ease: WIPE }, 0);
-                tl.to(u.img, { xPercent: u.dir * -78, duration: CURTAIN * .8, ease: WIPE }, 0);
+                tl.to(u.img, { xPercent: u.dir * DRIFT, duration: CURTAIN * .8, ease: WIPE }, 0);
             });
         }
         tl.to(s.slide, { xPercent: 0, duration: CURTAIN, ease: WIPE }, 0);
-        tl.to(s.img, { xPercent: 0, scale: 1, duration: CURTAIN + .22, ease: WIPE }, 0);
+        tl.to(s.img, { xPercent: 0, duration: CURTAIN, ease: WIPE }, 0);
+        tl.to(s.img, { scale: 1, duration: CURTAIN + .3, ease: WIPE }, 0);
         tl.to(s.inner, { xPercent: 0, duration: CURTAIN, ease: WIPE }, 0);
         tl.to(s.shade, { opacity: 0, duration: CURTAIN * .8, ease: "power2.out" }, 0);
-        tl.to(s.cut, { opacity: 0, duration: .24, ease: "none" }, CURTAIN - .26);
+        tl.to(s.cut, { opacity: 0, duration: .3, ease: "none" }, CURTAIN * .4);
     };
 
     const swapText = index => {
@@ -199,12 +207,12 @@
 
         const above = !next.panel.hidden && gsap.getProperty(next.head, "yPercent") < -1;
         if (out) {
-            const away = above ? 110 : -110;
+            const away = above || gsap.getProperty(out.head, "yPercent") > 1 ? 110 : -110;
             out.panel.inert = true;
             out.panel.classList.remove("is-active");
-            tl.to([out.head, out.copy], { yPercent: away, duration: .26, ease: LEAVE }, 0);
-            tl.to(out.cells, { opacity: 0, y: -8, duration: .2, ease: "power2.out" }, 0);
-            tl.call(() => hidePanel(out), null, .3);
+            tl.to([out.head, out.copy], { yPercent: away, duration: .26, ease: LEAVE }, EXIT);
+            tl.to(out.cells, { opacity: 0, y: -8, duration: .2, ease: "power2.out" }, EXIT);
+            tl.call(() => hidePanel(out), null, EXIT + .3);
         }
 
         const cold = next.panel.hidden;
@@ -218,10 +226,10 @@
         next.panel.inert = false;
         next.panel.classList.add("is-active");
         const step = Math.min(.014, .38 / Math.max(1, next.words.length));
-        const lag = out ? .12 : 0;
-        tl.to(next.head, { yPercent: 0, duration: .9, ease: OUT }, cold ? .12 : lag);
+        const lag = out ? EXIT + .12 : 0;
+        tl.to(next.head, { yPercent: 0, duration: .9, ease: OUT }, out ? lag : cold ? .12 : 0);
         tl.to(next.copy, { yPercent: 0, duration: .7, ease: OUT }, lag);
-        tl.to(next.words, { yPercent: 0, duration: .82, ease: OUT, stagger: cold ? step : 0 }, cold ? (out ? .16 : .12) : lag);
+        tl.to(next.words, { yPercent: 0, duration: .82, ease: OUT, stagger: cold ? step : 0 }, cold ? (out ? EXIT + .16 : .12) : lag);
         tl.to(next.cells, { opacity: 1, y: 0, duration: .7, ease: OUT, stagger: .08 }, cold ? .3 : 0);
     };
 
