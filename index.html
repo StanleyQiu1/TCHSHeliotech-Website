@@ -43,7 +43,7 @@
 
     <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css?v=6">
+    <link rel="stylesheet" href="site.css?v=7">
 
     <script async src="https://ga.jspm.io/npm:es-module-shims@1.7.1/dist/es-module-shims.js"></script>
     <script type="importmap">
@@ -56,7 +56,7 @@
     <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer-module.min.js"></script>
     <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer-effects@1.5.0/dist/model-viewer-effects.min.js"></script>
     <script src="script.js" defer></script>
-    <script src="site.js?v=6" defer></script>
+    <script src="site.js?v=7" defer></script>
 </head>
 
 <body class="page-home">
@@ -66,16 +66,19 @@
 <header class="site-header">
     <a class="brand" href="index.html" aria-label="HelioTech home"><img class="brand-logo" src="images/Heliotech-nobg.png" alt="TCHS HelioTech"></a>
     <nav id="navigation" aria-label="Main navigation">
-        <a href="about.html">About</a>
-        <a href="our%20cars.html">Our Cars</a>
-        <a href="Technical.html">Technical</a>
-        <a href="The%20team.html">Team</a>
-        <a href="media.html">Media</a>
-        <a href="sponsors.html">Sponsors</a>
-        <a href="contact.html">Contact</a>
-        <a class="nav-support" href="Support%20us.html">Support us</a>
+        <span class="nav-glide" aria-hidden="true"></span>
+        <a href="about.html" style="--i:0"><span class="nav-index" aria-hidden="true">01</span>About</a>
+        <a href="our%20cars.html" style="--i:1"><span class="nav-index" aria-hidden="true">02</span>Our Cars</a>
+        <a href="Technical.html" style="--i:2"><span class="nav-index" aria-hidden="true">03</span>Technical</a>
+        <a href="The%20team.html" style="--i:3"><span class="nav-index" aria-hidden="true">04</span>Team</a>
+        <a href="media.html" style="--i:4"><span class="nav-index" aria-hidden="true">05</span>Media</a>
+        <a href="sponsors.html" style="--i:5"><span class="nav-index" aria-hidden="true">06</span>Sponsors</a>
+        <a href="contact.html" style="--i:6"><span class="nav-index" aria-hidden="true">07</span>Contact</a>
+        <a class="nav-support" href="Support%20us.html" style="--i:7">Support us</a>
+        <p class="nav-foot" style="--i:8">Temple City High School · Solar car team</p>
     </nav>
-    <button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false">Menu +</button>
+    <a class="nav-cta" href="Support%20us.html">Support us<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <button class="nav-toggle" type="button" aria-controls="navigation" aria-expanded="false"><span class="nav-toggle-label">Menu</span><span class="nav-toggle-icon" aria-hidden="true"></span></button>
     <div class="scroll-progress" aria-hidden="true"></div>
 </header>
 

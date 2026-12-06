@@ -8,7 +8,7 @@
     const feature = document.querySelector(".hx-feature");
 
     const currentFile = decodeURIComponent(location.pathname.split("/").pop() || "index.html").toLowerCase();
-    document.querySelectorAll("#navigation a").forEach(link => {
+    document.querySelectorAll("#navigation a, .nav-cta").forEach(link => {
         const target = decodeURIComponent(link.getAttribute("href") || "").split("#")[0].toLowerCase();
         if (target && target === currentFile) link.setAttribute("aria-current", "page");
     });
@@ -26,6 +26,77 @@
         new IntersectionObserver(([entry]) => {
             header.classList.toggle("is-scrolled", !entry.isIntersecting);
         }).observe(sentinel);
+
+        let lastY = window.scrollY;
+        let ticking = false;
+        window.addEventListener("scroll", () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => {
+                const y = window.scrollY;
+                if (Math.abs(y - lastY) > 6) {
+                    header.classList.toggle("is-hidden", y > lastY && y > window.innerHeight * .6);
+                    lastY = y;
+                }
+                ticking = false;
+            });
+        }, { passive: true });
+    }
+
+    const nav = document.querySelector("#navigation");
+    const glide = nav && nav.querySelector(".nav-glide");
+    const toggle = document.querySelector(".nav-toggle");
+    const main = document.querySelector("main");
+    const compact = window.matchMedia("(max-width: 1080px)");
+
+    if (nav && glide) {
+        const homeLink = () => nav.querySelector("a[aria-current]");
+        const glideTo = link => {
+            if (!link || compact.matches) {
+                nav.classList.remove("is-gliding");
+                return;
+            }
+            glide.style.setProperty("--glide-x", `${link.offsetLeft}px`);
+            glide.style.setProperty("--glide-w", `${link.offsetWidth}px`);
+            nav.classList.add("is-gliding");
+        };
+        const rest = () => glideTo(homeLink());
+
+        nav.addEventListener("pointerover", event => {
+            const link = event.target.closest("a");
+            if (link && event.pointerType === "mouse") glideTo(link);
+        });
+        nav.addEventListener("pointerleave", rest);
+        nav.addEventListener("focusin", event => {
+            if (event.target.matches(":focus-visible")) glideTo(event.target);
+        });
+        nav.addEventListener("focusout", rest);
+        document.fonts.ready.then(rest);
+    }
+
+    if (nav && toggle) {
+        const label = toggle.querySelector(".nav-toggle-label");
+        const setOpen = (open, returnFocus) => {
+            nav.classList.toggle("open", open);
+            header.classList.toggle("menu-open", open);
+            document.body.classList.toggle("nav-open", open);
+            toggle.setAttribute("aria-expanded", String(open));
+            label.textContent = open ? "Close" : "Menu";
+            if (main) main.inert = open;
+            if (open) nav.querySelector("a").focus({ preventScroll: true });
+            else if (returnFocus) toggle.focus();
+        };
+
+        toggle.addEventListener("click", () => setOpen(!nav.classList.contains("open"), false));
+        nav.addEventListener("click", event => {
+            if (event.target.closest("a")) setOpen(false, false);
+        });
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && nav.classList.contains("open")) setOpen(false, true);
+        });
+        compact.addEventListener("change", () => {
+            if (!compact.matches && nav.classList.contains("open")) setOpen(false, false);
+        });
     }
 
     const orbit = document.querySelector(".hx-orbit");
