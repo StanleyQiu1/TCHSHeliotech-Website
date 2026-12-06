@@ -2610,6 +2610,31 @@ effect-composer {
     .hx-podium-sep {
         width: 20px;
     }
+
+    .hx-podium-place {
+        font-size: 13px;
+        letter-spacing: .24em;
+    }
+}
+
+@media (min-width: 601px) and (max-aspect-ratio: 4/5) {
+    .hx-podium-year {
+        font-size: min(14vw, 132px);
+    }
+}
+
+@media (max-width: 600px) and (max-aspect-ratio: 1/2) {
+    .hx-podium-head {
+        gap: 18px;
+    }
+
+    .hx-podium-year {
+        display: grid;
+        grid-template-columns: repeat(2, auto);
+        justify-content: center;
+        gap: .1em .07em;
+        font-size: min(38vw, calc((100svh - 320px - 85vw) / 1.54));
+    }
 }
 
 .hx-parallax {
