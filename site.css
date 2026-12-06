@@ -2387,15 +2387,19 @@ effect-composer {
     position: absolute;
     display: block;
     opacity: 0;
-    transition: opacity .9s var(--ease-out);
-}
-
-.hx-podium.is-ready .hx-podium-stage canvas {
-    opacity: 1;
 }
 
 .hx-podium.no-webgl .hx-podium-stage {
     display: none;
+}
+
+.hx-podium.no-webgl .hx-podium-stick {
+    background: none;
+}
+
+.hx-podium.no-webgl .hx-podium-head {
+    grid-row: 1 / 3;
+    align-self: center;
 }
 
 .hx-podium-head {

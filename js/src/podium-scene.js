@@ -82,7 +82,7 @@ function numeralGeometry(char, capHeight) {
     const loader = new SVGLoader();
     const data = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${DIGITS[char].d}"/></svg>`);
     const shapes = data.paths.flatMap(path => path.toShapes(true));
-    const geometry = new ExtrudeGeometry(shapes, { depth: 40, bevelEnabled: true, bevelThickness: 10, bevelSize: 8, bevelSegments: 3, curveSegments: 10 });
+    const geometry = new ExtrudeGeometry(shapes, { depth: 40, bevelEnabled: true, bevelThickness: 10, bevelSize: 8, bevelSegments: 2, curveSegments: 8 });
     const scale = capHeight / 669;
     geometry.scale(scale, scale, scale);
     geometry.computeBoundingBox();
@@ -134,7 +134,7 @@ function makeSteps(scene, shadowMap, environment) {
     ground.position.y = 0.001;
     scene.add(ground);
     SPOTS.forEach((spot, index) => {
-        const box = new Mesh(new RoundedBoxGeometry(STEP.width, spot.h, STEP.depth, 6, 0.05), stepMaterial);
+        const box = new Mesh(new RoundedBoxGeometry(STEP.width, spot.h, STEP.depth, 4, 0.05), stepMaterial);
         box.position.set(spot.x, spot.h / 2, 0);
         scene.add(box);
         const edge = new Mesh(new RoundedBoxGeometry(STEP.width - 0.16, 0.014, 0.014, 2, 0.006), edgeMaterial);
@@ -173,29 +173,31 @@ function framingPoints() {
     return points;
 }
 
-function softwareRenderer() {
-    const probe = document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl");
-    if (!probe) return true;
+function probeWebGL() {
+    const probe = document.createElement("canvas").getContext("webgl2");
+    if (!probe) return null;
     const info = probe.getExtension("WEBGL_debug_renderer_info");
     const name = info ? String(probe.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
     const lose = probe.getExtension("WEBGL_lose_context");
     if (lose) lose.loseContext();
-    return /swiftshader|llvmpipe|software|basic render/i.test(name);
+    return { software: /swiftshader|llvmpipe|software|basic render/i.test(name) };
 }
 
-export function createScene(section, { reduced }) {
+export function createScene(section, { gsap }) {
     const stage = section.querySelector(".hx-podium-stage");
     const stick = section.querySelector(".hx-podium-stick");
     const head = section.querySelector(".hx-podium-head");
     const foot = section.querySelector(".hx-podium-foot");
+    const support = probeWebGL();
+    if (!support) return null;
+    const { software } = support;
     let renderer;
-    const software = softwareRenderer();
     try {
         renderer = new WebGLRenderer({ antialias: !software, alpha: true, powerPreference: "high-performance" });
     } catch (error) {
         return null;
     }
-    renderer.setPixelRatio(software ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(software ? 0.75 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = NeutralToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -332,7 +334,9 @@ export function createScene(section, { reduced }) {
         renderer.render(scene, camera);
         if (!ready) {
             ready = true;
-            requestAnimationFrame(() => section.classList.add("is-ready"));
+            section.classList.add("is-ready");
+            if (gsap) gsap.fromTo(canvas, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.out" });
+            else canvas.style.opacity = "1";
         }
     };
 

@@ -15,7 +15,7 @@ export function mountPodium(section) {
 
     let scene = null;
     try {
-        scene = createScene(section, { reduced });
+        scene = createScene(section, { gsap });
     } catch (error) {
         scene = null;
     }
@@ -34,7 +34,6 @@ export function mountPodium(section) {
     };
 
     const settle = index => {
-        if (tween) tween.kill();
         current = plan(restingState(lines[index]), lines[index]);
         clock.t = current.total;
         if (!scene) return;
@@ -45,8 +44,8 @@ export function mountPodium(section) {
     const travel = index => {
         if (!scene) return;
         if (!gsap) return settle(index);
+        if (tween) tween.kill();
         if (reduced) {
-            if (tween) tween.kill();
             tween = gsap.timeline()
                 .to(scene.canvas, { opacity: 0, duration: 0.16, ease: "power1.in" })
                 .add(() => settle(index))
@@ -56,7 +55,6 @@ export function mountPodium(section) {
         current = retarget(current, Math.min(clock.t, current.total), lines[index]);
         scene.aimMedals(lines[index], false);
         clock.t = 0;
-        if (tween) tween.kill();
         tween = gsap.to(clock, { t: current.total, duration: current.total, ease: "none", onUpdate: draw });
     };
 
@@ -76,6 +74,7 @@ export function mountPodium(section) {
         active = candidate;
         if (first) {
             type.show(candidate);
+            if (tween) tween.kill();
             settle(candidate);
             return;
         }
