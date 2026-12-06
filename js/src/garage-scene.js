@@ -13,6 +13,7 @@ import {
     Matrix4,
     Mesh,
     MeshBasicMaterial,
+    MeshPhysicalMaterial,
     MeshStandardMaterial,
     PerspectiveCamera,
     PlaneGeometry,
@@ -47,16 +48,18 @@ const BAY_X = 2.7;
 const PARK_Z = -1.0;
 const HOVER_PULL = 0.6;
 const EXIT_DISTANCE = 16;
-const EXIT_SECONDS = 1.8;
+const EXIT_SECONDS = 1.2;
+const RETURN_SECONDS = 1.1;
+const EXIT_STEP = 0.25;
 
 const CARS = [
-    { id: "cruiser", file: "models/garage-cruiser.glb", side: -1, length: 4.3, turn: 0, recolor: false, ghost: "#0f3fb5" },
-    { id: "classified", file: "models/garage-classified.glb", side: 1, length: 5.0, turn: 0, recolor: true, ghost: "#8796a8" }
+    { id: "cruiser", file: "models/garage-cruiser.glb", side: -1, length: 4.3, turn: 0, aim: 1, key: 70, recolor: false, ghost: "#0f3fb5" },
+    { id: "classified", file: "models/garage-classified.glb", side: 1, length: 5.0, turn: 0, aim: 0, key: 48, recolor: true, ghost: "#8796a8" }
 ];
 
 const FRAMES = {
     wide: { fov: 27, width: 12.2, height: 1.6, lookY: 1.0, lookZ: -2.2, spread: BAY_X, yaw: 0.24 },
-    narrow: { fov: 36, width: 8.0, height: 1.45, lookY: 1.3, lookZ: -2.6, spread: 1.7, yaw: 0.1 }
+    narrow: { fov: 36, width: 7.3, height: 1.45, lookY: 0.95, lookZ: -2.6, spread: 1.7, yaw: 0.1 }
 };
 
 const FLOOR_VERTEX = `
@@ -245,20 +248,30 @@ function fitCar(object, length) {
     return fitted.getSize(new Vector3());
 }
 
+const SHELL_FINISH = {
+    shell: { roughness: 0.3, metalness: 0.75, envMapIntensity: 0.45, clearcoat: 0.8, clearcoatRoughness: 0.12 },
+    wheel: { roughness: 0.82, metalness: 0, envMapIntensity: 0.08, clearcoat: 0, clearcoatRoughness: 1 },
+    trim: { roughness: 0.48, metalness: 0.3, envMapIntensity: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.3 }
+};
+const SHELL_PARTS = { 0: "shell", 1: "wheel", 11: "wheel" };
+
 function applyShowcasePalette(object, parser, environment) {
     const order = parser.json.materials.map(material => material.name);
+    const made = new Map();
     object.traverse(node => {
         if (!node.isMesh) return;
-        const material = node.material;
-        const index = order.indexOf(material.name);
-        material.color = new Color(SHOWCASE_COLORS[index] || "#b9c5cd");
-        material.metalness = 0.05;
-        material.roughness = 0.5;
-        material.envMap = environment;
-        material.envMapIntensity = 0.55;
-        material.side = DoubleSide;
-        material.transparent = false;
-        material.opacity = 1;
+        const name = node.material.name;
+        if (!made.has(name)) {
+            const index = order.indexOf(name);
+            made.set(name, new MeshPhysicalMaterial({
+                name,
+                color: new Color(SHOWCASE_COLORS[index] || "#b9c5cd"),
+                envMap: environment,
+                side: DoubleSide,
+                ...SHELL_FINISH[SHELL_PARTS[index] || "trim"]
+            }));
+        }
+        node.material = made.get(name);
     });
 }
 
@@ -294,6 +307,14 @@ function dressMaterials(object, environment, finish) {
         }
         node.material = swaps.get(name);
     });
+}
+
+function exitCurve(t) {
+    return t < 0.4 ? 1.5625 * t * t : 0.25 + 1.25 * (t - 0.4);
+}
+
+function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
 }
 
 function spring(state, target, stiffness, damping, dt) {
@@ -332,7 +353,7 @@ export async function createGarage(canvas, options = {}) {
     fill.position.set(0, 2.5, 9);
     scene.add(fill);
     const keys = CARS.map(car => {
-        const key = new SpotLight(TINT, 70, 0, 0.62, 0.85, 2);
+        const key = new SpotLight(TINT, car.key, 0, 0.62, 0.85, 2);
         const wash = new SpotLight("#9fb4ea", 9, 0, 0.75, 1, 2);
         wash.position.set(car.side * BAY_X, 4.4, -2.3);
         wash.target.position.set(car.side * BAY_X, 0.6, -4.0);
@@ -374,6 +395,12 @@ export async function createGarage(canvas, options = {}) {
             multisample: 0
         });
         mirrorFloor.material.defines = { USE_REFLECTION: "" };
+        const reflect = mirrorFloor.onBeforeRender;
+        mirrorFloor.onBeforeRender = function (...args) {
+            if (!reflectDirty) return;
+            reflectDirty = false;
+            reflect.apply(this, args);
+        };
         mirrorFloor.material.needsUpdate = true;
         mirrorFloor.rotation.x = -Math.PI / 2;
         scene.add(mirrorFloor);
@@ -390,10 +417,12 @@ export async function createGarage(canvas, options = {}) {
         const model = gltf.scene;
         if (car.recolor) applyShowcasePalette(model, gltf.parser, environment);
         else dressMaterials(model, environment, "car");
-        const size = fitCar(model, car.length);
+        fitCar(model, car.length);
         const body = new Group();
         body.rotation.y = car.turn;
         body.add(model);
+        body.updateMatrixWorld(true);
+        const size = new Box3().setFromObject(body).getSize(new Vector3());
         const rig = new Group();
         rig.name = car.id;
         rig.add(body);
@@ -425,7 +454,7 @@ export async function createGarage(canvas, options = {}) {
         scene.add(rig);
         return {
             id: car.id,
-            home: { side: car.side, x: car.side * BAY_X, yaw: 0 },
+            home: { side: car.side, aim: car.aim, x: car.side * BAY_X, yaw: 0 },
             rig,
             halo,
             hit,
@@ -436,7 +465,8 @@ export async function createGarage(canvas, options = {}) {
         };
     });
 
-    const view = { width: 1, height: 1, aspect: 1, sway: { value: 0, velocity: 0 }, swayTarget: 0, scroll: 0, narrow: false };
+    const view = { width: 1, height: 1, aspect: 1, sway: { value: 0, velocity: 0 }, swayTarget: 0, follow: { value: 0, velocity: 0 }, scroll: 0, narrow: false };
+    let reflectDirty = true;
     let hovered = null;
     let raf = 0;
     let last = 0;
@@ -453,15 +483,16 @@ export async function createGarage(canvas, options = {}) {
         const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * view.aspect);
         const distance = Math.min(19, frame.width / 2 / Math.tan(horizontal / 2));
         const sway = view.sway.value;
-        camera.position.set(sway * 0.45, frame.height + view.scroll * 0.4, PARK_Z + distance);
-        camera.lookAt(sway * 0.15, frame.lookY + view.scroll * 0.15, frame.lookZ);
+        const follow = view.follow.value;
+        camera.position.set(sway * 0.45 + follow * 0.3, frame.height + view.scroll * 0.4, PARK_Z + distance);
+        camera.lookAt(sway * 0.15 + follow * 0.9, frame.lookY + view.scroll * 0.15, frame.lookZ);
     }
 
     function layout() {
         const frame = view.narrow ? FRAMES.narrow : FRAMES.wide;
         cars.forEach((car, index) => {
             car.home.x = car.home.side * frame.spread;
-            car.home.yaw = car.home.side * frame.yaw;
+            car.home.yaw = car.home.side * frame.yaw * car.home.aim;
             if (!car.exit) place(car, car.pull.value, 0);
             keys[index].position.set(car.home.x, 3.7, PARK_Z + 0.9);
             keys[index].target.position.set(car.home.x, 0, PARK_Z - 0.2);
@@ -479,8 +510,8 @@ export async function createGarage(canvas, options = {}) {
         else if (mirrorFloor) mirrorFloor.visible = false;
         if (mirrorFloor && reflective) {
             const ratio = renderer.getPixelRatio();
-            const width = Math.max(256, Math.round(view.width * ratio * 0.4));
-            const height = Math.max(256, Math.round(view.height * ratio * 0.4));
+            const width = Math.max(256, Math.round(view.width * ratio * 0.35));
+            const height = Math.max(256, Math.round(view.height * ratio * 0.35));
             mirrorFloor.getRenderTarget().setSize(width, height);
             mirrorFloor.material.uniforms.texel.value.set(1 / width, 1 / height);
         }
@@ -492,8 +523,8 @@ export async function createGarage(canvas, options = {}) {
         view.height = Math.max(1, Math.round(rect.height));
         view.aspect = view.width / view.height;
         view.narrow = narrowQuery.matches || view.aspect < 0.9;
-        const cap = narrowQuery.matches ? 1.5 : 2;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        reflectDirty = true;
         renderer.setSize(view.width, view.height, false);
         camera.aspect = view.aspect;
         camera.updateProjectionMatrix();
@@ -506,8 +537,8 @@ export async function createGarage(canvas, options = {}) {
     const labelPoint = new Vector3();
     function anchors() {
         return cars.map(car => {
-            labelPoint.set(0, 0, car.size.z / 2 + 0.55);
-            car.rig.localToWorld(labelPoint);
+            const reach = car.size.z / 2 + 0.55;
+            labelPoint.set(car.home.x + Math.sin(car.home.yaw) * reach, 0, PARK_Z + Math.cos(car.home.yaw) * reach);
             labelPoint.project(camera);
             return {
                 id: car.id,
@@ -535,27 +566,48 @@ export async function createGarage(canvas, options = {}) {
         });
     }
 
+    function placeExit(car, exit) {
+        const side = car.home.side;
+        const eased = exit.progress;
+        place(car, exit.from + (EXIT_DISTANCE - exit.from) * eased, side * 0.32 * eased);
+        car.rig.position.x += side * 1.6 * eased * eased;
+        car.rig.updateMatrixWorld();
+    }
+
     function step(now) {
         raf = 0;
         if (lost) return;
-        const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
+        const raw = last ? (now - last) / 1000 : 1 / 60;
+        const dt = Math.min(0.05, raw);
         last = now;
         let moving = false;
+        let follow = 0;
 
         cars.forEach(car => {
             const active = hovered === car.id && !car.exit;
             if (car.exit) {
                 const exit = car.exit;
-                exit.time += dt;
+                exit.time += Math.min(EXIT_STEP, raw);
                 const t = Math.min(1, exit.time / exit.duration);
-                const eased = t * t * (1.6 - 0.6 * t);
-                const side = car.home.side;
-                place(car, exit.from + (EXIT_DISTANCE - exit.from) * eased, side * 0.32 * eased);
-                car.rig.position.x += side * 1.6 * eased * eased;
-                if (t < 1) moving = true;
-                else if (!exit.done) {
-                    exit.done = true;
-                    exit.resolve();
+                exit.progress = exit.back ? exit.start * (1 - easeOutCubic(t)) : exitCurve(t);
+                placeExit(car, exit);
+                if (!exit.back) follow += car.home.side * Math.min(1, exit.progress * 1.6);
+                if (!exit.back && !exit.cleared && exit.progress >= exit.clear) {
+                    exit.cleared = true;
+                    if (exit.onClear) exit.onClear();
+                }
+                moving = true;
+                if (t >= 1) {
+                    if (exit.back) {
+                        car.exit = null;
+                        car.pull.value = exit.from;
+                        car.pull.velocity = 0;
+                        place(car, exit.from, 0);
+                        exit.resolve();
+                    } else if (!exit.done) {
+                        exit.done = true;
+                        exit.resolve();
+                    }
                 }
             } else {
                 const pullTarget = active ? HOVER_PULL : 0;
@@ -570,6 +622,8 @@ export async function createGarage(canvas, options = {}) {
         });
 
         if (!reduced && spring(view.sway, view.swayTarget, 40, 12, dt)) moving = true;
+        if (!reduced && spring(view.follow, follow * 0.5, 30, 11, dt)) moving = true;
+        if (moving) reflectDirty = true;
         frameCamera();
         if (plainFloor.visible) trackGhosts();
         renderer.render(scene, camera);
@@ -598,6 +652,7 @@ export async function createGarage(canvas, options = {}) {
 
     function setSway(amount) {
         view.swayTarget = Math.max(-1, Math.min(1, amount));
+        reflectDirty = true;
         requestRender();
     }
 
@@ -607,15 +662,23 @@ export async function createGarage(canvas, options = {}) {
         requestRender();
     }
 
-    function drive(id) {
+    function drive(id, { clear = 0.7, onClear = null } = {}) {
         const car = cars.find(item => item.id === id);
-        if (!car || car.exit) return Promise.resolve();
+        if (!car || car.exit) {
+            if (onClear) onClear();
+            return Promise.resolve();
+        }
         hovered = null;
         return new Promise(resolve => {
             car.exit = {
                 from: car.pull.value,
                 time: 0,
+                progress: 0,
                 duration: reduced ? 0.001 : EXIT_SECONDS,
+                back: false,
+                clear,
+                cleared: false,
+                onClear,
                 done: false,
                 resolve
             };
@@ -623,15 +686,42 @@ export async function createGarage(canvas, options = {}) {
         });
     }
 
+    function home(id) {
+        const pending = cars.filter(car => car.exit && (!id || car.id === id));
+        return Promise.all(pending.map(car => new Promise(resolve => {
+            const exit = car.exit;
+            if (exit.back) {
+                exit.waiters.push(resolve);
+                return;
+            }
+            exit.resolve();
+            const waiters = [resolve];
+            car.exit = {
+                ...exit,
+                back: true,
+                start: exit.progress,
+                time: 0,
+                duration: reduced ? 0.001 : RETURN_SECONDS * Math.max(0.5, Math.min(1, exit.progress * 1.4)),
+                waiters,
+                resolve: () => waiters.splice(0).forEach(done => done())
+            };
+            reflectDirty = true;
+            requestRender();
+        })));
+    }
+
     function reset() {
         cars.forEach(car => {
-            if (car.exit && !car.exit.done) car.exit.resolve();
+            if (car.exit) car.exit.resolve();
             car.exit = null;
             car.pull.value = 0;
             car.pull.velocity = 0;
             place(car, 0, 0);
         });
+        view.follow.value = 0;
+        view.follow.velocity = 0;
         hovered = null;
+        reflectDirty = true;
         requestRender();
     }
 
@@ -654,5 +744,5 @@ export async function createGarage(canvas, options = {}) {
     narrowQuery.addEventListener("change", resize);
     resize();
 
-    return { anchors, drive, pick, reset, resize, setHover, setScroll, setSway, setVisible, renderer };
+    return { anchors, drive, home, pick, reset, resize, setHover, setScroll, setSway, setVisible, renderer };
 }

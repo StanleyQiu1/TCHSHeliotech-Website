@@ -213,3 +213,59 @@ export async function stableShot(page, clip, { quiet = 300, timeout = 6000 } = {
     });
     return page.screenshot({ clip });
 }
+
+export async function hiddenFocusable(page) {
+    return page.evaluate(() => {
+        const selector = "button, a[href], input, select, textarea, [tabindex]";
+        return [...document.querySelector("#garage").querySelectorAll(selector)].filter(element => {
+            if (element.closest("[inert]") || element.disabled || element.tabIndex < 0) return false;
+            let node = element;
+            let hidden = false;
+            while (node && node !== document.body) {
+                const style = getComputedStyle(node);
+                if (Number(style.opacity) < 0.05 || style.visibility === "hidden" || style.display === "none") hidden = true;
+                node = node.parentElement;
+            }
+            return hidden;
+        }).map(element => element.className || element.tagName);
+    });
+}
+
+export async function skipState(page) {
+    return page.evaluate(() => {
+        const skip = document.querySelector(".garage-skip");
+        if (!skip) return null;
+        const style = getComputedStyle(skip);
+        const rect = skip.getBoundingClientRect();
+        return {
+            shown: style.visibility === "visible" && Number(style.opacity) > 0.5 && !skip.inert,
+            inside: rect.top >= 0 && rect.bottom <= window.innerHeight && rect.left >= 0 && rect.right <= window.innerWidth,
+            height: rect.height,
+            width: rect.width,
+            font: style.fontFamily,
+            position: style.position,
+            focused: document.activeElement === skip,
+            x: rect.left + rect.width / 2,
+            y: rect.top + rect.height / 2
+        };
+    });
+}
+
+export async function returned(page, timeout = 8000) {
+    await until(async () => {
+        const state = await page.evaluate(() => ({
+            picked: "picked" in document.querySelector("#garage").dataset,
+            inert: [...document.querySelectorAll(".garage-pick")].some(pick => pick.inert)
+        }));
+        return !state.picked && !state.inert && (await picksShown(page));
+    }, { timeout, interval: 50, message: "car to drive back into its bay and the labels to return" });
+}
+
+export async function headToTop(page) {
+    return page.evaluate(() => {
+        const header = document.querySelector(".site-header")?.offsetHeight || 0;
+        const head = document.querySelector(".garage-head");
+        window.scrollTo({ top: head.getBoundingClientRect().top + window.scrollY - header, behavior: "instant" });
+        return header;
+    });
+}

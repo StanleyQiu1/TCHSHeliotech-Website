@@ -17,8 +17,8 @@ const TYPES = {
 };
 
 const SHOTS = [
-    { name: "wide", file: "garage-poster-wide.webp", viewport: { width: 1600, height: 900 }, scale: 1, canvas: [1600, 900], media: "" },
-    { name: "narrow", file: "garage-poster-narrow.webp", viewport: { width: 390, height: 844 }, scale: 2, canvas: [390, 460], media: "@media (max-width: 720px)" }
+    { name: "wide", file: "garage-poster-wide.webp", viewport: { width: 1600, height: 900 }, scale: 1, canvas: [1600, 680], media: "" },
+    { name: "narrow", file: "garage-poster-narrow.webp", viewport: { width: 390, height: 844 }, scale: 2, canvas: [390, 440], media: "@media (max-width: 720px)" }
 ];
 
 const page = ([width, height]) => `<!doctype html>
