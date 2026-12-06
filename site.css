@@ -1882,6 +1882,7 @@ effect-composer {
     left: 0;
     top: calc(var(--ch) + var(--gap));
     width: var(--cw);
+    transform: translateZ(1px);
 }
 
 .hx-reel.is-3d .hx-reel-title,
