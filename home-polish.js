@@ -1,10 +1,10 @@
 (() => {
-    document.documentElement.classList.add("hp-js");
+    const root = document.documentElement;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const reveals = [...document.querySelectorAll("[data-hp-reveal]")];
     const reveal = el => el.classList.add("is-in");
-    if (reduce || !("IntersectionObserver" in window)) {
+    if (reduce || !root.classList.contains("hp-js") || !("IntersectionObserver" in window)) {
         reveals.forEach(reveal);
     } else {
         const io = new IntersectionObserver(entries => {
@@ -18,6 +18,7 @@
         }, { threshold: .22, rootMargin: "0px 0px -6% 0px" });
         reveals.forEach(el => io.observe(el));
     }
+    window.hpReady = true;
 
     document.querySelectorAll("#systems .result-row").forEach(row => {
         const ink = document.createElement("div");
@@ -37,35 +38,54 @@
     const crew = document.querySelector(".hx-crew");
     if (!crew) return;
 
+    const gsap = window.gsap;
+    const motion = !!gsap && !reduce;
     const tabs = [...crew.querySelectorAll("[role=tab]")];
     const panels = [...crew.querySelectorAll("[role=tabpanel]")];
     const media = crew.querySelector(".hx-crew-media");
-    const slides = [...crew.querySelectorAll(".hp-slide")];
     const dots = [...crew.querySelectorAll(".hx-dots span")];
-    const edge = crew.querySelector(".hp-edge");
-    const WIPE = "cubic-bezier(.77, 0, .175, 1)";
-    const OUT = "cubic-bezier(.23, 1, .32, 1)";
-    const CURTAIN = 980;
-    const EXIT = 260;
-    const LEAVE = "cubic-bezier(.65, 0, .35, 1)";
-    const HEAD_IN = 120;
-    const WORDS_IN = 130;
+    const CURTAIN = .98;
+    const WIPE = "power4.inOut";
+    const OUT = "expo.out";
+    const LEAVE = "power2.inOut";
     let current = Math.max(0, tabs.findIndex(tab => tab.getAttribute("aria-selected") === "true"));
-    let layer = 2;
-    let live = null;
-    let timer = 0;
+    let tl = null;
+    let token = 0;
+    let z = 1;
+    let shown = new Set([current]);
 
-    panels.forEach(panel => {
+    const slides = [...crew.querySelectorAll(".hp-slide")].map(slide => {
+        const cut = document.createElement("span");
+        cut.className = "hp-cut";
+        cut.setAttribute("aria-hidden", "true");
+        slide.appendChild(cut);
+        const img = slide.querySelector("img");
+        img.loading = "eager";
+        return { slide, inner: slide.querySelector(".hp-slide-in"), img, shade: slide.querySelector(".hp-shade"), cut, dir: 1 };
+    });
+    const ready = s => s.img.complete && s.img.naturalWidth > 0;
+    slides.forEach((s, i) => {
+        if (ready(s) || !gsap) return;
+        s.img.addEventListener("load", () => gsap.to(s.img, {
+            opacity: 1,
+            duration: .4,
+            ease: "power1.out",
+            onComplete: () => { if (!tl && current === i) settle(); }
+        }), { once: true });
+    });
+
+    const text = panels.map(panel => {
         const p = panel.querySelector(".hx-p");
-        if (!p) return;
-        const text = p.textContent.replace(/\s+/g, " ").trim();
+        const words = p.textContent.replace(/\s+/g, " ").trim();
         const sr = document.createElement("span");
         sr.className = "visually-hidden";
-        sr.textContent = text;
+        sr.textContent = words;
+        const clip = document.createElement("span");
+        clip.className = "hp-pclip";
+        clip.setAttribute("aria-hidden", "true");
         const vis = document.createElement("span");
         vis.className = "hp-pi";
-        vis.setAttribute("aria-hidden", "true");
-        text.split(" ").forEach((word, i) => {
+        words.split(" ").forEach((word, i) => {
             const w = document.createElement("span");
             w.className = "hp-w";
             const inner = document.createElement("span");
@@ -74,64 +94,15 @@
             if (i) vis.appendChild(document.createTextNode(" "));
             vis.appendChild(w);
         });
-        p.replaceChildren(sr, vis);
-    });
-
-    const ghosts = slides.map(slide => {
-        const ghost = slide.cloneNode(true);
-        ghost.classList.remove("is-active", "is-shown");
-        ghost.classList.add("hp-ghost");
-        ghost.setAttribute("aria-hidden", "true");
-        const copy = ghost.querySelector("img");
-        copy.alt = "";
-        copy.removeAttribute("srcset");
-        copy.removeAttribute("src");
-        slide.after(ghost);
-        return ghost;
-    });
-
-    const mirror = (img, copy) => {
-        if (!img.currentSrc) return;
-        copy.removeAttribute("srcset");
-        copy.removeAttribute("sizes");
-        copy.loading = "eager";
-        copy.decoding = "sync";
-        copy.src = img.currentSrc;
-    };
-
-    const warm = () => slides.forEach((slide, i) => {
-        const img = slide.querySelector("img");
-        const copy = ghosts[i].querySelector("img");
-        img.loading = "eager";
-        if (img.complete && img.currentSrc) mirror(img, copy);
-        else img.addEventListener("load", () => mirror(img, copy), { once: true });
-        if (img.decode) img.decode().catch(() => {});
-    });
-    if ("IntersectionObserver" in window) {
-        const near = new IntersectionObserver(entries => {
-            if (!entries.some(entry => entry.isIntersecting)) return;
-            warm();
-            near.disconnect();
-        }, { rootMargin: "800px 0px" });
-        near.observe(crew);
-    } else {
-        warm();
-    }
-
-    const parts = slide => [slide, slide.firstElementChild, slide.querySelector("img"), slide.querySelector(".hp-shade")];
-    const stop = el => el.getAnimations().forEach(a => a.cancel());
-    const stopDeep = el => { stop(el); el.querySelectorAll("*").forEach(stop); };
-    const ty = el => {
-        const t = getComputedStyle(el).transform;
-        if (!t || t === "none") return 0;
-        const v = t.slice(t.indexOf("(") + 1, -1).split(",").map(parseFloat);
-        return v.length === 16 ? v[13] : v[5];
-    };
-    const text = panel => ({
-        head: panel.querySelector(".hp-mask > .et"),
-        words: [...panel.querySelectorAll(".hp-w > span")],
-        copy: panel.querySelector(".hp-pi"),
-        cells: [...panel.querySelectorAll(".hx-cells > div")]
+        clip.appendChild(vis);
+        p.replaceChildren(sr, clip);
+        return {
+            panel,
+            head: panel.querySelector(".hp-mask > .et"),
+            copy: vis,
+            words: [...vis.querySelectorAll(".hp-w > span")],
+            cells: [...panel.querySelectorAll(".hx-cells > div")]
+        };
     });
 
     const setTabs = index => {
@@ -139,119 +110,126 @@
             const on = i === index;
             tab.setAttribute("aria-selected", String(on));
             tab.tabIndex = on ? 0 : -1;
-            dots[i].classList.toggle("is-active", on);
-            slides[i].classList.toggle("is-active", on);
+            if (dots[i]) dots[i].classList.toggle("is-active", on);
+            slides[i].slide.classList.toggle("is-active", on);
         });
     };
 
-    const remaining = () => crew.getAnimations({ subtree: true }).reduce((max, a) => {
-        const end = a.effect.getComputedTiming().endTime;
-        const now = a.currentTime || 0;
-        if (!isFinite(end) || !a.playbackRate) return max;
-        const left = a.playbackRate < 0 ? now / -a.playbackRate : (end - now) / a.playbackRate;
-        return Math.max(max, left);
-    }, 0);
+    const hidePanel = t => {
+        if (gsap) gsap.killTweensOf([t.head, t.copy, ...t.words, ...t.cells]);
+        t.panel.hidden = true;
+        t.panel.inert = false;
+        t.panel.classList.remove("is-active");
+    };
 
     const settle = () => {
-        clearTimeout(timer);
-        live = null;
-        ghosts.forEach(ghost => {
-            ghost.classList.remove("is-shown");
-            ghost.style.zIndex = "";
-            parts(ghost).forEach(el => {
-                el.style.transform = "";
-                el.style.scale = "";
-                el.style.opacity = "";
-            });
-        });
-        stop(edge);
-        slides.forEach((slide, i) => {
-            parts(slide).forEach(stop);
-            slide.classList.toggle("is-shown", i === current);
-            slide.style.zIndex = i === current ? "1" : "";
-        });
-        layer = 2;
-        panels.forEach((panel, i) => {
-            stopDeep(panel);
-            panel.hidden = i !== current;
-            panel.inert = false;
-            panel.classList.toggle("is-active", i === current);
-        });
-    };
-
-    const freeze = slide => {
-        const ghost = ghosts[slides.indexOf(slide)];
-        const from = parts(slide);
-        const to = parts(ghost);
-        from.forEach((el, i) => {
-            const cs = getComputedStyle(el);
-            to[i].style.transform = cs.transform === "none" ? "" : cs.transform;
-            to[i].style.scale = cs.scale;
-            to[i].style.opacity = cs.opacity;
-        });
-        ghost.style.zIndex = slide.style.zIndex;
-        ghost.classList.add("is-shown");
-    };
-
-    const move = (el, y, to, duration, delay, easing) => {
-        stop(el);
-        el.animate([{ transform: `translate3d(0, ${y}px, 0)` }, { transform: `translate3d(0, ${to}, 0)` }], { duration, delay, easing: easing || OUT, fill: "both" });
-    };
-
-    const fade = (el, to, duration, delay) => {
-        const cs = getComputedStyle(el);
-        const o = parseFloat(cs.opacity);
-        const y = ty(el);
-        stop(el);
-        el.animate([
-            { opacity: o, transform: `translate3d(0, ${y}px, 0)` },
-            { opacity: to, transform: `translate3d(0, ${to ? 0 : -8}px, 0)` }
-        ], { duration, delay, easing: OUT, fill: "both" });
-    };
-
-    const swapText = (to, from) => {
-        const panel = panels[to];
-        const next = text(panel);
-        const back = !panel.hidden;
-        const down = back && next.head && ty(next.head) < -.5;
-        const exit = down ? "110%" : "-110%";
-
-        if (from !== to && !panels[from].hidden) {
-            const old = panels[from];
-            const prev = text(old);
-            old.inert = true;
-            old.classList.remove("is-active");
-            if (prev.head) move(prev.head, ty(prev.head), exit, EXIT, 0, LEAVE);
-            if (prev.copy) move(prev.copy, ty(prev.copy), exit, EXIT + 40, 0, LEAVE);
-            prev.cells.forEach(cell => fade(cell, 0, 200, 0));
-        }
-
-        panels.forEach((other, i) => {
-            if (i !== to && i !== from && !other.hidden) {
-                other.inert = true;
-                other.classList.remove("is-active");
+        if (tl) tl.kill();
+        tl = null;
+        text.forEach((t, i) => {
+            if (i !== current) return hidePanel(t);
+            if (gsap) {
+                gsap.killTweensOf([t.head, t.copy, ...t.words, ...t.cells]);
+                gsap.set([t.head, t.copy, ...t.words], { yPercent: 0 });
+                gsap.set(t.cells, { opacity: 1, y: 0 });
             }
+            t.panel.hidden = false;
+            t.panel.inert = false;
+            t.panel.classList.add("is-active");
         });
+        if (!gsap) return;
+        const s = slides[current];
+        if (!ready(s)) {
+            gsap.set(s.img, { opacity: 0 });
+            gsap.set([s.slide, s.inner, s.img], { xPercent: 0, scale: 1 });
+            gsap.set([s.shade, s.cut], { opacity: 0 });
+            gsap.set(s.slide, { opacity: 1, zIndex: ++z });
+            shown.add(current);
+            return;
+        }
+        z = 1;
+        shown = new Set([current]);
+        slides.forEach((u, i) => {
+            const on = i === current;
+            gsap.set(u.slide, { xPercent: 0, opacity: on ? 1 : 0, zIndex: on ? 1 : 0 });
+            gsap.set([u.inner, u.img], { xPercent: 0, scale: 1 });
+            gsap.set(u.img, { opacity: 1 });
+            gsap.set([u.shade, u.cut], { opacity: 0 });
+        });
+    };
 
-        panel.hidden = false;
-        panel.inert = false;
-        panel.classList.add("is-active");
-        const step = Math.min(14, 380 / Math.max(1, next.words.length));
-        if (back) {
-            if (next.head) move(next.head, ty(next.head), "0px", 760, 0);
-            if (next.copy) move(next.copy, ty(next.copy), "0px", 700, 0);
-            next.cells.forEach((cell, i) => fade(cell, 1, 520, i * 60));
+    const seen = t => t.panel.hidden ? 0 : 1 - Math.min(1, Math.abs(gsap.getProperty(t.head, "yPercent")) / 100);
+
+    const swapPhoto = (index, dir) => {
+        const s = slides[index];
+        const zOf = i => Number(gsap.getProperty(slides[i].slide, "zIndex")) || 0;
+        const list = [...shown].sort((a, b) => zOf(a) - zOf(b));
+        if (!shown.has(index)) {
+            const top = slides[list[list.length - 1]];
+            s.dir = dir;
+            s.cut.style.left = dir > 0 ? "0" : "auto";
+            s.cut.style.right = dir > 0 ? "auto" : "0";
+            gsap.set(s.slide, { opacity: 1, zIndex: ++z, xPercent: dir * 100 });
+            gsap.set(s.inner, { xPercent: 0 });
+            gsap.set(s.img, { xPercent: dir * -78, scale: 1.08, opacity: ready(s) ? 1 : 0 });
+            gsap.set(s.shade, { opacity: 0 });
+            gsap.set(s.cut, { opacity: 1 });
+            shown.add(index);
+            tl.to(top.inner, { xPercent: dir * -9, duration: CURTAIN, ease: WIPE }, 0);
+            tl.to(top.shade, { opacity: .6, duration: CURTAIN, ease: WIPE }, 0);
         } else {
-            stopDeep(panel);
-            if (next.head) move(next.head, next.head.offsetHeight * 1.06, "0px", 900, HEAD_IN);
-            next.words.forEach((w, i) => move(w, w.offsetHeight * 1.1, "0px", 820, WORDS_IN + i * step));
-            next.cells.forEach((cell, i) => {
-                cell.animate([
-                    { opacity: 0, transform: "translate3d(0, 16px, 0)" },
-                    { opacity: 1, transform: "translate3d(0, 0, 0)" }
-                ], { duration: 700, delay: 300 + i * 80, easing: OUT, fill: "both" });
+            list.slice(list.indexOf(index) + 1).forEach(i => {
+                const u = slides[i];
+                tl.set(u.cut, { opacity: 1 }, 0);
+                tl.to(u.slide, { xPercent: u.dir * 100, duration: CURTAIN * .8, ease: WIPE }, 0);
+                tl.to(u.img, { xPercent: u.dir * -78, duration: CURTAIN * .8, ease: WIPE }, 0);
             });
         }
+        tl.to(s.slide, { xPercent: 0, duration: CURTAIN, ease: WIPE }, 0);
+        tl.to(s.img, { xPercent: 0, scale: 1, duration: CURTAIN + .22, ease: WIPE }, 0);
+        tl.to(s.inner, { xPercent: 0, duration: CURTAIN, ease: WIPE }, 0);
+        tl.to(s.shade, { opacity: 0, duration: CURTAIN * .8, ease: "power2.out" }, 0);
+        tl.to(s.cut, { opacity: 0, duration: .24, ease: "none" }, CURTAIN - .26);
+    };
+
+    const swapText = index => {
+        const next = text[index];
+        const others = text.filter((t, i) => i !== index && !t.panel.hidden);
+        const out = others.reduce((best, t) => !best || seen(t) > seen(best) ? t : best, null);
+        others.forEach(t => { if (t !== out) hidePanel(t); });
+
+        const above = !next.panel.hidden && gsap.getProperty(next.head, "yPercent") < -1;
+        if (out) {
+            const away = above ? 110 : -110;
+            out.panel.inert = true;
+            out.panel.classList.remove("is-active");
+            tl.to([out.head, out.copy], { yPercent: away, duration: .26, ease: LEAVE }, 0);
+            tl.to(out.cells, { opacity: 0, y: -8, duration: .2, ease: "power2.out" }, 0);
+            tl.call(() => hidePanel(out), null, .3);
+        }
+
+        const cold = next.panel.hidden;
+        if (cold) {
+            gsap.set(next.head, { yPercent: 106 });
+            gsap.set(next.copy, { yPercent: 0 });
+            gsap.set(next.words, { yPercent: 110 });
+            gsap.set(next.cells, { opacity: 0, y: 16 });
+        }
+        next.panel.hidden = false;
+        next.panel.inert = false;
+        next.panel.classList.add("is-active");
+        const step = Math.min(.014, .38 / Math.max(1, next.words.length));
+        const lag = out ? .12 : 0;
+        tl.to(next.head, { yPercent: 0, duration: .9, ease: OUT }, cold ? .12 : lag);
+        tl.to(next.copy, { yPercent: 0, duration: .7, ease: OUT }, lag);
+        tl.to(next.words, { yPercent: 0, duration: .82, ease: OUT, stagger: cold ? step : 0 }, cold ? (out ? .16 : .12) : lag);
+        tl.to(next.cells, { opacity: 1, y: 0, duration: .7, ease: OUT, stagger: .08 }, cold ? .3 : 0);
+    };
+
+    const go = (index, dir) => {
+        if (tl) tl.kill();
+        tl = gsap.timeline({ onComplete: settle });
+        swapPhoto(index, dir);
+        swapText(index);
     };
 
     const select = (index, focus, forced) => {
@@ -260,47 +238,14 @@
         const from = current;
         current = index;
         setTabs(index);
-
-        if (reduce || !media.animate) {
-            settle();
-            return;
-        }
-
-        if (live && live.from === index) {
-            live.anims.forEach(a => a.reverse());
-            live = { from: live.to, to: index, anims: live.anims };
-        } else {
-            const dir = forced || (index > from ? 1 : -1);
-            const inS = slides[index];
-            const outS = slides[from];
-            if (inS.classList.contains("is-shown")) freeze(inS);
-            parts(inS).forEach(stop);
-            inS.classList.add("is-shown");
-            inS.style.zIndex = String(++layer);
-            const [, outIn, , outShade] = parts(outS);
-            const inCs = getComputedStyle(outIn).transform;
-            const shadeO = parseFloat(getComputedStyle(outShade).opacity);
-            stop(outIn);
-            stop(outShade);
-            const [slide, inner, img, shade] = parts(inS);
-            const opts = { duration: CURTAIN, easing: WIPE, fill: "both" };
-            const w = media.getBoundingClientRect().width;
-            stop(edge);
-            edge.style.left = dir > 0 ? "-3px" : "100%";
-            const anims = [
-                slide.animate([{ transform: `translate3d(${dir * 100}%, 0, 0)` }, { transform: "translate3d(0, 0, 0)" }], opts),
-                img.animate([{ transform: `translate3d(${dir * -78}%, 0, 0) scale(1.08)` }, { transform: "translate3d(0, 0, 0) scale(1)" }], { duration: CURTAIN + 220, easing: WIPE, fill: "both" }),
-                shade.animate([{ opacity: 0 }, { opacity: 0 }], opts),
-                inner.animate([{ transform: "translate3d(0, 0, 0)" }, { transform: "translate3d(0, 0, 0)" }], opts),
-                outIn.animate([{ transform: inCs === "none" ? "translate3d(0, 0, 0)" : inCs }, { transform: `translate3d(${dir * -9}%, 0, 0)` }], opts),
-                outShade.animate([{ opacity: shadeO }, { opacity: .6 }], opts),
-                edge.animate([{ transform: `translate3d(${dir * w}px, 0, 0)` }, { transform: "translate3d(0, 0, 0)" }], opts)
-            ];
-            live = { from, to: index, anims };
-        }
-        swapText(index, from);
-        clearTimeout(timer);
-        timer = setTimeout(settle, remaining() + 40);
+        const run = ++token;
+        if (!motion) return settle();
+        const dir = forced || (index > from ? 1 : -1);
+        const img = slides[index].img;
+        if (shown.has(index) || !img.decode) return go(index, dir);
+        Promise.race([img.decode().catch(() => {}), new Promise(done => setTimeout(done, 150))]).then(() => {
+            if (run === token) go(index, dir);
+        });
     };
 
     settle();

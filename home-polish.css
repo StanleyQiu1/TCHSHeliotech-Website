@@ -440,12 +440,14 @@
     inset: 0;
     z-index: 0;
     overflow: hidden;
-    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform;
 }
 
-.hx-crew-media .hp-slide.is-active,
-.hx-crew-media .hp-slide.is-shown {
-    visibility: visible;
+.hx-crew-media .hp-slide.is-active {
+    z-index: 1;
+    opacity: 1;
 }
 
 .hx-crew-media .hp-slide-in {
@@ -470,14 +472,15 @@
     pointer-events: none;
 }
 
-.hp-edge {
+.hp-cut {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: -3px;
-    z-index: 40;
+    left: 0;
+    z-index: 2;
     width: 3px;
     background: var(--amber);
+    opacity: 0;
     pointer-events: none;
 }
 
@@ -519,6 +522,10 @@
 
 .hx-crew .hx-crew-panel .hx-p {
     max-width: none;
+}
+
+.hp-pclip {
+    display: block;
     overflow: hidden;
 }
 

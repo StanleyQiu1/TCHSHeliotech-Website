@@ -44,7 +44,8 @@
     <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=26">
-    <link rel="stylesheet" href="home-polish.css?v=6">
+    <link rel="stylesheet" href="home-polish.css?v=7">
+    <script>document.documentElement.classList.add("hp-js");document.addEventListener("DOMContentLoaded",function(){if(!window.hpReady)document.documentElement.classList.remove("hp-js")});</script>
 
     <script async src="https://ga.jspm.io/npm:es-module-shims@1.7.1/dist/es-module-shims.js"></script>
     <script type="importmap">
@@ -63,7 +64,7 @@
     <script src="script.js?v=3" defer></script>
     <script src="site.js?v=25" defer></script>
     <script src="js/reel.js?v=2" defer></script>
-    <script src="home-polish.js?v=5" defer></script>
+    <script src="home-polish.js?v=6" defer></script>
 </head>
 
 <body class="page-home">
@@ -582,11 +583,10 @@
 <section id="team" class="hx-crew" aria-labelledby="team-title">
     <div class="hx-crew-stage">
         <div class="hx-crew-media">
-            <div class="hp-slide is-active"><div class="hp-slide-in"><img src="images/800w/welding.jpg" srcset="images/800w/welding.jpg 800w, images/welding.jpg 1333w" sizes="(max-width: 760px) 100vw, 50vw" alt="A HelioTech student welding part of the chassis" loading="lazy" decoding="async"></div><span class="hp-shade"></span></div>
-            <div class="hp-slide"><div class="hp-slide-in"><img src="images/800w/learning.jpg" srcset="images/800w/learning.jpg 800w, images/learning.jpg 2560w" sizes="(max-width: 760px) 100vw, 50vw" alt="Students learning electrical work on the car" loading="lazy" decoding="async"></div><span class="hp-shade"></span></div>
-            <div class="hp-slide"><div class="hp-slide-in"><img src="images/800w/car%20cleaning.jpg" srcset="images/800w/car%20cleaning.jpg 800w, images/car%20cleaning.jpg 2000w" sizes="(max-width: 760px) 100vw, 50vw" alt="Students preparing the car body" loading="lazy" decoding="async"></div><span class="hp-shade"></span></div>
-            <div class="hp-slide"><div class="hp-slide-in"><img src="images/1280w/helio%20tech%20team%20photo.jpg" srcset="images/800w/helio%20tech%20team%20photo.jpg 800w, images/1280w/helio%20tech%20team%20photo.jpg 1280w" sizes="(max-width: 760px) 100vw, 50vw" alt="The HelioTech team with the car" loading="lazy" decoding="async"></div><span class="hp-shade"></span></div>
-            <span class="hp-edge" aria-hidden="true"></span>
+            <div class="hp-slide is-active"><div class="hp-slide-in"><img src="images/800w/welding.jpg" srcset="images/800w/welding.jpg 800w, images/welding.jpg 1333w" sizes="(max-width: 760px) 100vw, 50vw" alt="A HelioTech student welding part of the chassis" loading="eager" fetchpriority="low" decoding="async"></div><span class="hp-shade"></span></div>
+            <div class="hp-slide"><div class="hp-slide-in"><img src="images/800w/learning.jpg" srcset="images/800w/learning.jpg 800w, images/learning.jpg 2560w" sizes="(max-width: 760px) 100vw, 50vw" alt="Students learning electrical work on the car" loading="eager" fetchpriority="low" decoding="async"></div><span class="hp-shade"></span></div>
+            <div class="hp-slide"><div class="hp-slide-in"><img src="images/800w/car%20cleaning.jpg" srcset="images/800w/car%20cleaning.jpg 800w, images/car%20cleaning.jpg 2000w" sizes="(max-width: 760px) 100vw, 50vw" alt="Students preparing the car body" loading="eager" fetchpriority="low" decoding="async"></div><span class="hp-shade"></span></div>
+            <div class="hp-slide"><div class="hp-slide-in"><img src="images/1280w/helio%20tech%20team%20photo.jpg" srcset="images/800w/helio%20tech%20team%20photo.jpg 800w, images/1280w/helio%20tech%20team%20photo.jpg 1280w" sizes="(max-width: 760px) 100vw, 50vw" alt="The HelioTech team with the car" loading="eager" fetchpriority="low" decoding="async"></div><span class="hp-shade"></span></div>
             <div class="hx-dots" aria-hidden="true"><span class="is-active"></span><span></span><span></span><span></span></div>
         </div>
         <div class="hx-crew-copy">
