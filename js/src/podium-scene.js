@@ -4,6 +4,7 @@ import {
     Color,
     DirectionalLight,
     ExtrudeGeometry,
+    Fog,
     Group,
     HemisphereLight,
     LatheGeometry,
@@ -13,7 +14,6 @@ import {
     NeutralToneMapping,
     PerspectiveCamera,
     PlaneGeometry,
-    PMREMGenerator,
     Scene,
     SphereGeometry,
     SplineCurve,
@@ -23,21 +23,21 @@ import {
     Vector3,
     WebGLRenderer
 } from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { FIGURE, KICK, LANES, LIFT, REACH, SPOTS, STEP, surfaceUnder } from "./podium-choreo.js";
+import { BOUNDS, FIGURE, KICK, LANES, RAMP, REACH, SPOTS, STEP, surfaceUnder } from "./podium-choreo.js";
 import { DIGITS } from "./podium-glyphs.js";
+import { glyphShapes, roundedBox } from "./podium-shapes.js";
 
 const PALETTE = {
     ink: new Color("#06143f"),
     deep: new Color("#0a2472"),
     cobalt: new Color("#0f3fb5"),
     tint: new Color("#eaf0fc"),
-    amber: new Color("#ff9f1c")
+    amber: new Color("#ff9f1c"),
+    gold: new Color("#ffad33"),
+    backdrop: new Color("#0d359d")
 };
 const mix = (a, b, t) => a.clone().lerp(b, t);
-export const MEDALS = [new Color("#ffb547"), new Color("#dfe4ee"), new Color("#c98552")];
+export const MEDALS = [new Color("#ffb547"), new Color("#d6dff0"), new Color("#a8643a")];
 const TEXT_GAP = 24;
 const CANVAS_PAD = 28;
 const GROUND = { width: STEP.width * 3 + 0.9, depth: STEP.depth + 1.3 };
@@ -64,7 +64,7 @@ function bodyProfile() {
         new Vector2(0.1, 1.12),
         new Vector2(0.0, 1.125)
     ]);
-    return curve.getSpacedPoints(140);
+    return curve.getSpacedPoints(90);
 }
 
 function shadowTexture() {
@@ -100,10 +100,7 @@ function haloTexture() {
 }
 
 function numeralGeometry(char, capHeight) {
-    const loader = new SVGLoader();
-    const data = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${DIGITS[char].d}"/></svg>`);
-    const shapes = data.paths.flatMap(path => path.toShapes(true));
-    const geometry = new ExtrudeGeometry(shapes, { depth: 40, bevelEnabled: true, bevelThickness: 10, bevelSize: 8, bevelSegments: 2, curveSegments: 8 });
+    const geometry = new ExtrudeGeometry(glyphShapes(DIGITS[char].d), { depth: 40, bevelEnabled: true, bevelThickness: 10, bevelSize: 8, bevelSegments: 2, curveSegments: 6 });
     const scale = capHeight / 669;
     geometry.scale(scale, scale, scale);
     geometry.computeBoundingBox();
@@ -115,51 +112,51 @@ function numeralGeometry(char, capHeight) {
 const HEAD = { radius: 0.15, y: 1.225 };
 const WAIST = 0.44;
 
-function makeFigure(look, shadowMap, environment, haloMap) {
+function makeFigure(look, shadowMap, haloMap) {
     const group = new Group();
     const lean = new Group();
     group.add(lean);
-    const satin = new MeshStandardMaterial({ color: look.body, roughness: 0.56, metalness: 0.08, envMap: environment, envMapIntensity: look.gloss ? 0.35 : 0.15 });
-    lean.add(new Mesh(new LatheGeometry(bodyProfile(), 96), satin));
-    const helmet = new Mesh(new SphereGeometry(HEAD.radius, 96, 64), new MeshStandardMaterial({ color: look.helmet, roughness: look.gloss ? 0.3 : 0.44, metalness: 0.1, envMap: environment, envMapIntensity: look.gloss ? 0.7 : 0.3 }));
+    const satin = new MeshStandardMaterial({ color: look.body, roughness: look.roughness, metalness: look.metalness });
+    lean.add(new Mesh(new LatheGeometry(bodyProfile(), 64), satin));
+    const helmet = new Mesh(new SphereGeometry(HEAD.radius, 48, 32), new MeshStandardMaterial({ color: look.helmet, roughness: look.roughness - 0.12, metalness: look.metalness }));
     helmet.scale.set(1, 1.05, 1);
     helmet.position.y = HEAD.y;
     lean.add(helmet);
     const visor = new Mesh(
-        new SphereGeometry(HEAD.radius * 1.035, 96, 12, Math.PI * 0.14, Math.PI * 0.72, Math.PI * 0.42, Math.PI * 0.15),
-        new MeshStandardMaterial({ color: look.visor, roughness: 0.18, metalness: look.visorMetal, envMap: environment, envMapIntensity: 0.9 })
+        new SphereGeometry(HEAD.radius * 1.035, 48, 8, Math.PI * 0.14, Math.PI * 0.72, Math.PI * 0.42, Math.PI * 0.15),
+        new MeshStandardMaterial({ color: look.visor, roughness: 0.2, metalness: 0.2, emissive: look.visor, emissiveIntensity: look.visorGlow })
     );
     visor.scale.set(1, 1.05, 1);
     visor.position.y = HEAD.y;
     lean.add(visor);
-    const medalMaterial = new MeshStandardMaterial({ color: MEDALS[0].clone(), roughness: 0.22, metalness: 0.9, envMap: environment, envMapIntensity: 1.4 });
-    const band = new Mesh(new TorusGeometry(0.108, 0.026, 32, 128), medalMaterial);
+    const medalMaterial = new MeshStandardMaterial({ color: MEDALS[0].clone(), roughness: 0.4, metalness: 0.85, emissive: MEDALS[0].clone(), emissiveIntensity: 0.32, toneMapped: false });
+    const band = new Mesh(new TorusGeometry(0.108, 0.026, 16, 64), medalMaterial);
     band.rotation.x = Math.PI / 2;
     band.position.y = WAIST;
     lean.add(band);
     const shadow = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false, opacity: 0.75 }));
     shadow.rotation.x = -Math.PI / 2;
     shadow.renderOrder = 1;
-    const halo = new Mesh(new PlaneGeometry(0.62, 0.62), new MeshBasicMaterial({ map: haloMap, color: MEDALS[0].clone(), transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0 }));
+    const halo = new Mesh(new PlaneGeometry(0.62, 0.62), new MeshBasicMaterial({ map: haloMap, color: MEDALS[0].clone(), transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0, toneMapped: false }));
     halo.rotation.x = -Math.PI / 2;
     halo.renderOrder = 2;
     return { group, lean, medalMaterial, shadow, halo };
 }
 
-function makeSteps(scene, shadowMap, environment) {
+function makeSteps(scene, shadowMap) {
     const stepMaterial = new MeshStandardMaterial({ color: mix(PALETTE.ink, PALETTE.deep, 0.55), roughness: 0.46, metalness: 0.05 });
-    const edgeMaterial = new MeshBasicMaterial({ color: PALETTE.amber });
-    const numeralMaterial = new MeshStandardMaterial({ color: PALETTE.amber, roughness: 0.3, metalness: 0.35, emissive: PALETTE.amber, emissiveIntensity: 0.22, envMap: environment, envMapIntensity: 0.6 });
+    const edgeMaterial = new MeshBasicMaterial({ color: PALETTE.amber, toneMapped: false });
+    const numeralMaterial = new MeshStandardMaterial({ color: PALETTE.amber, roughness: 0.32, metalness: 0.2, emissive: PALETTE.amber, emissiveIntensity: 0.3 });
     const ground = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false, opacity: 0.9 }));
     ground.rotation.x = -Math.PI / 2;
     ground.scale.set(GROUND.width, GROUND.depth, 1);
     ground.position.y = 0.001;
     scene.add(ground);
     SPOTS.forEach((spot, index) => {
-        const box = new Mesh(new RoundedBoxGeometry(STEP.width, spot.h, STEP.depth, 4, 0.05), stepMaterial);
+        const box = new Mesh(roundedBox(STEP.width, spot.h, STEP.depth, 3, 0.05), stepMaterial);
         box.position.set(spot.x, spot.h / 2, 0);
         scene.add(box);
-        const edge = new Mesh(new RoundedBoxGeometry(STEP.width - 0.16, 0.014, 0.014, 2, 0.006), edgeMaterial);
+        const edge = new Mesh(roundedBox(STEP.width - 0.16, 0.014, 0.014, 1, 0.006), edgeMaterial);
         edge.position.set(spot.x, spot.h - 0.055, STEP.depth / 2 + 0.002);
         scene.add(edge);
         const numeral = new Mesh(numeralGeometry(String(index + 1), Math.min(0.2, spot.h * 0.42)), numeralMaterial);
@@ -184,14 +181,18 @@ function restPoints() {
 
 function travelPoints() {
     const points = [];
-    const top = REACH + FIGURE.height;
-    const low = Math.min(...SPOTS.map(spot => spot.h)) + LIFT - KICK.reach;
     const xs = SPOTS.map(spot => spot.x);
-    for (const x of xs) {
-        for (const z of [0, ...LANES.front, ...LANES.back]) points.push(new Vector3(x, top, z));
-        for (const z of LANES.front) {
-            for (const sx of [-1, 1]) points.push(new Vector3(x + sx * FIGURE.radius, low, z + FIGURE.radius));
+    const ledge = STEP.depth / 2 + FIGURE.radius + RAMP * 0.3;
+    const lanes = [BOUNDS.front, ...LANES.back.map(z => z - KICK.reach)];
+    for (let x = -BOUNDS.x; x <= BOUNDS.x + 1e-6; x += BOUNDS.x / 3) {
+        for (const z of lanes) {
+            points.push(new Vector3(x, FIGURE.height, z));
+            points.push(new Vector3(x + FIGURE.radius, 0, z + Math.sign(z) * FIGURE.radius));
+            points.push(new Vector3(x - FIGURE.radius, 0, z + Math.sign(z) * FIGURE.radius));
         }
+    }
+    for (const x of xs) {
+        for (const z of [-ledge, 0, ledge]) points.push(new Vector3(x, REACH + FIGURE.height, z));
     }
     return points;
 }
@@ -206,13 +207,16 @@ function probeWebGL() {
     return { software: /swiftshader|llvmpipe|software|basic render/i.test(name) };
 }
 
-export function createScene(section, { gsap }) {
+const breathe = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
+
+export async function createScene(section, { gsap }) {
     const stage = section.querySelector(".hx-podium-stage");
     const stick = section.querySelector(".hx-podium-stick");
     const head = section.querySelector(".hx-podium-head");
     const foot = section.querySelector(".hx-podium-foot");
     const support = probeWebGL();
     if (!support) return null;
+    await breathe();
     const { software } = support;
     let renderer;
     try {
@@ -227,37 +231,38 @@ export function createScene(section, { gsap }) {
     renderer.setClearColor(0x000000, 0);
     const canvas = renderer.domElement;
     canvas.setAttribute("aria-hidden", "true");
-    stage.append(canvas);
+    await breathe();
 
     const scene = new Scene();
-    const pmrem = new PMREMGenerator(renderer);
-    const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
-    scene.add(new HemisphereLight(PALETTE.tint, new Color("#020817"), 1.2));
-    const key = new DirectionalLight(0xffffff, 2.2);
+    scene.fog = new Fog(PALETTE.backdrop, 10, 30);
+    scene.add(new HemisphereLight(PALETTE.tint, new Color("#020817"), 1.3));
+    const key = new DirectionalLight(0xffffff, 2.4);
     key.position.set(3, 6, 6);
     scene.add(key);
     const rim = new DirectionalLight(new Color("#3d6ae0"), 3);
     rim.position.set(-5, 4, -5);
     scene.add(rim);
-    const warm = new DirectionalLight(PALETTE.amber, 0.7);
+    const warm = new DirectionalLight(PALETTE.amber, 0.8);
     warm.position.set(1, 0.6, 6);
     scene.add(warm);
 
     const shadowMap = shadowTexture();
     const haloMap = haloTexture();
-    makeSteps(scene, shadowMap, environment);
+    makeSteps(scene, shadowMap);
+    await breathe();
 
+    const rival = mix(PALETTE.deep, PALETTE.ink, 0.25);
     const looks = [
-        { body: PALETTE.cobalt, helmet: PALETTE.cobalt, visor: PALETTE.amber, visorMetal: 1, gloss: true },
-        { body: mix(PALETTE.deep, PALETTE.tint, 0.05), helmet: mix(PALETTE.deep, PALETTE.tint, 0.09), visor: PALETTE.ink, visorMetal: 0.3 },
-        { body: mix(PALETTE.deep, PALETTE.tint, 0.03), helmet: mix(PALETTE.deep, PALETTE.tint, 0.07), visor: PALETTE.ink, visorMetal: 0.3 }
+        { body: PALETTE.gold, helmet: PALETTE.gold, visor: PALETTE.cobalt, visorGlow: 0.25, roughness: 0.45, metalness: 0.18 },
+        { body: rival, helmet: mix(rival, PALETTE.tint, 0.06), visor: PALETTE.ink, visorGlow: 0, roughness: 0.55, metalness: 0.08 },
+        { body: rival, helmet: mix(rival, PALETTE.tint, 0.06), visor: PALETTE.ink, visorGlow: 0, roughness: 0.55, metalness: 0.08 }
     ];
     const figures = looks.map(look => {
-        const figure = makeFigure(look, shadowMap, environment, haloMap);
+        const figure = makeFigure(look, shadowMap, haloMap);
         scene.add(figure.group, figure.shadow, figure.halo);
         return figure;
     });
+    await breathe();
 
     const camera = new PerspectiveCamera(28, 1, 0.1, 80);
     const aim = new Vector3(0, 1.0, 0.35);
@@ -315,6 +320,8 @@ export function createScene(section, { gsap }) {
             else near = mid;
         }
         place(far);
+        scene.fog.near = far - 0.5;
+        scene.fog.far = far + 14;
         const still = bounds(rest, width, height);
         const moving = bounds(travel, width, height);
         const union = {
@@ -324,7 +331,7 @@ export function createScene(section, { gsap }) {
             maxY: Math.max(still.maxY, moving.maxY)
         };
         const spare = Math.max(0, roomHeight - (union.maxY - union.minY));
-        const shift = union.minY - (top + spare * (camera.aspect < 0.8 ? 0.12 : 0.42));
+        const shift = union.minY - (top + spare * (camera.aspect < 0.8 ? 0.3 : 0.42));
         const rect = {
             x: Math.max(0, Math.floor(union.minX - CANVAS_PAD)),
             y: Math.max(0, Math.floor(union.minY - shift - CANVAS_PAD))
@@ -347,7 +354,6 @@ export function createScene(section, { gsap }) {
             figure: Math.round(((figureTop.y - figureFoot.y) / 2) * rect.height)
         };
         stick.style.setProperty("--floor", `${Math.round(still.maxY - shift)}px`);
-        section.dataset.frame = JSON.stringify(frame);
         return true;
     };
 
@@ -361,6 +367,7 @@ export function createScene(section, { gsap }) {
             figure.lean.rotation.z = Math.max(-0.12, Math.min(0.12, -v.x * 0.03));
             figure.lean.rotation.x = Math.max(-0.1, Math.min(0.1, v.z * 0.025));
             figure.medalMaterial.color.copy(fromColors[i]).lerp(toColors[i], landing[i]);
+            figure.medalMaterial.emissive.copy(figure.medalMaterial.color);
             const surface = surfaceUnder(p.x, p.z);
             const above = Math.max(0, p.y - surface);
             const fade = Math.max(0, 1 - above / 0.9);
@@ -400,6 +407,24 @@ export function createScene(section, { gsap }) {
         measured = key;
         if (fit()) render();
     };
+    stage.append(canvas);
+    fit();
+    if (renderer.extensions.has("KHR_parallel_shader_compile")) {
+        await renderer.compileAsync(scene, camera);
+    } else {
+        const seen = new Set();
+        const meshes = [];
+        scene.traverse(object => {
+            if (!object.isMesh || seen.has(object.material)) return;
+            seen.add(object.material);
+            meshes.push(object);
+        });
+        for (const mesh of meshes) {
+            renderer.compile(mesh, camera, scene);
+            await breathe();
+        }
+    }
+    await breathe();
     const observer = new ResizeObserver(resize);
     observer.observe(stage);
     observer.observe(head);

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FIGURE, LANES, REACH, SPOTS, lineups, overlapsStep, plan, restingState, retarget, sample } from "../js/src/podium-choreo.js";
+import { BOUNDS, FIGURE, HOP, LANES, RAMP, REACH, SPOTS, STEP, groundAt, lineups, overlapsStep, plan, restingState, retarget, sample } from "../js/src/podium-choreo.js";
 
 const PLACES = [1, 1, 2, 2];
 const LINEUPS = lineups(PLACES);
@@ -98,11 +98,8 @@ test("random interruption fuzz (2000 sequences)", () => {
     }
 });
 
-test("lanes sit outside the step depth", () => {
-    for (const lane of [...LANES.front, ...LANES.back]) assert.ok(Math.abs(lane) - FIGURE.radius > 0.7);
-});
 
-const H = 1e-4;
+const H = 1e-6;
 const velocityOf = (current, t) => {
     const a = sample(current, Math.max(0, t - H));
     const b = sample(current, Math.max(0, t - H) + H);
@@ -194,15 +191,78 @@ test("velocity never jumps inside a swap, from rest or after a retarget", () => 
     console.log(`  largest per-sample velocity change: ${worst.toFixed(3)} units/s`);
 });
 
-test("hop arc lifts figures as they step off and back on", () => {
-    const current = plan(restingState(LINEUPS[0]), LINEUPS[1]);
-    const mover = current.paths.findIndex(path => path.moving);
-    let peakDuringOut = -Infinity;
-    for (let t = 0; t < current.total; t += DT) {
-        const figure = sample(current, t)[mover];
-        if (Math.abs(figure.z) > 0.2 && Math.abs(figure.z) < Math.abs(current.paths[mover].lane) - 0.2) peakDuringOut = Math.max(peakDuringOut, figure.y);
+test("figures step down to the floor, walk the lane on the floor and hop back up", () => {
+    for (let a = 0; a < LINEUPS.length; a++) {
+        for (let b = 0; b < LINEUPS.length; b++) {
+            if (a === b) continue;
+            const current = plan(restingState(LINEUPS[a]), LINEUPS[b]);
+            current.paths.forEach((path, i) => {
+                if (!path.moving) return;
+                const target = SPOTS[path.spot];
+                let floorTime = 0;
+                let climbPeak = 0;
+                let airborne = 0;
+                for (let t = 0; t <= current.total; t += DT) {
+                    const figure = sample(current, t)[i];
+                    const off = Math.abs(figure.z) > STEP.depth / 2 + FIGURE.radius;
+                    if (Math.abs(figure.z) >= STEP.depth / 2 + FIGURE.radius + RAMP) {
+                        assert.ok(figure.y < 1e-9, `${a}->${b} figure ${i} is ${figure.y.toFixed(3)} above the floor in its lane`);
+                        floorTime += DT;
+                    }
+                    if (off && figure.y > 1e-6) airborne += DT;
+                    if (t > current.total / 2 && Math.abs(figure.x - target.x) < 0.05) climbPeak = Math.max(climbPeak, figure.y);
+                }
+                assert.ok(floorTime > 0.3, `${a}->${b} figure ${i} spent only ${floorTime.toFixed(2)} s on the floor`);
+                assert.ok(airborne < 0.5, `${a}->${b} figure ${i} spent ${airborne.toFixed(2)} s off its step above the floor`);
+                assert.ok(climbPeak > target.h + 0.02, `${a}->${b} figure ${i} climbed onto ${target.h} without a hop (peak ${climbPeak.toFixed(3)})`);
+            });
+        }
     }
-    assert.ok(peakDuringOut > current.paths[mover].travelY + 0.02, `no hop above the lane height ${current.paths[mover].travelY}`);
+});
+
+test("feet always stand on the ground: steps, ledge or floor", () => {
+    let seed = 13;
+    const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const total = plan(restingState(LINEUPS[0]), LINEUPS[1]).total;
+    for (let n = 0; n < 300; n++) {
+        let current = plan(restingState(LINEUPS[Math.floor(random() * 4)]), LINEUPS[Math.floor(random() * 4)]);
+        for (let k = 0; k < 3; k++) {
+            const at = random() * total;
+            for (let t = 0; t <= at; t += DT) {
+                for (const figure of sample(current, t)) assert.ok(Math.abs(figure.y - groundAt(figure.x, figure.z)) < 1e-9, `figure hangs at ${JSON.stringify(figure)}`);
+            }
+            current = retarget(current, at, LINEUPS[Math.floor(random() * 4)]);
+        }
+    }
+});
+
+test("lanes sit beyond the ledge so lane walkers are on the floor", () => {
+    for (const lane of [...LANES.front, ...LANES.back]) assert.ok(Math.abs(lane) > STEP.depth / 2 + FIGURE.radius + RAMP);
+    assert.ok(LANES.front[0] - LANES.back[0] >= 3, "front and back lanes are far enough apart to read as depth");
+});
+
+test("turns after an interruption are no sharper than 1.3x a normal swap", () => {
+    const dt = 1 / 60;
+    const vel = (c, t) => { const a = sample(c, t), b = sample(c, t + dt); return a.map((p, i) => ({ x: (b[i].x - p.x) / dt, y: (b[i].y - p.y) / dt, z: (b[i].z - p.z) / dt })); };
+    const change = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+    let normal = 0;
+    for (const [a, b] of [[0, 1], [1, 2], [2, 3], [0, 3], [3, 0]]) {
+        const c = plan(restingState(LINEUPS[a]), LINEUPS[b]);
+        let prev = vel(c, 0);
+        for (let t = dt; t < c.total; t += dt) { const v = vel(c, t); v.forEach((vi, i) => { normal = Math.max(normal, change(vi, prev[i])); }); prev = v; }
+    }
+    let worst = 0;
+    for (const [a, b, c] of [[1, 2, 1], [0, 1, 2], [2, 3, 2], [0, 1, 0], [1, 2, 3], [3, 2, 3]]) {
+        for (let f = 0.05; f < 0.96; f += 0.05) {
+            const first = plan(restingState(LINEUPS[a]), LINEUPS[b]);
+            const t = first.total * f;
+            const next = retarget(first, t, LINEUPS[c]);
+            let prev = vel(first, t - dt);
+            for (let u = 0; u < 0.6; u += dt) { const v = vel(next, u); v.forEach((vi, i) => { worst = Math.max(worst, change(vi, prev[i])); }); prev = v; }
+        }
+    }
+    console.log(`  sharpest 1/60 s velocity change: normal swap ${normal.toFixed(2)}, after an interruption ${worst.toFixed(2)}`);
+    assert.ok(worst <= normal * 1.3, `interrupted turn ${worst.toFixed(2)} vs normal ${normal.toFixed(2)}`);
 });
 
 test("no figure ever rises above REACH (used for camera framing)", () => {
@@ -220,4 +280,28 @@ test("no figure ever rises above REACH (used for camera framing)", () => {
     }
     console.log(`  highest foot point reached: ${highest.toFixed(3)} (REACH ${REACH})`);
     assert.ok(highest <= REACH);
+    assert.ok(REACH <= Math.max(...SPOTS.map(spot => spot.h)) + HOP, `REACH ${REACH} is above the tallest step plus a hop`);
+});
+
+test("interrupted figures stay inside the framed envelope (x and front lane)", () => {
+    let seed = 17;
+    const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const total = plan(restingState(LINEUPS[0]), LINEUPS[1]).total;
+    let widest = 0;
+    let frontmost = 0;
+    for (let n = 0; n < 1500; n++) {
+        let current = plan(restingState(LINEUPS[Math.floor(random() * 4)]), LINEUPS[Math.floor(random() * 4)]);
+        for (let k = 0; k < 4; k++) {
+            const at = k === 3 ? current.total : random() * total;
+            for (let t = 0; t <= at; t += DT) {
+                for (const f of sample(current, t)) {
+                    widest = Math.max(widest, Math.abs(f.x));
+                    frontmost = Math.max(frontmost, f.z);
+                }
+            }
+            current = retarget(current, at, LINEUPS[Math.floor(random() * 4)]);
+        }
+    }
+    console.log(`  widest x ${widest.toFixed(3)} (bound ${BOUNDS.x.toFixed(2)}), frontmost z ${frontmost.toFixed(3)} (bound ${BOUNDS.front.toFixed(2)})`);
+    assert.ok(widest <= BOUNDS.x && frontmost <= BOUNDS.front);
 });

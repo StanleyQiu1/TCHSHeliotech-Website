@@ -1,13 +1,13 @@
 import { lineups, plan, restingState, retarget, sample, velocities } from "./podium-choreo.js";
 import { createScene } from "./podium-scene.js";
 
-export function mountPodium(section, { gsap = window.gsap || null, reduced = false } = {}) {
+export async function mountPodium(section, { gsap = window.gsap || null, reduced = false } = {}) {
     const places = [...section.querySelectorAll(".hx-podium-data li")].map(li => Number(li.dataset.place) || 1);
     if (!places.length) return null;
     const lines = lineups(places);
     let scene = null;
     try {
-        scene = createScene(section, { gsap });
+        scene = await createScene(section, { gsap });
     } catch (error) {
         scene = null;
     }
@@ -54,5 +54,5 @@ export function mountPodium(section, { gsap = window.gsap || null, reduced = fal
     scene.resize();
     settle(0);
     shown = 0;
-    return { show };
+    return { show, frame: scene.frame };
 }

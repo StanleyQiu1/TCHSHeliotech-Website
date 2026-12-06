@@ -404,23 +404,23 @@
             }
         }
 
-        const loadScene = () => import("./js/podium.js?v=3")
-            .then(module => {
-                scene = module.mountPodium(podium, { gsap, reduced: reducedMotion });
-                if (!scene) podium.classList.add("no-webgl");
-                else scene.show(Math.max(0, active), true);
-            })
-            .catch(() => podium.classList.add("no-webgl"));
-        if ("IntersectionObserver" in window) {
-            const nearPodium = new IntersectionObserver(entries => {
-                if (!entries.some(entry => entry.isIntersecting)) return;
-                nearPodium.disconnect();
-                loadScene();
-            }, { rootMargin: "150% 0px" });
-            nearPodium.observe(podium);
-        } else {
-            loadScene();
-        }
+        const loadScene = () => {
+            if (window.performance && performance.mark) performance.mark("podium-mount");
+            return import("./js/podium.js?v=4")
+                .then(module => module.mountPodium(podium, { gsap, reduced: reducedMotion }))
+                .then(mounted => {
+                    scene = mounted;
+                    if (!scene) podium.classList.add("no-webgl");
+                    else scene.show(Math.max(0, active), true);
+                })
+                .catch(() => podium.classList.add("no-webgl"));
+        };
+        const whenIdle = () => {
+            if ("requestIdleCallback" in window) window.requestIdleCallback(loadScene, { timeout: 1500 });
+            else window.setTimeout(loadScene, 600);
+        };
+        if (document.readyState === "complete") whenIdle();
+        else window.addEventListener("load", whenIdle, { once: true });
     }
 
     const blinkTargets = reducedMotion ? [] : [...document.querySelectorAll("[data-blink]")];
