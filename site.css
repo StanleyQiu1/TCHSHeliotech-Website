@@ -3516,9 +3516,9 @@ effect-composer {
     top: 0;
     left: 0;
     z-index: 3;
-    width: clamp(220px, 22vw, 340px);
+    width: clamp(200px, 18vw, 280px);
     aspect-ratio: 4 / 3;
-    margin: calc(clamp(220px, 22vw, 340px) * -.375) 0 0 calc(clamp(220px, 22vw, 340px) * -.5);
+    margin: calc(clamp(200px, 18vw, 280px) * -.375) 0 0 32px;
     pointer-events: none;
     background: var(--deep) var(--img) center / cover no-repeat;
     clip-path: inset(50% 50% 50% 50%);
