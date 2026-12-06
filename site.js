@@ -223,6 +223,7 @@
         const counts = items.map((item, index) => String(index + 1).padStart(2, "0"));
 
         const PITCH = 160;
+        const PLACE_LEAD = 0.2;
         const MAX_LAG = 0.25;
         const runs = values => {
             const strip = [];
@@ -232,13 +233,14 @@
             });
             return { strip, at };
         };
-        const makeDrum = (entries, { spread = 0 } = {}) => {
+        const makeDrum = (entries, { spread = 0, finish = false } = {}) => {
             const chars = entries.flatMap((els, i) => els.map((el, k) => ({ el, i, delay: els.length > 1 ? (spread * k) / (els.length - 1) : 0, y: NaN })));
             const wrappers = entries.map(els => els[0] && els[0].closest(".hx-layer"));
             const state = { p: 0 };
             const trail = [];
             let target = 0;
             let tween = null;
+            let pending = null;
             let motion = null;
             let ticking = false;
             const clock = () => performance.now() / 1000;
@@ -288,7 +290,12 @@
             const fade = next => wrappers.forEach((wrapper, i) => {
                 if (wrapper) gsap.to(wrapper, { autoAlpha: i === next ? 1 : 0, duration: 0.2, ease: "power1.out", overwrite: true });
             });
+            const drop = () => {
+                if (pending) pending.kill();
+                pending = null;
+            };
             const jump = next => {
+                drop();
                 if (tween) tween.kill();
                 tween = null;
                 if (gsap) stop();
@@ -296,18 +303,7 @@
                 for (const c of chars) c.y = NaN;
                 write();
             };
-            const go = (next, delay = 0, instant = false) => {
-                if (next === target || !entries[next]) return false;
-                target = next;
-                if (!gsap || instant) {
-                    jump(next);
-                    if (gsap && reducedMotion) wrappers.forEach((wrapper, i) => wrapper && gsap.set(wrapper, { autoAlpha: i === next ? 1 : 0 }));
-                    return true;
-                }
-                if (reducedMotion) {
-                    fade(next);
-                    return true;
-                }
+            const roll = (next, delay) => {
                 const moving = tween && tween.isActive();
                 const v = velocity();
                 if (tween) tween.kill();
@@ -318,6 +314,29 @@
                 const ease = u => slope * (u * u * u - 2 * u * u + u) + 3 * u * u - 2 * u * u * u;
                 tween = gsap.to(state, { p: next, duration, delay: moving ? 0 : delay, ease });
                 start();
+            };
+            const go = (next, delay = 0, instant = false) => {
+                if (next === target || !entries[next]) return false;
+                target = next;
+                if (gsap) drop();
+                if (!gsap || instant) {
+                    jump(next);
+                    if (gsap && reducedMotion) wrappers.forEach((wrapper, i) => wrapper && gsap.set(wrapper, { autoAlpha: i === next ? 1 : 0 }));
+                    return true;
+                }
+                if (reducedMotion) {
+                    fade(next);
+                    return true;
+                }
+                if (finish && tween && tween.isActive()) {
+                    const remaining = Math.max(0, tween.duration() - tween.time());
+                    pending = gsap.delayedCall(Math.max(remaining, delay), () => {
+                        pending = null;
+                        roll(next, 0);
+                    });
+                    return true;
+                }
+                roll(next, delay);
                 return true;
             };
             if (gsap && reducedMotion) {
@@ -348,18 +367,18 @@
                 el.dataset.value = values[step];
             };
         };
-        const makeLine = (el, labels) => {
+        const makeLine = (el, labels, { finish = false } = {}) => {
             if (!el) return () => {};
             const { strip, at } = runs(labels);
             el.innerHTML = `<span class="hx-layers">${strip.map(label => `<span class="hx-layer">${label.split(" ").map(word => `<span class="hx-word">${[...word].map(char => `<span class="hx-char">${char}</span>`).join("")}</span>`).join(" ")}</span>`).join("")}</span>`;
-            const drum = makeDrum([...el.querySelectorAll(".hx-layer")].map(layer => [...layer.querySelectorAll(".hx-char")]), { spread: 0.09 });
+            const drum = makeDrum([...el.querySelectorAll(".hx-layer")].map(layer => [...layer.querySelectorAll(".hx-char")]), { spread: 0.09, finish });
             return (step, delay, instant) => drum(at[step], delay, instant);
         };
 
         const year = makeOdometer(podium.querySelector(".hx-podium-year"), items.map(item => item.year));
         const counter = makeOdometer(podium.querySelector(".hx-podium-now"), counts);
         const division = makeLine(podium.querySelector(".hx-podium-div"), items.map(item => item.division));
-        const place = makeLine(podium.querySelector(".hx-podium-place"), items.map(item => item.place));
+        const place = makeLine(podium.querySelector(".hx-podium-place"), items.map(item => item.place), { finish: true });
         const bar = podium.querySelector(".hx-podium-foot .hx-reel-bar span");
         const setBar = gsap && bar ? gsap.quickSetter(bar, "scaleX") : value => { if (bar) bar.style.transform = `scaleX(${value})`; };
 
@@ -370,9 +389,9 @@
             year(index, instant);
             counter(index, instant);
             division(index, 0, instant);
-            place(index, 0.06, instant);
+            const landing = scene ? scene.show(index, instant) || 0 : 0;
+            place(index, Math.max(0.06, landing - PLACE_LEAD), instant);
             podium.dataset.step = String(index);
-            if (scene) scene.show(index, instant);
         };
         const setProgress = progress => {
             setBar(Math.max(0.02, progress));
@@ -406,7 +425,7 @@
 
         const loadScene = () => {
             if (window.performance && performance.mark) performance.mark("podium-mount");
-            return import("./js/podium.js?v=5")
+            return import("./js/podium.js?v=6")
                 .then(module => module.mountPodium(podium, { gsap, reduced: reducedMotion }))
                 .then(mounted => {
                     scene = mounted;

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BOUNDS, FIGURE, HOP, LANES, RAMP, REACH, SPOTS, STEP, groundAt, lineups, overlapsStep, plan, restingState, retarget, sample } from "../js/src/podium-choreo.js";
+import { BOUNDS, FIGURE, HOP, LANES, RAMP, REACH, SPOTS, STEP, groundAt, landsAt, lineups, overlapsStep, plan, restingState, retarget, sample } from "../js/src/podium-choreo.js";
 
 const PLACES = [1, 1, 2, 2];
 const LINEUPS = lineups(PLACES);
@@ -326,4 +326,34 @@ test("interrupted figures stay inside the framed envelope (x and front lane)", (
     }
     console.log(`  widest x ${widest.toFixed(3)} (bound ${BOUNDS.x.toFixed(2)}), frontmost z ${frontmost.toFixed(3)} (bound ${BOUNDS.front.toFixed(2)})`);
     assert.ok(widest <= BOUNDS.x && frontmost <= BOUNDS.front);
+});
+
+test("our medal lands only once our figure stands over its new step", () => {
+    const check = (current, label) => {
+        const at = landsAt(current);
+        if (!current.paths[OURS].moving) return assert.equal(at, 0, label);
+        const target = SPOTS[current.paths[OURS].spot];
+        const figure = sample(current, at)[OURS];
+        assert.ok(Math.abs(figure.x - target.x) < 0.05, `${label}: medal lands at x=${figure.x.toFixed(3)}, target ${target.x}`);
+        assert.ok(figure.z < STEP.depth / 2 + FIGURE.radius + RAMP, `${label}: medal lands while our figure is still in its lane (z=${figure.z.toFixed(3)})`);
+        assert.ok(at > 0.5 * (current.paths[OURS].delay + current.paths[OURS].duration), `${label}: medal lands at ${at.toFixed(2)} s, too early`);
+        return at;
+    };
+    const times = [];
+    for (let a = 0; a < LINEUPS.length; a++) {
+        for (let b = 0; b < LINEUPS.length; b++) {
+            if (a === b) continue;
+            const at = check(plan(restingState(LINEUPS[a]), LINEUPS[b]), `${a}->${b}`);
+            if (at) times.push(`${a}->${b} ${at.toFixed(2)}s`);
+        }
+    }
+    let seed = 19;
+    const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const total = plan(restingState(LINEUPS[0]), LINEUPS[1]).total;
+    for (let n = 0; n < 500; n++) {
+        let current = plan(restingState(LINEUPS[Math.floor(random() * 4)]), LINEUPS[Math.floor(random() * 4)]);
+        for (let k = 0; k < 3; k++) current = retarget(current, random() * total, LINEUPS[Math.floor(random() * 4)]);
+        check(current, `fuzz #${n}`);
+    }
+    console.log(`  our medal lands at: ${times.join(", ")}`);
 });

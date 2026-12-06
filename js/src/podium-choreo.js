@@ -291,3 +291,15 @@ export function overlapsStep(figure) {
         return touchesFootprint && bottom < spot.h - 1e-3;
     });
 }
+
+export const LANDED = 0.5;
+
+export function landsAt(current, index = OURS) {
+    const path = current.paths[index];
+    if (!path || !path.moving) return 0;
+    const end = Math.max(current.total, path.delay + path.duration);
+    for (let t = 0; t <= end + 1e-9; t += 1 / 240) {
+        if (samplePath(path, t).land >= LANDED) return t;
+    }
+    return end;
+}
