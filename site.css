@@ -870,8 +870,10 @@ effect-composer {
 }
 
 .placeholder-copy span {
+    font-family: var(--font-head);
     font-size: 11px;
     letter-spacing: .2em;
+    text-transform: uppercase;
     color: rgba(255, 255, 255, .55);
 }
 
@@ -951,9 +953,11 @@ effect-composer {
 }
 
 .story-label {
+    font-family: var(--font-head);
     font-size: 12px;
     font-weight: 700;
     letter-spacing: .2em;
+    text-transform: uppercase;
     color: var(--amber);
 }
 

@@ -23,10 +23,7 @@
     scroll-margin-top: var(--header);
 }
 
-.cars-tour .story-label,
-.cars-tour .placeholder-copy span,
 .cars-tour .placeholder-copy strong {
-    font-family: var(--font-head);
     text-transform: uppercase;
 }
 
