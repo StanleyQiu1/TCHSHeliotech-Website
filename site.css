@@ -124,6 +124,25 @@ h4 {
     outline-offset: 3px;
 }
 
+::selection {
+    background: var(--amber);
+    color: var(--ink);
+}
+
+html {
+    scrollbar-color: var(--cobalt-bright) var(--night);
+    accent-color: var(--amber);
+    caret-color: var(--amber);
+}
+
+a {
+    text-underline-offset: .2em;
+}
+
+.result-year {
+    font-variant-numeric: tabular-nums;
+}
+
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -583,13 +602,6 @@ h4 {
     fill: currentColor;
 }
 
-.sunrise-eyebrow {
-    position: absolute;
-    left: var(--gutter);
-    top: calc(var(--header) + 28px);
-    color: rgba(255, 255, 255, .72);
-}
-
 .sunrise-foot {
     position: absolute;
     left: var(--gutter);
@@ -617,6 +629,17 @@ h4 {
 .tagline-words span {
     display: inline-block;
     opacity: clamp(.4, calc(var(--p) * 4.5 - var(--i) * .55 + .4), 1);
+}
+
+.sunrise-copy {
+    display: grid;
+    gap: 14px;
+}
+
+.sunrise-meta {
+    margin: 0;
+    color: rgba(255, 255, 255, .78);
+    font-size: 15px;
 }
 
 .tagline-words span:last-child {
@@ -703,40 +726,55 @@ h4 {
     opacity: clamp(0, calc(var(--s) * 3 - 2), 1);
 }
 
-.stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+.spec {
     background: var(--cobalt);
     color: var(--white);
+    padding: clamp(48px, 7vw, 96px) var(--gutter);
 }
 
-.stat {
-    padding: clamp(32px, 4vw, 56px) var(--gutter);
-    border-right: 1px solid rgba(255, 255, 255, .16);
+.spec-inner {
+    max-width: var(--max);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: start;
 }
 
-.stat:last-child {
-    border-right: 0;
+.spec-title {
+    margin: 0;
+    font-size: clamp(22px, 2.2vw, 32px);
+    line-height: 1.1;
+    text-wrap: balance;
 }
 
-.stat strong {
-    display: block;
+.spec-list {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(24px, 4vw, 64px);
+}
+
+.spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 18px 0;
+    border-top: 1px solid rgba(255, 255, 255, .28);
+}
+
+.spec-row dt {
+    color: rgba(255, 255, 255, .86);
+}
+
+.spec-row dd {
+    margin: 0;
     font-family: var(--font-head);
     font-weight: 800;
-    font-size: clamp(34px, 3.6vw, 56px);
-    line-height: 1;
-    color: var(--white);
-}
-
-.stat strong em {
-    font-style: normal;
-    color: var(--amber);
-}
-
-.stat span {
-    display: block;
-    margin-top: 12px;
-    color: rgba(255, 255, 255, .82);
+    font-size: clamp(22px, 2vw, 30px);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .vehicle-story {
@@ -1481,16 +1519,9 @@ effect-composer {
         font-size: 16px;
     }
 
-    .stats {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .stat:nth-child(2) {
-        border-right: 0;
-    }
-
-    .stat:nth-child(-n+2) {
-        border-bottom: 1px solid rgba(255, 255, 255, .16);
+    .spec-inner,
+    .spec-list {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .team-bento {
