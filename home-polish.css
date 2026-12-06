@@ -518,3 +518,54 @@
     color: var(--amber);
 }
 
+.hx-testimonial blockquote .hp-quote {
+    max-width: none;
+    font-size: clamp(30px, 5.6vw, 84px);
+    line-height: 1.04;
+    text-wrap: initial;
+}
+
+.hp-line {
+    display: block;
+    overflow: hidden;
+    padding: .04em 0 .1em;
+    margin-bottom: -.06em;
+}
+
+.hp-line > span {
+    display: inline-block;
+}
+
+.hp-line.is-amber {
+    color: var(--amber);
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .hp-line > span {
+        transform: translate3d(0, 108%, 0);
+        transition: transform 1100ms var(--ease-out);
+    }
+
+    .hp-line + .hp-line > span {
+        transition-delay: 160ms;
+    }
+
+    .hp-quote.is-in .hp-line > span {
+        transform: none;
+    }
+
+    .hx-testimonial .hp-quote::after {
+        transform: scale(0);
+        transition: transform 700ms var(--ease-out) 650ms;
+    }
+
+    .hx-testimonial .hp-quote.is-in::after {
+        transform: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .hx-testimonial blockquote .hp-quote {
+        font-size: 7vw;
+    }
+}
