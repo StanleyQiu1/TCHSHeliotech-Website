@@ -666,11 +666,12 @@
             const travel = rect.height - window.innerHeight;
             const p = travel > 0 ? clamp(-rect.top / travel) : 1;
             const n = cards.length;
+            const stagger = Math.min(.025, .1 / Math.max(1, n - 1));
             const lift = Math.min(liftMax, Math.max(1, (stick.clientHeight * .5) / (slots[0] ? slots[0].h : 1)));
             cards.forEach((card, i) => {
                 const s = slots[i];
                 const drop = i === 0 ? 1 : clamp((p - (i - 1) * (.5 / n)) / (.5 / n + .08));
-                const spread = ease(clamp((p - .55 - i * .025) / .35));
+                const spread = ease(clamp((p - .55 - i * stagger) / .35));
                 const sx = center.x - s.w / 2;
                 const sy = center.y - s.h / 2;
                 const x = sx + (s.x - sx) * spread;
