@@ -43,6 +43,8 @@ const medalFor = (figure, spot) => (figure === 0 ? OUR_MEDALS : MEDALS)[spot];
 const TEXT_GAP = 24;
 const FLOOR_LIFT = 48;
 const PHONE_WIDTH = 600;
+const FLOOR_SHADOW = { spread: 1.1, opacity: 0.9, settle: 0.25 };
+const lerp = (a, b, t) => a + (b - a) * t;
 const CANVAS_PAD = 28;
 const GROUND = { width: STEP.width * 3 + 0.9, depth: STEP.depth + 1.3 };
 
@@ -383,9 +385,10 @@ export async function createScene(section, { gsap }) {
             const above = Math.max(0, p.y - surface);
             const fade = Math.max(0, 1 - above / 0.9);
             figure.shadow.position.set(p.x, surface + 0.003, p.z);
-            const spread = 0.7 + above * 0.5;
+            const grounded = surface === 0 ? Math.max(0, 1 - above / FLOOR_SHADOW.settle) : 0;
+            const spread = lerp(0.7 + above * 0.5, FLOOR_SHADOW.spread, grounded);
             figure.shadow.scale.set(spread, spread * 0.92, 1);
-            figure.shadow.material.opacity = 0.7 * fade * fade;
+            figure.shadow.material.opacity = lerp(0.7 * fade * fade, FLOOR_SHADOW.opacity, grounded);
             figure.halo.position.set(p.x, surface + 0.006, p.z);
             figure.halo.material.color.copy(figure.medalMaterial.color);
             figure.halo.material.opacity = 0.9 * Math.pow(landing[i], 3) * Math.max(0, 1 - above / 0.05);
