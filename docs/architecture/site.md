@@ -50,3 +50,7 @@ Scroll-linked effects use rAF-throttled scroll listeners that only write transfo
 ## Testing
 
 `node tools/pages/shots.js <url> <out-prefix>` scrolls a page at 1440x900 and 390x844 in Chromium, saves screenshots and reports page errors, 4xx responses, broken images and horizontal overflow. WebKit cannot be downloaded in the cloud container, so Safari checks run on Jayden's Mac.
+
+## Inner pages
+
+The 8 inner pages (About, The team, Our cars, Technical, Media, Sponsors, Support us, Contact) are documented in [pages.md](pages.md): how a page is built, the files and shared components each one uses, page-only behaviour, testing, known limits, queued shared changes and open questions. The per-page decision records are in [docs/adr/pages/](../adr/pages/00-index.md).
