@@ -44,6 +44,7 @@
     <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=26">
+    <link rel="stylesheet" href="home-polish.css?v=1">
 
     <script async src="https://ga.jspm.io/npm:es-module-shims@1.7.1/dist/es-module-shims.js"></script>
     <script type="importmap">
@@ -62,6 +63,7 @@
     <script src="script.js?v=3" defer></script>
     <script src="site.js?v=25" defer></script>
     <script src="js/reel.js?v=2" defer></script>
+    <script src="home-polish.js?v=1" defer></script>
 </head>
 
 <body class="page-home">
@@ -230,14 +232,32 @@
 </section>
 
 
-<section class="hx-spec" aria-labelledby="spec-title">
-    <h2 id="spec-title" class="hx-h">The car at a glance</h2>
-    <dl>
-        <div><dt>Solar array output</dt><dd>1700 W</dd></div>
-        <div><dt>Main power system</dt><dd>72 V</dd></div>
-        <div><dt>Cruiser Division titles</dt><dd>2</dd></div>
-        <div><dt>Subteams building it</dt><dd>4</dd></div>
-    </dl>
+<section class="hx-spec hp-spec" aria-labelledby="spec-title" data-hp-reveal>
+    <figure class="hp-spec-media">
+        <div class="hp-curtain"><div class="hp-curtain-in"><img src="images/gallery/1280w/cruiser-solar-roof.jpg" srcset="images/gallery/800w/cruiser-solar-roof.jpg 800w, images/gallery/1280w/cruiser-solar-roof.jpg 1280w, images/gallery/cruiser-solar-roof.jpg 2026w" sizes="(max-width: 760px) 100vw, 45vw" alt="The HelioTech Cruiser from the front, with its solar canopy overhead" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>Cruiser</span><span>Solar canopy</span></figcaption>
+    </figure>
+    <div class="hp-spec-body">
+        <h2 id="spec-title" class="hx-h">The car at a glance</h2>
+        <dl class="hp-stats">
+        <div class="hp-stat" style="--i:0">
+            <dt>Solar array output</dt>
+            <dd><span class="visually-hidden">1700 W</span><span class="hp-stat-top" aria-hidden="true"><span class="hp-idx">01</span></span><span class="hp-num" aria-hidden="true"><span class="hp-d" style="--j:0"><svg viewBox="0 -12 445 693" width="0.665em" height="1.036em" focusable="false"><path fill="currentColor" d="M381 669V0H137L7 172H175V669Z"/></svg></span><span class="hp-d" style="--j:1"><svg viewBox="0 -12 845 693" width="1.263em" height="1.036em" focusable="false"><path fill="currentColor" d="M374 669 806 161C869 86 828 0 722 0H143L12 174H532L102 669Z"/></svg></span><span class="hp-d" style="--j:2"><svg viewBox="0 -12 938 693" width="1.402em" height="1.036em" focusable="false"><path fill="currentColor" d="M469 -11C179 -11 42 100 42 334C42 569 180 680 469 680C759 680 895 569 895 334C895 100 759 -11 469 -11ZM469 163C645 163 691 198 691 332C691 469 644 506 468 506C293 506 246 470 246 333C246 199 293 163 469 163Z"/></svg></span><span class="hp-d" style="--j:3"><svg viewBox="0 -12 938 693" width="1.402em" height="1.036em" focusable="false"><path fill="currentColor" d="M469 -11C179 -11 42 100 42 334C42 569 180 680 469 680C759 680 895 569 895 334C895 100 759 -11 469 -11ZM469 163C645 163 691 198 691 332C691 469 644 506 468 506C293 506 246 470 246 333C246 199 293 163 469 163Z"/></svg></span><span class="hp-unit">W</span></span></dd>
+        </div>
+        <div class="hp-stat" style="--i:1">
+            <dt>Main power system</dt>
+            <dd><span class="visually-hidden">72 V</span><span class="hp-stat-top" aria-hidden="true"><span class="hp-idx">02</span></span><span class="hp-num" aria-hidden="true"><span class="hp-d" style="--j:0"><svg viewBox="0 -12 845 693" width="1.263em" height="1.036em" focusable="false"><path fill="currentColor" d="M374 669 806 161C869 86 828 0 722 0H143L12 174H532L102 669Z"/></svg></span><span class="hp-d" style="--j:1"><svg viewBox="0 -12 935 693" width="1.398em" height="1.036em" focusable="false"><path fill="currentColor" d="M758 669 893 495H248V453C248 419 264 408 311 408H637C794 408 887 333 887 204C887 72 789 0 601 0H210L76 174H624C667 174 687 187 687 218C687 248 668 260 625 260H298C136 260 48 327 48 451V669Z"/></svg></span><span class="hp-unit">V</span></span></dd>
+        </div>
+        <div class="hp-stat" style="--i:2">
+            <dt>Cruiser Division titles</dt>
+            <dd><span class="visually-hidden">2</span><span class="hp-stat-top" aria-hidden="true"><span class="hp-idx">03</span></span><span class="hp-num" aria-hidden="true"><span class="hp-d" style="--j:0"><svg viewBox="0 -12 935 693" width="1.398em" height="1.036em" focusable="false"><path fill="currentColor" d="M758 669 893 495H248V453C248 419 264 408 311 408H637C794 408 887 333 887 204C887 72 789 0 601 0H210L76 174H624C667 174 687 187 687 218C687 248 668 260 625 260H298C136 260 48 327 48 451V669Z"/></svg></span></span></dd>
+        </div>
+        <div class="hp-stat" style="--i:3">
+            <dt>Subteams building it</dt>
+            <dd><span class="visually-hidden">4</span><span class="hp-stat-top" aria-hidden="true"><span class="hp-idx">04</span></span><span class="hp-num" aria-hidden="true"><span class="hp-d" style="--j:0"><svg viewBox="0 -12 960 693" width="1.435em" height="1.036em" focusable="false"><path fill="currentColor" d="M563 669H762V589H830L954 423H762V115C762 25 724 -12 651 -12C624 -12 588 -2 558 22L72 418C-3 479 19 589 128 589H563ZM336 423 563 239V423Z"/></svg></span></span></dd>
+        </div>
+        </dl>
+    </div>
 </section>
 
 <div class="hx-head is-centered"><h2 class="hx-h">The vehicle</h2><p class="hx-label">3D vehicle model</p></div>
