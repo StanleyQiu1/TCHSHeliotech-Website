@@ -84,11 +84,11 @@
             [-2, -2.0, .3, .91, 69, -50, 0],
             [-1, -1.27, .22, .64, 41, -18, .04],
             [0, 0, 0, 0, 0, 0, 1],
-            [1, .95, -.2, -.72, -27, 13, 1],
-            [2, .86, -.26, -1.43, -31, 7, .98],
-            [3, -.16, -.06, -2.15, -31, -5, 0],
-            [4, -.98, .13, -2.86, -31, -11, 0],
-            [5, -1.2, .2, -3.58, -31, -11, 0]
+            [1, 1.02, -.2, -.72, -27, 13, 1],
+            [2, 2.2, -.34, -1, -32, 14, 1],
+            [3, 2.95, -.46, -1.25, -35, 15, 1],
+            [4, 3.9, -.58, -1.5, -38, 16, 1],
+            [5, 4.85, -.7, -1.75, -41, 17, 1]
         ];
         const sample = d => {
             const t = Math.max(-3, Math.min(5, d));
@@ -156,26 +156,24 @@
             if (Math.abs(target - camera) < .0005) camera = target;
             cards.forEach((card, i) => {
                 const d = i - camera;
-                const shaped = d > 0 && d < 1 ? Math.pow(d, 1.6) : d < 0 && d > -1 ? -Math.pow(-d, 1.15) : d;
+                const shaped = d > 0 && d < 1 ? Math.pow(d, .4) : d < 0 && d > -1 ? -Math.pow(-d, .6) : d;
                 let [x, y, z, ry, rz] = sample(shaped);
                 if (d < 0 && d > -1) {
-                    ry = 41 * d * d;
-                    rz = 10 * d;
+                    ry = 41 * shaped * shaped;
+                    rz = 10 * shaped;
                 }
                 const travel = Math.abs(d - Math.round(d));
                 let opacity;
                 if (d < 0) opacity = d > -.85 ? clamp((d + 1.05) / .3) : clamp((d + 1) / .15) * .2;
-                else if (d <= 1) opacity = 1;
-                else if (d < 2) opacity = clamp((1.12 - d) / .12) + clamp((d - 1.9) / .1);
-                else opacity = clamp(1 - (d - 2) * 1.5);
+                else opacity = d < 2.6 ? 1 : 0;
                 card.style.visibility = opacity < .01 ? "hidden" : "visible";
                 card.style.setProperty("--o", opacity.toFixed(3));
                 card.style.zIndex = String(Math.round(500 - d * 100));
                 card.style.transform = `translate3d(${(x * width).toFixed(1)}px, ${(y * width).toFixed(1)}px, ${(z * width).toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
                 const arc = Math.min(Math.abs(Math.round(d)), 1) * .42 + Math.sin(travel * Math.PI) * 1.05;
-                const arcScaled = d < 0 && d > -.5 ? arc * .6 : arc;
-                card.classList.toggle("is-flat", arcScaled < .02);
-                const radius = arcScaled > .001 ? width / arcScaled : 0;
+                const arcScaled = d < 0 ? (d > -.5 ? -arc * .6 : -arc) : arc;
+                card.classList.toggle("is-flat", Math.abs(arcScaled) < .02);
+                const radius = Math.abs(arcScaled) > .001 ? width / arcScaled : 0;
                 const slice = arcScaled / slices;
                 strips[i].forEach((strip, k) => {
                     const offset = k - (slices - 1) / 2;
