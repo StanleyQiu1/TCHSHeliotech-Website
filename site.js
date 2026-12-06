@@ -226,7 +226,6 @@
         const counts = items.map((item, index) => String(index + 1).padStart(2, "0"));
 
         const PITCH = 160;
-        const PLACE_LEAD = 0.4;
         const MAX_LAG = 0.25;
         const runs = values => {
             const strip = [];
@@ -385,25 +384,74 @@
         const bar = podium.querySelector(".hx-podium-foot .hx-reel-bar span");
         const setBar = gsap && bar ? gsap.quickSetter(bar, "scaleX") : value => { if (bar) bar.style.transform = `scaleX(${value})`; };
 
+        const bound = (value, low, high) => Math.min(high, Math.max(low, value));
+        const EDGE = 0.2;
+        const SMOOTH = 0.2;
+        const last = items.length - 1;
         let scene = null;
         let active = -1;
+        let placed = -1;
         const showStep = (index, instant) => {
             active = index;
             year(index, instant);
             counter(index, instant);
             division(index, 0, instant);
-            const landing = scene ? scene.show(index, instant) || 0 : 0;
-            place(index, Math.max(0.06, landing - PLACE_LEAD), instant);
             podium.dataset.step = String(index);
         };
-        const setProgress = progress => {
-            setBar(Math.max(0.02, progress));
-            const raw = progress * items.length - 0.5;
-            const candidate = Math.min(items.length - 1, Math.max(0, Math.round(raw)));
-            if (candidate === active) return;
-            if (active >= 0 && Math.abs(raw - active) < 0.64) return;
-            showStep(candidate, active < 0);
+        const showPlace = (index, instant) => {
+            placed = index;
+            place(index, 0.04, instant);
         };
+        const apply = (position, instant) => {
+            const clamped = bound(position, 0, Math.max(0, last));
+            const k = Math.min(Math.max(0, last - 1), Math.floor(clamped));
+            const t = last > 0 ? clamp((clamped - k - EDGE) / (1 - 2 * EDGE)) : 0;
+            const next = Math.min(last, k + 1);
+            const stepWant = t > (active === next ? 0.46 : 0.54) ? next : k;
+            const placeWant = reducedMotion ? stepWant : t > 0.72 ? next : t < 0.28 ? k : placed === k || placed === next ? placed : stepWant;
+            setBar((clamped / Math.max(1, last)) * 0.98 + 0.02);
+            if (stepWant !== active) {
+                showStep(stepWant, instant || active < 0);
+                if (scene && reducedMotion) scene.show(stepWant);
+            }
+            if (placeWant !== placed) showPlace(placeWant, instant || placed < 0);
+            if (scene && !reducedMotion) scene.scrub(clamped);
+        };
+        const follower = { value: 0, speed: 0, target: 0, at: 0, running: false };
+        const settleAt = 0.0004;
+        const chase = () => {
+            const now = performance.now() / 1000;
+            const dt = Math.min(0.05, Math.max(0.001, now - follower.at));
+            follower.at = now;
+            const omega = 2 / SMOOTH;
+            const x = omega * dt;
+            const decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+            const gap = follower.value - follower.target;
+            const carry = (follower.speed + omega * gap) * dt;
+            follower.speed = (follower.speed - omega * carry) * decay;
+            follower.value = follower.target + (gap + carry) * decay;
+            if (Math.abs(follower.value - follower.target) < settleAt && Math.abs(follower.speed) < 0.005) {
+                follower.value = follower.target;
+                follower.speed = 0;
+                follower.running = false;
+                if (gsap) gsap.ticker.remove(chase);
+            }
+            apply(follower.value, false);
+        };
+        const follow = (target, instant) => {
+            follower.target = bound(target, 0, Math.max(0, last));
+            if (instant || reducedMotion || !gsap) {
+                follower.value = follower.target;
+                follower.speed = 0;
+                apply(follower.value, instant);
+                return;
+            }
+            if (follower.running) return;
+            follower.running = true;
+            follower.at = performance.now() / 1000;
+            gsap.ticker.add(chase);
+        };
+        const setProgress = (progress, instant) => follow(progress * items.length - 0.5, instant || active < 0);
         if (items.length) {
             if (gsap && ScrollTrigger) {
                 const trigger = ScrollTrigger.create({
@@ -411,9 +459,9 @@
                     start: "top top",
                     end: "bottom bottom",
                     onUpdate: self => setProgress(self.progress),
-                    onRefresh: self => setProgress(self.progress)
+                    onRefresh: self => setProgress(self.progress, true)
                 });
-                setProgress(trigger.progress);
+                setProgress(trigger.progress, true);
             } else {
                 const layout = { top: 0, span: 0 };
                 const progressAt = y => setProgress(layout.span > 0 ? clamp((y - layout.top) / layout.span) : 0);
@@ -428,12 +476,13 @@
 
         const loadScene = () => {
             if (window.performance && performance.mark) performance.mark("podium-mount");
-            return import("./js/podium.js?v=8")
-                .then(module => module.mountPodium(podium, { gsap, reduced: reducedMotion }))
+            return import("./js/podium.js?v=9")
+                .then(module => module.mountPodium(podium, { gsap, reduced: reducedMotion, edge: EDGE }))
                 .then(mounted => {
                     scene = mounted;
                     if (!scene) podium.classList.add("no-webgl");
-                    else scene.show(Math.max(0, active), true);
+                    else if (reducedMotion) scene.show(Math.max(0, active), true);
+                    else scene.scrub(follower.value);
                 })
                 .catch(() => podium.classList.add("no-webgl"));
         };
