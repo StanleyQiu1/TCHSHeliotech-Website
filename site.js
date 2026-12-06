@@ -72,64 +72,62 @@
         });
     }
 
-    const orbit = document.querySelector(".hx-orbit");
-    if (orbit) {
-        const cards = [...orbit.querySelectorAll(".hx-orbit-card")];
-        const step = (Math.PI * 2) / cards.length;
-        let angle = -Math.PI / 2;
-        let boost = 0;
-        let last = 0;
-        let lastScroll = window.scrollY;
-        let running = false;
+    const reel = document.querySelector(".hx-reel");
+    if (reel && !reducedMotion) {
+        const cards = [...reel.querySelectorAll(".hx-reel-card")];
+        const now = reel.querySelector(".hx-reel-now");
+        const last = cards.length - 1;
+        reel.classList.add("is-3d");
         let frame = 0;
-        const ring = orbit.querySelector(".hx-orbit-ring");
-        const title = document.querySelector(".hx-hero-title");
-        const center = () => {
-            if (!title) return;
-            const box = orbit.getBoundingClientRect();
-            const head = title.getBoundingClientRect();
-            ring.style.top = `${(head.top + head.height / 2 - box.top).toFixed(1)}px`;
-        };
-        const place = () => {
-            const rx = Math.min(window.innerWidth * (window.innerWidth < 760 ? .44 : .41), 660);
-            const ry = window.innerWidth < 760 ? Math.min(window.innerHeight * .21, 190) : Math.min(window.innerHeight * .29, 270);
-            cards.forEach((card, i) => {
-                const a = angle + i * step;
-                const depth = Math.sin(a);
-                const near = (depth + 1) / 2;
-                const x = Math.cos(a) * rx;
-                const y = depth * ry;
-                const scale = .58 + near * .56;
-                card.style.transform = `perspective(1100px) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateY(${(-Math.cos(a) * 16).toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-                card.style.opacity = (.45 + near * .55).toFixed(3);
-                card.style.zIndex = String(depth > .6 ? 60 + Math.round(near * 40) : Math.round(near * 40));
-            });
-        };
-        const tick = now => {
+        let shown = -1;
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const render = () => {
             frame = 0;
-            if (!running) return;
-            const dt = last ? Math.min(now - last, 64) / 1000 : 0;
-            last = now;
-            const scrolled = window.scrollY - lastScroll;
-            lastScroll = window.scrollY;
-            boost = boost * .92 + scrolled * .0009;
-            angle += dt * .075 + boost * dt * 6;
-            place();
-            frame = requestAnimationFrame(tick);
+            const rect = reel.getBoundingClientRect();
+            const travel = rect.height - window.innerHeight;
+            const progress = travel > 0 ? clamp(-rect.top / travel) : 0;
+            const camera = progress * last;
+            const wide = window.innerWidth >= 760;
+            const vw = window.innerWidth / 100;
+            cards.forEach((card, i) => {
+                const d = i - camera;
+                let x;
+                let z;
+                let rotate;
+                let opacity;
+                if (d >= 0) {
+                    const far = Math.min(d, 3.4);
+                    const screen = (wide ? -4 : 2) + (wide ? 50 : 34) * (far / (far + .6));
+                    z = -far * 500;
+                    x = screen * vw * (1 + far * .5);
+                    rotate = -12 - far * 3;
+                    opacity = clamp(3.4 - d);
+                } else {
+                    const t = Math.min(-d, 1.4);
+                    x = lerp((wide ? -4 : 2) * vw, -(wide ? 82 : 110) * vw, t);
+                    z = t * 420;
+                    rotate = lerp(-12, 30, t);
+                    opacity = clamp(1 - (t - .55) * 1.6);
+                }
+                card.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px) rotateY(${rotate.toFixed(2)}deg)`;
+                card.style.opacity = opacity.toFixed(3);
+                card.style.zIndex = String(Math.round(1000 - d * 100));
+                card.style.setProperty("--text-on", (d < 0 ? clamp(1 + d * 3) : clamp(1 - d * 1.8)).toFixed(3));
+                card.style.visibility = opacity <= 0 ? "hidden" : "visible";
+            });
+            reel.style.setProperty("--rp", Math.max(.02, progress).toFixed(4));
+            const index = Math.round(camera);
+            if (index !== shown && now) {
+                shown = index;
+                now.textContent = String(index + 1).padStart(2, "0");
+            }
         };
-        center();
-        place();
-        window.addEventListener("resize", () => {
-            center();
-            place();
-        });
-        if (!reducedMotion && "IntersectionObserver" in window) {
-            new IntersectionObserver(([entry]) => {
-                running = entry.isIntersecting;
-                last = 0;
-                if (running && !frame) frame = requestAnimationFrame(tick);
-            }).observe(orbit);
-        }
+        const schedule = () => {
+            if (!frame) frame = requestAnimationFrame(render);
+        };
+        window.addEventListener("scroll", schedule, { passive: true });
+        window.addEventListener("resize", schedule);
+        render();
     }
 
     if (feature) {
