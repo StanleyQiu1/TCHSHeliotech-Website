@@ -44,6 +44,7 @@
     <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=27">
+    <link rel="stylesheet" href="css/garage.css?v=4">
 
     <script async src="https://ga.jspm.io/npm:es-module-shims@1.7.1/dist/es-module-shims.js"></script>
     <script type="importmap">
@@ -60,8 +61,9 @@
     <script src="js/vendor/lenis-1.3.30.min.js" defer></script>
     <script src="js/motion.js?v=2" defer></script>
     <script src="script.js?v=4" defer></script>
-    <script src="site.js?v=25" defer></script>
+    <script src="site.js?v=26" defer></script>
     <script src="js/reel.js?v=2" defer></script>
+    <script type="module" src="js/garage.js?v=4"></script>
 </head>
 
 <body class="page-home">
@@ -238,6 +240,32 @@
         <div><dt>Cruiser Division titles</dt><dd>2</dd></div>
         <div><dt>Subteams building it</dt><dd>4</dd></div>
     </dl>
+</section>
+
+<section id="garage" class="garage" aria-labelledby="garage-title">
+    <div class="garage-head">
+        <h2 id="garage-title" class="et is-sized" style="--et:url('images/type/the-garage.svg');--ar:8996/680;--cap:var(--cap-lg)"><span class="visually-hidden">The garage</span></h2>
+        <p class="hx-label">Pick a car to take out, or keep scrolling</p>
+    </div>
+    <div class="garage-stage">
+        <picture class="garage-poster">
+            <source media="(max-width: 720px)" srcset="images/garage/garage-poster-narrow.webp" type="image/webp">
+            <img src="images/garage/garage-poster-wide.webp" alt="" width="1600" height="680" loading="lazy" decoding="async">
+        </picture>
+        <canvas class="garage-canvas" aria-hidden="true"></canvas>
+        <div class="garage-picks" role="group" aria-label="Cars in the garage">
+            <button class="garage-pick" type="button" data-car="cruiser" data-name="Cruiser">
+                <span class="garage-pick-name">Cruiser</span>
+                <span class="garage-pick-meta">2x Cruiser Division champion</span>
+            </button>
+            <button class="garage-pick" type="button" data-car="classified" data-name="Classified">
+                <span class="garage-pick-name">Classified</span>
+                <span class="garage-pick-meta">Classic Division podiums</span>
+            </button>
+        </div>
+        <p class="garage-status visually-hidden" role="status" aria-live="polite"></p>
+    </div>
+    <button class="garage-skip" type="button">Skip tour</button>
 </section>
 
 <div class="hx-head is-centered"><h2 class="hx-h">The vehicle</h2><p class="hx-label">3D vehicle model</p></div>
