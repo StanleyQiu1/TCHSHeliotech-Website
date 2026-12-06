@@ -2,7 +2,6 @@ import {
     AdditiveBlending,
     CanvasTexture,
     Color,
-    CylinderGeometry,
     DirectionalLight,
     ExtrudeGeometry,
     Group,
@@ -306,9 +305,7 @@ export function createScene(section, { gsap }) {
             const moving = bounds(travel, width, height);
             const reachTop = Math.min(still.minY, moving.minY);
             const floor = Math.max(still.maxY, moving.maxY);
-            const ok = [still.maxX - still.minX <= roomWidth, moving.maxX - moving.minX <= width - 8, floor - reachTop <= roomHeight];
-            fits.why = ok.join(",");
-            return ok.every(Boolean);
+            return still.maxX - still.minX <= roomWidth && moving.maxX - moving.minX <= width - 8 && floor - reachTop <= roomHeight;
         };
         let near = 2;
         let far = 80;
@@ -317,8 +314,6 @@ export function createScene(section, { gsap }) {
             if (fits(mid)) far = mid;
             else near = mid;
         }
-        fits(near);
-        const why = fits.why;
         place(far);
         const still = bounds(rest, width, height);
         const moving = bounds(travel, width, height);
@@ -349,8 +344,7 @@ export function createScene(section, { gsap }) {
             restTop: Math.round(still.minY - shift),
             floor: Math.round(union.maxY - shift),
             bottom: Math.round(bottom),
-            figure: Math.round(((figureTop.y - figureFoot.y) / 2) * rect.height),
-            why
+            figure: Math.round(((figureTop.y - figureFoot.y) / 2) * rect.height)
         };
         stick.style.setProperty("--floor", `${Math.round(still.maxY - shift)}px`);
         section.dataset.frame = JSON.stringify(frame);
