@@ -1,210 +1,359 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="The vehicles built by TCHS HelioTech.">
-<meta name="theme-color" content="#000000">
-<title>Our Cars — TCHS HelioTech</title>
-    <!-- =================================================
-         FAVICON
-    ================================================== -->
-
-    <link
-        rel="icon"
-        type="image/png"
-        sizes="512x512"
-        href="images/favicon.png?v=4"
-    >
-
-    <link
-        rel="shortcut icon"
-        href="images/favicon.ico?v=4"
-    >
-
-    <link
-        rel="apple-touch-icon"
-        href="images/favicon.png?v=4"
-    >
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="cars.css">
-<script type="module" src="https://unpkg.com/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
-<script src="script.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The solar cars built by TCHS HelioTech: the Classified car car and the Cruizer, with 3D tours of the car and the Cruiser chassis.">
+    <meta name="theme-color" content="#020817">
+    <title>Our Cars | TCHS HelioTech</title>
+    <link rel="icon" type="image/png" sizes="512x512" href="images/favicon.png?v=4">
+    <link rel="shortcut icon" href="images/favicon.ico?v=4">
+    <link rel="apple-touch-icon" href="images/favicon.png?v=4">
+    <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css?v=24">
+    <link rel="stylesheet" href="css/pages/cars.css?v=2">
+    <script async src="https://ga.jspm.io/npm:es-module-shims@1.7.1/dist/es-module-shims.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.183.0/build/three.module.min.js"
+        }
+    }
+    </script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer-module.min.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer-effects@1.5.0/dist/model-viewer-effects.min.js"></script>
+    <script src="script.js" defer></script>
+    <script src="site.js?v=22" defer></script>
+    <script src="js/pages/cars.js?v=2" defer></script>
 </head>
-<body class="inner-page page-cars">
+
+<body class="page-inner page-cars">
+
 <a class="skip-link" href="#main">Skip to content</a>
+
 <header class="site-header">
-  <a class="brand" href="index.html" aria-label="HelioTech Home">
-    <img class="brand-logo" src="images/Heliotech-nobg.png" alt="TCHS HelioTech">
-  </a>
-  <nav id="navigation" aria-label="Main navigation">
-    <a href="about.html">About</a>
-    <a href="our%20cars.html" aria-current="page">Our Cars</a>
-    <a href="Technical.html">
-            Technical
-    </a>
-    <a href="The%20team.html">Team</a>
-    <a href="media.html">Media</a>
-    <a href="sponsors.html">Sponsors</a>
-    <a href="contact.html">Contact</a>
-    <a class="nav-support" href="Support%20us.html">Support <span class="link-icon">↗</span></a>
-  </nav>
-  <button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false">Menu +</button>
-  <div class="scroll-progress" aria-hidden="true"></div>
+    <div class="nav-scrim" aria-hidden="true"></div>
+    <div class="navbar">
+        <div class="navbar-top">
+            <button class="nav-toggle" type="button" aria-controls="navigation" aria-expanded="false"><span class="nav-toggle-icon" aria-hidden="true"></span><span class="nav-toggle-label"><span class="roll"><span>Menu</span><span aria-hidden="true">Menu</span></span></span></button>
+            <a class="brand" href="index.html" aria-label="HelioTech home"><img class="brand-logo" src="images/heliotech-logo.png" width="404" height="224" alt="TCHS HelioTech"></a>
+            <div class="navbar-ctas">
+                <a class="nav-btn nav-btn-ghost" href="sponsors.html"><span class="roll"><span>Sponsors</span><span aria-hidden="true">Sponsors</span></span></a>
+                <a class="nav-btn nav-btn-amber" href="contact.html"><span class="roll"><span>Contact us</span><span aria-hidden="true">Contact us</span></span></a>
+            </div>
+        </div>
+        <nav class="navbar-panel" id="navigation" aria-label="Main navigation">
+            <div class="navbar-panel-inner">
+                <div class="navbar-grid">
+                    <div class="panel-col panel-pages" style="--i:0">
+                        <p class="panel-label">Explore</p>
+                        <ul>
+                            <li><a href="about.html"><span class="nav-index" aria-hidden="true">01</span><span class="roll"><span>About</span><span aria-hidden="true">About</span></span></a></li>
+                            <li><a href="our%20cars.html" aria-current="page"><span class="nav-index" aria-hidden="true">02</span><span class="roll"><span>Our Cars</span><span aria-hidden="true">Our Cars</span></span></a></li>
+                            <li><a href="Technical.html"><span class="nav-index" aria-hidden="true">03</span><span class="roll"><span>Technical</span><span aria-hidden="true">Technical</span></span></a></li>
+                            <li><a href="The%20team.html"><span class="nav-index" aria-hidden="true">04</span><span class="roll"><span>Team</span><span aria-hidden="true">Team</span></span></a></li>
+                            <li><a href="media.html"><span class="nav-index" aria-hidden="true">05</span><span class="roll"><span>Media</span><span aria-hidden="true">Media</span></span></a></li>
+                        </ul>
+                    </div>
+                    <div class="panel-col panel-more" style="--i:1">
+                        <p class="panel-label">Get involved</p>
+                        <ul>
+                            <li><a href="sponsors.html"><span class="roll"><span>Sponsors</span><span aria-hidden="true">Sponsors</span></span></a></li>
+                            <li><a href="contact.html"><span class="roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a></li>
+                            <li><a href="Support%20us.html"><span class="roll"><span>Support us</span><span aria-hidden="true">Support us</span></span></a></li>
+                        </ul>
+                        <p class="panel-label">Follow</p>
+                        <ul>
+                            <li><a href="https://www.instagram.com/tchs.helio.tech/" target="_blank" rel="noopener"><span class="roll"><span>Instagram</span><span aria-hidden="true">Instagram</span></span></a></li>
+                            <li><a href="mailto:tchsheliotech@tcusd.net"><span class="roll"><span>Email the team</span><span aria-hidden="true">Email the team</span></span></a></li>
+                        </ul>
+                    </div>
+                    <a class="panel-feature" href="Support%20us.html" style="--i:2">
+                        <img src="images/800w/helio%20tech%20team%20photo.jpg" alt="" loading="lazy" decoding="async">
+                        <span class="panel-feature-title">Help us build the next car</span>
+                        <span class="panel-feature-cta">Support us</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
 </header>
+
 <main id="main">
-<section id="top" class="page-hero chapter">
-  <div class="hero-background-grid"></div>
-  <div class="hero-topline"><span>TEMPLE CITY HIGH SCHOOL</span><span>VEHICLES</span><span>OUR CARS</span></div>
-  <div class="page-hero-body">
-    <p class="eyebrow" data-flicker>TCHS HELIOTECH</p>
-    <h1 data-flicker>THE<br><span>GARAGE.</span></h1>
-    <p class="page-lead" data-flicker>Every HelioTech car is a new set of decisions about energy, structure, and control.</p>
-  </div>
+
+<section class="pg-head" aria-labelledby="page-title">
+    <div class="pg-head-meta">
+        <span class="hx-label">Temple City High School</span>
+        <span class="hx-label">Vehicles</span>
+        <span class="hx-label">TCHS HelioTech</span>
+    </div>
+    <h1 id="page-title" class="pg-title" style="--ar:7353/691"><svg class="pg-type" xmlns="http://www.w3.org/2000/svg" viewBox="0 -11 7353 691" aria-hidden="true" focusable="false"><path d="M488 -11.0C156 -11.0 0 100.0 0 334.0C0 569.0 157 680.0 488 680.0C820 680.0 978 568.0 978 334.0C978 100.0 820 -11.0 488 -11.0ZM488 163.0C713 163.0 771 198.0 771 334.0C771 470.0 712 506.0 488 506.0C266 506.0 206 470.0 206 334.0C206 199.0 265 163.0 488 163.0Z"/><path d="M1744 377.0C1744 472.0 1685 506.0 1514 506.0C1341 506.0 1280 472.0 1280 377.0V0.0H1073V377.0C1073 587.0 1210 680.0 1514 680.0C1815 680.0 1950 586.0 1950 377.0V0.0H1744Z"/><path d="M2975 244.0C2975 91.0 2848 0.0 2638 0.0H2204L2066 174.0H2658C2733 174.0 2768 198.0 2768 252.0C2768 302.0 2735 324.0 2659 324.0H2066V669.0H2272V491.0H2575L2743 669.0H3016L2814 463.0C2916 424.0 2975 348.0 2975 244.0Z"/><path class="is-accent" d="M4192 669.0 4324 495.0H3856C3732 495.0 3659 433.0 3659 328.0C3659 227.0 3727 174.0 3856 174.0H4192L4324 0.0H3856C3620 0.0 3453 136.0 3453 328.0C3453 523.0 3625 669.0 3856 669.0Z"/><path class="is-accent" d="M5388 669.0 4969 64.0C4940 22.0 4899 -11.0 4837 -11.0C4773 -11.0 4733 24.0 4704 64.0L4275 669.0H4517L4834 222.0L5023 495.0H4735L4611 669.0Z"/><path class="is-accent" d="M6367 244.0C6367 91.0 6240 0.0 6030 0.0H5596L5458 174.0H6050C6125 174.0 6160 198.0 6160 252.0C6160 302.0 6127 324.0 6051 324.0H5458V669.0H5664V491.0H5967L6135 669.0H6408L6206 463.0C6308 424.0 6367 348.0 6367 244.0Z"/><path class="is-accent" d="M7083 669.0C7269 669.0 7353 602.0 7353 455.0C7353 328.0 7265 261.0 7099 261.0H6734C6691 261.0 6671 247.0 6671 217.0C6671 188.0 6691 174.0 6734 174.0H7202L7335 0.0H6750C6561 0.0 6468 69.0 6468 207.0C6468 334.0 6562 408.0 6725 408.0H7087C7130 408.0 7150 421.0 7150 452.0C7150 482.0 7131 495.0 7089 495.0H6577L6444 669.0Z"/></svg><span class="visually-hidden">Our cars</span></h1>
+    <div class="pg-head-foot">
+        <p class="pg-intro">Every HelioTech car is a new set of decisions about energy, structure, and control.</p>
+        <nav class="cars-jump" aria-label="On this page">
+            <a class="bracket-link" href="#classified">Classified in 3D</a>
+            <a class="bracket-link" href="#cruiser">Cruiser chassis in 3D</a>
+            <a class="bracket-link" href="#fleet">Specifications</a>
+        </nav>
+    </div>
 </section>
 
-<section id="vehicle" class="vehicle-story chapter">
-  <div class="vehicle-sticky">
-    <div class="vehicle-model-layer">
-      <div class="model-grid"></div>
-      <model-viewer id="car-model" src="./models/heliotech-car.glb" alt="3D model of the TCHS HelioTech solar car" camera-controls disable-pan disable-zoom interaction-prompt="none" touch-action="pan-y" camera-orbit="-35deg 70deg 105%" interpolation-decay="120" shadow-intensity="0" exposure="0.72"></model-viewer>
-      <div id="model-placeholder" class="model-placeholder">
-        <div class="orbit-ring"><div class="orbit-ring-inner"></div></div>
-        <div class="placeholder-copy"><span>3D VEHICLE MODEL</span><strong>MODEL PLACEHOLDER</strong><p>Upload your GLB model later as:</p><code>models/heliotech-car.glb</code></div>
-      </div>
+<figure class="pg-cover">
+    <div class="pg-cover-frame">
+        <img src="images/gallery/1280w/cruiser-solar-roof.jpg" srcset="images/gallery/800w/cruiser-solar-roof.jpg 800w, images/gallery/1280w/cruiser-solar-roof.jpg 1280w, images/gallery/cruiser-solar-roof.jpg 2026w" sizes="100vw" alt="The HelioTech Cruizer seen head-on, wrapped in blue with the HelioTech logo across its nose and its solar array overhead" fetchpriority="high" decoding="async">
     </div>
-    <div class="vehicle-interface">
-      <div class="vehicle-topbar"><span>HELIOTECH / CLASSIFIED</span><span id="orbit-readout">000°</span></div>
-      <article class="model-story model-story-left" data-model-step data-start="0.03" data-end="0.23">
-        <span class="story-label">STRUCTURE</span>
-        <h2>THE FRAME<br>CARRIES IT ALL.</h2>
-        <p>The chassis holds the driver, the battery, and every subsystem in a package built to be light and rigid.</p>
-      </article>
-      <article class="model-story model-story-right" data-model-step data-start="0.27" data-end="0.47">
-        <span class="story-label">STEERING + SUSPENSION</span>
-        <h2>MOTION IS<br>DESIGNED.</h2>
-        <p>Steering, suspension, and braking are tuned so the car stays predictable over a long race.</p>
-      </article>
-      <article class="model-story model-story-left" data-model-step data-start="0.51" data-end="0.71">
-        <span class="story-label">COMPOSITES</span>
-        <h2>THE BODY<br>IS BUILT.</h2>
-        <p>Molds, layups, and bodywork shape the outside of the car and protect what is inside it.</p>
-      </article>
-      <article class="model-story model-story-right" data-model-step data-start="0.75" data-end="0.96">
-        <span class="story-label">INTEGRATED VEHICLE</span>
-        <h2>EVERY SYSTEM<br>MEETS HERE.</h2>
-        <p>Electrical, mechanical, composite, and software work become one machine on the road.</p>
-      </article>
-      <div class="vehicle-bottom"><span id="view-readout">FRONT / LEFT</span><span>SCROLL TO ORBIT</span></div>
+    <figcaption><span class="hx-label">Cruizer</span><span class="hx-label">Cruiser Division, first place 2025 and 2026</span></figcaption>
+</figure>
+
+<div id="classified" class="hx-head is-centered cars-tour-head"><h2 class="hx-h">Classified</h2><p class="hx-label">3D vehicle model</p></div>
+
+<section id="vehicle" class="vehicle-story chapter cars-tour">
+    <div class="vehicle-sticky">
+        <div class="vehicle-model-layer">
+            <div class="model-grid"></div>
+            <model-viewer
+                id="car-model"
+                data-model-src="./models/heliotech-car.glb"
+                alt="3D model of the TCHS HelioTech solar car"
+                camera-orbit="90deg 72deg 150%"
+                camera-target="auto auto auto"
+                field-of-view="38deg"
+                min-field-of-view="18deg"
+                max-field-of-view="50deg"
+                camera-controls
+                disable-pan
+                disable-zoom
+                interaction-prompt="none"
+                touch-action="pan-y"
+                interpolation-decay="180"
+                shadow-intensity="0"
+                exposure="1.18"
+                environment-image="neutral"
+                tone-mapping="neutral"
+                loading="eager"
+            >
+                <effect-composer render-mode="performance">
+                    <outline-effect color="#8fb8f0"></outline-effect>
+                    <smaa-effect></smaa-effect>
+                    <color-grade-effect></color-grade-effect>
+                </effect-composer>
+            </model-viewer>
+            <div id="model-placeholder" class="model-placeholder">
+                <div class="orbit-ring"><div class="orbit-ring-inner"></div></div>
+                <div class="placeholder-copy">
+                    <span>3D vehicle model</span>
+                    <strong>Loading vehicle</strong>
+                    <p>Loading the HelioTech Classified car.</p>
+                    <code>models/heliotech-car.glb</code>
+                </div>
+            </div>
+        </div>
+        <div class="vehicle-interface">
+            <div class="vehicle-topbar"><span>HelioTech / Classified</span><span id="orbit-readout">000°</span></div>
+
+            <article class="model-story model-story-left" data-model-step data-start="0.03" data-end="0.23">
+                <span class="story-label">Structure</span>
+                <h3 class="et is-sized" style="--et:url('images/type/cars-frame.svg');--ar:11114/1661;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">The frame carries it all.</span></h3>
+                <p>The chassis holds the driver, the battery, and every subsystem in a package built to be light and rigid.</p>
+            </article>
+
+            <article class="model-story model-story-right" data-model-step data-start="0.27" data-end="0.47">
+                <span class="story-label">Steering + suspension</span>
+                <h3 class="et is-sized" style="--et:url('images/type/cars-motion.svg');--ar:7088/1662;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">Motion is designed.</span></h3>
+                <p>Steering, suspension, and braking are tuned so the car stays predictable over a long race.</p>
+            </article>
+
+            <article class="model-story model-story-left" data-model-step data-start="0.51" data-end="0.71">
+                <span class="story-label">Composites</span>
+                <h3 class="et is-sized" style="--et:url('images/type/cars-body.svg');--ar:6949/1661;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">The body is built.</span></h3>
+                <p>Molds, layups, and bodywork shape the outside of the car and protect what is inside it.</p>
+            </article>
+
+            <article class="model-story model-story-right" data-model-step data-start="0.75" data-end="0.96">
+                <span class="story-label">Integrated vehicle</span>
+                <h3 class="et is-sized" style="--et:url('images/type/cars-systems.svg');--ar:10819/1661;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">Every system meets here.</span></h3>
+                <p>Electrical, mechanical, composite, and software work become one machine on the road.</p>
+            </article>
+
+            <div class="vehicle-bottom"><span id="view-readout">Front / left</span><span>Scroll to orbit</span></div>
+        </div>
     </div>
-  </div>
 </section>
 
-<!-- =================================================
-     SECOND VEHICLE: CRUISER CHASSIS FRAME
-     Driven by script.js (same code as the first car)
-================================================== -->
-<section id="chassis-story" class="vehicle-story chapter">
-  <div class="vehicle-sticky">
-    <div class="vehicle-model-layer">
-      <div class="model-grid"></div>
-      <model-viewer id="chassis-model" src="./models/Cruizer%20Chassis%20Frame-compressed.compressed.glb" alt="3D model of the TCHS HelioTech Cruiser chassis frame" camera-controls disable-pan disable-zoom interaction-prompt="none" touch-action="pan-y" camera-orbit="-35deg 70deg 105%" interpolation-decay="120" shadow-intensity="0" exposure="0.72"></model-viewer>
-      <div id="chassis-placeholder" class="model-placeholder">
-        <div class="orbit-ring"><div class="orbit-ring-inner"></div></div>
-        <div class="placeholder-copy"><span>3D VEHICLE MODEL</span><strong>MODEL PLACEHOLDER</strong><p>Upload your GLB model as:</p><code>models/Cruizer Chassis Frame-compressed.compressed.glb</code></div>
-      </div>
+<div id="cruiser" class="hx-head is-centered cars-tour-head"><h2 class="hx-h">Cruiser chassis</h2><p class="hx-label">3D frame model</p></div>
+
+<section id="chassis-story" class="vehicle-story chapter cars-tour">
+    <div class="vehicle-sticky">
+        <div class="vehicle-model-layer">
+            <div class="model-grid"></div>
+            <model-viewer
+                id="chassis-model"
+                data-model-src="./models/Cruizer Chassis Frame-compressed.compressed.glb"
+                alt="3D model of the TCHS HelioTech Cruiser chassis frame"
+                camera-orbit="90deg 72deg 150%"
+                camera-target="auto auto auto"
+                field-of-view="38deg"
+                min-field-of-view="18deg"
+                max-field-of-view="50deg"
+                camera-controls
+                disable-pan
+                disable-zoom
+                interaction-prompt="none"
+                touch-action="pan-y"
+                interpolation-decay="180"
+                shadow-intensity="0"
+                exposure="1.18"
+                environment-image="neutral"
+                tone-mapping="neutral"
+                loading="eager"
+            >
+                <effect-composer render-mode="performance">
+                    <outline-effect color="#8fb8f0"></outline-effect>
+                    <smaa-effect></smaa-effect>
+                    <color-grade-effect></color-grade-effect>
+                </effect-composer>
+            </model-viewer>
+            <div id="chassis-placeholder" class="model-placeholder">
+                <div class="orbit-ring"><div class="orbit-ring-inner"></div></div>
+                <div class="placeholder-copy">
+                    <span>3D vehicle model</span>
+                    <strong>Loading vehicle</strong>
+                    <p>Loading the Cruiser chassis frame.</p>
+                    <code>models/Cruizer Chassis Frame-compressed.compressed.glb</code>
+                </div>
+            </div>
+        </div>
+        <div class="vehicle-interface">
+            <div class="vehicle-topbar"><span>HelioTech / Cruiser chassis</span><span id="chassis-orbit-readout">000°</span></div>
+
+            <article class="model-story model-story-left" data-model-step data-start="0.03" data-end="0.23">
+                <span class="story-label">Cruiser / frame</span>
+                <h3 class="et is-sized" style="--et:url('images/type/cars-foundation.svg');--ar:11632/1661;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">The foundation of the car.</span></h3>
+                <p>Every other system mounts to the chassis, so it has to be strong, light, and accurate from the first weld.</p>
+            </article>
+
+            <article class="model-story model-story-right" data-model-step data-start="0.27" data-end="0.47">
+                <span class="story-label">Geometry</span>
+                <h3 class="et is-sized" style="--et:url('images/type/cars-tube.svg');--ar:8770/1650;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">Every tube has a job.</span></h3>
+                <p>The layout puts material where the loads are and leaves it out where they are not.</p>
+            </article>
+
+            <article class="model-story model-story-left" data-model-step data-start="0.51" data-end="0.71">
+                <span class="story-label">Driver + packaging</span>
+                <h3 class="et is-sized" style="--et:url('images/type/cars-driver.svg');--ar:10059/1661;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">Built around the driver.</span></h3>
+                <p>The frame gives the driver a safe, comfortable space and room for the battery and electronics.</p>
+            </article>
+
+            <article class="model-story model-story-right" data-model-step data-start="0.75" data-end="0.96">
+                <span class="story-label">Integration</span>
+                <h3 class="et is-sized" style="--et:url('images/type/cars-bolts.svg');--ar:10305/1661;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">Everything bolts to this.</span></h3>
+                <p>Suspension, steering, body, and electronics all attach here, so the frame sets the tone for the whole vehicle.</p>
+            </article>
+
+            <div class="vehicle-bottom"><span id="chassis-view-readout">Front / left</span><span>Scroll to orbit</span></div>
+        </div>
     </div>
-    <div class="vehicle-interface">
-      <div class="vehicle-topbar"><span>HELIOTECH / CRUISER CHASSIS</span><span id="chassis-orbit-readout">000°</span></div>
-      <article class="model-story model-story-left" data-model-step data-start="0.03" data-end="0.23">
-        <span class="story-label">CRUISER / FRAME</span>
-        <h2>THE FOUNDATION<br>OF THE CAR.</h2>
-        <p>Every other system mounts to the chassis, so it has to be strong, light, and accurate from the first weld.</p>
-      </article>
-      <article class="model-story model-story-right" data-model-step data-start="0.27" data-end="0.47">
-        <span class="story-label">GEOMETRY</span>
-        <h2>EVERY TUBE<br>HAS A JOB.</h2>
-        <p>The layout puts material where the loads are and leaves it out where they are not.</p>
-      </article>
-      <article class="model-story model-story-left" data-model-step data-start="0.51" data-end="0.71">
-        <span class="story-label">DRIVER + PACKAGING</span>
-        <h2>BUILT AROUND<br>THE DRIVER.</h2>
-        <p>The frame gives the driver a safe, comfortable space and room for the battery and electronics.</p>
-      </article>
-      <article class="model-story model-story-right" data-model-step data-start="0.75" data-end="0.96">
-        <span class="story-label">INTEGRATION</span>
-        <h2>EVERYTHING<br>BOLTS TO THIS.</h2>
-        <p>Suspension, steering, body, and electronics all attach here, so the frame sets the tone for the whole vehicle.</p>
-      </article>
-      <div class="vehicle-bottom"><span id="chassis-view-readout">FRONT / LEFT</span><span>SCROLL TO ORBIT</span></div>
-    </div>
-  </div>
 </section>
 
-<section class="standard-section chapter">
-  <div class="section-header"><span>FLEET</span><span>SPECIFICATIONS</span></div>
-  <div class="car-list">
-<article class="car-card" data-flicker>
-  <div class="car-visual">
-    <img src="images/Classified_Car.jpg" loading="lazy" decoding="async" alt="HelioTech Classified in the garage">
-    <em>CAR 2</em></div>
-  <div class="car-info">
-    <span class="story-label">2026 · WORK IN PROGRESS</span>
-    <h3 data-flicker>CLASSIFIED</h3>
-    <table class="spec-table"><tr><th>Division</th><td>Classified</td></tr><tr><th>Result</th><td>N/A</td></tr><tr><th>Solar array</th><td>1700 W</td></tr><tr><th>Battery</th><td>4.32 kWh</td></tr><tr><th>Top speed</th><td>~90 mph</td></tr></table>
-  </div>
-</article>
-<article class="car-card" data-flicker>
-  <div class="car-visual">
-  <img src="images/Crusier%20garrage%20img.jpg" loading="lazy" decoding="async" alt="HelioTech Cruiser in the garage">
-  <em>CAR 2</em>
-</div>
-  <div class="car-info">
-    <span class="story-label">2025 · CURRENT</span>
-    <h3 data-flicker>CRUIZER</h3>
-    <table class="spec-table"><tr><th>Division</th><td>Cruiser</td></tr><tr><th>Result</th><td>First place (2025 and 2026)</td></tr><tr><th>Solar array</th><td>1200 W</td></tr><tr><th>Battery</th><td>10 kWh</td></tr><tr><th>Top speed</th><td> 50-60 mph</td></tr></table>
-  </div>
-</article>
+<section id="fleet" class="pg-section cars-fleet" aria-labelledby="fleet-title">
+    <div class="pg-head-meta cars-fleet-meta">
+        <span class="hx-label">Specifications</span>
+    </div>
+    <h2 id="fleet-title" class="et is-sized cars-fleet-title" style="--et:url('images/type/cars-fleet.svg');--ar:7183/669;--cap:var(--cap-xl);--k:.97"><span class="visually-hidden">The fleet</span></h2>
 
-  </div>
+    <article class="cars-car" aria-labelledby="car-classified">
+        <header class="cars-car-head">
+            <h3 id="car-classified" class="cars-car-name">Classified</h3>
+            <p class="hx-label cars-car-tag"><span>2026</span><span>Work in progress</span></p>
+        </header>
+        <figure class="cars-car-media">
+            <img src="images/1280w/Classified_Car.jpg" srcset="images/800w/Classified_Car.jpg 800w, images/1280w/Classified_Car.jpg 1280w, images/Classified_Car.jpg 2000w" sizes="(max-width: 900px) 100vw, 58vw" alt="HelioTech Classified in the garage" loading="lazy" decoding="async">
+        </figure>
+        <div class="cars-car-info">
+            <dl class="cars-spec">
+                <div><dt>Division</dt><dd>Classified</dd></div>
+                <div><dt>Result</dt><dd>N/A</dd></div>
+                <div><dt>Solar array</dt><dd>1700 W</dd></div>
+                <div><dt>Battery</dt><dd>4.32 kWh</dd></div>
+                <div><dt>Top speed</dt><dd>~90 mph</dd></div>
+                <div class="cars-spec-go"><dt>3D model</dt><dd><a href="#classified"><span class="bracket-link">Tour in 3D</span><span class="visually-hidden">: the Classified car</span></a></dd></div>
+            </dl>
+        </div>
+    </article>
+
+    <article class="cars-car is-flip" aria-labelledby="car-cruizer">
+        <header class="cars-car-head">
+            <h3 id="car-cruizer" class="cars-car-name">Cruizer</h3>
+            <p class="hx-label cars-car-tag"><span>2025</span><span>Current</span></p>
+        </header>
+        <figure class="cars-car-media">
+            <img src="images/Crusier%20garrage%20img.jpg" srcset="images/800w/Crusier%20garrage%20img.jpg 800w, images/Crusier%20garrage%20img.jpg 2000w" sizes="(max-width: 900px) 100vw, 58vw" alt="HelioTech Cruiser in the garage" loading="lazy" decoding="async">
+        </figure>
+        <div class="cars-car-info">
+            <dl class="cars-spec">
+                <div><dt>Division</dt><dd>Cruiser</dd></div>
+                <div><dt>Result</dt><dd>First place <span class="cars-dd-note">2025 and 2026</span></dd></div>
+                <div><dt>Solar array</dt><dd>1200 W</dd></div>
+                <div><dt>Battery</dt><dd>10 kWh</dd></div>
+                <div><dt>Top speed</dt><dd>50-60 mph</dd></div>
+                <div class="cars-spec-go"><dt>3D chassis</dt><dd><a href="#cruiser"><span class="bracket-link">Tour in 3D</span><span class="visually-hidden">: the Cruiser chassis</span></a></dd></div>
+            </dl>
+        </div>
+    </article>
 </section>
-<section class="support-section chapter">
-  <div><span class="support-label">NEXT</span><h2 data-flicker>SEE THE<br>PEOPLE BEHIND IT.</h2></div>
-  <div><p>Each subsystem has a student team.</p><a class="support-button page-link" href="The%20team.html">The team <span class="link-icon">↗</span></a></div>
+
+<section class="hx-prefooter cars-next" aria-labelledby="next-title">
+    <img class="hx-prefooter-img" src="images/gallery/1280w/team-around-cruiser.jpg" srcset="images/gallery/800w/team-around-cruiser.jpg 800w, images/gallery/1280w/team-around-cruiser.jpg 1280w, images/gallery/team-around-cruiser.jpg 2022w" sizes="100vw" alt="" loading="lazy" decoding="async">
+    <div class="hx-prefooter-copy">
+        <h2 id="next-title" class="et is-sized" style="--et:url('images/type/cars-people.svg');--ar:11582/1662;--cap:var(--cap-xl);--k:2.40"><span class="visually-hidden">See the people behind it.</span></h2>
+        <p class="hx-label">Next</p>
+        <p class="hx-p">Each subsystem has a student team.</p>
+        <a class="button button-amber" href="The%20team.html">The team</a>
+    </div>
 </section>
+
 </main>
+
 <footer class="site-footer">
-  <div>
-    <a class="footer-brand" href="index.html">HELIOTECH</a>
-    <p>Temple City High School<br>Temple City, California</p>
-  </div>
-  <div class="footer-links">
-    <a class="page-link" href="contact.html">Contact <span class="link-icon">↗</span></a>
-    <a class="page-link" href="media.html">Media <span class="link-icon">↗</span></a>
-    <a class="page-link" href="sponsors.html">Sponsors <span class="link-icon">↗</span></a>
-    <a href="#top">Back to top <span class="link-icon">↑</span></a>
-  </div>
-  <div class="footer-bottom">
-    <span>© 2026 TCHS HELIOTECH</span>
-    <span>STUDENT BUILT / SOLAR POWERED</span>
-  </div>
+    <a class="footer-wordmark et" href="#main" style="--et:url('images/type/heliotech.svg');--ar:7409/691"><span class="visually-hidden">Back to top</span></a>
+    <div class="hx-ruler" aria-hidden="true"></div>
+    <div class="footer-grid">
+        <nav class="footer-col" aria-label="Explore">
+            <h2>Explore</h2>
+            <ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="our%20cars.html">Our cars</a></li><li><a href="Technical.html">Technical</a></li></ul>
+        </nav>
+        <nav class="footer-col" aria-label="Team">
+            <h2>Team</h2>
+            <ul><li><a href="The%20team.html">The team</a></li><li><a href="media.html">Media</a></li></ul>
+        </nav>
+        <nav class="footer-col" aria-label="Get involved">
+            <h2>Get involved</h2>
+            <ul><li><a href="sponsors.html">Sponsors</a></li><li><a href="Support%20us.html">Support us</a></li><li><a href="contact.html">Contact</a></li></ul>
+        </nav>
+        <div class="footer-col footer-social">
+            <h2>Social</h2>
+            <ul><li><a href="https://www.instagram.com/tchs.helio.tech/" rel="noopener" target="_blank">Instagram</a></li></ul>
+        </div>
+        <div class="footer-col footer-contact">
+            <h2>Contact the team</h2>
+            <a class="footer-mail" href="mailto:tchsheliotech@tcusd.net"><span>tchsheliotech@tcusd.net</span><span class="footer-mail-cta">Email</span></a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span class="footer-legal">© 2026 TCHS HelioTech. Temple City High School</span>
+        <span class="footer-bottom-links"><a href="contact.html">Contact</a><a href="sponsors.html">Sponsors</a><a href="#main">Back to top</a></span>
+    </div>
 </footer>
+
 <div id="page-transition" class="page-transition" aria-hidden="true">
-  <div class="transition-grid"></div>
-  <div class="transition-brand">
-
-    <img
-      class="transition-logo-image"
-      src="images/Heliotech-nobg.png"
-      alt=""
-    >
-
-  </div>
-  <div class="transition-line"></div>
+    <div class="transition-grid"></div>
+    <div class="transition-brand">
+        <img class="transition-logo-image" src="images/Heliotech-nobg.png" alt="">
+    </div>
+    <div class="transition-line"></div>
 </div>
+
 </body>
 </html>
