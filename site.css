@@ -2366,7 +2366,7 @@ effect-composer {
     top: 0;
     isolation: isolate;
     height: 100vh;
-    height: 100lvh;
+    height: 100svh;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
     padding: calc(var(--header) + 20px) var(--gutter) 28px;
@@ -2429,9 +2429,26 @@ effect-composer {
     overflow: hidden;
 }
 
-.hx-odo-in {
+.hx-odo-g {
     position: absolute;
     inset: 0;
+}
+
+.hx-digit-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.hx-layers {
+    display: inline-grid;
+}
+
+.hx-layer {
+    grid-area: 1 / 1;
+    justify-self: center;
+    white-space: nowrap;
 }
 
 .hx-glyph {

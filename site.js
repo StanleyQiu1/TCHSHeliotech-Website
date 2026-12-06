@@ -234,18 +234,157 @@
 
     const podium = document.querySelector(".hx-podium");
     if (podium) {
-        const loadPodium = () => import("./js/podium.js?v=2")
-            .then(module => module.mountPodium(podium))
+        const gsap = window.gsap || null;
+        const ScrollTrigger = window.ScrollTrigger || null;
+        const HIDDEN = 132;
+        const PLACE_WORDS = ["First place", "Second place", "Third place"];
+        const items = [...podium.querySelectorAll(".hx-podium-data li")].map(li => ({
+            year: li.dataset.year,
+            division: li.dataset.division,
+            place: PLACE_WORDS[(Number(li.dataset.place) || 1) - 1] || ""
+        }));
+        const counts = items.map((item, index) => String(index + 1).padStart(2, "0"));
+
+        const makeSwitcher = (layers, { each = 0, enterDelay = 0.16 } = {}) => {
+            let active = 0;
+            const offset = el => (gsap ? gsap.getProperty(el, "yPercent") : 0);
+            const hidden = els => els.every(el => Math.abs(offset(el)) >= HIDDEN - 0.5);
+            layers.forEach((els, k) => {
+                if (!gsap) els.forEach(el => { el.style.visibility = k === active ? "" : "hidden"; });
+                else if (reducedMotion) gsap.set(els, { autoAlpha: k === active ? 1 : 0 });
+                else gsap.set(els, { yPercent: k === active ? 0 : HIDDEN });
+            });
+            const swap = (next, direction, delay = 0, instant = false) => {
+                if (next === active || !layers[next]) return false;
+                active = next;
+                if (!gsap) {
+                    layers.forEach((els, k) => els.forEach(el => { el.style.visibility = k === next ? "" : "hidden"; }));
+                    return true;
+                }
+                if (instant) {
+                    layers.forEach((els, k) => {
+                        gsap.killTweensOf(els);
+                        gsap.set(els, reducedMotion ? { autoAlpha: k === next ? 1 : 0 } : { yPercent: k === next ? 0 : HIDDEN });
+                    });
+                    return true;
+                }
+                if (reducedMotion) {
+                    layers.forEach((els, k) => gsap.to(els, { autoAlpha: k === next ? 1 : 0, duration: 0.2, ease: "power1.out", overwrite: true }));
+                    return true;
+                }
+                const from = direction > 0 ? "start" : "end";
+                layers.forEach((els, k) => {
+                    if (k === next || hidden(els)) return;
+                    gsap.killTweensOf(els);
+                    gsap.to(els, { yPercent: -HIDDEN * direction, duration: 0.32, delay, ease: "power2.in", stagger: { each, from } });
+                });
+                const incoming = layers[next];
+                gsap.killTweensOf(incoming);
+                if (hidden(incoming)) {
+                    gsap.set(incoming, { yPercent: HIDDEN * direction });
+                    gsap.to(incoming, { yPercent: 0, duration: 0.62, delay: delay + enterDelay, ease: "power3.out", stagger: { each: each * 1.6, from } });
+                } else {
+                    gsap.to(incoming, { yPercent: 0, duration: 0.42, ease: "power3.out", stagger: { each, from } });
+                }
+                return true;
+            };
+            return swap;
+        };
+
+        const digitWidth = digit => {
+            const symbol = document.getElementById(`hx-digit-${digit}`);
+            return symbol ? Number(symbol.dataset.w) / 1000 : 0.94;
+        };
+        const glyph = digit => `<span class="hx-odo-g"><svg class="hx-glyph" viewBox="0 -700 ${Math.round(digitWidth(digit) * 1000)} 720" style="width:${digitWidth(digit).toFixed(3)}em" aria-hidden="true" focusable="false"><use href="#hx-digit-${digit}"></use></svg></span>`;
+        const makeOdometer = (el, values) => {
+            if (!el) return () => {};
+            const length = Math.max(...values.map(value => value.length));
+            const sets = Array.from({ length }, (_, i) => [...new Set(values.map(value => value[i]))]);
+            el.innerHTML = sets.map(set => `<span class="hx-odo" style="width:${Math.max(...set.map(digitWidth)).toFixed(3)}em">${set.map(glyph).join("")}</span>`).join("");
+            const switches = [...el.children].map((slot, i) => makeSwitcher([...slot.children].map(child => [child]), { enterDelay: 0 }));
+            return (value, direction, instant) => {
+                let order = 0;
+                [...value].forEach((digit, i) => {
+                    if (switches[i](sets[i].indexOf(digit), direction, order * 0.06, instant)) order += 1;
+                });
+                el.dataset.value = value;
+            };
+        };
+        const makeLine = (el, labels) => {
+            if (!el) return () => {};
+            const unique = [...new Set(labels)];
+            el.innerHTML = `<span class="hx-layers">${unique.map(label => `<span class="hx-layer">${label.split(" ").map(word => `<span class="hx-word">${[...word].map(char => `<span class="hx-char">${char}</span>`).join("")}</span>`).join(" ")}</span>`).join("")}</span>`;
+            const layers = [...el.querySelectorAll(".hx-layer")].map(layer => [...layer.querySelectorAll(".hx-char")]);
+            const swap = makeSwitcher(layers, { each: 0.012 });
+            return (label, direction, delay, instant) => swap(unique.indexOf(label), direction, delay, instant);
+        };
+
+        const year = makeOdometer(podium.querySelector(".hx-podium-year"), items.map(item => item.year));
+        const counter = makeOdometer(podium.querySelector(".hx-podium-now"), counts);
+        const division = makeLine(podium.querySelector(".hx-podium-div"), items.map(item => item.division));
+        const place = makeLine(podium.querySelector(".hx-podium-place"), items.map(item => item.place));
+        const bar = podium.querySelector(".hx-podium-foot .hx-reel-bar span");
+        const setBar = gsap && bar ? gsap.quickSetter(bar, "scaleX") : value => { if (bar) bar.style.transform = `scaleX(${value})`; };
+
+        let scene = null;
+        let active = -1;
+        const showStep = (index, instant) => {
+            const direction = index >= active ? 1 : -1;
+            active = index;
+            const item = items[index];
+            year(item.year, direction, instant);
+            counter(counts[index], direction, instant);
+            division(item.division, direction, 0, instant);
+            place(item.place, direction, 0.06, instant);
+            podium.dataset.step = String(index);
+            if (scene) scene.show(index, instant);
+        };
+        const setProgress = progress => {
+            setBar(Math.max(0.02, progress));
+            const raw = progress * items.length - 0.5;
+            const candidate = Math.min(items.length - 1, Math.max(0, Math.round(raw)));
+            if (candidate === active) return;
+            if (active >= 0 && Math.abs(raw - active) < 0.64) return;
+            showStep(candidate, active < 0);
+        };
+        if (items.length) {
+            if (gsap && ScrollTrigger) {
+                const trigger = ScrollTrigger.create({
+                    trigger: podium,
+                    start: "top top",
+                    end: "bottom bottom",
+                    onUpdate: self => setProgress(self.progress),
+                    onRefresh: self => setProgress(self.progress)
+                });
+                setProgress(trigger.progress);
+            } else {
+                const measure = () => {
+                    const rect = podium.getBoundingClientRect();
+                    const span = rect.height - window.innerHeight;
+                    setProgress(span > 0 ? clamp(-rect.top / span) : 0);
+                };
+                if (window.HX && window.HX.onScroll) window.HX.onScroll(measure);
+                else window.addEventListener("scroll", measure, { passive: true });
+                measure();
+            }
+        }
+
+        const loadScene = () => import("./js/podium.js?v=3")
+            .then(module => {
+                scene = module.mountPodium(podium, { gsap, reduced: reducedMotion });
+                if (!scene) podium.classList.add("no-webgl");
+                else scene.show(Math.max(0, active), true);
+            })
             .catch(() => podium.classList.add("no-webgl"));
         if ("IntersectionObserver" in window) {
             const nearPodium = new IntersectionObserver(entries => {
                 if (!entries.some(entry => entry.isIntersecting)) return;
                 nearPodium.disconnect();
-                loadPodium();
+                loadScene();
             }, { rootMargin: "150% 0px" });
             nearPodium.observe(podium);
         } else {
-            loadPodium();
+            loadScene();
         }
     }
 

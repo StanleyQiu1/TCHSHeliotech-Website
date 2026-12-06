@@ -1,50 +1,43 @@
-import { TIMING, lineups, plan, restingState, retarget, sample } from "./podium-choreo.js";
-import { createType } from "./podium-type.js";
+import { lineups, plan, restingState, retarget, sample, velocities } from "./podium-choreo.js";
 import { createScene } from "./podium-scene.js";
 
-const HYSTERESIS = 0.14;
-
-export function mountPodium(section) {
-    const gsap = window.gsap || null;
-    const ScrollTrigger = window.ScrollTrigger || null;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const type = createType(section, gsap, reduced);
-    const count = type.items.length;
-    const lines = lineups(type.items.map(item => item.place));
-    const bar = section.querySelector(".hx-podium-foot .hx-reel-bar span");
-
+export function mountPodium(section, { gsap = window.gsap || null, reduced = false } = {}) {
+    const places = [...section.querySelectorAll(".hx-podium-data li")].map(li => Number(li.dataset.place) || 1);
+    if (!places.length) return null;
+    const lines = lineups(places);
     let scene = null;
     try {
         scene = createScene(section, { gsap });
     } catch (error) {
         scene = null;
     }
-    if (!scene) section.classList.add("no-webgl");
+    if (!scene) return null;
 
     let current = plan(restingState(lines[0]), lines[0]);
     const clock = { t: current.total };
     let tween = null;
+    let shown = -1;
 
     const draw = () => {
         const positions = sample(current, clock.t);
-        const before = clock.t > 1 / 60 ? sample(current, clock.t - 1 / 60) : null;
-        const landing = current.paths.map((path, i) => (path.moving ? positions[i].land : 1));
-        scene.pose(positions, before, landing);
+        scene.pose(positions, velocities(current, clock.t), positions.map(p => p.land));
         scene.render();
     };
 
     const settle = index => {
         current = plan(restingState(lines[index]), lines[index]);
         clock.t = current.total;
-        if (!scene) return;
         scene.aimMedals(lines[index], true);
         draw();
     };
 
-    const travel = index => {
-        if (!scene) return;
-        if (!gsap) return settle(index);
+    const show = (index, instant = false) => {
+        if (!lines[index]) return;
+        if (index === shown && !instant) return;
+        shown = index;
         if (tween) tween.kill();
+        tween = null;
+        if (instant || !gsap) return settle(index);
         if (reduced) {
             tween = gsap.timeline()
                 .to(scene.canvas, { opacity: 0, duration: 0.16, ease: "power1.in" })
@@ -58,57 +51,8 @@ export function mountPodium(section) {
         tween = gsap.to(clock, { t: current.total, duration: current.total, ease: "none", onUpdate: draw });
     };
 
-    let setBar = value => {
-        bar.style.transform = `scaleX(${value})`;
-    };
-    if (gsap && bar) setBar = gsap.quickSetter(bar, "scaleX");
-
-    let active = -1;
-    const setProgress = progress => {
-        if (bar) setBar(Math.max(0.02, progress));
-        const raw = progress * count - 0.5;
-        const candidate = Math.min(count - 1, Math.max(0, Math.round(raw)));
-        if (candidate === active) return;
-        if (active >= 0 && Math.abs(raw - active) < 0.5 + HYSTERESIS) return;
-        const first = active < 0;
-        active = candidate;
-        if (first) {
-            type.show(candidate);
-            if (tween) tween.kill();
-            settle(candidate);
-            return;
-        }
-        type.show(candidate);
-        travel(candidate);
-    };
-
-    if (scene) {
-        scene.resize();
-        settle(0);
-    }
-
-    if (gsap && ScrollTrigger) {
-        const trigger = ScrollTrigger.create({
-            trigger: section,
-            start: "top top",
-            end: "bottom bottom",
-            onUpdate: self => setProgress(self.progress),
-            onRefresh: self => {
-                if (scene) scene.resize();
-                setProgress(self.progress);
-                if (scene && !(tween && tween.isActive())) draw();
-            }
-        });
-        setProgress(trigger.progress);
-    } else {
-        const measure = () => {
-            const rect = section.getBoundingClientRect();
-            const span = rect.height - window.innerHeight;
-            setProgress(span > 0 ? Math.min(1, Math.max(0, -rect.top / span)) : 0);
-        };
-        if (window.HX && window.HX.onScroll) window.HX.onScroll(measure);
-        else window.addEventListener("scroll", measure, { passive: true });
-        measure();
-    }
-    return { duration: TIMING.duration };
+    scene.resize();
+    settle(0);
+    shown = 0;
+    return { show };
 }

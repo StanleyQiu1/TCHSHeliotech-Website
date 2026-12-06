@@ -1,18 +1,18 @@
-export const STEP = { width: 1.5, depth: 1.4, gap: 0.1 };
+export const STEP = { width: 1.26, depth: 1.4, gap: 0.07 };
 export const SPOTS = [
     { x: 0, h: 1.0 },
     { x: -(STEP.width + STEP.gap), h: 0.66 },
     { x: STEP.width + STEP.gap, h: 0.4 }
 ];
-export const FIGURE = { radius: 0.32, height: 1.18 };
-export const LIFT = 0.34;
+export const FIGURE = { radius: 0.32, height: 1.38 };
+export const LIFT = 0.26;
 export const LANES = { front: [1.32, 2.2], back: [-1.32, -2.2] };
 export const TIMING = { duration: 1.25, stagger: 0.08 };
-export const HOP = 0.1;
-export const KICK = { window: 0.4, reach: 0.3 };
+export const HOP = 0.08;
+export const KICK = { window: 0.4, reach: 0.3, rise: 0.16 };
 const HOME_DURATION = 0.6;
 const CEILING = Math.max(...SPOTS.map(spot => spot.h)) + LIFT;
-export const REACH = CEILING + HOP + KICK.reach;
+export const REACH = CEILING + HOP + KICK.rise + 0.05;
 
 const EPS = 1e-4;
 const SIDE_SLACK = 0.05;
@@ -156,8 +156,9 @@ export function plan(figures, lineup, options = {}) {
         const kickT = {};
         for (const axis of ["x", "y", "z"]) {
             kick[axis] = v[axis] - (base1[axis] - base0[axis]) / 1e-5;
-            const downward = axis === "y" && kick.y < 0;
-            kickT[axis] = kickWindow(kick[axis], downward ? Math.min(KICK.reach, 0.8 * clearance(figure)) : KICK.reach);
+            let reach = KICK.reach;
+            if (axis === "y") reach = kick.y < 0 ? Math.min(KICK.reach, 0.8 * clearance(figure)) : Math.min(KICK.rise, Math.max(0.05, REACH - figure.y));
+            kickT[axis] = kickWindow(kick[axis], reach);
         }
         return { ...path, kick, kickT };
     });
