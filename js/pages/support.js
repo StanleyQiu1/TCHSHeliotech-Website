@@ -1,16 +1,13 @@
 (() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    document.querySelectorAll(".sp-faq-list").forEach(list => {
-        list.classList.add("is-ready");
-        list.querySelectorAll(".sp-q").forEach(item => {
-            const button = item.querySelector(".sp-q-btn");
-            if (!button) return;
-            button.addEventListener("click", () => {
-                const open = button.getAttribute("aria-expanded") !== "true";
-                button.setAttribute("aria-expanded", String(open));
-                item.classList.toggle("is-open", open);
-            });
+    document.querySelectorAll(".sp-tier").forEach(row => {
+        const link = row.querySelector(".sp-tier-link");
+        if (!link) return;
+        row.addEventListener("click", event => {
+            if (event.target.closest("a")) return;
+            if (String(window.getSelection())) return;
+            link.click();
         });
     });
 
