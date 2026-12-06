@@ -482,6 +482,16 @@
     margin: 0;
 }
 
+.hx-crew .hx-crew-panel .hx-p {
+    max-width: none;
+    overflow: hidden;
+}
+
+.hp-pi {
+    display: block;
+    max-width: 54ch;
+}
+
 .hp-w {
     display: inline-block;
     overflow: hidden;
