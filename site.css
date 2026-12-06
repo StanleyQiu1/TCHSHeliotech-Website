@@ -141,6 +141,213 @@ body::after {
         linear-gradient(180deg, transparent 40%, rgba(255, 159, 28, .22) 100%);
 }
 
+main {
+    overflow-x: clip;
+}
+
+.blueprint {
+    background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, .045) 0 1px, transparent 1px calc((100% - 2 * var(--gutter)) / 12));
+    background-position: var(--gutter) 0;
+    background-size: calc(100% - 2 * var(--gutter)) 100%;
+    background-repeat: no-repeat;
+}
+
+.bar-wipe {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    height: 70vh;
+    margin-bottom: -70vh;
+    z-index: 3;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.bar-wipe span {
+    background: var(--cobalt);
+    transform: translateY(101%);
+}
+
+.bar-wipe span:nth-child(even) {
+    background: var(--deep);
+}
+
+.marquee {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(80px, 10vw, 140px) 0;
+    display: grid;
+    gap: clamp(8px, 1vw, 16px);
+}
+
+.marquee-row {
+    display: flex;
+    gap: .6em;
+    width: max-content;
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: clamp(44px, 8vw, 128px);
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--white);
+}
+
+.marquee-row span::after {
+    content: "/";
+    margin-left: .6em;
+    color: var(--amber);
+}
+
+.marquee-row.is-reverse {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, .7);
+}
+
+.marquee-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 2;
+    width: clamp(220px, 26vw, 400px);
+    aspect-ratio: 4 / 3;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 16px;
+    transform: translate(-50%, -50%) rotate(-3deg);
+    box-shadow: 0 30px 60px -20px rgba(2, 8, 23, .8);
+}
+
+.marquee-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.kinetic {
+    display: grid;
+}
+
+.kinetic-line {
+    display: flex;
+    align-items: center;
+    gap: .3em;
+}
+
+.kinetic-line.is-right {
+    justify-content: flex-end;
+}
+
+.kinetic-photo {
+    display: inline-block;
+    width: 2.2em;
+    height: .9em;
+    overflow: hidden;
+    border-radius: 999px;
+    flex: none;
+}
+
+.kinetic-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        #about {
+            z-index: 2;
+            margin-top: -100vh;
+            min-height: 100vh;
+            background: var(--lit);
+            animation: frame-to-circle linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 100%;
+        }
+
+        .bar-wipe span {
+            animation: bar-retract linear both;
+            animation-timeline: view();
+            animation-range: cover calc(var(--b) * 4%) cover calc(40% + var(--b) * 4%);
+        }
+
+        .marquee-row {
+            animation: marquee-left linear both;
+            animation-timeline: view();
+            animation-range: cover 0% cover 100%;
+        }
+
+        .marquee-row.is-reverse {
+            animation-name: marquee-right;
+        }
+
+        .kinetic-line {
+            animation: kinetic-left linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 45%;
+        }
+
+        .kinetic-line.is-right {
+            animation-name: kinetic-right;
+        }
+
+        .team-tile img {
+            animation: tile-parallax linear both;
+            animation-timeline: view();
+            animation-range: cover 0% cover 100%;
+        }
+
+        .cta-photo {
+            animation: cta-parallax linear both;
+            animation-timeline: view();
+            animation-range: cover 0% cover 100%;
+        }
+    }
+}
+
+@keyframes frame-to-circle {
+    0% { clip-path: inset(18% 32% 0% 32% round 40px); }
+    55% { clip-path: inset(4% 8% 0% 8% round 50%); }
+    100% { clip-path: inset(0% 0% 0% 0% round 0px); }
+}
+
+@keyframes bar-retract {
+    0% { transform: translateY(101%); }
+    45% { transform: translateY(0); }
+    55% { transform: translateY(0); }
+    100% { transform: translateY(-101%); }
+}
+
+@keyframes marquee-left {
+    from { transform: translateX(0); }
+    to { transform: translateX(-38%); }
+}
+
+@keyframes marquee-right {
+    from { transform: translateX(-38%); }
+    to { transform: translateX(0); }
+}
+
+@keyframes kinetic-left {
+    from { transform: translateX(-14vw); opacity: .2; }
+    to { transform: none; opacity: 1; }
+}
+
+@keyframes kinetic-right {
+    from { transform: translateX(14vw); opacity: .2; }
+    to { transform: none; opacity: 1; }
+}
+
+@keyframes tile-parallax {
+    from { translate: 0 -6%; scale: 1.14; }
+    to { translate: 0 6%; scale: 1.14; }
+}
+
+@keyframes cta-parallax {
+    from { translate: 0 -8%; }
+    to { translate: 0 8%; }
+}
+
 ::selection {
     background: var(--amber);
     color: var(--ink);
@@ -1079,14 +1286,49 @@ effect-composer {
 .cta {
     position: relative;
     overflow: hidden;
-    background: rgba(15, 63, 181, .8);
+    isolation: isolate;
+    min-height: 100vh;
+    display: grid;
+    align-items: center;
+    background: var(--night);
     color: var(--white);
+    text-align: center;
 }
+
+.cta-photo {
+    position: absolute;
+    inset: -12% 0;
+    z-index: -2;
+    width: 100%;
+    height: 124%;
+    object-fit: cover;
+    object-position: 50% 70%;
+}
+
+.cta::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(2, 8, 23, .82) 0%, rgba(6, 20, 63, .55) 45%, rgba(2, 8, 23, .78) 100%);
+}
+
+.hud span {
+    position: absolute;
+    width: clamp(24px, 3vw, 44px);
+    aspect-ratio: 1;
+    border: 0 solid rgba(255, 255, 255, .7);
+}
+
+.hud span:nth-child(1) { top: var(--gutter); left: var(--gutter); border-top-width: 1px; border-left-width: 1px; }
+.hud span:nth-child(2) { top: var(--gutter); right: var(--gutter); border-top-width: 1px; border-right-width: 1px; }
+.hud span:nth-child(3) { bottom: var(--gutter); left: var(--gutter); border-bottom-width: 1px; border-left-width: 1px; }
+.hud span:nth-child(4) { bottom: var(--gutter); right: var(--gutter); border-bottom-width: 1px; border-right-width: 1px; }
 
 .cta .section-inner {
     position: relative;
     display: grid;
-    justify-items: start;
+    justify-items: center;
     gap: 28px;
 }
 
@@ -1426,6 +1668,15 @@ effect-composer {
 }
 
 @media (max-width: 760px) {
+    .marquee {
+        padding: 150px 0;
+        gap: 18px;
+    }
+
+    .marquee-card {
+        width: 56vw;
+    }
+
     body {
         font-size: 16px;
     }
