@@ -35,11 +35,11 @@ Every page has the same `<head>` order, the Osmo-style nav (`.site-header`, `.na
 
 | Component | Markup | Motion |
 | --- | --- | --- |
-| Page head | `section.pg-head` > `.pg-head-meta` (labels), `h1.pg-title` holding `svg.pg-type` (per glyph) plus a visually hidden name, `.pg-head-foot` with `p.pg-intro` | Glyphs appear in a random stepped order on load. |
+| Page head | `section.pg-head` > `.pg-head-meta` (labels), `h1.pg-title` holding `svg.pg-type` (per glyph) plus a visually hidden name, `.pg-head-foot` with `p.pg-intro` | Glyphs fade up in a staggered order on load: opacity 0 to 1 and `translateY(.12em)` to 0 over 520 ms, `cubic-bezier(.23, 1, .32, 1)`, each with a seeded random delay (`--gd`, 0 to 420 ms). The SVG sets `font-size: 692px` so `em` is one cap height in glyph units. No animation under reduced motion. |
 | Cover | `figure.pg-cover` > `.pg-cover-frame` > `img`, optional `figcaption` | Clip grows from an inset to full bleed as it enters (`--g`). |
 | Section | `section.pg-section` with optional `.pg-section-head` (4/8 grid) | None. |
-| Index list | `ol.pg-index` > `li.pg-index-row` > `a.pg-index-link` (`.pg-index-name`, `.pg-index-note`, `.pg-index-num`) + `img.pg-index-img` | Fine pointers: tint row wipe in steps and an image that follows the cursor with a stepped clip reveal. Touch: the image shows inline. |
-| Card stack | `section.pg-stack` (`--n`, `--cols`) > `.pg-stack-stick` > `.pg-stack-head` + `ul.pg-stack-track` > `li.pg-stack-card` (`img`, `.pg-stack-cap`) | Pinned. Cards drop onto a tilted pile, then deal out into their grid slots. Slots are read from the real grid, so the layout stays responsive. |
+| Index list | `ol.pg-index` > `li.pg-index-row` > `a.pg-index-link` (`.pg-index-name`, `.pg-index-note`, `.pg-index-num`) + `img.pg-index-img` | Fine pointers: tint row wipe in steps and an image that follows the cursor with a stepped clip reveal. Touch: the image shows inline. Touch, and any pointer below 760 px wide: the note stacks under the name. |
+| Card stack | `section.pg-stack` (`--n`, `--cols`) > `.pg-stack-stick` > `.pg-stack-head` + `ul.pg-stack-track` > `li.pg-stack-card` (`img`, `.pg-stack-cap`) | Pinned. Cards drop onto a tilted pile, then deal out into their grid slots. `measure()` reads each card's natural rect from the real grid (any `grid-column` or other placement is kept, because it only clears the properties it sets) and its caption height into `--cap-h`, so the live card matches its static rect exactly and multi-line captions fit. Captions fade in once a card is dealt. The track uses `align-items: start`. |
 
 Home components (`hx-*`) can be reused on inner pages: `.hx-small`, `.hx-feature`, `.hx-spec`, `.result-list`, `.hx-parallax`, `.hx-crew`, `.hx-testimonial`, `.hx-prefooter`.
 

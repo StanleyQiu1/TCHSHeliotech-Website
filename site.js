@@ -388,7 +388,7 @@
         const glyphs = [...title.querySelectorAll(".pg-type path")];
         glyphs.forEach((glyph, i) => {
             const key = Math.abs(Math.sin((i + 1) * 78.233) * 43758.5453) % 1;
-            glyph.style.setProperty("--gd", `${Math.round(120 + key * 640)}ms`);
+            glyph.style.setProperty("--gd", `${Math.round(key * 420)}ms`);
         });
         title.classList.add("is-armed");
         requestAnimationFrame(() => requestAnimationFrame(() => title.classList.add("is-in")));
@@ -477,11 +477,15 @@
         const measure = () => {
             stack.classList.remove("is-live");
             track.style.height = "";
-            cards.forEach(card => { card.style.cssText = ""; });
-            const base = stick.getBoundingClientRect();
+            cards.forEach(card => {
+                ["transform", "width", "height", "z-index", "--cap-h"].forEach(prop => card.style.removeProperty(prop));
+            });
+            const edge = stick.getBoundingClientRect();
+            const base = { left: edge.left + stick.clientLeft, top: edge.top + stick.clientTop };
             slots = cards.map(card => {
                 const r = card.getBoundingClientRect();
-                return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height };
+                const cap = card.querySelector(".pg-stack-cap");
+                return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height, cap: cap ? cap.getBoundingClientRect().height : 0 };
             });
             const box = track.getBoundingClientRect();
             center = { x: box.left - base.left + box.width / 2, y: box.top - base.top + box.height / 2 };
@@ -490,6 +494,7 @@
             cards.forEach((card, i) => {
                 card.style.width = `${slots[i].w}px`;
                 card.style.height = `${slots[i].h}px`;
+                card.style.setProperty("--cap-h", `${slots[i].cap}px`);
             });
             render();
         };
