@@ -473,7 +473,7 @@ async function scrollbarTakeover(browser, size) {
     });
 }
 
-async function returnToBay(browser, size) {
+async function returnToBay(browser, size, browserName) {
     return session(browser, size, {}, async page => {
         await bootGarage(page);
         await page.evaluate(() => {
@@ -496,11 +496,14 @@ async function returnToBay(browser, size) {
         const entries = await log(page);
         assert(entries.every(entry => !entry.touring), "tour ran after the key press");
         if (!size.touch) {
-            await page.locator("#garage .garage-head .hx-label").click();
             let reached = null;
-            for (let index = 0; index < 4 && !reached; index += 1) {
-                await page.keyboard.press("Tab");
-                reached = await page.evaluate(() => document.activeElement?.closest(".garage-pick")?.dataset.car || null);
+            for (const candidate of browserName === "webkit" ? ["Tab", "Alt+Tab"] : ["Tab"]) {
+                if (reached) break;
+                await page.locator("#garage .garage-head .hx-label").click();
+                for (let index = 0; index < 4 && !reached; index += 1) {
+                    await page.keyboard.press(candidate);
+                    reached = await page.evaluate(() => document.activeElement?.closest(".garage-pick")?.dataset.car || null);
+                }
             }
             assert(reached, "Tab did not reach the car buttons after they returned");
         }
