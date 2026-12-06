@@ -43,7 +43,7 @@
 
     <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css?v=24">
+    <link rel="stylesheet" href="site.css?v=26">
 
     <script async src="https://ga.jspm.io/npm:es-module-shims@1.7.1/dist/es-module-shims.js"></script>
     <script type="importmap">
@@ -55,8 +55,13 @@
     </script>
     <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer-module.min.js"></script>
     <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer-effects@1.5.0/dist/model-viewer-effects.min.js"></script>
-    <script src="script.js" defer></script>
-    <script src="site.js?v=22" defer></script>
+    <script src="js/vendor/gsap-3.15.1.min.js" defer></script>
+    <script src="js/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
+    <script src="js/vendor/lenis-1.3.30.min.js" defer></script>
+    <script src="js/motion.js?v=2" defer></script>
+    <script src="script.js?v=3" defer></script>
+    <script src="site.js?v=25" defer></script>
+    <script src="js/reel.js?v=2" defer></script>
 </head>
 
 <body class="page-home">
@@ -117,7 +122,7 @@
 <section id="home" class="hx-hero" aria-labelledby="hero-title">
     <div class="hx-hero-stick">
         <div class="hx-hero-media">
-            <img src="images/new-hero-car.jpg?v=3" srcset="images/800w/new-hero-car.jpg 800w, images/1280w/new-hero-car.jpg 1280w, images/new-hero-car.jpg?v=3 2400w" sizes="100vw" alt="The HelioTech solar car parked in front of Temple City High School at night" fetchpriority="high" decoding="async">
+            <div class="hx-hero-inner"><img src="images/new-hero-car.jpg?v=3" srcset="images/800w/new-hero-car.jpg 800w, images/1280w/new-hero-car.jpg 1280w, images/new-hero-car.jpg?v=3 2400w" sizes="100vw" alt="The HelioTech solar car parked in front of Temple City High School at night" fetchpriority="high" decoding="async"><i class="hx-hero-shade"></i></div>
         </div>
         <h1 id="hero-title" class="hx-hero-title"><svg class="hx-hero-type" xmlns="http://www.w3.org/2000/svg" viewBox="0 -11 9170 2431" aria-hidden="true" focusable="false"><path d="M2253.0 669.0C2484.0 669.0 2656.0 523.0 2656.0 328.0C2656.0 136.0 2489.0 0.0 2253.0 0.0H1938.0L1805.0 174.0H2253.0C2374.0 174.0 2449.0 233.0 2449.0 328.0C2449.0 436.0 2381.0 495.0 2253.0 495.0H2012.0V256.0H1805.0V669.0Z"/><path d="M3667.0 244.0C3667.0 91.0 3540.0 0.0 3330.0 0.0H2896.0L2758.0 174.0H3350.0C3425.0 174.0 3460.0 198.0 3460.0 252.0C3460.0 302.0 3427.0 324.0 3351.0 324.0H2758.0V669.0H2964.0V491.0H3267.0L3435.0 669.0H3708.0L3506.0 463.0C3608.0 424.0 3667.0 348.0 3667.0 244.0Z"/><path d="M3993.0 669.0V0.0H3786.0V669.0Z"/><path d="M5181.0 0.0H4939.0L4624.0 455.0L4315.0 0.0H4069.0L4488.0 605.0C4524.0 657.0 4566.0 680.0 4619.0 680.0C4672.0 680.0 4717.0 655.0 4752.0 605.0Z"/><path d="M5464.0 669.0V0.0H5257.0V669.0Z"/><path d="M5589.0 669.0H5788.0V280.0L6187.0 644.0C6215.0 670.0 6239.0 681.0 6270.0 681.0C6340.0 681.0 6383.0 632.0 6383.0 555.0V0.0H6185.0V390.0L5784.0 24.0C5757.0 -1.0 5733.0 -11.0 5702.0 -11.0C5632.0 -11.0 5589.0 37.0 5589.0 115.0Z"/><path d="M7346.0 669.0V261.0H6929.0L6801.0 406.0H7139.0V495.0H6887.0C6769.0 495.0 6690.0 432.0 6690.0 337.0C6690.0 243.0 6775.0 174.0 6887.0 174.0H7231.0L7365.0 0.0H6887.0C6651.0 0.0 6484.0 136.0 6484.0 328.0C6484.0 523.0 6656.0 669.0 6887.0 669.0Z"/><path d="M850.0 1538.7V869.7H643.0V1538.7Z"/><path d="M975.0 1538.7H1174.0V1149.7L1573.0 1513.7C1601.0 1539.7 1625.0 1550.7 1656.0 1550.7C1726.0 1550.7 1769.0 1501.7 1769.0 1424.7V869.7H1571.0V1259.7L1170.0 893.7C1143.0 868.7 1119.0 858.7 1088.0 858.7C1018.0 858.7 975.0 906.7 975.0 984.7Z"/><path d="M1888.0 1538.7H2087.0V1149.7L2486.0 1513.7C2514.0 1539.7 2538.0 1550.7 2569.0 1550.7C2639.0 1550.7 2682.0 1501.7 2682.0 1424.7V869.7H2484.0V1259.7L2083.0 893.7C2056.0 868.7 2032.0 858.7 2001.0 858.7C1931.0 858.7 1888.0 906.7 1888.0 984.7Z"/><path d="M3271.0 858.7C2939.0 858.7 2783.0 969.7 2783.0 1203.7C2783.0 1438.7 2940.0 1549.7 3271.0 1549.7C3603.0 1549.7 3761.0 1437.7 3761.0 1203.7C3761.0 969.7 3603.0 858.7 3271.0 858.7ZM3271.0 1032.7C3496.0 1032.7 3554.0 1067.7 3554.0 1203.7C3554.0 1339.7 3495.0 1375.7 3271.0 1375.7C3049.0 1375.7 2989.0 1339.7 2989.0 1203.7C2989.0 1068.7 3048.0 1032.7 3271.0 1032.7Z"/><path d="M4824.0 869.7H4582.0L4267.0 1324.7L3958.0 869.7H3712.0L4131.0 1474.7C4167.0 1526.7 4209.0 1549.7 4262.0 1549.7C4315.0 1549.7 4360.0 1524.7 4395.0 1474.7Z"/><path d="M5648.0 1538.7 5229.0 933.7C5200.0 891.7 5159.0 858.7 5097.0 858.7C5033.0 858.7 4993.0 893.7 4964.0 933.7L4535.0 1538.7H4777.0L5094.0 1091.7L5283.0 1364.7H4995.0L4871.0 1538.7Z"/><path d="M5922.0 1538.7V1043.7H6133.0L6269.0 869.7H5521.0L5385.0 1043.7H5716.0V1538.7Z"/><path d="M6547.0 1538.7V869.7H6340.0V1538.7Z"/><path d="M7142.0 858.7C6810.0 858.7 6654.0 969.7 6654.0 1203.7C6654.0 1438.7 6811.0 1549.7 7142.0 1549.7C7474.0 1549.7 7632.0 1437.7 7632.0 1203.7C7632.0 969.7 7474.0 858.7 7142.0 858.7ZM7142.0 1032.7C7367.0 1032.7 7425.0 1067.7 7425.0 1203.7C7425.0 1339.7 7366.0 1375.7 7142.0 1375.7C6920.0 1375.7 6860.0 1339.7 6860.0 1203.7C6860.0 1068.7 6919.0 1032.7 7142.0 1032.7Z"/><path d="M7733.0 1538.7H7932.0V1149.7L8331.0 1513.7C8359.0 1539.7 8383.0 1550.7 8414.0 1550.7C8484.0 1550.7 8527.0 1501.7 8527.0 1424.7V869.7H8329.0V1259.7L7928.0 893.7C7901.0 868.7 7877.0 858.7 7846.0 858.7C7776.0 858.7 7733.0 906.7 7733.0 984.7Z"/><path d="M488.0 1728.4C156.0 1728.4 0.0 1839.4 0.0 2073.4C0.0 2308.4 157.0 2419.4 488.0 2419.4C820.0 2419.4 978.0 2307.4 978.0 2073.4C978.0 1839.4 820.0 1728.4 488.0 1728.4ZM488.0 1902.4C713.0 1902.4 771.0 1937.4 771.0 2073.4C771.0 2209.4 712.0 2245.4 488.0 2245.4C266.0 2245.4 206.0 2209.4 206.0 2073.4C206.0 1938.4 265.0 1902.4 488.0 1902.4Z"/><path d="M1079.0 2408.4H1278.0V2019.4L1677.0 2383.4C1705.0 2409.4 1729.0 2420.4 1760.0 2420.4C1830.0 2420.4 1873.0 2371.4 1873.0 2294.4V1739.4H1675.0V2129.4L1274.0 1763.4C1247.0 1738.4 1223.0 1728.4 1192.0 1728.4C1122.0 1728.4 1079.0 1776.4 1079.0 1854.4Z"/><path class="is-accent" d="M2978.0 2408.4C3164.0 2408.4 3248.0 2341.4 3248.0 2194.4C3248.0 2067.4 3160.0 2000.4 2994.0 2000.4H2629.0C2586.0 2000.4 2566.0 1986.4 2566.0 1956.4C2566.0 1927.4 2586.0 1913.4 2629.0 1913.4H3097.0L3230.0 1739.4H2645.0C2456.0 1739.4 2363.0 1808.4 2363.0 1946.4C2363.0 2073.4 2457.0 2147.4 2620.0 2147.4H2982.0C3025.0 2147.4 3045.0 2160.4 3045.0 2191.4C3045.0 2221.4 3026.0 2234.4 2984.0 2234.4H2472.0L2339.0 2408.4Z"/><path class="is-accent" d="M4004.0 2116.4C4004.0 2211.4 3945.0 2245.4 3774.0 2245.4C3601.0 2245.4 3540.0 2211.4 3540.0 2116.4V1739.4H3333.0V2116.4C3333.0 2326.4 3470.0 2419.4 3774.0 2419.4C4075.0 2419.4 4210.0 2325.4 4210.0 2116.4V1739.4H4004.0Z"/><path class="is-accent" d="M4325.0 2408.4H4524.0V2019.4L4923.0 2383.4C4951.0 2409.4 4975.0 2420.4 5006.0 2420.4C5076.0 2420.4 5119.0 2371.4 5119.0 2294.4V1739.4H4921.0V2129.4L4520.0 1763.4C4493.0 1738.4 4469.0 1728.4 4438.0 1728.4C4368.0 1728.4 4325.0 1776.4 4325.0 1854.4Z"/><path class="is-accent" d="M5841.0 2408.4C6027.0 2408.4 6111.0 2341.4 6111.0 2194.4C6111.0 2067.4 6023.0 2000.4 5857.0 2000.4H5492.0C5449.0 2000.4 5429.0 1986.4 5429.0 1956.4C5429.0 1927.4 5449.0 1913.4 5492.0 1913.4H5960.0L6093.0 1739.4H5508.0C5319.0 1739.4 5226.0 1808.4 5226.0 1946.4C5226.0 2073.4 5320.0 2147.4 5483.0 2147.4H5845.0C5888.0 2147.4 5908.0 2160.4 5908.0 2191.4C5908.0 2221.4 5889.0 2234.4 5847.0 2234.4H5335.0L5202.0 2408.4Z"/><path class="is-accent" d="M6412.0 1739.4H6205.0V2408.4H6412.0V2150.4H6810.0V2408.4H7016.0V1739.4H6810.0V1976.4H6412.0Z"/><path class="is-accent" d="M7353.0 2408.4V1739.4H7146.0V2408.4Z"/><path class="is-accent" d="M7478.0 2408.4H7677.0V2019.4L8076.0 2383.4C8104.0 2409.4 8128.0 2420.4 8159.0 2420.4C8229.0 2420.4 8272.0 2371.4 8272.0 2294.4V1739.4H8074.0V2129.4L7673.0 1763.4C7646.0 1738.4 7622.0 1728.4 7591.0 1728.4C7521.0 1728.4 7478.0 1776.4 7478.0 1854.4Z"/><path class="is-accent" d="M8601.0 1913.4H9035.0L9169.0 1739.4H8394.0V2408.4H9038.0L9170.0 2234.4H8601.0V2147.4H9010.0L9130.0 1999.4H8601.0Z"/></svg><span class="visually-hidden">TCHS HelioTech: driving innovation on sunshine</span></h1>
         <div class="hx-hero-foot">
@@ -136,9 +141,12 @@
 <section class="hx-feature" aria-label="Explore HelioTech" style="--n:2">
     <div class="hx-feature-stick">
         <div class="hx-feature-media" aria-hidden="true">
-            <img class="is-active" src="images/1280w/Classified_Car.jpg" srcset="images/800w/Classified_Car.jpg 800w, images/1280w/Classified_Car.jpg 1280w" sizes="(max-width: 760px) 100vw, 60vw" alt="" loading="lazy" decoding="async">
-            <img src="images/media%20build%202.jpg" srcset="images/800w/media%20build%202.jpg 800w, images/media%20build%202.jpg 2000w" sizes="(max-width: 760px) 100vw, 60vw" alt="" loading="lazy" decoding="async">
-            <div class="hud" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <div class="hx-feature-inner">
+                <div class="hx-feature-shot is-active"><img src="images/1280w/Classified_Car.jpg" srcset="images/800w/Classified_Car.jpg 800w, images/1280w/Classified_Car.jpg 1280w" sizes="(max-width: 760px) 100vw, 60vw" alt="" loading="lazy" decoding="async"></div>
+                <div class="hx-feature-shot"><img src="images/media%20build%202.jpg" srcset="images/800w/media%20build%202.jpg 800w, images/media%20build%202.jpg 2000w" sizes="(max-width: 760px) 100vw, 60vw" alt="" loading="lazy" decoding="async"></div>
+                <i class="hx-feature-shade"></i>
+                <div class="hud" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            </div>
         </div>
         <div class="hx-feature-copy">
             <article class="hx-slide is-active" style="--slide-img:url('images/800w/Classified_Car.jpg')">
@@ -166,50 +174,50 @@
         <ol class="hx-reel-track">
             <li class="hx-reel-card">
                 <a href="our%20cars.html">
-                    <span class="hx-reel-frame"><img src="images/gallery/1280w/cruiser-front-quarter.jpg" srcset="images/gallery/800w/cruiser-front-quarter.jpg 800w, images/gallery/1280w/cruiser-front-quarter.jpg 1280w, images/gallery/cruiser-front-quarter.jpg 2026w" sizes="(max-width: 760px) 84vw, 50vw" alt="The Cruiser with its HelioTech wrap" loading="lazy" decoding="async"></span>
-                    <span class="hx-reel-text"><span class="hx-reel-title">Our cars</span><span class="hx-reel-meta"><span>Vehicle platform</span><span>Two-time national champions</span></span><span class="hx-reel-arrow" aria-hidden="true">↗</span></span>
+                    <span class="hx-reel-frame"><img src="images/gallery/1280w/cruiser-front-quarter.jpg" srcset="images/gallery/800w/cruiser-front-quarter.jpg 800w, images/gallery/1280w/cruiser-front-quarter.jpg 1280w, images/gallery/cruiser-front-quarter.jpg 2026w" sizes="(max-width: 760px) 84vw, 68vw" alt="The Cruiser with its HelioTech wrap" loading="lazy" decoding="async"></span>
+                    <span class="hx-reel-text"><span class="hx-reel-title">Our cars</span><span class="hx-reel-meta"><span>Vehicle platform</span><span>Two-time national champions</span></span><span class="hx-reel-arrow" aria-hidden="true"><span>↗</span></span></span>
                 </a>
             </li>
             <li class="hx-reel-card">
                 <a href="#results">
-                    <span class="hx-reel-frame"><img src="images/gallery/1280w/cruiser-through-trophies.jpg" srcset="images/gallery/800w/cruiser-through-trophies.jpg 800w, images/gallery/1280w/cruiser-through-trophies.jpg 1280w, images/gallery/cruiser-through-trophies.jpg 2026w" sizes="(max-width: 760px) 84vw, 50vw" alt="The Cruiser framed between two trophies" loading="lazy" decoding="async"></span>
-                    <span class="hx-reel-text"><span class="hx-reel-title">Proven on the road</span><span class="hx-reel-meta"><span>Results</span><span>Solar Car Challenge</span></span><span class="hx-reel-arrow" aria-hidden="true">↗</span></span>
+                    <span class="hx-reel-frame"><img src="images/gallery/1280w/cruiser-through-trophies.jpg" srcset="images/gallery/800w/cruiser-through-trophies.jpg 800w, images/gallery/1280w/cruiser-through-trophies.jpg 1280w, images/gallery/cruiser-through-trophies.jpg 2026w" sizes="(max-width: 760px) 84vw, 68vw" alt="The Cruiser framed between two trophies" loading="lazy" decoding="async"></span>
+                    <span class="hx-reel-text"><span class="hx-reel-title">Proven on the road</span><span class="hx-reel-meta"><span>Results</span><span>Solar Car Challenge</span></span><span class="hx-reel-arrow" aria-hidden="true"><span>↗</span></span></span>
                 </a>
             </li>
             <li class="hx-reel-card">
                 <a href="The%20team.html">
-                    <span class="hx-reel-frame"><img src="images/gallery/1280w/chassis-build.jpg" srcset="images/gallery/800w/chassis-build.jpg 800w, images/gallery/1280w/chassis-build.jpg 1280w, images/gallery/chassis-build.jpg 2026w" sizes="(max-width: 760px) 84vw, 50vw" alt="Students building the chassis in the shop" loading="lazy" decoding="async"></span>
-                    <span class="hx-reel-text"><span class="hx-reel-title">Mechanical</span><span class="hx-reel-meta"><span>Subteam</span><span>Structure, steering, suspension, braking</span></span><span class="hx-reel-arrow" aria-hidden="true">↗</span></span>
+                    <span class="hx-reel-frame"><img src="images/gallery/1280w/chassis-build.jpg" srcset="images/gallery/800w/chassis-build.jpg 800w, images/gallery/1280w/chassis-build.jpg 1280w, images/gallery/chassis-build.jpg 2026w" sizes="(max-width: 760px) 84vw, 68vw" alt="Students building the chassis in the shop" loading="lazy" decoding="async"></span>
+                    <span class="hx-reel-text"><span class="hx-reel-title">Mechanical</span><span class="hx-reel-meta"><span>Subteam</span><span>Structure, steering, suspension, braking</span></span><span class="hx-reel-arrow" aria-hidden="true"><span>↗</span></span></span>
                 </a>
             </li>
             <li class="hx-reel-card">
                 <a href="The%20team.html">
-                    <span class="hx-reel-frame"><img src="images/gallery/1280w/cockpit-solar-canopy.jpg" srcset="images/gallery/800w/cockpit-solar-canopy.jpg 800w, images/gallery/1280w/cockpit-solar-canopy.jpg 1280w, images/gallery/cockpit-solar-canopy.jpg 2026w" sizes="(max-width: 760px) 84vw, 50vw" alt="Team members at the cockpit under the solar canopy" loading="lazy" decoding="async"></span>
-                    <span class="hx-reel-text"><span class="hx-reel-title">Electrical</span><span class="hx-reel-meta"><span>Subteam</span><span>PCB design, solar, power, control</span></span><span class="hx-reel-arrow" aria-hidden="true">↗</span></span>
+                    <span class="hx-reel-frame"><img src="images/gallery/1280w/cockpit-solar-canopy.jpg" srcset="images/gallery/800w/cockpit-solar-canopy.jpg 800w, images/gallery/1280w/cockpit-solar-canopy.jpg 1280w, images/gallery/cockpit-solar-canopy.jpg 2026w" sizes="(max-width: 760px) 84vw, 68vw" alt="Team members at the cockpit under the solar canopy" loading="lazy" decoding="async"></span>
+                    <span class="hx-reel-text"><span class="hx-reel-title">Electrical</span><span class="hx-reel-meta"><span>Subteam</span><span>PCB design, solar, power, control</span></span><span class="hx-reel-arrow" aria-hidden="true"><span>↗</span></span></span>
                 </a>
             </li>
             <li class="hx-reel-card">
                 <a href="The%20team.html">
-                    <span class="hx-reel-frame"><img src="images/gallery/1280w/team-body-shell.jpg" srcset="images/gallery/800w/team-body-shell.jpg 800w, images/gallery/1280w/team-body-shell.jpg 1280w, images/gallery/team-body-shell.jpg 2026w" sizes="(max-width: 760px) 84vw, 50vw" alt="The team around the taped up body shell" loading="lazy" decoding="async"></span>
-                    <span class="hx-reel-text"><span class="hx-reel-title">Composites</span><span class="hx-reel-meta"><span>Subteam</span><span>Molds, layups, bodywork</span></span><span class="hx-reel-arrow" aria-hidden="true">↗</span></span>
+                    <span class="hx-reel-frame"><img src="images/gallery/1280w/team-body-shell.jpg" srcset="images/gallery/800w/team-body-shell.jpg 800w, images/gallery/1280w/team-body-shell.jpg 1280w, images/gallery/team-body-shell.jpg 2026w" sizes="(max-width: 760px) 84vw, 68vw" alt="The team around the taped up body shell" loading="lazy" decoding="async"></span>
+                    <span class="hx-reel-text"><span class="hx-reel-title">Composites</span><span class="hx-reel-meta"><span>Subteam</span><span>Molds, layups, bodywork</span></span><span class="hx-reel-arrow" aria-hidden="true"><span>↗</span></span></span>
                 </a>
             </li>
             <li class="hx-reel-card">
                 <a href="The%20team.html">
-                    <span class="hx-reel-frame"><img src="images/gallery/1280w/team-around-cruiser.jpg" srcset="images/gallery/800w/team-around-cruiser.jpg 800w, images/gallery/1280w/team-around-cruiser.jpg 1280w, images/gallery/team-around-cruiser.jpg 2026w" sizes="(max-width: 760px) 84vw, 50vw" alt="The team gathered around the Cruiser" loading="lazy" decoding="async"></span>
-                    <span class="hx-reel-text"><span class="hx-reel-title">The team</span><span class="hx-reel-meta"><span>Operations + people</span><span>Temple City High School</span></span><span class="hx-reel-arrow" aria-hidden="true">↗</span></span>
+                    <span class="hx-reel-frame"><img src="images/gallery/1280w/team-around-cruiser.jpg" srcset="images/gallery/800w/team-around-cruiser.jpg 800w, images/gallery/1280w/team-around-cruiser.jpg 1280w, images/gallery/team-around-cruiser.jpg 2026w" sizes="(max-width: 760px) 84vw, 68vw" alt="The team gathered around the Cruiser" loading="lazy" decoding="async"></span>
+                    <span class="hx-reel-text"><span class="hx-reel-title">The team</span><span class="hx-reel-meta"><span>Operations + people</span><span>Temple City High School</span></span><span class="hx-reel-arrow" aria-hidden="true"><span>↗</span></span></span>
                 </a>
             </li>
             <li class="hx-reel-card">
                 <a href="sponsors.html">
-                    <span class="hx-reel-frame"><img src="images/gallery/1280w/temple-city-wrap.jpg" srcset="images/gallery/800w/temple-city-wrap.jpg 800w, images/gallery/1280w/temple-city-wrap.jpg 1280w, images/gallery/temple-city-wrap.jpg 2026w" sizes="(max-width: 760px) 84vw, 50vw" alt="Temple City and sponsor graphics on the car wrap" loading="lazy" decoding="async"></span>
-                    <span class="hx-reel-text"><span class="hx-reel-title">Our sponsors</span><span class="hx-reel-meta"><span>Partners</span><span>The people who keep us rolling</span></span><span class="hx-reel-arrow" aria-hidden="true">↗</span></span>
+                    <span class="hx-reel-frame"><img src="images/gallery/1280w/temple-city-wrap.jpg" srcset="images/gallery/800w/temple-city-wrap.jpg 800w, images/gallery/1280w/temple-city-wrap.jpg 1280w, images/gallery/temple-city-wrap.jpg 2026w" sizes="(max-width: 760px) 84vw, 68vw" alt="Temple City and sponsor graphics on the car wrap" loading="lazy" decoding="async"></span>
+                    <span class="hx-reel-text"><span class="hx-reel-title">Our sponsors</span><span class="hx-reel-meta"><span>Partners</span><span>The people who keep us rolling</span></span><span class="hx-reel-arrow" aria-hidden="true"><span>↗</span></span></span>
                 </a>
             </li>
             <li class="hx-reel-card">
                 <a href="about.html">
-                    <span class="hx-reel-frame"><img src="images/gallery/1280w/heliotech-sign.jpg" srcset="images/gallery/800w/heliotech-sign.jpg 800w, images/gallery/1280w/heliotech-sign.jpg 1280w, images/gallery/heliotech-sign.jpg 2026w" sizes="(max-width: 760px) 84vw, 50vw" alt="The TCHS HelioTech sign on the shop wall" loading="lazy" decoding="async"></span>
-                    <span class="hx-reel-text"><span class="hx-reel-title">Our home</span><span class="hx-reel-meta"><span>About</span><span>Temple City, California</span></span><span class="hx-reel-arrow" aria-hidden="true">↗</span></span>
+                    <span class="hx-reel-frame"><img src="images/gallery/1280w/heliotech-sign.jpg" srcset="images/gallery/800w/heliotech-sign.jpg 800w, images/gallery/1280w/heliotech-sign.jpg 1280w, images/gallery/heliotech-sign.jpg 2026w" sizes="(max-width: 760px) 84vw, 68vw" alt="The TCHS HelioTech sign on the shop wall" loading="lazy" decoding="async"></span>
+                    <span class="hx-reel-text"><span class="hx-reel-title">Our home</span><span class="hx-reel-meta"><span>About</span><span>Temple City, California</span></span><span class="hx-reel-arrow" aria-hidden="true"><span>↗</span></span></span>
                 </a>
             </li>
         </ol>

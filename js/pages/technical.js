@@ -38,7 +38,8 @@
             }
             if (!timer && lit !== target) step();
         };
-        window.addEventListener("scroll", () => {
+        if (window.HX) window.HX.onScroll(measure);
+        else window.addEventListener("scroll", () => {
             if (!frame) frame = requestAnimationFrame(measure);
         }, { passive: true });
         window.addEventListener("resize", measure);

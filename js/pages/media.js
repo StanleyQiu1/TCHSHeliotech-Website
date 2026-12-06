@@ -180,6 +180,7 @@
             setCurrent(imgs[0], p);
             label();
             document.documentElement.style.overflow = "hidden";
+            if (window.HX) window.HX.stop();
             viewer.showModal();
             closeBtn.focus({ preventScroll: true });
             const start = rectInset(trigger);
@@ -191,6 +192,7 @@
         const finishClose = () => {
             viewer.close();
             document.documentElement.style.overflow = "";
+            if (window.HX) window.HX.start();
             closing = false;
             const back = trigger && document.contains(trigger) && trigger.matches("button, a") ? trigger : document.querySelector(".md-stage-open");
             if (back) back.focus({ preventScroll: true });
@@ -220,6 +222,7 @@
         });
         viewer.addEventListener("close", () => {
             document.documentElement.style.overflow = "";
+            if (window.HX) window.HX.start();
         });
         viewer.addEventListener("keydown", event => {
             if (event.key === "ArrowRight") {
@@ -362,7 +365,8 @@
             if (index !== active) show(index, index > active ? 1 : -1);
         };
         if (live) {
-            window.addEventListener("scroll", () => {
+            if (window.HX) window.HX.onScroll(update);
+            else window.addEventListener("scroll", () => {
                 if (!frameReq) frameReq = requestAnimationFrame(update);
             }, { passive: true });
             window.addEventListener("resize", update);
@@ -376,7 +380,9 @@
                 return;
             }
             const top = stage.getBoundingClientRect().top + window.scrollY;
-            window.scrollTo({ top: Math.round(top + travel() * (index + .5) / slides.length), behavior: "smooth" });
+            const y = Math.round(top + travel() * (index + .5) / slides.length);
+            if (window.HX && window.HX.lenis) window.HX.lenis.scrollTo(y, { duration: .9 });
+            else window.scrollTo({ top: y, behavior: "smooth" });
         };
         prev.addEventListener("click", () => step(-1));
         next.addEventListener("click", () => step(1));

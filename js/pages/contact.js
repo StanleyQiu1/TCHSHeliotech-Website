@@ -351,7 +351,9 @@
         swap(thanks);
         sent.focus({ preventScroll: true });
         const wide = write && window.matchMedia("(min-width: 960px)").matches;
-        (wide ? write : sent).scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+        const target = wide ? write : sent;
+        if (window.HX && window.HX.lenis) window.HX.lenis.scrollTo(target, { offset: -80 });
+        else target.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
     };
 
     form.addEventListener("submit", event => {
