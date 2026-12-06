@@ -73,42 +73,6 @@
     const count = track.children.length;
     if (count < 2) return;
 
-    const items = [...track.children].map((card, index) => {
-        const link = card.querySelector("a");
-        const frame = card.querySelector(".hx-reel-frame");
-        const image = frame.querySelector("img");
-        const item = {
-            card,
-            link,
-            frame,
-            image,
-            text: card.querySelector(".hx-reel-text"),
-            parts: [card.querySelector(".hx-reel-title"), card.querySelector(".hx-reel-meta"), card.querySelector(".hx-reel-arrow")],
-            strips: [],
-            on: null,
-            move: "",
-            bend: null,
-            alpha: null,
-            fade: [null, null, null],
-            shift: [null, null, null]
-        };
-        card.style.zIndex = String(count - index);
-        image.loading = "eager";
-        const paint = () => {
-            if (!image.naturalWidth) return;
-            frame.style.setProperty("--img", `url("${image.currentSrc || image.src}")`);
-            cover(item);
-        };
-        if (image.complete) paint();
-        image.addEventListener("load", paint);
-        link.addEventListener("focus", () => {
-            if (!trigger) return;
-            const goal = trigger.start + (trigger.end - trigger.start) * index / (count - 1);
-            if (Math.abs(window.scrollY - goal) > 2) HX.scrollTo(goal);
-        });
-        return item;
-    });
-
     let width = 0;
     let height = 0;
     let slices = 0;
@@ -128,6 +92,50 @@
         style.setProperty("--bx", `${((width - nw * scale) / 2).toFixed(1)}px`);
         style.setProperty("--by", `${((height - nh * scale) / 2).toFixed(1)}px`);
     };
+
+    const items = [...track.children].map((card, index) => {
+        const link = card.querySelector("a");
+        const frame = card.querySelector(".hx-reel-frame");
+        const image = frame.querySelector("img");
+        const item = {
+            card,
+            link,
+            frame,
+            image,
+            text: card.querySelector(".hx-reel-text"),
+            parts: [card.querySelector(".hx-reel-title"), card.querySelector(".hx-reel-meta"), card.querySelector(".hx-reel-arrow")],
+            strips: [],
+            source: "",
+            on: null,
+            move: "",
+            bend: null,
+            alpha: null,
+            fade: [null, null, null],
+            shift: [null, null, null]
+        };
+        card.style.zIndex = String(count - index);
+        image.loading = "eager";
+        const paint = () => {
+            if (!image.naturalWidth) return;
+            const source = image.currentSrc || image.src;
+            if (item.source === source) return;
+            item.source = source;
+            const apply = () => {
+                frame.style.setProperty("--img", `url("${source}")`);
+                cover(item);
+            };
+            if (typeof image.decode === "function") image.decode().then(apply, apply);
+            else apply();
+        };
+        if (image.complete) paint();
+        image.addEventListener("load", paint);
+        link.addEventListener("focus", () => {
+            if (!trigger || !link.matches(":focus-visible")) return;
+            const goal = trigger.start + (trigger.end - trigger.start) * index / (count - 1);
+            if (Math.abs(window.scrollY - goal) > 2) HX.scrollTo(goal);
+        });
+        return item;
+    });
 
     const build = total => {
         slices = total;
