@@ -3,6 +3,39 @@
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const clamp = value => Math.min(1, Math.max(0, value));
+    const HX = window.HX || null;
+    const onScroll = fn => {
+        if (HX) return HX.onScroll(fn);
+        let queued = 0;
+        window.addEventListener("scroll", () => {
+            if (queued) return;
+            queued = requestAnimationFrame(() => {
+                queued = 0;
+                fn(window.scrollY);
+            });
+        }, { passive: true });
+        return () => {};
+    };
+    const measurers = [];
+    const onMeasure = fn => {
+        measurers.push(fn);
+        fn();
+    };
+    const remeasure = () => {
+        measurers.forEach(fn => fn());
+    };
+    const docTop = el => el.getBoundingClientRect().top + window.scrollY;
+    let resizeFrame = 0;
+    window.addEventListener("resize", () => {
+        if (resizeFrame) return;
+        resizeFrame = requestAnimationFrame(() => {
+            resizeFrame = 0;
+            remeasure();
+        });
+    });
+    window.addEventListener("load", remeasure, { once: true });
+    if (HX && HX.ScrollTrigger) HX.ScrollTrigger.addEventListener("refresh", remeasure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
 
     const header = document.querySelector(".site-header");
     const feature = document.querySelector(".hx-feature");
@@ -28,19 +61,15 @@
         }).observe(sentinel);
 
         let lastY = window.scrollY;
-        let ticking = false;
-        window.addEventListener("scroll", () => {
-            if (ticking) return;
-            ticking = true;
-            requestAnimationFrame(() => {
-                const y = window.scrollY;
-                if (Math.abs(y - lastY) > 6) {
-                    header.classList.toggle("is-hidden", y > lastY && y > window.innerHeight * .6);
-                    lastY = y;
-                }
-                ticking = false;
-            });
-        }, { passive: true });
+        let hidden = false;
+        onScroll(y => {
+            if (Math.abs(y - lastY) <= 6) return;
+            const hide = y > lastY && y > window.innerHeight * .6;
+            lastY = y;
+            if (hide === hidden) return;
+            hidden = hide;
+            header.classList.toggle("is-hidden", hide);
+        });
     }
 
     const nav = document.querySelector("#navigation");
@@ -58,6 +87,10 @@
                 span.textContent = open ? "Close" : "Menu";
             });
             if (main) main.inert = open;
+            if (HX) {
+                if (open) HX.stop();
+                else HX.start();
+            }
             if (open) nav.querySelector("a").focus({ preventScroll: true });
             else if (returnFocus) toggle.focus();
         };
@@ -71,6 +104,44 @@
             if (event.key === "Escape" && isOpen()) setOpen(false, true);
         });
     }
+
+    document.addEventListener("click", event => {
+        if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest && event.target.closest("a[href*='#']");
+        if (!link || link.target === "_blank") return;
+        let url;
+        try {
+            url = new URL(link.href, location.href);
+        } catch (error) {
+            return;
+        }
+        if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
+        const id = decodeURIComponent(url.hash.slice(1));
+        const top = id === "main" || id === "top";
+        const target = top ? document.body : document.getElementById(id);
+        if (!target) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (HX) HX.start();
+        const focus = () => {
+            const node = top ? document.getElementById("main") || target : target;
+            if (!node.hasAttribute("tabindex") && !node.matches("a, button, input, select, textarea")) node.setAttribute("tabindex", "-1");
+            node.focus({ preventScroll: true });
+        };
+        if (HX && HX.lenis) {
+            HX.scrollTo(top ? 0 : target, {
+                offset: 0,
+                duration: 1.4,
+                easing: t => 1 - Math.pow(1 - t, 4),
+                onComplete: focus
+            });
+        } else {
+            if (top) window.scrollTo(0, 0);
+            else target.scrollIntoView();
+            focus();
+        }
+        if (history.replaceState) history.replaceState(null, "", url.hash);
+    });
 
     const reel = document.querySelector(".hx-reel");
     if (reel && !reducedMotion) {
@@ -208,28 +279,84 @@
 
     const hero = document.querySelector(".hx-hero");
     if (hero && !reducedMotion) {
+        const media = hero.querySelector(".hx-hero-media");
+        const inner = hero.querySelector(".hx-hero-inner");
+        const shade = hero.querySelector(".hx-hero-shade");
+        const title = hero.querySelector(".hx-hero-title");
+        const foot = hero.querySelector(".hx-hero-foot");
+        const stick = hero.querySelector(".hx-hero-stick");
         const glyphs = [...hero.querySelectorAll(".hx-hero-type path")];
-        const order = glyphs.map((glyph, i) => ({ glyph, key: Math.sin(i * 12.9898) * 43758.5453 % 1 }))
+        const order = glyphs.map((glyph, i) => ({ glyph, key: Math.sin(i * 12.9898) * 43758.5453 % 1, shown: -1 }))
             .sort((a, b) => Math.abs(a.key) - Math.abs(b.key));
         order.forEach((item, i) => {
             item.start = .06 + (i / Math.max(1, order.length - 1)) * .4;
         });
-        let heroFrame = 0;
-        const shrink = () => {
-            heroFrame = 0;
-            const rect = hero.getBoundingClientRect();
-            const travel = rect.height - window.innerHeight;
-            const x = travel > 0 ? clamp(-rect.top / travel) : 0;
-            hero.style.setProperty("--s", (x * (2 - x)).toFixed(4));
+        let top = 0;
+        let travel = 1;
+        let height = 1;
+        let last = -1;
+        let live = false;
+        const fixed = n => n.toFixed(4);
+        const render = y => {
+            const x = clamp((y - top) / travel);
+            const inView = y < top + travel + height;
+            if (inView !== live) {
+                live = inView;
+                hero.classList.toggle("is-live", live);
+            }
+            if (x === last) return;
+            last = x;
+            const sv = x * (2 - x);
+            const sx = 1 - .25 * sv;
+            const sy = 1 - .23 * sv;
+            const tx = -.5 * sv;
+            const ty = -6.5 * sv;
+            media.style.transform = `rotate(${fixed(-1.6 * sv)}deg) scale(${fixed(1 - .05 * sv)}) translate(${fixed(tx)}%, ${fixed(ty)}%) scale(${fixed(sx)}, ${fixed(sy)})`;
+            inner.style.transform = `scale(${fixed(1 / sx)}, ${fixed(1 / sy)}) translate(${fixed(-tx)}%, ${fixed(-ty)}%) scale(${fixed(1.12 - .1 * sv)})`;
+            shade.style.opacity = fixed(1 - .5 * sv);
+            title.style.transform = `translate3d(0, ${(-.04 * sv * height).toFixed(2)}px, 0) rotate(${fixed(-1.6 * sv)}deg) scale(${fixed(1 - .1 * sv)})`;
+            if (foot) foot.style.opacity = fixed(clamp(1 - sv * 3));
             order.forEach(item => {
-                item.glyph.style.opacity = clamp(1 - (x - item.start) / .05).toFixed(3);
+                const o = Math.round(clamp(1 - (x - item.start) / .05) * 1000) / 1000;
+                if (o === item.shown) return;
+                item.shown = o;
+                item.glyph.style.opacity = String(o);
             });
         };
-        window.addEventListener("scroll", () => {
-            if (!heroFrame) heroFrame = requestAnimationFrame(shrink);
-        }, { passive: true });
-        window.addEventListener("resize", shrink);
-        shrink();
+        onMeasure(() => {
+            height = stick.offsetHeight || window.innerHeight;
+            top = docTop(hero);
+            travel = Math.max(1, hero.offsetHeight - height);
+            last = -1;
+            render(window.scrollY);
+        });
+        onScroll(render);
+    }
+
+    const about = document.querySelector(".hx-small");
+    const aboutImage = about && about.querySelector(".hx-small-media img");
+    if (aboutImage && !reducedMotion) {
+        let top = 0;
+        let span = 1;
+        let range = 0;
+        let last = null;
+        aboutImage.style.willChange = "transform";
+        const render = y => {
+            const p = clamp((y - top) / span);
+            const shift = ((p - .5) * 2 * range).toFixed(1);
+            if (shift === last) return;
+            last = shift;
+            aboutImage.style.transform = `translate3d(0, ${shift}px, 0)`;
+        };
+        onMeasure(() => {
+            const viewport = window.innerHeight;
+            top = docTop(about) - viewport;
+            span = Math.max(1, about.offsetHeight + viewport);
+            range = about.offsetHeight * .08;
+            last = null;
+            render(window.scrollY);
+        });
+        onScroll(render);
     }
 
     const podium = document.querySelector(".hx-podium");
@@ -279,7 +406,7 @@
     const blinkTargets = reducedMotion ? [] : [...document.querySelectorAll("[data-blink]")];
     blinkTargets.forEach(el => {
         const words = el.textContent.trim().split(/\s+/);
-        el.innerHTML = words.map((word, index) => `<span class="gw" style="--gi:${index}">${word}</span>`).join(" ");
+        el.innerHTML = words.map((word, index) => `<span class="gw" style="--gd:${Math.min(index * 18, 520)}ms">${word}</span>`).join(" ");
         el.classList.add("is-split");
     });
 
@@ -291,7 +418,7 @@
                 entry.target.classList.add("is-in");
                 blinkObserver.unobserve(entry.target);
             });
-        }, { threshold: .4 });
+        }, { threshold: .2, rootMargin: "0px 0px -10% 0px" });
         freeBlinks.forEach(el => blinkObserver.observe(el));
     } else {
         freeBlinks.forEach(el => el.classList.add("is-in"));
@@ -299,42 +426,72 @@
 
     if (feature) {
         const slides = [...feature.querySelectorAll(".hx-slide")];
-        const images = [...feature.querySelectorAll(".hx-feature-media img")];
+        const shots = [...feature.querySelectorAll(".hx-feature-shot")];
+        const media = feature.querySelector(".hx-feature-media");
+        const inner = feature.querySelector(".hx-feature-inner");
+        const shade = feature.querySelector(".hx-feature-shade");
+        const bar = feature.querySelector(".hx-feature-progress");
+        const fill = bar && bar.querySelector("span");
+        const stick = feature.querySelector(".hx-feature-stick");
         let active = -1;
         let grown = false;
-        let frame = 0;
+        let top = 0;
+        let lead = 1;
+        let travel = 1;
+        let height = 1;
+        let lastG = -1;
+        let lastP = -1;
+        let live = false;
         const show = () => {
             slides.forEach((slide, i) => {
                 const on = i === active;
                 slide.classList.toggle("is-active", on);
                 slide.querySelectorAll("[data-blink]").forEach(el => el.classList.toggle("is-in", on && grown));
             });
-            images.forEach((image, i) => image.classList.toggle("is-active", i === active));
+            shots.forEach((shot, i) => shot.classList.toggle("is-active", i <= active));
         };
-        const update = () => {
-            frame = 0;
-            const rect = feature.getBoundingClientRect();
-            const start = window.innerHeight * .75;
-            const x = clamp((start - rect.top) / start);
-            const g = reducedMotion ? 1 : x * x * (3 - 2 * x);
-            feature.style.setProperty("--g", g.toFixed(4));
-            const travel = rect.height - window.innerHeight;
-            const progress = travel > 0 ? clamp(-rect.top / travel) : 0;
-            feature.style.setProperty("--fp", progress.toFixed(4));
+        const render = y => {
+            const inView = y > top - lead - height && y < top + travel + height;
+            if (inView !== live) {
+                live = inView;
+                feature.classList.toggle("is-live", live);
+            }
+            const x = reducedMotion ? 1 : clamp((y - top + lead) / lead);
+            const g = Math.round(x * x * (3 - 2 * x) * 10000) / 10000;
+            if (g !== lastG) {
+                lastG = g;
+                const gv = 1 - g;
+                const s = .9 + .1 * g;
+                const cx = 1 - .2 * gv;
+                const cy = 1 - .3 * gv;
+                media.style.transform = `scale(${(s * cx).toFixed(4)}, ${(s * cy).toFixed(4)})`;
+                inner.style.transform = `scale(${(1 / cx).toFixed(4)}, ${(1 / cy).toFixed(4)})`;
+                shade.style.opacity = g.toFixed(4);
+                if (bar) bar.style.opacity = g.toFixed(4);
+            }
+            const progress = Math.round(clamp((y - top) / travel) * 10000) / 10000;
+            if (progress !== lastP) {
+                lastP = progress;
+                if (fill) fill.style.transform = `scaleY(${progress.toFixed(4)})`;
+            }
             const index = Math.min(slides.length - 1, Math.floor(progress * slides.length));
-            const isGrown = g > .85;
+            const isGrown = grown ? g > .6 : g > .9;
             if (index === active && isGrown === grown) return;
             active = index;
             grown = isGrown;
             feature.classList.toggle("is-grown", grown);
             show();
         };
-        const schedule = () => {
-            if (!frame) frame = requestAnimationFrame(update);
-        };
-        window.addEventListener("scroll", schedule, { passive: true });
-        window.addEventListener("resize", schedule);
-        update();
+        onMeasure(() => {
+            height = stick.offsetHeight || window.innerHeight;
+            top = docTop(feature);
+            lead = height * .75;
+            travel = Math.max(1, feature.offsetHeight - height);
+            lastG = -1;
+            lastP = -1;
+            render(window.scrollY);
+        });
+        onScroll(render);
     }
 
     const footer = document.querySelector(".site-footer");

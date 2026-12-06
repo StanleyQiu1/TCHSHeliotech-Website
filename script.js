@@ -424,10 +424,18 @@
 
         /* ---------- scroll progress + story text ---------- */
 
+        let storyTop = 0;
+        let storyHeight = 1;
+        let storyTravel = 1;
+
+        function measureStory() {
+            storyTop = story.getBoundingClientRect().top + window.scrollY;
+            storyHeight = story.offsetHeight;
+            storyTravel = Math.max(1, storyHeight - window.innerHeight);
+        }
+
         function progressOf() {
-            const rect = story.getBoundingClientRect();
-            const travel = Math.max(1, story.offsetHeight - window.innerHeight);
-            return clamp(-rect.top / travel);
+            return clamp((window.scrollY - storyTop) / storyTravel);
         }
 
         function updateStories(progress) {
@@ -467,10 +475,10 @@
     if (!modelLoaded) return;
 
     /* Skip camera work when this section is far off-screen */
-    const rect = story.getBoundingClientRect();
+    const rectTop = storyTop - window.scrollY;
     const nearScreen =
-        rect.bottom > -window.innerHeight &&
-        rect.top < window.innerHeight * 2;
+        rectTop + storyHeight > -window.innerHeight &&
+        rectTop < window.innerHeight * 2;
 
     if (!nearScreen) return;
 
@@ -491,8 +499,9 @@
     if (viewReadout) viewReadout.textContent = state.label;
 }
         initializeModel();
+        measureStory();
 
-        return { update };
+        return { update, measure: measureStory };
     }
 
     const vehicles = vehicleStories.map(createVehicle).filter(Boolean);
@@ -651,35 +660,32 @@
     });
 
     /* =====================================================
-       TEXT FLICKER
+       TEXT REVEAL
     ===================================================== */
 
-    const flickerObserver = new IntersectionObserver(
-        entries => {
-            entries.forEach(entry => {
+    if (flickerElements.length && !reducedMotion.matches && "IntersectionObserver" in window) {
 
-                if (!entry.isIntersecting) return;
+        const revealObserver = new IntersectionObserver(
+            entries => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add("flicker-visible");
+                    revealObserver.unobserve(entry.target);
+                });
+            },
+            {
+                threshold: .12,
+                rootMargin: "0px 0px -6% 0px"
+            }
+        );
 
-                const element = entry.target;
-                const delay = Number(element.dataset.flickerDelay || 0);
+        flickerElements.forEach((element, index) => {
+            element.style.setProperty("--rd", `${(index % 3) * 80}ms`);
+            revealObserver.observe(element);
+        });
 
-                window.setTimeout(() => {
-                    element.classList.add("flicker-visible");
-                }, delay);
-
-                flickerObserver.unobserve(element);
-            });
-        },
-        {
-            threshold: .18,
-            rootMargin: "0px 0px -8% 0px"
-        }
-    );
-
-    flickerElements.forEach((element, index) => {
-        element.dataset.flickerDelay = String((index % 3) * 75);
-        flickerObserver.observe(element);
-    });
+        document.documentElement.classList.add("hx-js");
+    }
 
     /* =====================================================
        PAGE MEASUREMENT
@@ -700,6 +706,8 @@
             };
         });
 
+        vehicles.forEach(vehicle => vehicle.measure());
+
         schedule();
     }
 
@@ -707,19 +715,26 @@
        ACTIVE NAV
     ===================================================== */
 
-    function updateNavigation() {
+    const hashLinks = nav ? [...nav.querySelectorAll('a[href^="#"]')] : [];
+    let activeChapter = null;
 
-        if (!nav) return;
+    function updateNavigation(y) {
+
+        if (!hashLinks.length) return;
 
         let active = chapterData[0]?.element.id || "home";
 
         chapterData.forEach(item => {
-            if (window.scrollY + window.innerHeight * .38 >= item.top) {
+            if (y + window.innerHeight * .38 >= item.top) {
                 active = item.element.id;
             }
         });
 
-        nav.querySelectorAll('a[href^="#"]').forEach(link => {
+        if (active === activeChapter) return;
+
+        activeChapter = active;
+
+        hashLinks.forEach(link => {
             if (link.hash === `#${active}`) {
                 link.setAttribute("aria-current", "location");
             } else {
@@ -732,17 +747,21 @@
        RENDER
     ===================================================== */
 
+    let lastProgress = -1;
+
     function render() {
 
         frame = 0;
 
-        const pageProgress = clamp(window.scrollY / maxScroll);
+        const y = window.scrollY;
+        const pageProgress = Math.round(clamp(y / maxScroll) * 10000) / 10000;
 
-        if (progressBar) {
+        if (progressBar && pageProgress !== lastProgress) {
+            lastProgress = pageProgress;
             progressBar.style.transform = `scaleX(${pageProgress})`;
         }
 
-        updateNavigation();
+        updateNavigation(y);
         updateVehicles();
     }
 
@@ -751,7 +770,16 @@
         frame = requestAnimationFrame(render);
     }
 
-    window.addEventListener("scroll", schedule, { passive: true });
+    if (window.HX) {
+        window.HX.onScroll(render);
+        if (window.HX.ScrollTrigger) {
+            window.HX.ScrollTrigger.addEventListener("refresh", measure);
+        }
+    } else {
+        window.addEventListener("scroll", schedule, { passive: true });
+    }
+
+    window.addEventListener("load", measure, { once: true });
 
     let resizeTimer = 0;
 
