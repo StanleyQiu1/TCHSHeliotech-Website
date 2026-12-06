@@ -20,6 +20,34 @@
 
 .cars-tour-head {
     padding-top: clamp(24px, 4vw, 64px);
+    scroll-margin-top: var(--header);
+}
+
+.cars-tour .story-label,
+.cars-tour .placeholder-copy span,
+.cars-tour .placeholder-copy strong {
+    font-family: var(--font-head);
+    text-transform: uppercase;
+}
+
+.cars-tour .model-story h3 {
+    margin: 14px 0 18px;
+}
+
+.cars-tour .model-placeholder .placeholder-copy {
+    position: absolute;
+    top: calc(50% + 72px);
+    left: 50%;
+    width: min(260px, 80vw);
+    transform: translateX(-50%);
+    text-align: center;
+    transition: opacity 200ms var(--ease-out);
+}
+
+@media (min-width: 761px) {
+    .cars-tour.is-left .model-placeholder .placeholder-copy {
+        opacity: 0;
+    }
 }
 
 .cars-tour .model-story p {
@@ -89,7 +117,9 @@
 }
 
 .cars-car-tag span:first-child {
-    color: var(--amber);
+    padding-bottom: 3px;
+    color: var(--tint);
+    box-shadow: inset 0 -1px 0 var(--amber);
     font-variant-numeric: tabular-nums;
 }
 
@@ -142,8 +172,8 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 18px;
+    justify-content: flex-start;
+    gap: 22px;
     min-height: clamp(108px, 9vw, 140px);
     padding: clamp(16px, 1.6vw, 24px);
     border-right: 1px solid var(--line);
@@ -169,6 +199,21 @@
     color: var(--white);
     font-variant-numeric: tabular-nums;
     text-wrap: balance;
+}
+
+.cars-dd-note {
+    display: block;
+    width: fit-content;
+    margin-top: 12px;
+    padding-bottom: 3px;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--tint);
+    box-shadow: inset 0 -1px 0 var(--amber);
 }
 
 .cars-spec .cars-spec-go {
@@ -282,6 +327,11 @@
 @media (max-width: 760px) {
     .cars-jump {
         justify-items: start;
+    }
+
+    .cars-tour .model-placeholder .placeholder-copy {
+        top: auto;
+        bottom: calc(50% + 56px);
     }
 
     .cars-spec > div {
