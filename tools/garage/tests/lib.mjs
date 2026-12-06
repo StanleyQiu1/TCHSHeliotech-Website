@@ -1,0 +1,215 @@
+export const BASE_URL = process.env.GARAGE_URL || "http://localhost:3000/";
+
+export class Skip extends Error {}
+
+export function assert(condition, message) {
+    if (!condition) throw new Error(message);
+}
+
+export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+export async function until(check, { timeout = 5000, interval = 50, message = "condition" } = {}) {
+    const start = Date.now();
+    let last;
+    while (Date.now() - start < timeout) {
+        last = await check();
+        if (last) return last;
+        await sleep(interval);
+    }
+    throw new Error(`timed out after ${timeout} ms waiting for ${message}`);
+}
+
+const GARAGE_FILE = /garage/i;
+
+export function watchErrors(page) {
+    const errors = [];
+    const ownedBy = (...parts) => parts.some(part => part && GARAGE_FILE.test(part));
+    page.on("console", message => {
+        if (message.type() !== "error") return;
+        const url = message.location()?.url || "";
+        if (ownedBy(url, message.text())) errors.push(`console: ${message.text()} (${url})`);
+    });
+    page.on("pageerror", error => {
+        if (ownedBy(error.stack, error.message)) errors.push(`pageerror: ${error.message}`);
+    });
+    page.on("response", response => {
+        if (response.status() >= 400 && ownedBy(response.url())) errors.push(`http ${response.status()}: ${response.url()}`);
+    });
+    page.on("requestfailed", request => {
+        if (ownedBy(request.url())) errors.push(`request failed: ${request.url()} ${request.failure()?.errorText || ""}`);
+    });
+    return errors;
+}
+
+export function recorder() {
+    window.__garageLog = [];
+    window.__lastFrame = 0;
+    window.__frames = [];
+    const request = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = callback => request(time => {
+        window.__lastFrame = performance.now();
+        if (window.__frames.at(-1) !== time) {
+            window.__frames.push(time);
+            if (window.__frames.length > 4000) window.__frames.splice(0, 2000);
+        }
+        callback(time);
+    });
+    const start = () => {
+        const section = document.querySelector("#garage");
+        if (!section) return;
+        const log = () => window.__garageLog.push({
+            t: performance.now(),
+            picked: section.dataset.picked || null,
+            touring: section.classList.contains("is-touring"),
+            className: section.className
+        });
+        new MutationObserver(log).observe(section, { attributes: true, attributeFilter: ["class", "data-picked"] });
+        log();
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+    else start();
+}
+
+export function disableWebGL() {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+        if (/webgl/i.test(type)) return null;
+        return original.call(this, type, ...rest);
+    };
+}
+
+export async function openPage(browser, size, { reducedMotion = "no-preference", webgl = true } = {}) {
+    const context = await browser.newContext({ ...size.context, reducedMotion });
+    await context.addInitScript(recorder);
+    if (!webgl) await context.addInitScript(disableWebGL);
+    const page = await context.newPage();
+    const errors = watchErrors(page);
+    await page.goto(BASE_URL, { waitUntil: "load" });
+    return { context, page, errors };
+}
+
+export async function layout(page) {
+    return page.evaluate(() => {
+        const top = element => element.getBoundingClientRect().top + window.scrollY;
+        const showcase = document.querySelector("#vehicle");
+        const header = document.querySelector(".site-header")?.offsetHeight || 0;
+        const stage = document.querySelector(".garage-stage");
+        return {
+            garageTop: top(document.querySelector("#garage")),
+            stageTop: top(stage),
+            stageHeight: stage.offsetHeight,
+            vehicleTop: top(showcase),
+            vehicleEnd: top(showcase) + showcase.offsetHeight - window.innerHeight,
+            systemsStop: top(document.querySelector("#systems")) - header,
+            maxScroll: document.documentElement.scrollHeight - window.innerHeight,
+            innerHeight: window.innerHeight
+        };
+    });
+}
+
+export async function centerStage(page) {
+    await page.evaluate(() => {
+        const stage = document.querySelector(".garage-stage");
+        const rect = stage.getBoundingClientRect();
+        const offset = Math.max(0, (window.innerHeight - rect.height) / 2);
+        window.scrollTo({ top: rect.top + window.scrollY - offset, behavior: "instant" });
+    });
+}
+
+export async function bootGarage(page, state = /is-live/) {
+    await centerStage(page);
+    const className = await until(async () => {
+        const value = await page.evaluate(() => document.querySelector("#garage").className);
+        return /is-live|is-static/.test(value) ? value : null;
+    }, { timeout: 30000, message: "#garage to become is-live or is-static" });
+    assert(state.test(className), `#garage class is "${className}", expected ${state}`);
+    await centerStage(page);
+    return className;
+}
+
+export const scrollY = page => page.evaluate(() => window.scrollY);
+
+export async function settledScroll(page, gap = 700) {
+    const first = await scrollY(page);
+    await sleep(gap);
+    const second = await scrollY(page);
+    return { first, second, still: Math.abs(second - first) < 1 };
+}
+
+export async function stopGesture(page, size) {
+    if (size.touch) {
+        const point = await page.evaluate(() => {
+            const candidates = [[20, 0.5], [window.innerWidth - 20, 0.5], [20, 0.3], [window.innerWidth / 2, 0.15]];
+            for (const [x, fy] of candidates) {
+                const y = window.innerHeight * fy;
+                const hit = document.elementFromPoint(x, y);
+                if (hit && !hit.closest("a, button, input, select, textarea, summary, [onclick]")) return { x, y };
+            }
+            return { x: 4, y: window.innerHeight / 2 };
+        });
+        await page.touchscreen.tap(point.x, point.y);
+        return "touch";
+    }
+    await page.mouse.move(size.width / 2, size.height / 2);
+    await page.mouse.wheel(0, 40);
+    return "wheel";
+}
+
+export async function pickVisible(page, id) {
+    return page.evaluate(car => {
+        const pick = document.querySelector(`.garage-pick[data-car="${car}"]`);
+        const style = getComputedStyle(pick);
+        const rect = pick.getBoundingClientRect();
+        return {
+            opacity: Number(style.opacity),
+            events: style.pointerEvents,
+            gone: pick.classList.contains("is-gone"),
+            width: rect.width,
+            height: rect.height
+        };
+    }, id);
+}
+
+export async function picksShown(page) {
+    const all = await Promise.all(["cruiser", "classified"].map(id => pickVisible(page, id)));
+    return all.every(pick => pick.opacity > 0.95 && pick.events !== "none" && !pick.gone && pick.width > 0);
+}
+
+export async function picksHidden(page) {
+    const all = await Promise.all(["cruiser", "classified"].map(id => pickVisible(page, id)));
+    return all.every(pick => pick.opacity < 0.05 && pick.events === "none");
+}
+
+export const log = page => page.evaluate(() => window.__garageLog || []);
+
+export async function pixelDiff(page, before, after) {
+    return page.evaluate(async ([a, b]) => {
+        const decode = async base64 => {
+            const bytes = Uint8Array.from(atob(base64), char => char.charCodeAt(0));
+            const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+            const canvas = document.createElement("canvas");
+            canvas.width = bitmap.width;
+            canvas.height = bitmap.height;
+            const context = canvas.getContext("2d");
+            context.drawImage(bitmap, 0, 0);
+            return context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+        };
+        const [one, two] = await Promise.all([decode(a), decode(b)]);
+        if (one.length !== two.length) return 1;
+        let changed = 0;
+        for (let index = 0; index < one.length; index += 4) {
+            const delta = Math.abs(one[index] - two[index]) + Math.abs(one[index + 1] - two[index + 1]) + Math.abs(one[index + 2] - two[index + 2]);
+            if (delta > 24) changed += 1;
+        }
+        return changed / (one.length / 4);
+    }, [before.toString("base64"), after.toString("base64")]);
+}
+
+export async function stableShot(page, clip, { quiet = 300, timeout = 6000 } = {}) {
+    await until(() => page.evaluate(quiet => performance.now() - window.__lastFrame > quiet, quiet), {
+        timeout,
+        interval: 50,
+        message: `animation frames to stop for ${quiet} ms`
+    });
+    return page.screenshot({ clip });
+}

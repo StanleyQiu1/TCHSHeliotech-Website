@@ -16,6 +16,7 @@ if (section) {
     let garage = null;
     let busy = false;
     let tour = 0;
+    let pending = 0;
     let inView = false;
 
     const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
@@ -41,13 +42,28 @@ if (section) {
         });
     }
 
+    function listenForCancel(active) {
+        ["wheel", "touchstart", "keydown", "pointerdown"].forEach(type => {
+            if (active) window.addEventListener(type, stopTour, { capture: true, passive: true });
+            else window.removeEventListener(type, stopTour, true);
+        });
+    }
+
     function stopTour() {
-        if (!tour) return;
+        if (!tour && !pending) return;
+        clearTimeout(pending);
+        pending = 0;
         cancelAnimationFrame(tour);
         tour = 0;
         section.classList.remove("is-touring");
-        ["wheel", "touchstart", "keydown", "pointerdown"].forEach(type => window.removeEventListener(type, stopTour, true));
+        listenForCancel(false);
         if (!inView) resetGarage();
+    }
+
+    function scrollToY(top) {
+        const lenis = window.HX && window.HX.lenis;
+        if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
+        else window.scrollTo({ top, behavior: "instant" });
     }
 
     function documentTop(element) {
@@ -60,7 +76,7 @@ if (section) {
         const showcaseEnd = showcaseTop + showcase.offsetHeight - window.innerHeight;
         const finish = after ? documentTop(after) - (document.querySelector(".site-header")?.offsetHeight || 0) : showcaseEnd;
         if (reducedMotion.matches) {
-            window.scrollTo({ top: showcaseTop, behavior: "instant" });
+            scrollToY(showcaseTop);
             focusShowcase();
             return;
         }
@@ -73,7 +89,7 @@ if (section) {
         const total = legs.reduce((sum, leg) => sum + leg.duration, 0);
         let began = 0;
         section.classList.add("is-touring");
-        ["wheel", "touchstart", "keydown", "pointerdown"].forEach(type => window.addEventListener(type, stopTour, { capture: true, passive: true }));
+        listenForCancel(true);
         focusShowcase();
         const frame = now => {
             if (!began) began = now;
@@ -86,7 +102,7 @@ if (section) {
                 }
                 elapsed -= leg.duration;
             }
-            window.scrollTo({ top, behavior: "instant" });
+            scrollToY(top);
             if (now - began < total) tour = requestAnimationFrame(frame);
             else stopTour();
         };
@@ -99,17 +115,19 @@ if (section) {
         showcase.focus({ preventScroll: true });
     }
 
-    async function choose(id) {
+    function choose(id) {
         if (busy) return;
         busy = true;
         section.dataset.picked = id;
         markHover(null);
         announce(`${nameOf(id)} is driving out. Showing the vehicle tour.`);
         if (garage && !reducedMotion.matches) {
-            const drive = garage.drive(id);
-            await new Promise(resolve => setTimeout(resolve, 650));
-            runTour();
-            await drive;
+            garage.drive(id);
+            listenForCancel(true);
+            pending = setTimeout(() => {
+                pending = 0;
+                runTour();
+            }, 650);
         } else {
             if (garage) garage.drive(id);
             runTour();
@@ -117,7 +135,7 @@ if (section) {
     }
 
     function resetGarage() {
-        if (tour) return;
+        if (tour || pending) return;
         busy = false;
         delete section.dataset.picked;
         picks.forEach(pick => pick.classList.remove("is-gone", "is-hover"));
@@ -182,7 +200,7 @@ if (section) {
         }
         section.classList.add("is-loading");
         try {
-            const { createGarage } = await import("./garage-scene.js?v=1");
+            const { createGarage } = await import("./garage-scene.js?v=2");
             garage = await createGarage(canvas, {
                 reducedMotion: reducedMotion.matches,
                 onFrame: placePicks,
