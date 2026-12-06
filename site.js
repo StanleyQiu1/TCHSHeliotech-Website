@@ -97,7 +97,10 @@
             toggle.querySelectorAll(".roll > span").forEach(span => {
                 span.textContent = open ? "Close" : "Menu";
             });
-            if (main) main.inert = open;
+            [...document.body.children].forEach(node => {
+                if (node === header || node.id === "page-transition" || node.tagName === "SCRIPT") return;
+                node.inert = open;
+            });
             if (HX) {
                 if (open) HX.stop();
                 else HX.start();
