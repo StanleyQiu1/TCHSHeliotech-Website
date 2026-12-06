@@ -5,7 +5,7 @@
 .hp-spec {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: center;
+    align-items: start;
     gap: clamp(32px, 5.5vw, 96px);
     padding: clamp(80px, 9vw, 140px) var(--gutter);
 }
@@ -47,7 +47,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 60%;
+    object-position: 50% 74%;
 }
 
 .hp-spec-media figcaption {
@@ -73,13 +73,25 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     justify-content: stretch;
-    gap: clamp(28px, 3.4vw, 48px);
+    gap: clamp(40px, 4.4vw, 64px);
+}
+
+.hx-spec.hp-spec .hp-spec-title {
+    overflow: hidden;
+    padding-bottom: 2px;
+}
+
+.hp-spec-title .et {
+    margin: 0;
+    color: var(--white);
+    -webkit-mask-position: left center;
+    mask-position: left center;
 }
 
 .hx-spec .hp-stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(36px, 4vw, 56px) clamp(24px, 3vw, 48px);
+    gap: clamp(40px, 4.4vw, 64px) clamp(24px, 3vw, 48px);
     margin: 0;
     border: 0;
 }
@@ -89,7 +101,7 @@
     display: flex;
     flex-direction: column;
     gap: 0;
-    padding: 16px 0 0;
+    padding: clamp(22px, 2.2vw, 30px) 0 0;
     border: 0;
     box-shadow: inset 0 1px 0 rgba(234, 240, 252, .14);
 }
@@ -99,15 +111,16 @@
     position: absolute;
     top: 0;
     left: 0;
-    right: 0;
-    height: 1px;
+    width: 40%;
+    height: 2px;
+    margin-top: -.5px;
     background: var(--amber);
     transform-origin: left center;
 }
 
 .hx-spec .hp-stat dt {
     order: 2;
-    margin-top: 14px;
+    margin-top: 16px;
     font-family: var(--font-body);
     font-size: 15px;
     line-height: 1.45;
@@ -118,26 +131,15 @@
 
 .hx-spec .hp-stat dd {
     order: 1;
-    display: grid;
-    gap: 18px;
+    display: block;
     margin: 0;
     font: inherit;
     letter-spacing: 0;
 }
 
-.hp-idx {
-    display: inline-block;
-    font-family: var(--font-head);
-    font-size: 11px;
-    line-height: 1;
-    letter-spacing: .14em;
-    color: var(--amber);
-    font-variant-numeric: tabular-nums;
-}
-
 .hp-num {
     display: flex;
-    align-items: flex-start;
+    align-items: baseline;
     font-size: clamp(36px, 4.2vw, 64px);
     line-height: 1;
     color: var(--tint);
@@ -158,72 +160,78 @@
 }
 
 .hp-unit {
-    margin: .02em 0 0 .42em;
+    position: relative;
+    top: -.018em;
+    margin-left: .3em;
     font-family: var(--font-head);
-    font-size: max(15px, .32em);
+    font-size: max(16px, .34em);
     font-weight: 400;
     line-height: 1;
     letter-spacing: .08em;
     color: var(--amber);
 }
 
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .hp-curtain-in {
+@media (prefers-reduced-motion: no-preference) {
+    .hp-js .hp-curtain-in {
         transform: translate3d(-100%, 0, 0);
         transition: transform 1300ms var(--ease-in-out);
     }
 
-    .hp-curtain img {
+    .hp-js .hp-curtain img {
         transform: translate3d(100%, 0, 0);
         scale: 1.14;
         transition: transform 1300ms var(--ease-in-out), scale 2000ms var(--ease-out);
     }
 
-    .hp-spec-media figcaption {
+    .hp-js .hp-spec-media figcaption {
         transform: translate3d(0, 10px, 0);
         opacity: 0;
         transition: transform 900ms var(--ease-out) 700ms, opacity 900ms var(--ease-out) 700ms;
     }
 
-    .hp-stat::before {
-        transform: scaleX(0);
-        transition: transform 1100ms var(--ease-in-out) calc(250ms + var(--i) * 110ms);
+    .hp-js .hp-spec-title .et {
+        transform: translate3d(0, 110%, 0);
+        transition: transform 1000ms var(--ease-out) 120ms;
     }
 
-    .hp-idx,
-    .hx-spec .hp-stat dt {
+    .hp-js .hp-stat::before {
+        transform: scaleX(0);
+        transition: transform 1100ms var(--ease-in-out) calc(150ms + var(--i) * 110ms);
+    }
+
+    .hp-js .hx-spec .hp-stat dt {
         transform: translate3d(0, 10px, 0);
         opacity: 0;
-        transition: transform 900ms var(--ease-out) calc(520ms + var(--i) * 110ms), opacity 900ms var(--ease-out) calc(520ms + var(--i) * 110ms);
+        transition: transform 900ms var(--ease-out) calc(420ms + var(--i) * 110ms), opacity 900ms var(--ease-out) calc(420ms + var(--i) * 110ms);
     }
 
-    .hp-d svg {
+    .hp-js .hp-d svg {
         transform: translate3d(0, 104%, 0);
-        transition: transform 1000ms var(--ease-out) calc(380ms + var(--i) * 110ms + var(--j) * 55ms);
+        transition: transform 1000ms var(--ease-out) calc(280ms + var(--i) * 110ms + var(--j) * 55ms);
     }
 
-    .hp-unit {
+    .hp-js .hp-unit {
         transform: translate3d(-8px, 0, 0);
         opacity: 0;
-        transition: transform 900ms var(--ease-out) calc(700ms + var(--i) * 110ms), opacity 900ms var(--ease-out) calc(700ms + var(--i) * 110ms);
+        transition: transform 900ms var(--ease-out) calc(600ms + var(--i) * 110ms), opacity 900ms var(--ease-out) calc(600ms + var(--i) * 110ms);
     }
 
-    .hp-spec.is-in .hp-curtain-in,
-    .hp-spec.is-in .hp-curtain img,
-    .hp-spec.is-in .hp-spec-media figcaption,
-    .hp-spec.is-in .hp-idx,
-    .hp-spec.is-in .hp-stat dt,
-    .hp-spec.is-in .hp-d svg,
-    .hp-spec.is-in .hp-unit {
+    .hp-js .hp-spec-media.is-in .hp-curtain-in,
+    .hp-js .hp-spec-media.is-in .hp-curtain img,
+    .hp-js .hp-spec-media.is-in figcaption,
+    .hp-js .hp-spec-title.is-in .et,
+    .hp-js .hx-spec .hp-stat.is-in dt,
+    .hp-js .hp-stat.is-in .hp-d svg,
+    .hp-js .hp-stat.is-in .hp-unit {
         transform: none;
         opacity: 1;
     }
 
-    .hp-spec.is-in .hp-curtain img {
+    .hp-js .hp-spec-media.is-in .hp-curtain img {
         scale: 1;
     }
 
-    .hp-spec.is-in .hp-stat::before {
+    .hp-js .hp-stat.is-in::before {
         transform: scaleX(1);
     }
 }
@@ -236,6 +244,10 @@
 
     .hx-spec .hp-curtain {
         aspect-ratio: 3 / 2;
+    }
+
+    .hp-curtain img {
+        object-position: 50% 72%;
     }
 
     .hx-spec .hp-stats {
@@ -538,26 +550,26 @@
     color: var(--amber);
 }
 
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .hp-line > span {
+@media (prefers-reduced-motion: no-preference) {
+    .hp-js .hp-line > span {
         transform: translate3d(0, 108%, 0);
         transition: transform 1100ms var(--ease-out);
     }
 
-    .hp-line + .hp-line > span {
+    .hp-js .hp-line + .hp-line > span {
         transition-delay: 160ms;
     }
 
-    .hp-quote.is-in .hp-line > span {
+    .hp-js .hp-quote.is-in .hp-line > span {
         transform: none;
     }
 
-    .hx-testimonial .hp-quote::after {
+    .hp-js .hx-testimonial .hp-quote::after {
         transform: scale(0);
         transition: transform 700ms var(--ease-out) 650ms;
     }
 
-    .hx-testimonial .hp-quote.is-in::after {
+    .hp-js .hx-testimonial .hp-quote.is-in::after {
         transform: none;
     }
 }
