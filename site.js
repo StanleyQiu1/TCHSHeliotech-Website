@@ -6,7 +6,7 @@
     const clamp = value => Math.min(1, Math.max(0, value));
 
     const header = document.querySelector(".site-header");
-    const sunrise = document.querySelector(".sunrise");
+    const hero = document.querySelector(".hero-scroll");
     const shrinkFrames = [...document.querySelectorAll(".shrink-frame")];
 
     const currentFile = decodeURIComponent(location.pathname.split("/").pop() || "index.html").toLowerCase();
@@ -30,7 +30,7 @@
         }).observe(sentinel);
     }
 
-    if (!reducedMotion && !scrollTimelines && (sunrise || shrinkFrames.length)) {
+    if (!reducedMotion && !scrollTimelines && (hero || shrinkFrames.length)) {
         const progressThrough = element => {
             const rect = element.getBoundingClientRect();
             const travel = rect.height - window.innerHeight;
@@ -40,7 +40,7 @@
         let frame = 0;
         const update = () => {
             frame = 0;
-            if (sunrise) sunrise.style.setProperty("--p", progressThrough(sunrise).toFixed(4));
+            if (hero) hero.style.setProperty("--p", progressThrough(hero).toFixed(4));
             shrinkFrames.forEach(el => el.style.setProperty("--s", progressThrough(el).toFixed(4)));
         };
 
