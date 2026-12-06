@@ -303,7 +303,7 @@ a {
 
 .site-header .brand {
     display: block;
-    width: 150px;
+    width: auto;
     color: var(--white);
 }
 
@@ -1582,59 +1582,129 @@ effect-composer {
     color: var(--amber);
 }
 
-.hx-cards {
-    padding: 0 0 clamp(96px, 12vw, 160px);
+.hx-team {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 var(--gutter) clamp(96px, 12vw, 160px);
 }
 
-.hx-cards-track {
+.team-bento {
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(300px, 1fr);
-    gap: clamp(12px, 1.4vw, 20px);
-    padding: 0 var(--gutter);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding: 0 var(--gutter);
-    scrollbar-width: none;
+    grid-template-columns: 1.35fr 1fr 1fr;
+    grid-template-rows: repeat(2, minmax(240px, 30vw));
+    gap: 12px;
 }
 
-.hx-cards-track::-webkit-scrollbar {
-    display: none;
-}
-
-.hx-shop-card {
+.team-tile {
     position: relative;
-    scroll-snap-align: start;
-    min-height: 340px;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: 16px;
-    padding: 28px;
-    border: 1px solid rgba(234, 240, 252, .22);
-    background: rgba(2, 8, 23, .35);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: clamp(20px, 2.4vw, 32px);
+    overflow: hidden;
     color: var(--white);
     text-decoration: none;
-    transition: border-color 200ms ease;
+    isolation: isolate;
 }
 
-.hx-shop-card h3 {
+.team-tile:first-child {
+    grid-row: span 2;
+}
+
+.team-tile:nth-child(4) {
+    grid-column: span 2;
+}
+
+.team-tile img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 700ms var(--ease-out);
+}
+
+.team-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(3, 7, 22, 0) 30%, rgba(3, 7, 22, .88) 100%);
+}
+
+.team-tile h3 {
     margin: 0;
-    align-self: center;
-    font-size: clamp(24px, 1.9vw, 32px);
+    font-size: clamp(22px, 2vw, 30px);
     text-transform: uppercase;
 }
 
-.hx-shop-card p {
+.team-tile p {
     margin: 0;
-    color: rgba(234, 240, 252, .88);
+    max-width: 36ch;
+    font-size: 15px;
+    color: rgba(255, 255, 255, .85);
 }
 
-.hx-shop-card .arrow {
-    position: absolute;
-    top: 24px;
-    right: 24px;
-    font-size: 20px;
-    transition: color 200ms ease;
+@media (hover: hover) and (pointer: fine) {
+    .team-tile:hover img {
+        transform: scale(1.04);
+    }
+}
+
+.hx-spec {
+    max-width: var(--max);
+    margin: clamp(48px, 6vw, 96px) auto 0;
+    padding: 0 var(--gutter);
+    display: grid;
+    gap: 18px;
+}
+
+.hx-spec dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid rgba(234, 240, 252, .3);
+}
+
+.hx-spec div {
+    padding: 18px 16px 0 0;
+}
+
+.hx-spec dt {
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: rgba(234, 240, 252, .8);
+}
+
+.hx-spec dd {
+    margin: 8px 0 0;
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: clamp(28px, 3vw, 48px);
+    font-variant-numeric: tabular-nums;
+}
+
+.brand-logo {
+    display: block;
+    width: auto;
+    height: 50px;
+    max-width: 235px;
+    object-fit: contain;
+}
+
+.hx-wordmark img {
+    display: block;
+    width: min(62vw, 820px);
+    height: auto;
+}
+
+.footer-wordmark img {
+    display: block;
+    width: min(70vw, 900px);
+    height: auto;
 }
 
 .hx-prefooter {
@@ -1808,6 +1878,31 @@ effect-composer {
 
     .hx-card {
         aspect-ratio: 4 / 3;
+    }
+
+    .team-bento {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+        grid-auto-rows: 300px;
+    }
+
+    .team-tile:first-child,
+    .team-tile:nth-child(4) {
+        grid-row: auto;
+        grid-column: auto;
+    }
+
+    .hx-spec dl {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .brand-logo {
+        height: 42px;
+        max-width: 185px;
+    }
+
+    .hx-wordmark img {
+        width: 88vw;
     }
 
 
