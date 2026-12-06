@@ -1512,8 +1512,13 @@ effect-composer {
 
 .hx-hero {
     position: relative;
-    height: 175vh;
+    height: 230vh;
     color: var(--white);
+}
+
+.hx-hero + .hx-small {
+    z-index: 2;
+    margin-top: -100vh;
 }
 
 .hx-hero-stick {
@@ -1521,12 +1526,13 @@ effect-composer {
     top: 0;
     isolation: isolate;
     height: 100vh;
-    height: 100dvh;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 1fr auto;
     padding: calc(var(--header) + 28px) var(--gutter) 28px;
     overflow: hidden;
+    background: var(--cobalt);
+    --sv: var(--s, 0);
 }
 
 .hx-hero-media {
@@ -1535,9 +1541,8 @@ effect-composer {
     z-index: -1;
     overflow: hidden;
     background: var(--deep);
-    --sv: var(--s, 0);
-    clip-path: inset(calc(var(--sv) * 20%) calc(var(--sv) * 24%));
-    transform: scale(calc(1 - var(--sv) * .1));
+    clip-path: inset(calc(var(--sv) * 5%) calc(var(--sv) * 13%) calc(var(--sv) * 18%) calc(var(--sv) * 12%));
+    transform: rotate(calc(var(--sv) * -1.6deg)) scale(calc(1 - var(--sv) * .05));
 }
 
 .hx-hero-media img {
@@ -1547,7 +1552,7 @@ effect-composer {
     object-position: 50% 62%;
     filter: grayscale(1) contrast(1.1) brightness(.95);
     mix-blend-mode: luminosity;
-    transform: scale(calc(1.12 - var(--sv) * .12));
+    transform: scale(calc(1.12 - var(--sv) * .1));
 }
 
 .hx-hero-media::after {
@@ -1564,19 +1569,29 @@ effect-composer {
     place-self: center;
     width: min(62vw, 900px);
     filter: drop-shadow(0 8px 30px rgba(2, 8, 23, .6));
-    transform: scale(calc(1 - var(--s, 0) * .3));
+    transform: translateY(calc(var(--sv) * -4vh)) rotate(calc(var(--sv) * -1.6deg)) scale(calc(1 - var(--sv) * .1));
 }
 
-.hx-hero-title img {
+.hx-hero-type {
+    display: block;
     width: 100%;
     height: auto;
+    overflow: visible;
+}
+
+.hx-hero-type path {
+    fill: var(--white);
+}
+
+.hx-hero-type path.is-accent {
+    fill: var(--amber);
 }
 
 .hx-hero-foot {
     padding-top: 16px;
     border-top: 1px solid rgba(234, 240, 252, .3);
     color: rgba(234, 240, 252, .85);
-    opacity: calc(1 - var(--s, 0) * 2.5);
+    opacity: calc(1 - var(--sv) * 3);
 }
 
 .hx-hero-foot .hx-reel-intro {

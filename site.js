@@ -208,13 +208,22 @@
 
     const hero = document.querySelector(".hx-hero");
     if (hero && !reducedMotion) {
+        const glyphs = [...hero.querySelectorAll(".hx-hero-type path")];
+        const order = glyphs.map((glyph, i) => ({ glyph, key: Math.sin(i * 12.9898) * 43758.5453 % 1 }))
+            .sort((a, b) => Math.abs(a.key) - Math.abs(b.key));
+        order.forEach((item, i) => {
+            item.start = .06 + (i / Math.max(1, order.length - 1)) * .4;
+        });
         let heroFrame = 0;
         const shrink = () => {
             heroFrame = 0;
             const rect = hero.getBoundingClientRect();
             const travel = rect.height - window.innerHeight;
             const x = travel > 0 ? clamp(-rect.top / travel) : 0;
-            hero.style.setProperty("--s", (x * x * (3 - 2 * x)).toFixed(4));
+            hero.style.setProperty("--s", (x * (2 - x)).toFixed(4));
+            order.forEach(item => {
+                item.glyph.style.opacity = clamp(1 - (x - item.start) / .05).toFixed(3);
+            });
         };
         window.addEventListener("scroll", () => {
             if (!heroFrame) heroFrame = requestAnimationFrame(shrink);
