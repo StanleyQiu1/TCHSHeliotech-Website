@@ -69,9 +69,10 @@ html {
 }
 
 body {
+    position: relative;
     margin: 0;
     isolation: isolate;
-    background: var(--night);
+    background: linear-gradient(180deg, var(--night) 0%, #041033 18%, #071d5c 45%, #0c2f8f 72%, #0f3fb5 92%, #1846c2 100%);
     color: var(--text-on-dark);
     font-family: var(--font-body);
     font-size: 17px;
@@ -123,6 +124,21 @@ h4 {
 :focus-visible {
     outline: 2px solid var(--amber);
     outline-offset: 3px;
+}
+
+body::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    height: min(80vh, 720px);
+    pointer-events: none;
+    background:
+        linear-gradient(180deg, transparent calc(100% - 10px), var(--amber) calc(100% - 10px)),
+        radial-gradient(ellipse 85% 50% at 50% 100%, rgba(255, 200, 120, .9) 0%, rgba(255, 159, 28, .55) 26%, rgba(255, 140, 40, .18) 55%, transparent 78%),
+        linear-gradient(180deg, transparent 40%, rgba(255, 159, 28, .22) 100%);
 }
 
 ::selection {
@@ -478,45 +494,6 @@ a {
 
 .hero-scrim {
     background: linear-gradient(180deg, rgba(2, 8, 23, .55) 0%, transparent 22%, transparent 42%, rgba(2, 8, 23, .82) 82%, rgba(2, 8, 23, .94) 100%);
-}
-
-@property --day {
-    syntax: "<number>";
-    inherits: true;
-    initial-value: 0;
-}
-
-@supports (animation-timeline: scroll()) {
-    html {
-        animation: day-progress linear both;
-        animation-timeline: scroll(root);
-    }
-}
-
-@keyframes day-progress {
-    from { --day: 0; }
-    to { --day: 1; }
-}
-
-.sunlight {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.sunlight-glow {
-    position: absolute;
-    left: 100%;
-    top: 0;
-    width: 120vmax;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 214, 156, .75) 0%, rgba(255, 170, 60, .32) 20%, rgba(255, 140, 60, .1) 40%, transparent 62%);
-    transform: translate3d(calc(-50% - 14vw), calc(-50% + (1 - clamp(0, var(--day) * 3, 1)) * 85vh), 0);
-    opacity: clamp(.35, calc(.35 + var(--day) * 1.6), 1);
-    will-change: transform, opacity;
 }
 
 .grain {
@@ -1120,8 +1097,8 @@ effect-composer {
 
 .site-footer {
     position: relative;
-    padding: clamp(60px, 8vw, 110px) var(--gutter) 28px;
-    color: rgba(255, 255, 255, .7);
+    padding: clamp(60px, 8vw, 110px) var(--gutter) clamp(96px, 14vh, 150px);
+    color: rgba(255, 255, 255, .9);
     overflow: hidden;
 }
 
@@ -1140,7 +1117,7 @@ effect-composer {
     font-size: 12px;
     font-weight: 500;
     letter-spacing: .2em;
-    color: rgba(255, 255, 255, .55);
+    color: rgba(255, 255, 255, .84);
 }
 
 .footer-grid ul {
@@ -1186,7 +1163,7 @@ effect-composer {
     font-size: 12px;
     letter-spacing: .16em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, .55);
+    color: rgba(255, 255, 255, .84);
 }
 
 .page-transition {
@@ -1518,10 +1495,6 @@ effect-composer {
     *::after {
         animation: none !important;
         transition-duration: 1ms !important;
-    }
-
-    html {
-        --day: .5;
     }
 
     .sunrise {
