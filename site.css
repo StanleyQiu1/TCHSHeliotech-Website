@@ -905,8 +905,9 @@ effect-composer {
     right: var(--gutter);
     display: flex;
     justify-content: space-between;
+    font-family: var(--font-head);
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 400;
     letter-spacing: .2em;
     text-transform: uppercase;
     color: rgba(255, 255, 255, .6);
@@ -2224,13 +2225,13 @@ effect-composer {
 
 .result-text {
     display: grid;
-    gap: 6px;
-    font-family: var(--font-head);
-    font-size: 12px;
+    gap: 8px;
+    font-family: var(--font-body);
+    font-size: 15px;
     font-weight: 400;
     line-height: 1.5;
-    letter-spacing: .12em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: rgba(234, 240, 252, .8);
 }
 
@@ -2604,7 +2605,11 @@ effect-composer {
 }
 
 .hx-cells dd {
-    line-height: 1.6;
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+    letter-spacing: 0;
+    text-transform: none;
 }
 
 .hx-crew-thumbs {
@@ -2858,6 +2863,13 @@ effect-composer {
 .footer-bottom-links {
     display: flex;
     gap: 28px;
+}
+
+.footer-legal {
+    font-family: var(--font-body);
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
 }
 
 .footer-grid h2 {
