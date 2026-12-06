@@ -28,13 +28,26 @@
     touch-action: pan-y;
 }
 
+.garage-stage::before,
 .garage-stage::after {
     content: "";
     position: absolute;
-    inset: auto 0 0;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+}
+
+.garage-stage::before {
+    top: 0;
+    height: 12%;
+    background: linear-gradient(to top, rgba(2, 8, 23, 0), var(--night));
+}
+
+.garage-stage::after {
+    bottom: 0;
     height: 22%;
     background: linear-gradient(to bottom, rgba(2, 8, 23, 0), var(--night));
-    pointer-events: none;
 }
 
 .garage-stage.is-pointing {
@@ -76,8 +89,8 @@
 }
 
 .garage-pick {
-    --gx: 30%;
-    --gy: 36%;
+    --gx: 16.6%;
+    --gy: 70.4%;
     position: absolute;
     left: var(--gx);
     top: var(--gy);
@@ -97,12 +110,14 @@
     text-align: left;
     cursor: pointer;
     pointer-events: auto;
-    transform: translate(-50%, -100%);
+    white-space: nowrap;
+    transform: translate(-50%, 0);
     transition: transform 160ms var(--ease-out), border-color 200ms ease, background-color 200ms ease, opacity 240ms var(--ease-out);
 }
 
 .garage-pick[data-car="classified"] {
-    --gx: 70%;
+    --gx: 85.2%;
+    --gy: 71.2%;
 }
 
 .garage-pick::before {
@@ -152,7 +167,7 @@
 }
 
 .garage-pick:active {
-    transform: translate(-50%, -100%) scale(.97);
+    transform: translate(-50%, 0) scale(.97);
 }
 
 .garage-pick.is-gone,
@@ -172,11 +187,16 @@
     }
 
     .garage-pick {
-        padding: 8px 12px 8px 26px;
+        padding: 8px 12px 8px 24px;
     }
 
     .garage-pick::before {
-        left: 12px;
+        left: 11px;
+    }
+
+    .garage-pick-name {
+        font-size: 11px;
+        letter-spacing: .14em;
     }
 
     .garage-pick-meta {
@@ -184,13 +204,13 @@
     }
 
     .garage-pick[data-car="cruiser"] {
-        --gx: 25%;
-        --gy: 40%;
+        --gx: 19.8%;
+        --gy: 67.4%;
     }
 
     .garage-pick[data-car="classified"] {
-        --gx: 75%;
-        --gy: 40%;
+        --gx: 81.6%;
+        --gy: 68%;
     }
 }
 
@@ -202,6 +222,6 @@
     }
 
     .garage-pick:active {
-        transform: translate(-50%, -100%);
+        transform: translate(-50%, 0);
     }
 }
