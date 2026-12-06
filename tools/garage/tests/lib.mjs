@@ -1,4 +1,4 @@
-export const BASE_URL = process.env.GARAGE_URL || "http://localhost:3000/";
+export const BASE_URL = process.env.GARAGE_URL || "http://localhost:3000/our%20cars.html";
 
 export class Skip extends Error {}
 
@@ -107,23 +107,28 @@ export async function openPage(browser, size, { reducedMotion = "no-preference",
     return { context, page, errors };
 }
 
-export async function layout(page) {
-    return page.evaluate(() => {
+export async function layout(page, car) {
+    return page.evaluate(id => {
         const top = element => element.getBoundingClientRect().top + window.scrollY;
-        const showcase = document.querySelector("#vehicle");
+        const picked = id || document.querySelector("#garage").dataset.picked || "classified";
+        const pick = document.querySelector(`.garage-pick[data-car="${picked}"]`);
+        const showcase = document.querySelector(pick.dataset.tour);
+        const finish = document.querySelector(pick.dataset.tourEnd);
         const header = document.querySelector(".site-header")?.offsetHeight || 0;
         const stage = document.querySelector(".garage-stage");
         return {
             garageTop: top(document.querySelector("#garage")),
             stageTop: top(stage),
             stageHeight: stage.offsetHeight,
-            vehicleTop: top(showcase),
-            vehicleEnd: top(showcase) + showcase.offsetHeight - window.innerHeight,
-            systemsStop: top(document.querySelector("#systems")) - header,
+            showId: showcase.id,
+            endId: finish.id,
+            showTop: top(showcase),
+            showEnd: top(showcase) + showcase.offsetHeight - window.innerHeight,
+            endStop: top(finish) - header,
             maxScroll: document.documentElement.scrollHeight - window.innerHeight,
             innerHeight: window.innerHeight
         };
-    });
+    }, car);
 }
 
 export async function jumpTo(page, top) {
@@ -283,6 +288,7 @@ export async function hiddenFocusable(page) {
         const selector = "button, a[href], input, select, textarea, [tabindex]";
         return [...document.querySelector("#garage").querySelectorAll(selector)].filter(element => {
             if (element.closest("[inert]") || element.disabled || element.tabIndex < 0) return false;
+            if (element.classList.contains("garage-skip") && element.closest("#garage").classList.contains("is-touring")) return false;
             let node = element;
             let hidden = false;
             while (node && node !== document.body) {

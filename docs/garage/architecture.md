@@ -1,20 +1,31 @@
 # Garage architecture
 
-Compiled from ADRs 01 to 07 in `docs/garage/adr/`. Branch `claude/garage`.
+Compiled from ADRs 01 to 08 in `docs/garage/adr/`. Branch `claude/garage`.
 
 ## Overview
 
-An interactive 3D garage sits on the home page above the vehicle showcase. Two cars, the Cruiser and the Classified, are parked in bays. Hovering a car pulls it forward a little. Clicking one (or pressing Enter on its button) drives it out, then the page scrolls itself through `#vehicle` (rotations and text) and on to `#systems`, then the car rolls back into its bay. Scrolling past without clicking does nothing. Any scroll, touch, key press or the "Skip tour" button stops the tour.
+An interactive 3D garage sits on the vehicles page (`our cars.html`), between the page head and the first showcase. Two cars, the Cruiser and the Classified, are parked in bays. Hovering a car pulls it forward a little. Clicking one (or pressing Enter on its button) drives it out, then the page scrolls itself through that car's own showcase (rotations and text) and on to `#fleet`, then the car rolls back into its bay. Scrolling past without clicking does nothing. Any scroll, touch, key press or the "Skip tour" button stops the tour.
+
+## Page and tour targets
+
+The garage lives only on `our cars.html`; `index.html` has no garage markup, css or script. Each car button carries its targets as data attributes that `js/garage.js` reads when the car is picked:
+
+| Car | `data-tour` (showcase) | `data-tour-end` (tour ends at) |
+| --- | --- | --- |
+| Classified | `#vehicle` (CAD car, `models/heliotech-car.glb`) | `#fleet` |
+| Cruiser | `#chassis-story` (Cruiser chassis frame) | `#fleet` |
+
+Fallbacks when an attribute is missing or does not match: the first `.vehicle-story`, and the element after that showcase. The tour logic is generic over `[data-model-step]` articles, and `script.js` builds one vehicle per `.vehicle-story`, so both showcases scroll and hold identically.
 
 ## Components
 
 ```mermaid
 flowchart LR
   subgraph Page
-    HTML["index.html section#garage"]
+    HTML["our cars.html section#garage"]
     CSS["css/garage.css"]
     Boot["js/garage.js (boot, tour, labels)"]
-    Vehicle["#vehicle showcase (model-viewer, steps)"]
+    Vehicle["#vehicle or #chassis-story showcase (model-viewer, steps)"]
     Scroll["page scroll (Lenis or window)"]
   end
   subgraph Scene
@@ -62,10 +73,10 @@ stateDiagram-v2
   Static --> Touring: click label (poster, no drive-out)
   Touring --> Static: tour ends
   Idle --> Reduced: prefers-reduced-motion
-  Reduced --> [*]: jump to #vehicle, no tour, focus moves there
+  Reduced --> [*]: jump to the car's showcase, no tour, focus moves there
 ```
 
-Reduced motion: no sway, no hover pull, the drive finishes in one frame, and a pick jumps straight to `#vehicle` and focuses it.
+Reduced motion: no sway, no hover pull, the drive finishes in one frame, and a pick jumps straight to that car's showcase and focuses it.
 
 ## Asset pipeline
 
@@ -92,8 +103,8 @@ Lazy payload on a wide screen: about 171 KB + 294 KB gzip, plus one poster. Targ
 
 - Each car is a real button with a name and tagline; picks go `inert` while a car is out.
 - A live status region announces the driving-out and tour state, including how to stop.
-- "Skip tour" button appears during the tour, above the `#vehicle` bottom rail. Its own click stops the tour and moves focus to `#vehicle` (or back to the car button when the garage is in view). Wheel, touch, scrollbar drags and the keys Escape, Space, PageUp, PageDown, Home, End and the arrows also stop it; other keys and any chord with Ctrl, Alt or Cmd do not, so screen-reader commands leave the tour running.
-- After the tour or in reduced motion, focus moves to `#vehicle` or `#systems`.
+- "Skip tour" button appears during the tour, above the showcase bottom rail. Its own click stops the tour and moves focus to the showcase (or back to the car button when the garage is in view). Wheel, touch, scrollbar drags and the keys Escape, Space, PageUp, PageDown, Home, End and the arrows also stop it; other keys and any chord with Ctrl, Alt or Cmd do not, so screen-reader commands leave the tour running.
+- After the tour or in reduced motion, focus moves to the showcase or `#fleet`.
 - Reduced motion removes all movement. The palette has no pure white. Pinch-zoom stays allowed (`touch-action: pan-y pinch-zoom`).
 
 ## Scrolling and Lenis
@@ -129,12 +140,12 @@ npm install
 node tools/garage/tests/run.mjs [--browser chromium|webkit|all] [--case 1,3] [--size desktop|phone]
 ```
 
-Environment: `GARAGE_URL` is the site to test (default `http://localhost:3000/`, so serve the site first); `PLAYWRIGHT_MODULE` is the path to Playwright's `index.mjs` (default `/opt/node-tools/node_modules/playwright/index.mjs`, then a bare `playwright` import). Exit 0 all pass, 1 any failure, 2 site unreachable or bad arguments. There are 14 cases: boot, hover, click tour and stop, full tour, scroll past and reset, keyboard, reduced motion, no WebGL, stop during drive-out, skip control, scrollbar takeover, return to bay and inert, fold, context loss. Stops are judged on the tour, not on zero movement: `is-touring` must clear, the page must settle within about 2.5 s, and any drift after the stop must fit the user's own input (160 px for a wheel, 12 px otherwise). "Render settled" means no draw call on the garage canvas for 300 ms (the init script wraps WebGL draw calls), since GSAP's ticker keeps `requestAnimationFrame` busy on every page. Last run (Chromium, SwiftShader, Lenis active): 27 passed, 0 failed, 1 skipped (phone hover). WebKit rows skip cleanly when it is not installed (`npx playwright install webkit`).
+Environment: `GARAGE_URL` is the site to test (default `http://localhost:3000/our%20cars.html`, so serve the site first); `PLAYWRIGHT_MODULE` is the path to Playwright's `index.mjs` (default `/opt/node-tools/node_modules/playwright/index.mjs`, then a bare `playwright` import). Exit 0 all pass, 1 any failure, 2 site unreachable or bad arguments. There are 14 cases: boot, hover, click tour and stop, full tour, scroll past and reset, keyboard, reduced motion, no WebGL, stop during drive-out, skip control, scrollbar takeover, return to bay and inert, fold, context loss. Stops are judged on the tour, not on zero movement: `is-touring` must clear, the page must settle within about 2.5 s, and any drift after the stop must fit the user's own input (160 px for a wheel, 12 px otherwise). "Render settled" means no draw call on the garage canvas for 300 ms (the init script wraps WebGL draw calls), since GSAP's ticker keeps `requestAnimationFrame` busy on every page. Last run (Chromium, SwiftShader, Lenis active): 27 passed, 0 failed, 1 skipped (phone hover). WebKit rows skip cleanly when it is not installed (`npx playwright install webkit`).
 
 ## Open questions for the owner
 
 1. `heliotech-car.glb` is called "Classified" on the cars page, and its showcase copy (1700 W, carbon bulkheads) matches the Classified car. The garage labels it "Classified", following the owner's message. Which is right?
-2. The `#vehicle` showcase always shows that same car, even when the Cruiser is picked. Should picking the Cruiser show a Cruiser showcase? That needs a real Cruiser model and copy.
+2. Resolved in ADR 08: Classified tours `#vehicle`, Cruiser tours `#chassis-story` (the Cruiser chassis frame).
 3. The Cruiser in the garage is a stylized Blender model built from photos, not CAD.
 4. Which end of the Classified CAD is the nose? We assumed the blunt end.
 5. The auto-tour after a click (about 25 s, skippable) is our reading of "it'll come out and do the rotations and the text, then go down".

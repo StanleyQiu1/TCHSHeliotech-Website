@@ -7,5 +7,6 @@
 - [05 Fix pass 1](05-fix-1.md): accepted. 12 of the critic's findings fixed; showcase car choice left to the owner.
 - [06 Critic round 2](06-critic-2.md): ship, with 7 small follow-ups.
 - [07 Fix pass 2](07-fix-2.md): accepted. Lenis integration, WebKit-robust hover and tests, critic follow-ups N1 to N7.
+- [08 Move to the cars page](08-move-to-cars-page.md): accepted. Garage moves from home to our cars.html; each car tours its own showcase.
 
 Summary: [../architecture.md](../architecture.md)
