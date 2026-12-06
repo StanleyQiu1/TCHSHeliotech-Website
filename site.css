@@ -2485,6 +2485,9 @@ effect-composer {
 
 .hx-layers {
     display: inline-grid;
+    padding: .2em 0;
+    margin: -.2em 0;
+    overflow: hidden;
 }
 
 .hx-layer {
@@ -2526,9 +2529,6 @@ effect-composer {
 
 .hx-word {
     display: inline-block;
-    padding: .2em 0;
-    margin: -.2em 0;
-    overflow: hidden;
     vertical-align: top;
 }
 

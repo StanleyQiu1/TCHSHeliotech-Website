@@ -214,7 +214,6 @@
     if (podium) {
         const gsap = window.gsap || null;
         const ScrollTrigger = window.ScrollTrigger || null;
-        const HIDDEN = 132;
         const PLACE_WORDS = ["First place", "Second place", "Third place"];
         const items = [...podium.querySelectorAll(".hx-podium-data li")].map(li => ({
             year: li.dataset.year,
@@ -223,78 +222,138 @@
         }));
         const counts = items.map((item, index) => String(index + 1).padStart(2, "0"));
 
-        const makeSwitcher = (layers, { each = 0, enterDelay = 0.16 } = {}) => {
-            let active = 0;
-            const offset = el => (gsap ? gsap.getProperty(el, "yPercent") : 0);
-            const hidden = els => els.every(el => Math.abs(offset(el)) >= HIDDEN - 0.5);
-            layers.forEach((els, k) => {
-                if (!gsap) els.forEach(el => { el.style.visibility = k === active ? "" : "hidden"; });
-                else if (reducedMotion) gsap.set(els, { autoAlpha: k === active ? 1 : 0 });
-                else gsap.set(els, { yPercent: k === active ? 0 : HIDDEN });
+        const PITCH = 160;
+        const MAX_LAG = 0.25;
+        const runs = values => {
+            const strip = [];
+            const at = values.map(value => {
+                if (strip[strip.length - 1] !== value) strip.push(value);
+                return strip.length - 1;
             });
-            const swap = (next, direction, delay = 0, instant = false) => {
-                if (next === active || !layers[next]) return false;
-                active = next;
-                if (!gsap) {
-                    layers.forEach((els, k) => els.forEach(el => { el.style.visibility = k === next ? "" : "hidden"; }));
-                    return true;
+            return { strip, at };
+        };
+        const makeDrum = (entries, { spread = 0 } = {}) => {
+            const chars = entries.flatMap((els, i) => els.map((el, k) => ({ el, i, delay: els.length > 1 ? (spread * k) / (els.length - 1) : 0, y: NaN })));
+            const wrappers = entries.map(els => els[0] && els[0].closest(".hx-layer"));
+            const state = { p: 0 };
+            const trail = [];
+            let target = 0;
+            let tween = null;
+            let motion = null;
+            let ticking = false;
+            const clock = () => performance.now() / 1000;
+            const lagged = t => {
+                for (let n = trail.length - 1; n >= 0; n--) {
+                    if (trail[n].t > t) continue;
+                    const a = trail[n];
+                    const b = trail[n + 1];
+                    return b ? a.p + ((b.p - a.p) * (t - a.t)) / (b.t - a.t) : a.p;
                 }
-                if (instant) {
-                    layers.forEach((els, k) => {
-                        gsap.killTweensOf(els);
-                        gsap.set(els, reducedMotion ? { autoAlpha: k === next ? 1 : 0 } : { yPercent: k === next ? 0 : HIDDEN });
-                    });
+                return trail.length ? trail[0].p : state.p;
+            };
+            const write = () => {
+                const t = clock();
+                trail.push({ t, p: state.p });
+                while (trail.length > 2 && trail[1].t < t - spread - 0.1) trail.shift();
+                let settled = !(tween && tween.isActive()) && !(tween && tween.progress() < 1);
+                for (const c of chars) {
+                    const behind = spread ? lagged(t - c.delay) - state.p : 0;
+                    const q = state.p + Math.max(-MAX_LAG, Math.min(MAX_LAG, behind));
+                    if (Math.abs(q - state.p) > 1e-4) settled = false;
+                    const y = Math.round((c.i - q) * PITCH * 100) / 100;
+                    if (y !== c.y) {
+                        c.y = y;
+                        c.el.style.transform = `translate3d(0, ${y}%, 0)`;
+                    }
+                }
+                if (settled) stop();
+            };
+            const stop = () => {
+                if (!ticking) return;
+                ticking = false;
+                gsap.ticker.remove(write);
+                trail.length = 0;
+            };
+            const start = () => {
+                if (ticking) return;
+                ticking = true;
+                trail.length = 0;
+                gsap.ticker.add(write);
+            };
+            const velocity = () => {
+                if (!tween || !motion || !tween.isActive()) return 0;
+                const u = tween.progress();
+                return (motion.distance * (motion.slope * (3 * u * u - 4 * u + 1) + 6 * u - 6 * u * u)) / motion.duration;
+            };
+            const fade = next => wrappers.forEach((wrapper, i) => {
+                if (wrapper) gsap.to(wrapper, { autoAlpha: i === next ? 1 : 0, duration: 0.2, ease: "power1.out", overwrite: true });
+            });
+            const jump = next => {
+                if (tween) tween.kill();
+                tween = null;
+                if (gsap) stop();
+                state.p = next;
+                for (const c of chars) c.y = NaN;
+                write();
+            };
+            const go = (next, delay = 0, instant = false) => {
+                if (next === target || !entries[next]) return false;
+                target = next;
+                if (!gsap || instant) {
+                    jump(next);
+                    if (gsap && reducedMotion) wrappers.forEach((wrapper, i) => wrapper && gsap.set(wrapper, { autoAlpha: i === next ? 1 : 0 }));
                     return true;
                 }
                 if (reducedMotion) {
-                    layers.forEach((els, k) => gsap.to(els, { autoAlpha: k === next ? 1 : 0, duration: 0.2, ease: "power1.out", overwrite: true }));
+                    fade(next);
                     return true;
                 }
-                const from = direction > 0 ? "start" : "end";
-                layers.forEach((els, k) => {
-                    if (k === next || hidden(els)) return;
-                    gsap.killTweensOf(els);
-                    gsap.to(els, { yPercent: -HIDDEN * direction, duration: 0.32, delay, ease: "power2.in", stagger: { each, from } });
-                });
-                const incoming = layers[next];
-                gsap.killTweensOf(incoming);
-                if (hidden(incoming)) {
-                    gsap.set(incoming, { yPercent: HIDDEN * direction });
-                    gsap.to(incoming, { yPercent: 0, duration: 0.62, delay: delay + enterDelay, ease: "power3.out", stagger: { each: each * 1.6, from } });
-                } else {
-                    gsap.to(incoming, { yPercent: 0, duration: 0.42, ease: "power3.out", stagger: { each, from } });
-                }
+                const moving = tween && tween.isActive();
+                const v = velocity();
+                if (tween) tween.kill();
+                const distance = next - state.p;
+                const duration = Math.min(0.92, 0.62 + 0.1 * Math.max(0, Math.abs(distance) - 1));
+                const slope = Math.abs(distance) < 1e-6 ? 0 : Math.max(-3, Math.min(3, (v * duration) / distance));
+                motion = { distance, duration, slope };
+                const ease = u => slope * (u * u * u - 2 * u * u + u) + 3 * u * u - 2 * u * u * u;
+                tween = gsap.to(state, { p: next, duration, delay: moving ? 0 : delay, ease });
+                start();
                 return true;
             };
-            return swap;
+            if (gsap && reducedMotion) {
+                chars.forEach(c => { c.el.style.transform = "translate3d(0, 0, 0)"; });
+                wrappers.forEach((wrapper, i) => wrapper && gsap.set(wrapper, { autoAlpha: i === 0 ? 1 : 0 }));
+                return go;
+            }
+            write();
+            return go;
         };
 
         const digitWidth = digit => {
             const symbol = document.getElementById(`hx-digit-${digit}`);
             return symbol ? Number(symbol.dataset.w) / 1000 : 0.94;
         };
-        const glyph = digit => `<span class="hx-odo-g"><svg class="hx-glyph" viewBox="0 -700 ${Math.round(digitWidth(digit) * 1000)} 720" style="width:${digitWidth(digit).toFixed(3)}em" aria-hidden="true" focusable="false"><use href="#hx-digit-${digit}"></use></svg></span>`;
+        const glyph = digit => `<span class="hx-odo-g hx-layer"><svg class="hx-glyph" viewBox="0 -700 ${Math.round(digitWidth(digit) * 1000)} 720" style="width:${digitWidth(digit).toFixed(3)}em" aria-hidden="true" focusable="false"><use href="#hx-digit-${digit}"></use></svg></span>`;
         const makeOdometer = (el, values) => {
             if (!el) return () => {};
             const length = Math.max(...values.map(value => value.length));
-            const sets = Array.from({ length }, (_, i) => [...new Set(values.map(value => value[i]))]);
-            el.innerHTML = sets.map(set => `<span class="hx-odo" style="width:${Math.max(...set.map(digitWidth)).toFixed(3)}em">${set.map(glyph).join("")}</span>`).join("");
-            const switches = [...el.children].map((slot, i) => makeSwitcher([...slot.children].map(child => [child]), { enterDelay: 0 }));
-            return (value, direction, instant) => {
+            const slots = Array.from({ length }, (_, i) => runs(values.map(value => value[i])));
+            el.innerHTML = slots.map(slot => `<span class="hx-odo" style="width:${Math.max(...slot.strip.map(digitWidth)).toFixed(3)}em">${slot.strip.map(glyph).join("")}</span>`).join("");
+            const drums = [...el.children].map(slot => makeDrum([...slot.children].map(child => [child])));
+            return (step, instant) => {
                 let order = 0;
-                [...value].forEach((digit, i) => {
-                    if (switches[i](sets[i].indexOf(digit), direction, order * 0.06, instant)) order += 1;
+                drums.forEach((drum, i) => {
+                    if (drum(slots[i].at[step], order * 0.06, instant)) order += 1;
                 });
-                el.dataset.value = value;
+                el.dataset.value = values[step];
             };
         };
         const makeLine = (el, labels) => {
             if (!el) return () => {};
-            const unique = [...new Set(labels)];
-            el.innerHTML = `<span class="hx-layers">${unique.map(label => `<span class="hx-layer">${label.split(" ").map(word => `<span class="hx-word">${[...word].map(char => `<span class="hx-char">${char}</span>`).join("")}</span>`).join(" ")}</span>`).join("")}</span>`;
-            const layers = [...el.querySelectorAll(".hx-layer")].map(layer => [...layer.querySelectorAll(".hx-char")]);
-            const swap = makeSwitcher(layers, { each: 0.012 });
-            return (label, direction, delay, instant) => swap(unique.indexOf(label), direction, delay, instant);
+            const { strip, at } = runs(labels);
+            el.innerHTML = `<span class="hx-layers">${strip.map(label => `<span class="hx-layer">${label.split(" ").map(word => `<span class="hx-word">${[...word].map(char => `<span class="hx-char">${char}</span>`).join("")}</span>`).join(" ")}</span>`).join("")}</span>`;
+            const drum = makeDrum([...el.querySelectorAll(".hx-layer")].map(layer => [...layer.querySelectorAll(".hx-char")]), { spread: 0.09 });
+            return (step, delay, instant) => drum(at[step], delay, instant);
         };
 
         const year = makeOdometer(podium.querySelector(".hx-podium-year"), items.map(item => item.year));
@@ -307,13 +366,11 @@
         let scene = null;
         let active = -1;
         const showStep = (index, instant) => {
-            const direction = index >= active ? 1 : -1;
             active = index;
-            const item = items[index];
-            year(item.year, direction, instant);
-            counter(counts[index], direction, instant);
-            division(item.division, direction, 0, instant);
-            place(item.place, direction, 0.06, instant);
+            year(index, instant);
+            counter(index, instant);
+            division(index, 0, instant);
+            place(index, 0.06, instant);
             podium.dataset.step = String(index);
             if (scene) scene.show(index, instant);
         };
