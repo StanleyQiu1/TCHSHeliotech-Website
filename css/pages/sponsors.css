@@ -35,6 +35,7 @@
     text-transform: uppercase;
     color: rgba(234, 240, 252, .82);
     isolation: isolate;
+    transition: color 0s linear 110ms;
 }
 
 .sp-jump a + a {
@@ -70,10 +71,6 @@
 
 .sp-facts dl {
     margin-top: 0;
-}
-
-.sp-facts div:first-child dd {
-    color: var(--amber);
 }
 
 .sp-head {
@@ -147,8 +144,8 @@
     transition: transform 160ms var(--ease-out);
 }
 
-.sp-lead-slot:active,
-.sp-slot:active {
+.sp-lead-slot[href]:active,
+.sp-slot[href]:active {
     transform: scale(.98);
 }
 
@@ -215,10 +212,7 @@
     place-items: center;
     aspect-ratio: 3 / 2;
     border: 1px solid rgba(234, 240, 252, .22);
-    background:
-        linear-gradient(var(--line), var(--line)) 0 0 / 10px 1px no-repeat,
-        linear-gradient(var(--line), var(--line)) 0 0 / 1px 10px no-repeat,
-        rgba(2, 8, 23, .35);
+    background: rgba(2, 8, 23, .35);
     isolation: isolate;
     overflow: hidden;
 }
@@ -361,6 +355,32 @@
     font-size: 16px;
 }
 
+.is-open .sp-slot-logo {
+    background: transparent;
+    border: 1px dashed rgba(234, 240, 252, .22);
+}
+
+.sp-lead-slot.is-open {
+    background: transparent;
+}
+
+.sp-lead-slot.is-open.is-diamond {
+    border-style: dashed;
+    border-color: rgba(255, 159, 28, .45);
+}
+
+.sp-lead-slot.is-open .sp-lead-name {
+    font-size: clamp(18px, 1.7vw, 26px);
+}
+
+.sp-slots.is-gold .is-open .sp-slot-logo {
+    aspect-ratio: 3 / 2;
+}
+
+.sp-slots:not(.is-gold) .is-open .sp-slot-logo {
+    aspect-ratio: 5 / 2;
+}
+
 .sp-levels .sp-head .hx-p {
     max-width: 60ch;
 }
@@ -406,7 +426,7 @@
 }
 
 .sp-lv-name {
-    font-size: clamp(9px, .78vw, 11px);
+    font-size: clamp(10px, .8vw, 11px);
     color: var(--white);
 }
 
@@ -434,7 +454,7 @@
 
 .sp-matrix td {
     position: relative;
-    border-left: 1px solid rgba(2, 8, 23, .6);
+    border-left: 1px solid rgba(234, 240, 252, .08);
 }
 
 .sp-matrix tbody tr:not(.sp-group-head) + tr th,
@@ -443,7 +463,7 @@
 }
 
 .sp-matrix td.is-on {
-    background: rgba(15, 63, 181, .42);
+    background: rgba(234, 240, 252, .08);
 }
 
 .sp-matrix td.is-on::after {
@@ -626,30 +646,31 @@
 .sp-cta-media img {
     position: absolute;
     inset: 0;
+    top: -4px;
     width: 100%;
-    height: 100%;
+    height: calc(100% + 4px);
     object-fit: cover;
 }
 
 @media (hover: hover) and (pointer: fine) {
     .sp-jump a:hover::before,
     .sp-jump a:focus-visible::before,
-    .sp-slot:hover .sp-slot-logo::before,
-    .sp-slot:focus-visible .sp-slot-logo::before,
-    .sp-lead-slot:hover .sp-slot-logo::before,
-    .sp-lead-slot:focus-visible .sp-slot-logo::before {
+    .sp-slot[href]:hover .sp-slot-logo::before,
+    .sp-slot[href]:focus-visible .sp-slot-logo::before,
+    .sp-lead-slot[href]:hover .sp-slot-logo::before,
+    .sp-lead-slot[href]:focus-visible .sp-slot-logo::before {
         transform: scaleY(1);
     }
 
     .sp-jump a:hover,
     .sp-jump a:focus-visible,
-    .sp-slot:hover .sp-slot-logo span,
-    .sp-lead-slot:hover .sp-slot-logo span {
+    .sp-slot[href]:hover .sp-slot-logo span,
+    .sp-lead-slot[href]:hover .sp-slot-logo span {
         color: var(--ink);
     }
 
-    .sp-slot:hover .sp-slot-name,
-    .sp-lead-slot:hover .sp-lead-name {
+    .sp-slot[href]:hover .sp-slot-name,
+    .sp-lead-slot[href]:hover .sp-lead-name {
         color: var(--amber);
     }
 
@@ -659,6 +680,20 @@
 
     .sp-cta-mail:hover {
         text-decoration-thickness: 2px;
+    }
+}
+
+@media (max-width: 1180px) {
+    .sp-matrix-corner {
+        width: 30%;
+    }
+
+    .sp-lv-name {
+        letter-spacing: .05em;
+    }
+
+    .sp-matrix thead th {
+        padding: 0 3px 14px;
     }
 }
 
@@ -861,7 +896,32 @@
     }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    .sp-lead-media.is-armed img,
+    .sp-cta-media.is-armed img {
+        clip-path: inset(100% 0 0 0);
+    }
+
+    .sp-lead-media.is-armed.is-in img,
+    .sp-cta-media.is-armed.is-in img {
+        clip-path: inset(0);
+        transition: clip-path 450ms steps(5);
+    }
+
+    .sp-matrix.is-armed td.is-new::after {
+        opacity: 0;
+        transform: scale(.4);
+    }
+
+    .sp-matrix.is-armed.is-in td.is-new::after {
+        opacity: 1;
+        transform: none;
+        transition: opacity 0s linear var(--d, 0ms), transform 180ms steps(3) var(--d, 0ms);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .sp-jump a,
     .sp-jump a::before,
     .sp-slot-logo::before,
     .sp-lead-slot,
@@ -870,8 +930,8 @@
         transition: none;
     }
 
-    .sp-lead-slot:active,
-    .sp-slot:active {
+    .sp-lead-slot[href]:active,
+    .sp-slot[href]:active {
         transform: none;
     }
 }
