@@ -185,7 +185,7 @@ export async function createScene(section, { gsap, count = 38000 }) {
     makeSteps(scene, shadowMap);
     await breathe();
 
-        const built = buildFigure(count);
+        const built = buildFigure(software ? Math.min(count, 24000) : count);
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new BufferAttribute(built.rest, 3));
     geometry.setAttribute("aSeed", new BufferAttribute(built.seeds, 4));
@@ -347,5 +347,5 @@ export async function createScene(section, { gsap, count = 38000 }) {
     observer.observe(stage);
     observer.observe(head);
 
-    return { canvas, draw, render, resize, frame: () => frame, camera, count };
+    return { canvas, draw, render, resize, frame: () => frame, camera, count: built.count, software };
 }

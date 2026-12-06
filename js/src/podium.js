@@ -30,7 +30,7 @@ export async function mountPodium(section, { gsap = window.gsap || null, reduced
         const now = clock();
         motion.tick(now);
         if (!motion.busy(now)) {
-            if (!visible) return stop();
+            if (!visible || scene.software) return stop();
             if (++skip % IDLE_EVERY) return;
         }
         scene.draw(motion, now);

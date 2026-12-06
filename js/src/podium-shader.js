@@ -83,8 +83,8 @@ void main() {
     float spread = w * (0.55 + 0.45 * aSeed.y);
     vec3 field = rest * 1.9 + aSeed.xyz * 9.0 + vec3(uTime * 0.34, uTime * 0.21, -uTime * 0.29);
     vec3 drift = bounded(curl(field) * 1.6);
-    vec3 shimmer = curl(rest * 5.0 + vec3(uTime * 0.11, -uTime * 0.09, uTime * 0.07) + aSeed.zxy * 5.0);
-    vec3 shimmerOffset = bounded(shimmer) * ${f(NOISE.shimmer)};
+    vec3 phase = aSeed.zxy * 6.2831 + vec3(uTime * 0.7, uTime * 0.55, uTime * 0.63);
+    vec3 shimmerOffset = sin(phase) * ${f(NOISE.shimmer)};
     vec3 push = vec3(drift.x * ${f(NOISE.x)}, (drift.y * 0.6 + 0.4) * ${f(NOISE.y)}, drift.z * ${f(NOISE.z)}) * spread;
     float x = tr.x + p.x;
     float y = floorHeight(x) + p.y;
