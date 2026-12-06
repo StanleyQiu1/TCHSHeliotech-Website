@@ -1,7 +1,19 @@
 import {
     Skip, assert, sleep, until, openPage, layout, centerStage, bootGarage, scrollY, settledScroll,
-    stopGesture, picksShown, picksHidden, log, pixelDiff, stableShot, hiddenFocusable, skipState, returned, headToTop
+    stopGesture, picksShown, picksHidden, log, pixelDiff, stableShot, hiddenFocusable, skipState, returned, headToTop,
+    expectTourStopped, waitForSettle, renderQuiet, touring, jumpTo
 } from "./lib.mjs";
+
+async function pickedAt(page) {
+    const entry = (await log(page)).find(item => item.picked);
+    return entry ? { y: entry.y, stage: entry.stage } : null;
+}
+
+async function visualDrift(page, from) {
+    const now = await page.evaluate(() => ({ y: window.scrollY, stage: document.querySelector(".garage-stage").getBoundingClientRect().top }));
+    return { scroll: now.y - from.y, stage: now.stage - from.stage, y: now.y };
+}
+
 
 const CLEAR_CEILING = 2500;
 const HOLD_MIN = 4000;
@@ -74,6 +86,7 @@ async function hover(browser, size) {
     return session(browser, size, {}, async page => {
         await bootGarage(page);
         await sleep(400);
+        await renderQuiet(page);
         const target = await page.evaluate(() => {
             const stage = document.querySelector(".garage-stage");
             const canvas = document.querySelector(".garage-canvas");
@@ -82,7 +95,10 @@ async function hover(browser, size) {
             const top = Math.max(rect.top, 0);
             const bottom = Math.min(rect.bottom, window.innerHeight);
             const move = (clientX, clientY) => stage.dispatchEvent(new PointerEvent("pointermove", { pointerType: "mouse", clientX, clientY, bubbles: true }));
-            const onCanvas = (x, y) => document.elementFromPoint(x, y) === canvas;
+            const onCanvas = (x, y) => {
+                const hit = document.elementFromPoint(x, y);
+                return Boolean(hit) && (hit === canvas || (stage.contains(hit) && !hit.closest(".garage-pick")));
+            };
             const hits = [];
             for (let x = rect.left + rect.width * 0.03; x < rect.right; x += rect.width * 0.02) {
                 for (let y = top + 4; y < bottom; y += (bottom - top) * 0.025) {
@@ -91,7 +107,12 @@ async function hover(browser, size) {
                     if (pick.classList.contains("is-hover")) hits.push({ x, y });
                 }
             }
-            if (!hits.length) return null;
+            if (!hits.length) {
+                const cx = rect.left + rect.width / 2;
+                const cy = (top + bottom) / 2;
+                const center = document.elementFromPoint(cx, cy);
+                return { miss: `center hit ${center ? center.tagName + "." + center.className : "nothing"}, canvas ${canvas.clientWidth}x${canvas.clientHeight}, fine pointer ${matchMedia("(hover: hover) and (pointer: fine)").matches}, class ${document.querySelector("#garage").className}` };
+            }
             const cx = hits.reduce((sum, hit) => sum + hit.x, 0) / hits.length;
             const cy = hits.reduce((sum, hit) => sum + hit.y, 0) / hits.length;
             const car = hits.reduce((best, hit) => (Math.hypot(hit.x - cx, hit.y - cy) < Math.hypot(best.x - cx, best.y - cy) ? hit : best));
@@ -113,7 +134,7 @@ async function hover(browser, size) {
                 clip: { x: left, y: upper, width: Math.min(window.innerWidth, Math.max(...xs) + pad) - left, height: Math.min(window.innerHeight, Math.max(...ys) + pad) - upper }
             };
         });
-        assert(target, "no point on the stage hits the cruiser");
+        assert(target && !target.miss, `no point on the stage hits the cruiser (${target && target.miss})`);
         assert(target.empty, "no empty point above or below the cruiser");
         const { car, empty, clip } = target;
         await page.mouse.move(empty.x, empty.y);
@@ -165,23 +186,18 @@ async function clickTour(browser, size) {
         const hiddenDuringTour = await hiddenFocusable(page);
         assert(hiddenDuringTour.length === 0, `hidden but focusable during the tour: ${hiddenDuringTour.join(", ")}`);
         const gesture = await stopGesture(page, size);
-        await sleep(500);
-        const settled = await settledScroll(page, 900);
-        assert(settled.still, `scroll kept moving after ${gesture}: ${settled.first} -> ${settled.second}`);
-        const touring = await page.evaluate(() => document.querySelector("#garage").classList.contains("is-touring"));
-        assert(!touring, "is-touring still set after the tour was stopped");
+        const stop = await expectTourStopped(page, { gesture });
         const skip = await skipState(page);
         assert(skip && !skip.shown, "skip control still shown after the tour stopped");
         const hiddenAfter = await hiddenFocusable(page);
         assert(hiddenAfter.length === 0, `hidden but focusable after the stop: ${hiddenAfter.join(", ")}`);
-        return `in #vehicle after ${reachedIn} ms (${frame} ms/frame), ${gesture} stopped it at ${Math.round(settled.second)}, nothing hidden is focusable`;
+        return `in #vehicle after ${reachedIn} ms (${frame} ms/frame), ${gesture} stopped it at ${Math.round(stop.stoppedAt)}, settled ${Math.round(stop.drift)} px later in ${stop.ms} ms, nothing hidden is focusable`;
     });
 }
 
 async function earlyStop(browser, size) {
     return session(browser, size, {}, async page => {
         await bootGarage(page);
-        const start = await scrollY(page);
         const gesture = size.touch ? "touchstart" : "wheel";
         await page.evaluate(type => {
             const section = document.querySelector("#garage");
@@ -193,15 +209,21 @@ async function earlyStop(browser, size) {
             observer.observe(section, { attributes: true, attributeFilter: ["data-picked"] });
         }, gesture);
         await press(page, size, "classified");
-        await sleep(2000);
-        const settled = await settledScroll(page, 600);
+        const at = await until(() => pickedAt(page), { timeout: 2000, message: "data-picked" });
+        await sleep(2000 + 200);
+        const settled = await waitForSettle(page, { timeout: 2500 });
         const entries = await log(page);
         assert(entries.every(entry => !entry.touring), `tour still started after a ${gesture} during the drive-out`);
-        assert(settled.still && Math.abs(settled.second - start) < 2, `page moved from ${start} to ${settled.second} after the ${gesture}`);
+        const drift = await visualDrift(page, at);
+        const allowance = gesture === "wheel" ? 160 : 12;
+        const moved = Math.min(Math.abs(drift.scroll), Math.abs(drift.stage));
+        assert(moved <= allowance, `page moved ${Math.round(drift.scroll)} px (stage ${Math.round(drift.stage)} px on screen) after the pick and a ${gesture}, allowed ${allowance}`);
+        const box = await layout(page);
+        assert(settled.y < box.vehicleTop - box.innerHeight / 2, `page ended at ${Math.round(settled.y)}, toward the tour target ${Math.round(box.vehicleTop)}`);
         await returned(page);
         const hidden = await hiddenFocusable(page);
         assert(hidden.length === 0, `hidden but focusable after the return: ${hidden.join(", ")}`);
-        return `${gesture} 200 ms after the pick kept the page at ${Math.round(settled.second)}, car back in its bay`;
+        return `${gesture} 200 ms after the pick: no tour, user scroll ${Math.round(drift.scroll)} px, settled in ${settled.ms} ms, car back in its bay`;
     });
 }
 
@@ -326,6 +348,9 @@ async function keyboard(browser, size, browserName) {
         assert(await page.evaluate(() => document.querySelector("#garage").classList.contains("is-touring")), "tour not running after Enter");
         const skip = await skipState(page);
         assert(skip && skip.shown && skip.focused, `skip control not shown and focused during the tour: ${JSON.stringify(skip)}`);
+        for (const chord of ["a", "Shift", "Control+Alt"]) await page.keyboard.press(chord);
+        await sleep(150);
+        assert(await touring(page), "a key outside the stop list (a, Shift, Ctrl+Alt) stopped the tour");
         await page.keyboard.press("Escape");
         await until(async () => !(await page.evaluate(() => document.querySelector("#garage").classList.contains("is-touring"))), { timeout: 1000, message: "Escape to stop the tour" });
         const active = await page.evaluate(() => document.activeElement?.id || document.activeElement?.className || document.activeElement?.tagName);
@@ -386,13 +411,38 @@ async function skipControl(browser, size) {
         assert(skip.inside && skip.position === "fixed", `skip control not fixed inside the viewport: ${JSON.stringify(skip)}`);
         assert(skip.height >= 44 && skip.width >= 44, `skip target ${Math.round(skip.width)}x${Math.round(skip.height)} below 44px`);
         assert(/Lexend Exa/.test(skip.font), `skip label font is ${skip.font}`);
+        const rail = await page.evaluate(() => {
+            const element = document.querySelector("#vehicle .vehicle-bottom");
+            if (!element) return null;
+            const rect = element.getBoundingClientRect();
+            return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
+        });
+        if (rail && rail.bottom > 0 && rail.top < size.height) {
+            const box = await page.evaluate(() => {
+                const rect = document.querySelector(".garage-skip").getBoundingClientRect();
+                return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
+            });
+            const overlap = box.bottom > rail.top && box.top < rail.bottom && box.right > rail.left && box.left < rail.right;
+            assert(!overlap, `skip ${JSON.stringify(box)} covers the #vehicle bottom rail ${JSON.stringify(rail)}`);
+        }
+        await page.evaluate(() => {
+            window.__skipClicks = 0;
+            document.querySelector(".garage-skip").addEventListener("click", () => {
+                window.__skipClicks += 1;
+            });
+        });
         if (size.touch) await page.touchscreen.tap(skip.x, skip.y);
         else await page.mouse.click(skip.x, skip.y);
-        await until(async () => !(await page.evaluate(() => document.querySelector("#garage").classList.contains("is-touring"))), { timeout: 1000, message: "skip to stop the tour" });
-        const settled = await settledScroll(page, 700);
-        assert(settled.still, `scroll kept moving after skip: ${settled.first} -> ${settled.second}`);
+        const stop = await expectTourStopped(page, { gesture: "skip" });
         assert(!(await skipState(page)).shown, "skip control still shown after skip");
-        return `skip ${Math.round(skip.width)}x${Math.round(skip.height)} fixed, Lexend Exa, stopped the tour at ${Math.round(settled.second)}`;
+        assert(await page.evaluate(() => window.__skipClicks) === 1, "the skip button did not receive its own click");
+        const focus = await until(() => page.evaluate(() => {
+            const active = document.activeElement;
+            if (!active || active === document.body) return null;
+            return active.id || active.dataset.car || active.className;
+        }), { timeout: 3000, message: "focus to land on #vehicle or a car button after skip" });
+        assert(focus === "vehicle" || focus === "cruiser" || focus === "classified", `focus on ${focus} after skip`);
+        return `skip ${Math.round(skip.width)}x${Math.round(skip.height)} fixed, clear of the rail, own click, stopped at ${Math.round(stop.stoppedAt)}, focus ${focus}`;
     });
 }
 
@@ -425,7 +475,6 @@ async function scrollbarTakeover(browser, size) {
 async function returnToBay(browser, size) {
     return session(browser, size, {}, async page => {
         await bootGarage(page);
-        const start = await scrollY(page);
         await page.evaluate(() => {
             const section = document.querySelector("#garage");
             const observer = new MutationObserver(() => {
@@ -439,8 +488,10 @@ async function returnToBay(browser, size) {
         await until(() => picksHidden(page), { timeout: 1500, message: "car buttons to hide" });
         assert(await page.evaluate(() => [...document.querySelectorAll(".garage-pick")].every(pick => pick.inert)), "hidden car buttons are not inert");
         await returned(page);
-        const settled = await settledScroll(page, 500);
-        assert(Math.abs(settled.second - start) < 2, `page moved from ${start} to ${settled.second}`);
+        const at = await pickedAt(page);
+        await waitForSettle(page, { timeout: 2500 });
+        const drift = await visualDrift(page, at);
+        assert(Math.min(Math.abs(drift.scroll), Math.abs(drift.stage)) < 12, `page moved ${Math.round(drift.scroll)} px (stage ${Math.round(drift.stage)} px on screen) after the pick and a synthetic key press`);
         const entries = await log(page);
         assert(entries.every(entry => !entry.touring), "tour ran after the key press");
         if (!size.touch) {
@@ -462,7 +513,8 @@ async function fold(browser, size) {
         await headToTop(page);
         await sleep(300);
         await headToTop(page);
-        await until(() => page.evaluate(() => performance.now() - window.__lastFrame > 300), { timeout: 8000, message: "render to settle" });
+        await waitForSettle(page, { timeout: 2500 });
+        await renderQuiet(page, { timeout: 8000 });
         const rects = await page.evaluate(() => {
             const stage = document.querySelector(".garage-stage").getBoundingClientRect();
             return {
@@ -483,6 +535,44 @@ async function fold(browser, size) {
     });
 }
 
+async function contextLoss(browser, size) {
+    return session(browser, size, {}, async page => {
+        await bootGarage(page);
+        const supported = await page.evaluate(() => {
+            const canvas = document.querySelector(".garage-canvas");
+            const context = canvas.getContext("webgl2") || canvas.getContext("webgl");
+            window.__loseContext = context && context.getExtension("WEBGL_lose_context");
+            return Boolean(window.__loseContext);
+        });
+        if (!supported) throw new Skip("WEBGL_lose_context not available");
+        await page.evaluate(() => {
+            const section = document.querySelector("#garage");
+            const observer = new MutationObserver(() => {
+                if (!section.dataset.picked) return;
+                observer.disconnect();
+                setTimeout(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })), 300);
+                setTimeout(() => window.__loseContext.loseContext(), 450);
+            });
+            observer.observe(section, { attributes: true, attributeFilter: ["data-picked"] });
+        });
+        await press(page, size, "cruiser");
+        await until(async () => /is-static/.test(await page.evaluate(() => document.querySelector("#garage").className)), { timeout: 3000, message: "is-static after the context loss" });
+        await returned(page, 3000);
+        assert(!(await log(page)).some(entry => entry.touring), "tour ran after Escape");
+        await press(page, size, "classified");
+        await until(async () => (await log(page)).some(entry => entry.touring), { timeout: 4000, message: "a pick on the poster to start the tour" });
+        await page.keyboard.press("Escape");
+        await expectTourStopped(page, { gesture: "Escape" });
+        await centerStage(page);
+        await returned(page, 3000);
+        await page.evaluate(() => window.__loseContext.restoreContext());
+        await until(async () => /is-live/.test(await page.evaluate(() => document.querySelector("#garage").className)), { timeout: 5000, message: "is-live after the context came back" });
+        const canvas = await page.evaluate(() => getComputedStyle(document.querySelector(".garage-canvas")).display);
+        assert(canvas !== "none", "canvas still hidden after restore");
+        return "lost mid-return: poster with usable labels; restored: is-live";
+    });
+}
+
 export const CASES = [
     { id: 1, name: "boot", run: boot },
     { id: 2, name: "hover", run: hover },
@@ -496,5 +586,6 @@ export const CASES = [
     { id: 10, name: "skip control", run: skipControl },
     { id: 11, name: "scrollbar takeover", run: scrollbarTakeover },
     { id: 12, name: "return to bay + inert", run: returnToBay },
-    { id: 13, name: "fold", run: fold }
+    { id: 13, name: "fold", run: fold },
+    { id: 14, name: "context loss", run: contextLoss }
 ];

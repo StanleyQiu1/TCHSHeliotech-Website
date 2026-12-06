@@ -2,7 +2,6 @@ import {
     ACESFilmicToneMapping,
     AdditiveBlending,
     Box3,
-    BoxGeometry,
     CanvasTexture,
     Color,
     DirectionalLight,
@@ -18,7 +17,6 @@ import {
     PerspectiveCamera,
     PlaneGeometry,
     PMREMGenerator,
-    Raycaster,
     Scene,
     ShaderMaterial,
     SpotLight,
@@ -318,9 +316,13 @@ function easeOutCubic(t) {
 }
 
 function spring(state, target, stiffness, damping, dt) {
-    const force = (target - state.value) * stiffness - state.velocity * damping;
-    state.velocity += force * dt;
-    state.value += state.velocity * dt;
+    const steps = Math.max(1, Math.ceil(dt * 120));
+    const h = dt / steps;
+    for (let index = 0; index < steps; index += 1) {
+        const force = (target - state.value) * stiffness - state.velocity * damping;
+        state.velocity += force * h;
+        state.value += state.velocity * h;
+    }
     return Math.abs(target - state.value) > 0.0005 || Math.abs(state.velocity) > 0.0005;
 }
 
@@ -331,7 +333,7 @@ export async function createGarage(canvas, options = {}) {
         canvas,
         antialias: window.devicePixelRatio < 2,
         alpha: false,
-        powerPreference: "high-performance"
+        powerPreference: "default"
     });
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
@@ -410,8 +412,6 @@ export async function createGarage(canvas, options = {}) {
     const contactNear = contactTexture(0.16, 22, 0.95);
     const contactFar = contactTexture(0.08, 60, 0.7);
     const glow = glowTexture("255, 159, 28", 0.5);
-    const raycaster = new Raycaster();
-    const pointer = new Vector2();
     const cars = CARS.map((car, index) => {
         const gltf = carScenes[index];
         const model = gltf.scene;
@@ -448,16 +448,19 @@ export async function createGarage(canvas, options = {}) {
         halo.position.y = 0.004;
         halo.renderOrder = 1;
         rig.add(halo);
-        const hit = new Mesh(new BoxGeometry(size.x * 1.05, size.y * 1.05, size.z * 1.02), new MeshBasicMaterial({ visible: false }));
-        hit.position.y = size.y / 2;
-        rig.add(hit);
+        const hx = size.x * 0.53;
+        const hz = size.z * 0.51;
+        const hy = size.y * 1.05;
+        const corners = [];
+        for (const x of [-hx, hx]) for (const y of [0, hy]) for (const z of [-hz, hz]) corners.push(new Vector3(x, y, z));
         scene.add(rig);
         return {
             id: car.id,
             home: { side: car.side, aim: car.aim, x: car.side * BAY_X, yaw: 0 },
             rig,
             halo,
-            hit,
+            corners,
+            screen: null,
             size,
             pull: { value: 0, velocity: 0 },
             glow: { value: 0, velocity: 0 },
@@ -578,7 +581,7 @@ export async function createGarage(canvas, options = {}) {
         raf = 0;
         if (lost) return;
         const raw = last ? (now - last) / 1000 : 1 / 60;
-        const dt = Math.min(0.05, raw);
+        const dt = Math.min(0.25, raw);
         last = now;
         let moving = false;
         let follow = 0;
@@ -627,6 +630,7 @@ export async function createGarage(canvas, options = {}) {
         frameCamera();
         if (plainFloor.visible) trackGhosts();
         renderer.render(scene, camera);
+        measureScreen();
         if (options.onFrame) options.onFrame(anchors());
         if (moving && visible) raf = requestAnimationFrame(step);
         else last = 0;
@@ -636,12 +640,53 @@ export async function createGarage(canvas, options = {}) {
         if (!raf && visible && !lost) raf = requestAnimationFrame(step);
     }
 
+    const corner = new Vector3();
+    function measureScreen() {
+        cars.forEach(car => {
+            if (car.exit) {
+                car.screen = null;
+                return;
+            }
+            let left = Infinity;
+            let right = -Infinity;
+            let top = Infinity;
+            let bottom = -Infinity;
+            car.corners.forEach(local => {
+                corner.copy(local).applyMatrix4(car.rig.matrixWorld).project(camera);
+                left = Math.min(left, corner.x);
+                right = Math.max(right, corner.x);
+                top = Math.min(top, -corner.y);
+                bottom = Math.max(bottom, -corner.y);
+            });
+            car.screen = {
+                left: (left + 1) / 2,
+                right: (right + 1) / 2,
+                top: (top + 1) / 2,
+                bottom: (bottom + 1) / 2,
+                x: (left + right + 2) / 4,
+                y: (top + bottom + 2) / 4
+            };
+        });
+    }
+
     function pick(clientX, clientY) {
+        if (lost) return null;
         const rect = canvas.getBoundingClientRect();
-        pointer.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
-        raycaster.setFromCamera(pointer, camera);
-        const hits = raycaster.intersectObjects(cars.filter(car => !car.exit).map(car => car.hit), false);
-        return hits.length ? hits[0].object.parent.name : null;
+        if (!rect.width || !rect.height) return null;
+        const x = (clientX - rect.left) / rect.width;
+        const y = (clientY - rect.top) / rect.height;
+        let best = null;
+        let distance = Infinity;
+        cars.forEach(car => {
+            const box = car.screen;
+            if (car.exit || !box || x < box.left || x > box.right || y < box.top || y > box.bottom) return;
+            const gap = Math.hypot(x - box.x, y - box.y);
+            if (gap < distance) {
+                distance = gap;
+                best = car.id;
+            }
+        });
+        return best;
     }
 
     function setHover(id) {
@@ -664,7 +709,7 @@ export async function createGarage(canvas, options = {}) {
 
     function drive(id, { clear = 0.7, onClear = null } = {}) {
         const car = cars.find(item => item.id === id);
-        if (!car || car.exit) {
+        if (!car || car.exit || lost) {
             if (onClear) onClear();
             return Promise.resolve();
         }
@@ -730,14 +775,38 @@ export async function createGarage(canvas, options = {}) {
         if (visible) requestRender();
     }
 
+    function park() {
+        cars.forEach(car => {
+            const exit = car.exit;
+            if (!exit) return;
+            if (!exit.back && !exit.cleared) {
+                exit.cleared = true;
+                if (exit.onClear) exit.onClear();
+            }
+            car.exit = null;
+            car.pull.value = 0;
+            car.pull.velocity = 0;
+            car.screen = null;
+            place(car, 0, 0);
+            exit.resolve();
+        });
+        hovered = null;
+    }
+
     canvas.addEventListener("webglcontextlost", event => {
         event.preventDefault();
         lost = true;
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        last = 0;
         if (options.onLost) options.onLost();
+        park();
     });
 
     canvas.addEventListener("webglcontextrestored", () => {
         lost = false;
+        reflectDirty = true;
+        if (options.onRestored) options.onRestored();
         resize();
     });
 
