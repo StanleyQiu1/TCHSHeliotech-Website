@@ -192,7 +192,8 @@
             viewer.close();
             document.documentElement.style.overflow = "";
             closing = false;
-            if (trigger && document.contains(trigger)) trigger.focus({ preventScroll: true });
+            const back = trigger && document.contains(trigger) && trigger.matches("button, a") ? trigger : document.querySelector(".md-stage-open");
+            if (back) back.focus({ preventScroll: true });
         };
         const closeViewer = () => {
             if (closing || !viewer.open) return;
@@ -306,6 +307,7 @@
         const next = stage.querySelector(".md-stage-next");
         const live = !reduced;
         stage.classList.add(live ? "is-live" : "is-manual");
+        if (!live) frame.setAttribute("aria-live", "polite");
         let active = 0;
         let running = null;
         const warm = () => slides.forEach(slide => {
@@ -332,14 +334,17 @@
             from.classList.remove("is-active");
             to.classList.add("is-active");
             active = index;
-            nowEl.textContent = pad(index + 1);
-            if (!live) return;
+            if (!live) {
+                nowEl.textContent = pad(index + 1);
+                return;
+            }
             from.classList.add("is-prev");
             running = wipe(to, to.querySelector("img"), {
                 dir,
                 duration: 480,
                 steps: 8,
                 done: () => {
+                    nowEl.textContent = pad(index + 1);
                     from.classList.remove("is-prev");
                     running = null;
                 }
@@ -419,27 +424,44 @@
                 if (after) after();
             }, 300 + list.length * 28 + 40));
         };
+        const below = () => grid.getBoundingClientRect().top > window.innerHeight * .5;
+        const place = () => {
+            grid.classList.remove("is-piled");
+            cards.forEach(card => {
+                card.style.transition = "none";
+                card.style.transform = "";
+                card.style.zIndex = "";
+            });
+            void grid.offsetWidth;
+            cards.forEach(card => {
+                card.style.transition = "";
+            });
+        };
         const firstPile = () => {
             const y = Math.min(grid.offsetHeight / 2, window.innerHeight * .24);
             pileTo(shown(), { x: grid.offsetWidth / 2, y }, false);
             grid.classList.add("is-piled");
         };
 
-        if (!dealt && "IntersectionObserver" in window) {
+        if (!dealt && "IntersectionObserver" in window && below()) {
             firstPile();
-            const go = () => {
+            const go = instant => {
                 if (dealt) return;
                 dealt = true;
                 observer.disconnect();
-                deal(shown());
+                if (instant) place();
+                else deal(shown());
             };
             const observer = new IntersectionObserver(entries => {
-                if (entries.some(entry => entry.isIntersecting)) go();
-            }, { rootMargin: "0px 0px -50% 0px" });
+                const hit = entries.find(entry => entry.isIntersecting);
+                if (hit) go(hit.boundingClientRect.top < 0);
+            }, { rootMargin: "100000px 0px -50% 0px" });
             observer.observe(grid);
-            grid.addEventListener("focusin", go);
+            grid.addEventListener("focusin", () => go(false));
             window.addEventListener("resize", () => {
-                if (!dealt) firstPile();
+                if (dealt) return;
+                if (below()) firstPile();
+                else go(true);
             });
         } else {
             dealt = true;
