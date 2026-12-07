@@ -716,6 +716,10 @@
     object-fit: contain;
 }
 
+.intro-on .page-transition {
+    display: none;
+}
+
 .intro-on,
 .intro-on body {
     overflow: hidden;
