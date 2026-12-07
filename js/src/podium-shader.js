@@ -67,7 +67,8 @@ export const BODY = {
     thigh: "#FF9F1C",
     ankle: "#B8620E",
     rim: "#FFF6E6",
-    under: "#06143F"
+    under: "#06143F",
+    ember: "#3B2410"
 };
 
 const TRAIL_GLSL = `
@@ -127,7 +128,8 @@ void main() {
     float flight = w * along;
     vStretch = 1.0 + 1.6 * flight;
 ${under ? `
-    vColor = ${hex(BODY.under)};
+    float glowUp = smoothstep(0.42, 0.78, clamp(rest.y / ${f(FIGURE.height)}, 0.0, 1.0));
+    vColor = mix(${hex(BODY.under)}, ${hex(BODY.ember)}, glowUp);
     vAlpha = uAlpha * (1.0 - w);
     vStretch = 1.0;
     gl_PointSize = max(aMeta.y * uPx * depthScale, 1.0);
@@ -148,7 +150,7 @@ ${under ? `
     float spark = w * step(0.82, aMeta.w);
     col = mix(col, ${hex(BODY.rim)}, clamp(tw * 0.7 + spark * 0.5, 0.0, 0.8));
     vColor = col * (1.0 + 0.4 * w + 0.6 * tw);
-    vAlpha = uAlpha * (1.0 + 0.6 * tw + 0.4 * spark);
+    vAlpha = uAlpha * (1.0 + 0.6 * tw + 0.4 * spark) * (1.0 + rim * mix(0.6, 1.4, upper) * (1.0 - aMeta.z));
     gl_PointSize = max(aMeta.y * uPx * depthScale * (1.0 + 0.6 * tw) * vStretch, 1.0);
 }
 `}`;
