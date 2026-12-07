@@ -363,6 +363,8 @@
 
 .tm-fold-row {
     position: relative;
+    transform-origin: 50% 0;
+    backface-visibility: hidden;
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(240px, 1.2fr);
     grid-template-rows: auto 1fr;
@@ -420,7 +422,6 @@
     grid-column: 3;
     grid-row: 1 / -1;
     height: clamp(220px, 34svh, 380px);
-    perspective: 1400px;
 }
 
 .tm-fold-leaf {
@@ -431,11 +432,11 @@
     transform-origin: 50% 0;
 }
 
-.tm-fold-leaf::after {
+.tm-fold-row::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(2, 8, 23, .2), var(--night));
+    background: linear-gradient(180deg, rgba(2, 8, 23, 0), rgba(2, 8, 23, .7));
     opacity: var(--shade, 0);
     pointer-events: none;
 }

@@ -19,15 +19,13 @@
     let trigger = null;
 
     const clear = () => {
+        rows.p = -1;
         rows.forEach(item => {
             item.p = -1;
             item.lift = -1;
             item.row.style.transform = "";
-            item.row.style.clipPath = "";
             item.desc.style.opacity = "";
-            item.desc.style.transform = "";
-            item.leaf.style.transform = "";
-            item.leaf.style.removeProperty("--shade");
+            item.row.style.removeProperty("--shade");
         });
     };
 
@@ -52,28 +50,26 @@
     const render = () => {
         vh = window.innerHeight;
         const base = list.getBoundingClientRect().top;
+        const range = Math.max(200, vh * .8);
+        const p = Math.round(clamp((vh * 1.0 - base - rows[1].top) / range) * 1000) / 1000;
+        if (p === rows.p) return;
+        rows.p = p;
+        const open = 1 - Math.pow(p, 1.1);
+        const angle = open * -62;
+        const squash = 1 - Math.cos(angle * Math.PI / 180);
         let lift = 0;
-        rows.forEach(item => {
-            const span = item.h - item.f;
-            const range = Math.max(48, Math.min(vh * .42, span - vh * .09));
-            const top = base + item.top - lift;
-            const p = Math.round(clamp((vh * .94 - top - item.f) / range) * 1000) / 1000;
-            const cut = Math.round(span * (1 - p) * 10) / 10;
+        rows.forEach((item, index) => {
+            if (index === 0 || p >= 1) {
+                item.row.style.transform = "";
+                item.row.style.setProperty("--shade", "0");
+                item.desc.style.opacity = "";
+                return;
+            }
             const shift = Math.round(lift * 10) / 10;
-            if (shift !== item.lift) {
-                item.lift = shift;
-                item.row.style.transform = shift ? `translate3d(0, ${-shift}px, 0)` : "";
-            }
-            if (p !== item.p) {
-                item.p = p;
-                const eased = p * (2 - p);
-                item.row.style.clipPath = p < 1 ? `inset(0 0 ${cut.toFixed(1)}px 0)` : "";
-                item.desc.style.opacity = String(clamp((p - .3) / .55));
-                item.desc.style.transform = p < 1 ? `translate3d(0, ${((1 - eased) * 16).toFixed(1)}px, 0)` : "";
-                item.leaf.style.transform = p < 1 ? `rotateX(${((1 - eased) * -88).toFixed(2)}deg)` : "";
-                item.leaf.style.setProperty("--shade", (1 - eased).toFixed(3));
-            }
-            lift += cut;
+            item.row.style.transform = `translate3d(0, ${-shift}px, 0) perspective(1100px) rotateX(${angle.toFixed(2)}deg) skewY(${(open * -6).toFixed(2)}deg)`;
+            item.row.style.setProperty("--shade", (open * .55).toFixed(3));
+            item.desc.style.opacity = String(.65 + .35 * (1 - open));
+            lift += item.h * squash;
         });
     };
 
