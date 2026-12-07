@@ -401,20 +401,14 @@
 }
 
 .md-card figcaption {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    padding: 8px 0 0;
-    font-size: 14px;
-    line-height: 1.4;
-    color: rgba(234, 240, 252, .84);
-}
-
-.md-card figcaption .hx-label {
-    flex: none;
-    font-size: 10px;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .md-grid.is-piled .md-card,
@@ -670,14 +664,6 @@ div.md-row {
 @media (max-width: 760px) {
     .md-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .md-card figcaption {
-        font-size: 13px;
-    }
-
-    .md-card figcaption .hx-label {
-        display: none;
     }
 
     .md-stage.is-live,
