@@ -17,7 +17,6 @@
         Per-vehicle settings, keyed by the <model-viewer> id.
         - candidates: GLB files to try, in order
         - orientation: change this if the chassis loads rotated
-        - labels: optional readout renames (the tour is shared)
     */
     const VEHICLE_CONFIGS = {
 
@@ -26,8 +25,7 @@
                 "./models/heliotech-car.glb",
                 "./models/Full Assemby.glb"
             ],
-            orientation: "0deg -90deg 0deg",
-            labels: {}
+            orientation: "0deg -90deg 0deg"
         },
 
         "chassis-model": {
@@ -35,20 +33,7 @@
                 "./models/Cruizer Chassis Frame-compressed.compressed.glb",
                 "./models/Cruizer Chassis Frame.glb"
             ],
-            orientation: "0deg 0deg 0deg",
-            labels: {
-                "FULL VEHICLE / FRONT": "FULL CHASSIS / FRONT",
-                "FULL VEHICLE": "FULL CHASSIS",
-                "FULL VEHICLE / COMPLETE": "FULL CHASSIS / COMPLETE",
-                "FRONT WHEEL / LEFT": "FRONT SUSPENSION / LEFT",
-                "FRONT WHEEL / RIGHT": "FRONT SUSPENSION / RIGHT",
-                "REAR WHEEL / LEFT": "REAR SUSPENSION / LEFT",
-                "REAR WHEEL / RIGHT": "REAR SUSPENSION / RIGHT",
-                "DRIVER / COCKPIT": "DRIVER CELL",
-                "ELECTRONICS / CENTER": "CENTER SECTION",
-                "SOLAR ARRAY / TOP": "UPPER FRAME",
-                "LOW ANGLE / CHASSIS": "LOW ANGLE / UNDERSIDE"
-            }
+            orientation: "0deg 0deg 0deg"
         }
 
     };
@@ -114,12 +99,9 @@
 
         const config = VEHICLE_CONFIGS[viewer.id] || {};
         const orientation = config.orientation || "0deg -90deg 0deg";
-        const labels = config.labels || {};
 
         const placeholder = story.querySelector(".model-placeholder");
         const steps = [...story.querySelectorAll("[data-model-step]")];
-        const orbitReadout = story.querySelector(".vehicle-topbar span:last-child");
-        const viewReadout = story.querySelector(".vehicle-bottom span:first-child");
 
         const candidates = [...(config.candidates || [])];
 
@@ -246,31 +228,30 @@
 
         function buildCameraTour() {
 
-            const stop = (p, orbit, phi, radius, target, label) => ({
-                p, orbit, phi, radius, target,
-                label: labels[label] || label
+            const stop = (p, orbit, phi, radius, target) => ({
+                p, orbit, phi, radius, target
             });
 
             cameraTour = [
-                stop(0.00,   0, 72, 165, modelTarget(0, 0, 0), "FULL VEHICLE / FRONT"),
-                stop(.055,  18, 70, 145, modelTarget(0, 0, 0), "FULL VEHICLE"),
-                stop(.11,   30, 69,  58, modelTarget(.67, 0, 0), "FRONT"),
-                stop(.17,   48, 70, DETAIL_DISTANCE, modelTarget(.60, -.20, 0), "FRONT / LEFT"),
-                stop(.23,   70, 78, WHEEL_DISTANCE, modelTarget(.58, -.42, -.18), "FRONT WHEEL / LEFT"),
-                stop(.29,   90, 70,  54, modelTarget(.10, -.16, 0), "LEFT SIDE"),
-                stop(.35,  110, 60, EXTREME_CLOSE_DISTANCE, modelTarget(.08, -.05, .12), "DRIVER / COCKPIT"),
-                stop(.41,  132, 66,  31, modelTarget(-.06, 0, .04), "ELECTRONICS / CENTER"),
-                stop(.47,  150, 78, WHEEL_DISTANCE, modelTarget(-.60, -.42, -.18), "REAR WHEEL / LEFT"),
-                stop(.53,  180, 70,  61, modelTarget(-.68, 0, 0), "REAR"),
-                stop(.59,  215, 78, WHEEL_DISTANCE, modelTarget(-.60, .42, -.18), "REAR WHEEL / RIGHT"),
-                stop(.65,  270, 70,  53, modelTarget(0, .16, 0), "RIGHT SIDE"),
-                stop(.71,  300, 78, WHEEL_DISTANCE, modelTarget(.58, .42, -.18), "FRONT WHEEL / RIGHT"),
-                stop(.77,  330, 67, DETAIL_DISTANCE, modelTarget(.50, .20, 0), "FRONT / RIGHT"),
-                stop(.83,  360, 22,  75, modelTarget(0, 0, .05), "TOP VIEW"),
-                stop(.88,  390, 29,  38, modelTarget(.15, 0, .24), "SOLAR ARRAY / TOP"),
-                stop(.93,  420, 108, 45, modelTarget(0, 0, -.22), "LOW ANGLE / CHASSIS"),
-                stop(.97,  450, 72, 145, modelTarget(0, 0, 0), "FULL VEHICLE"),
-                stop(1.00, 500, 68, 155, modelTarget(0, 0, 0), "FULL VEHICLE / COMPLETE")
+                stop(0.00,   0, 72, 165, modelTarget(0, 0, 0)),
+                stop(.055,  18, 70, 145, modelTarget(0, 0, 0)),
+                stop(.11,   30, 69,  58, modelTarget(.67, 0, 0)),
+                stop(.17,   48, 70, DETAIL_DISTANCE, modelTarget(.60, -.20, 0)),
+                stop(.23,   70, 78, WHEEL_DISTANCE, modelTarget(.58, -.42, -.18)),
+                stop(.29,   90, 70,  54, modelTarget(.10, -.16, 0)),
+                stop(.35,  110, 60, EXTREME_CLOSE_DISTANCE, modelTarget(.08, -.05, .12)),
+                stop(.41,  132, 66,  31, modelTarget(-.06, 0, .04)),
+                stop(.47,  150, 78, WHEEL_DISTANCE, modelTarget(-.60, -.42, -.18)),
+                stop(.53,  180, 70,  61, modelTarget(-.68, 0, 0)),
+                stop(.59,  215, 78, WHEEL_DISTANCE, modelTarget(-.60, .42, -.18)),
+                stop(.65,  270, 70,  53, modelTarget(0, .16, 0)),
+                stop(.71,  300, 78, WHEEL_DISTANCE, modelTarget(.58, .42, -.18)),
+                stop(.77,  330, 67, DETAIL_DISTANCE, modelTarget(.50, .20, 0)),
+                stop(.83,  360, 22,  75, modelTarget(0, 0, .05)),
+                stop(.88,  390, 29,  38, modelTarget(.15, 0, .24)),
+                stop(.93,  420, 108, 45, modelTarget(0, 0, -.22)),
+                stop(.97,  450, 72, 145, modelTarget(0, 0, 0)),
+                stop(1.00, 500, 68, 155, modelTarget(0, 0, 0))
             ];
         }
 
@@ -281,8 +262,7 @@
                     orbit: 0,
                     phi: 72,
                     radius: FULL_VIEW_DISTANCE,
-                    target: modelCenter,
-                    label: labels["FULL VEHICLE"] || "FULL VEHICLE"
+                    target: modelCenter
                 };
             }
 
@@ -306,8 +286,7 @@
                         orbit: lerp(start.orbit, end.orbit, t),
                         phi: lerp(start.phi, end.phi, t),
                         radius: lerp(start.radius, end.radius, t),
-                        target: mixTarget(start.target, end.target, t),
-                        label: rawT < .50 ? start.label : end.label
+                        target: mixTarget(start.target, end.target, t)
                     };
                 }
             }
@@ -493,14 +472,6 @@
 
     viewer.cameraTarget =
         `${state.target.x}m ${state.target.y}m ${state.target.z}m`;
-
-    if (orbitReadout) {
-        const angle = ((state.orbit % 360) + 360) % 360;
-        orbitReadout.textContent =
-            `${Math.round(angle).toString().padStart(3, "0")}°`;
-    }
-
-    if (viewReadout) viewReadout.textContent = state.label;
 }
         initializeModel();
         measureStory();
