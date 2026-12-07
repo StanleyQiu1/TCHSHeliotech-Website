@@ -12,7 +12,9 @@
 
     const photos = [...fly.querySelectorAll(".md-fly-photo")];
     const edge = 0.04;
-    const lean = 0.015;
+    const drift = [0, 1, 0.16, 0.84, 0.3, 0.7, 0.08, 0.92, 0.22, 0.78];
+    const centre = [0.44, 0.56, 0.5, 0.4, 0.6];
+    const give = 0.3;
     const hold = 0.6;
     let width = 0;
     let height = 0;
@@ -35,9 +37,12 @@
 
         photos.forEach((photo, index) => {
             const { w, h } = sizes[index];
-            const slack = (index % 3) * lean * wide;
-            const options = [index % 2, 1 - (index % 2)].map(lane => {
-                const x = lane === 0 ? edge * wide + slack : wide - edge * wide - slack - w;
+            const room = wide - 2 * edge * wide - w;
+            const turn = index % drift.length;
+            const order = drift.slice(turn).concat(drift.slice(0, turn));
+            const middle = index % 4 === 2 && h < viewport - 2 * gap - 20;
+            const options = (middle ? [centre[index % centre.length]] : order).map(part => {
+                const x = edge * wide + part * room;
                 let y = Math.max(floor + (placed.length ? step : 0), ends.length > 2 ? ends[2] + viewport + 1 : 0);
                 let moved = true;
                 while (moved) {
@@ -53,7 +58,9 @@
                 }
                 return { x, y, w, h };
             });
-            const pick = options[1].y < options[0].y - 1 ? options[1] : options[0];
+            const least = Math.min(...options.map(option => option.y));
+            const pick = options.find(option => option.y <= least + gap * give);
+            photo.style.zIndex = middle ? "2" : "";
             placed.push(pick);
             floor = pick.y;
             bottom = Math.max(bottom, pick.y + pick.h);
