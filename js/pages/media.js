@@ -5,59 +5,93 @@
     if (!fly) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const clamp = value => Math.min(1, Math.max(0, value));
-    const photos = [...fly.querySelectorAll(".md-fly-photo")];
-    const count = photos.length;
-    const span = 0.14;
-    const head = 0.4;
-    const tail = 0.5;
-    const slot = (1 + (head - tail) * span) / Math.max(1, count - 1);
-    let viewport = window.innerHeight;
-    let heights = photos.map(photo => photo.offsetHeight);
-    const last = photos.map(() => "");
-    const warmed = photos.map(() => false);
+    if (reduced) {
+        document.documentElement.classList.add("md-static");
+        return;
+    }
 
-    const measure = () => {
-        viewport = window.innerHeight;
-        heights = photos.map(photo => photo.offsetHeight);
-        last.fill("");
+    const photos = [...fly.querySelectorAll(".md-fly-photo")];
+    const edge = 0.04;
+    const lean = 0.015;
+    const hold = 0.6;
+    let width = 0;
+    let height = 0;
+
+    const place = () => {
+        const viewport = window.innerHeight;
+        const wide = window.innerWidth;
+        if (wide === width && Math.abs(viewport - height) < 120) return;
+        width = wide;
+        height = viewport;
+
+        const sizes = photos.map(photo => ({ w: photo.offsetWidth, h: photo.offsetHeight }));
+        const gap = Math.min(...sizes.map(size => size.w));
+        const step = gap * 1.1;
+        const placed = [];
+        let floor = 0;
+        let bottom = 0;
+
+        photos.forEach((photo, index) => {
+            const { w, h } = sizes[index];
+            const slack = (index % 3) * lean * wide;
+            const options = [index % 2, 1 - (index % 2)].map(lane => {
+                const x = lane === 0 ? edge * wide + slack : wide - edge * wide - slack - w;
+                let y = floor + (placed.length ? step : 0);
+                let moved = true;
+                while (moved) {
+                    moved = false;
+                    for (const other of placed) {
+                        const across = x < other.x + other.w + gap && x + w + gap > other.x;
+                        const along = y < other.y + other.h + gap && y + h + gap > other.y;
+                        if (across && along) {
+                            y = other.y + other.h + gap;
+                            moved = true;
+                        }
+                    }
+                }
+                return { x, y, w, h };
+            });
+            const pick = options[1].y < options[0].y - 1 ? options[1] : options[0];
+            placed.push(pick);
+            floor = pick.y;
+            bottom = Math.max(bottom, pick.y + pick.h);
+            photo.style.setProperty("--lx", pick.x.toFixed(1) + "px");
+            photo.style.setProperty("--ty", (viewport + pick.y).toFixed(1) + "px");
+        });
+
+        fly.style.setProperty("--fly-h", (2 * viewport + bottom + hold * viewport).toFixed(0) + "px");
     };
 
-    const render = progress => {
-        for (let index = 0; index < count; index++) {
-            const start = index * slot - span * head;
-            if (!warmed[index] && progress > start - span) {
-                warmed[index] = true;
-                const img = photos[index].firstElementChild;
+    const warm = () => {
+        if (!("IntersectionObserver" in window)) {
+            photos.forEach(photo => { photo.firstElementChild.loading = "eager"; });
+            return;
+        }
+        const seen = new IntersectionObserver(entries => {
+            for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                const img = entry.target.firstElementChild;
                 if (img.loading === "lazy") img.loading = "eager";
                 if (img.decode) img.decode().catch(() => {});
+                seen.unobserve(entry.target);
             }
-            const t = clamp((progress - start) / span);
-            const y = viewport * 1.04 - t * (viewport * 1.04 + heights[index] * 1.04);
-            const value = "translate3d(0," + y.toFixed(1) + "px,0)";
-            if (last[index] === value) continue;
-            last[index] = value;
-            photos[index].style.transform = value;
-        }
+        }, { rootMargin: "100% 0px 100% 0px" });
+        photos.forEach(photo => seen.observe(photo));
     };
 
     const begin = () => {
-        const { ScrollTrigger } = window;
-        if (reduced || !ScrollTrigger) {
-            document.documentElement.classList.add("md-static");
-            return;
-        }
-        const trigger = ScrollTrigger.create({
-            trigger: fly,
-            start: "top top",
-            end: "bottom bottom",
-            onUpdate: self => render(self.progress),
-            onRefresh: self => {
-                measure();
-                render(self.progress);
-            }
+        place();
+        warm();
+        let timer = 0;
+        window.addEventListener("resize", () => {
+            clearTimeout(timer);
+            timer = setTimeout(place, 150);
         });
-        render(trigger.progress);
+        window.addEventListener("load", () => {
+            width = 0;
+            place();
+            if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+        }, { once: true });
     };
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", begin, { once: true });
