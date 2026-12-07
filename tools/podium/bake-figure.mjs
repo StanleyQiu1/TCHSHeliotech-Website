@@ -5,6 +5,8 @@ const COUNT = Number(process.argv[2]) || 30000;
 const OUT = process.argv[3] || new URL("../../models/podium-figure-points.bin", import.meta.url).pathname;
 const SHELL = 0.03;
 const SURFACE_SHARE = 0.72;
+const LEG_TOP = 0.9;
+const LEG_KEEP = 0.6;
 
 const rng = seed => {
     let a = seed >>> 0;
@@ -30,6 +32,7 @@ while (points.length < COUNT) {
         q = [q[0] - n[0] * dq, q[1] - n[1] * dq, q[2] - n[2] * dq];
     }
     if (Math.abs(sdf(q)) > 0.0015) continue;
+    if (q[1] < LEG_TOP && random() > LEG_KEEP) continue;
     const n = gradient(q);
     const surface = random() < SURFACE_SHARE;
     const depth = surface ? random() * 0.002 : 0.004 + random() * random() * 0.026;
