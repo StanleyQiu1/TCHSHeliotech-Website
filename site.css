@@ -294,7 +294,7 @@ a {
     --nav-ease: cubic-bezier(.625, .05, 0, 1);
 }
 
-.site-header.is-hidden:not(:focus-within):not(.menu-open) {
+.site-header.is-hidden:not(:has(:focus-visible)):not(.menu-open) {
     transform: translateY(-120%);
 }
 
