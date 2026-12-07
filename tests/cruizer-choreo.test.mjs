@@ -132,3 +132,12 @@ test("pool is lighter on phones and low memory devices", () => {
     assert.equal(poolSize(390, 8), 25000);
     assert.equal(poolSize(1440, 2), 25000);
 });
+
+test("band stays above the text when the two strips are nearly equal", () => {
+    const row = { left: 0, top: 100, bottom: 540 };
+    for (const shift of [-12, 0, 12, 30]) {
+        const text = { top: 290 + shift, bottom: 350 + shift };
+        const band = bandOf(row, text, 1200);
+        assert.ok(band.y1 <= text.top);
+    }
+});

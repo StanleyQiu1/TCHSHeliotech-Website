@@ -16,7 +16,9 @@ const seeded = seed => {
 
 export function decode(buffer, take) {
     const view = new DataView(buffer);
+    if (buffer.byteLength < HEADER || view.getUint32(0, true) !== 0x315a5243) throw new Error("bad model");
     const total = view.getUint32(4, true);
+    if (buffer.byteLength < HEADER + total * 7) throw new Error("short model");
     const count = Math.min(total, take);
     const lo = [0, 1, 2].map(k => view.getFloat32(8 + k * 4, true));
     const hi = [0, 1, 2].map(k => view.getFloat32(20 + k * 4, true));
@@ -165,7 +167,7 @@ export function createCruizer(canvas, { points, dpr = 1, onLost }) {
             uniforms.uCenter.value.set(center.x, height - center.y);
             uniforms.uScale.value = scale;
             uniforms.uSize.value = Math.min(3.4, Math.max(1.5, scale * 0.024)) * renderer.getPixelRatio();
-            uniforms.uAlpha.value = baseAlpha * 0.8 * (1 - 0.5 * Math.sin(Math.PI * state.w));
+            uniforms.uAlpha.value = scale < 12 ? 0 : baseAlpha * 0.8 * (1 - 0.5 * Math.sin(Math.PI * state.w));
         },
         phase(value) {
             uniforms.uPhase.value = value;
@@ -178,6 +180,7 @@ export function createCruizer(canvas, { points, dpr = 1, onLost }) {
             geometry.dispose();
             material.dispose();
             renderer.dispose();
+            renderer.forceContextLoss();
         }
     };
 }

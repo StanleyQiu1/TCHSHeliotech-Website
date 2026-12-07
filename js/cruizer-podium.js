@@ -8,9 +8,9 @@ const rows = section ? [...section.querySelectorAll(".rs-row")] : [];
 
 const MODEL_URL = new URL("../models/cruizer-points.bin?v=1", import.meta.url);
 const SCENE_URL = "./cruizer-scene.js?v=1";
-const LIBRARY_LIMIT = 20000;
-const MODEL_LIMIT = 20000;
-const POSTER_ASPECT = 1000 / 339;
+const LIBRARY_LIMIT = 10000;
+const MODEL_LIMIT = 12000;
+const POSTER_ASPECT = 1000 / 352;
 const IDLE_FRAME = 1000 / 30;
 
 if (section && stick && rows.length) boot();
@@ -50,7 +50,7 @@ function boot() {
         if (next === "static" && stick.firstChild !== host) stick.prepend(host);
     };
 
-    const rowBox = (row, e) => {
+    const rowBox = row => {
         const stickRect = stick.getBoundingClientRect();
         const r = row.getBoundingClientRect();
         let top = Infinity;
@@ -60,7 +60,6 @@ function boot() {
             if (!el) continue;
             const b = el.getBoundingClientRect();
             if (!b.width || !b.height) continue;
-            if (sel === ".rs-desc" && e < 0.5) continue;
             top = Math.min(top, b.top);
             bottom = Math.max(bottom, b.bottom);
         }
@@ -76,7 +75,7 @@ function boot() {
         if (es.some(Number.isNaN)) return null;
         const focus = focusFromE(es);
         const state = stateAt(focus, places);
-        const boxes = rows.map((row, i) => (es[i] > 0.04 ? rowBox(row, es[i]) : null));
+        const boxes = rows.map((row, i) => (es[i] > 0.04 ? rowBox(row) : null));
         let box = blendBoxes(boxes, es.map(e => e * e));
         if (!box) box = lastBox;
         if (!box) return null;
@@ -87,7 +86,7 @@ function boot() {
     };
 
     const place = () => {
-        if (mode === "static") return;
+        if (mode !== "live" && mode !== "poster") return;
         const next = measure();
         if (!next) return;
         const { state, fit } = next;
@@ -149,16 +148,17 @@ function boot() {
     const loadScene = () => {
         if (loading) return loading;
         const work = (async () => {
+            const limit = (promise, ms, label) => (net ? net.timeout(promise, ms, label) : promise);
             const [library, bin] = await Promise.all([
-                import(SCENE_URL),
-                fetch(MODEL_URL).then(res => {
+                limit(import(SCENE_URL), LIBRARY_LIMIT, "car library"),
+                limit(fetch(MODEL_URL).then(res => {
                     if (!res.ok) throw new Error("model " + res.status);
                     return res.arrayBuffer();
-                })
+                }), MODEL_LIMIT, "car model")
             ]);
             return { library, bin };
         })();
-        loading = net ? net.timeout(work, LIBRARY_LIMIT + MODEL_LIMIT, "car") : work;
+        loading = work;
         loading.catch(() => { loading = null; });
         return loading;
     };
@@ -172,7 +172,12 @@ function boot() {
             const points = library.decode(bin, poolSize(window.innerWidth, navigator.deviceMemory));
             await new Promise(resolve => setTimeout(resolve, 0));
             const next = library.createCruizer(canvas, { points, dpr, onLost: () => toPoster("context-lost") });
-            await next.ready();
+            try {
+                await next.ready();
+            } catch (error) {
+                next.dispose();
+                throw error;
+            }
             if (mode !== "idle") {
                 next.dispose();
                 return;
@@ -196,19 +201,17 @@ function boot() {
     const supportsWebGL = () => {
         try {
             const probe = document.createElement("canvas");
-            return !!(probe.getContext("webgl2") || probe.getContext("webgl"));
+            const gl = probe.getContext("webgl2") || probe.getContext("webgl");
+            const lose = gl && gl.getExtension("WEBGL_lose_context");
+            if (lose) lose.loseContext();
+            return !!gl;
         } catch (error) {
             return false;
         }
     };
 
     const begin = async () => {
-        if (root.classList.contains("rs-static") || !window.gsap || !window.ScrollTrigger) {
-            setMode("static");
-            poster.style.setProperty("--silver", "1");
-            return;
-        }
-        if (net) await net.ready;
+        if (net && !net.lite) await net.ready;
         if (!supportsWebGL() || (net && net.lite)) {
             setMode("poster");
             place();

@@ -93,7 +93,7 @@ export const bandOf = (row, text, tileLeft, gap = 12, pad = 8) => {
     const above = { x0: row.left + pad, x1: tileLeft - gap, y0: row.top + pad, y1: text.top - gap };
     const below = { x0: row.left + pad, x1: tileLeft - gap, y0: text.bottom + gap, y1: row.bottom - pad };
     const room = box => Math.max(0, box.y1 - box.y0);
-    return room(above) >= room(below) ? above : below;
+    return room(above) + 40 >= room(below) ? above : below;
 };
 
 export const blendBoxes = (boxes, weights) => {
