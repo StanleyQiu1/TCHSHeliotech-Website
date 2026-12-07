@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
-import { FIGURE, LIFT, SCRUB, SQUASH, TRAIL, createLayout, createPath, delayFor, sideOf, spotForPlace, transitionAt } from "../js/src/podium-choreo.js";
+import { FIGURE, LIFT, REFORMED, SCRUB, SHIMMER_TIME, SQUASH, SWITCH, TRAIL, createLayout, createPath, delayFor, labelStep, reformedAt, sideOf, spotForPlace, transitionAt } from "../js/src/podium-choreo.js";
 import { motesVertex, particleVertex } from "../js/src/podium-shader.js";
 import { MOTE_REACH, buildMotes, buildPoints, decodeFigure, normalAt } from "../js/src/podium-points.js";
 
@@ -48,10 +48,12 @@ test("a particle held above the floor is never inside a step box", () => {
     }
 });
 
-test("the compact layout is narrower than the wide one with the same step heights", () => {
+test("the compact layout is narrower and lower than the wide one, with the same step order", () => {
     const [wide, compact] = LAYOUTS;
     assert.ok(compact.bounds.x < wide.bounds.x * 0.8);
-    assert.deepEqual(compact.spots.map(s => s.h), wide.spots.map(s => s.h));
+    assert.ok(compact.top < wide.top);
+    const order = layout => layout.spots.map(s => s.h).map((h, i, all) => all.filter(o => o > h).length);
+    assert.deepEqual(order(compact), order(wide));
     assert.ok(compact.spots.every(s => Math.abs(s.x) < FIGURE.radius * 4));
     assert.ok(compact.step.width >= FIGURE.radius * 2.4);
 });
@@ -185,7 +187,8 @@ test("the trail covers the full lag window and is flat at rest; direction follow
     }
     const mid = new Float32Array(TRAIL * 2);
     path.trail(0.5, mid);
-    assert.ok(mid[1] > 0.99 || mid[(TRAIL - 1) * 2 + 1] > 0.5);
+    assert.ok(Math.max(...mid.filter((_, i) => i % 2)) > 0.99, "the middle of the stream is fully dissolved");
+    assert.ok(mid[0] !== mid[(TRAIL - 1) * 2], "head and feet are at different points of the arc");
     const head = path.channel(0.5, 0);
     const feet = path.channel(0.5, 1);
     assert.ok(head.x !== feet.x || head.w !== feet.w, "particles are staggered");
@@ -210,6 +213,7 @@ test("the vertex shaders skip noise at rest, keep the hash small-magnitude and c
     for (const layout of LAYOUTS) {
         const src = particleVertex(layout);
         assert.ok(src.includes("if (uActive > 0.5)"));
+        assert.ok(particleVertex(layout, { under: true }).includes("uAlpha * (1.0 - w)"), "the dark under-pass leaves with the particles");
         assert.ok(src.includes("attribute vec3 aNormal;"));
         assert.ok(src.includes(layout.spread.toFixed(5)));
         assert.ok(!/17\.0|0\.3183099/.test(src), "no large-magnitude fract hash");
@@ -322,4 +326,82 @@ test("the motes stay inside their reach and the sparkle layer outnumbers the bok
     }
     assert.equal(m.mote[1799 * 4 + 2], 0);
     assert.equal(m.mote[1800 * 4 + 2], 1);
+});
+
+test("reverse scrubbing is exact: every uniform that moves a particle is a pure function of the scroll position", () => {
+    for (const layout of LAYOUTS) {
+        for (const places of Object.values(PLACES)) {
+            const path = createPath(layout, places);
+            const positions = sweep(places.length, 0.0137);
+            const snap = s => {
+                const u = path.uniformsAt(s);
+                return { trail: Array.from(u.trail), active: u.active, dir: u.dir, field: u.field, t: u.t };
+            };
+            const forward = positions.map(snap);
+            const scratch = {};
+            const backward = positions.slice().reverse().map(s => {
+                path.uniformsAt(s, scratch);
+                return { trail: Array.from(scratch.trail), active: scratch.active, dir: scratch.dir, field: scratch.field, t: scratch.t };
+            }).reverse();
+            assert.deepEqual(backward, forward);
+        }
+    }
+});
+
+test("the particle shader moves particles only by scroll-driven inputs plus a tiny time shimmer", () => {
+    for (const layout of LAYOUTS) {
+        for (const under of [false, true]) {
+            const src = particleVertex(layout, { under });
+            const body = src.slice(src.indexOf("void main()"), src.indexOf("gl_Position"));
+            const timed = body.split("\n").filter(line => line.includes("uTime"));
+            assert.deepEqual(timed.map(line => line.trim().split(" ")[1]), ["shimmer"], `only the shimmer reads the clock: ${timed.join(" | ")}`);
+            assert.ok(/vec3 field = [^;]*uField/.test(body) && !/vec3 field = [^;]*uTime/.test(body), "the flow field follows the scroll position");
+        }
+        assert.ok(layout.noise.shimmer <= 0.01 && layout.noise.shimmer === SHIMMER_TIME);
+    }
+});
+
+test("year, division, counter and place switch together once the figure is 65 percent re-formed, in both directions", () => {
+    assert.ok(Math.abs(reformedAt(SWITCH) - REFORMED) < 1e-9);
+    assert.ok(SWITCH > 0.5 && SWITCH < 0.9);
+    for (const places of Object.values(PLACES)) {
+        const count = places.length;
+        let current = labelStep(0, count, -1);
+        assert.equal(current, 0);
+        const seen = [current];
+        for (const s of sweep(count, 0.001)) {
+            const { k, t } = transitionAt(s, count);
+            const next = labelStep(s, count, current);
+            assert.ok(next === k || next === k + 1, `label ${next} outside the live transition ${k} at s=${s}`);
+            if (next !== current) {
+                assert.equal(next, current + 1, "one step at a time going forward");
+                assert.ok(t > SWITCH - 1e-9, `forward switch before the figure re-formed (t=${t.toFixed(3)})`);
+                seen.push(next);
+            }
+            current = next;
+        }
+        assert.deepEqual(seen, places.map((_, i) => i));
+        for (const s of sweep(count, 0.001).reverse()) {
+            const { k, t } = transitionAt(s, count);
+            const next = labelStep(s, count, current);
+            if (next !== current) {
+                assert.equal(next, current - 1, "one step at a time going back");
+                assert.equal(next, k);
+                assert.ok(t <= SWITCH - 0.04 + 1e-9, "going back switches on the far side of the hold");
+            }
+            current = next;
+        }
+        assert.equal(current, 0);
+    }
+});
+
+test("site.js uses the same single switch point for every label", () => {
+    const site = readFileSync(new URL("../site.js", import.meta.url), "utf8");
+    const value = Number((site.match(/const SWITCH = ([\d.]+);/) || [])[1]);
+    assert.ok(Math.abs(value - SWITCH) < 0.001, `site.js SWITCH ${value} vs ${SWITCH.toFixed(4)}`);
+    const edge = Number((site.match(/const EDGE = ([\d.]+);/) || [])[1]);
+    assert.equal(edge, SCRUB.edge);
+    assert.ok(!/placeWant|showPlace/.test(site), "no separate place threshold");
+    const step = site.slice(site.indexOf("const showStep"), site.indexOf("const apply"));
+    for (const call of ["year(index", "counter(index", "division(index", "place(index"]) assert.ok(step.includes(call), `${call} is switched by showStep`);
 });

@@ -1,11 +1,15 @@
-export const FIGURE = { radius: 0.32, height: 1.38, slack: 0.01 };
-export const SCRUB = { edge: 0.2, lag: 0.42, rise: 0.34, fall: 0.34, leave: 0.12, arrive: 0.88, glow: 0.002 };
+export const FIGURE = { radius: 0.27, height: 1.38, slack: 0.01 };
+export const SCRUB = { edge: 0.2, lag: 0.9, rise: 0.34, fall: 0.34, leave: 0.12, arrive: 0.88, glow: 0.002 };
 export const FOLLOW = 0.2;
 export const SQUASH = 0.3;
 export const LIFT = 0.18;
 export const FLOOR_RAMP = 0.45;
 export const TRAIL = 32;
-export const DIR_WEIGHT = 0.7;
+export const DIR_WEIGHT = 0.2;
+export const HEIGHT_ORDER = 0.8;
+export const FIELD_RATE = 1.5;
+export const SHIMMER_TIME = 0.008;
+export const REFORMED = 0.65;
 export const SIDE_SPAN = 0.3;
 export const STREAM = { along: 1, across: 0.45, rise: 0.6, quiet: 0.75, stretch: 0.5 };
 
@@ -13,14 +17,14 @@ const LAYOUTS = {
     wide: {
         step: { width: 1.26, depth: 1.0, gap: 0.07 },
         heights: [0.62, 0.42, 0.26],
-        spread: 0.35,
-        noise: { x: 0.34, y: 0.16, z: 0.3, shimmer: 0.012 }
+        spread: 0.12,
+        noise: { x: 0.12, y: 0.16, z: 0.16, shimmer: SHIMMER_TIME }
     },
     compact: {
-        step: { width: 0.8, depth: 0.9, gap: 0.03 },
-        heights: [0.62, 0.42, 0.26],
-        spread: 0.16,
-        noise: { x: 0.16, y: 0.14, z: 0.2, shimmer: 0.012 }
+        step: { width: 0.66, depth: 0.8, gap: 0.03 },
+        heights: [0.46, 0.31, 0.19],
+        spread: 0.1,
+        noise: { x: 0.1, y: 0.08, z: 0.12, shimmer: SHIMMER_TIME }
     }
 };
 
@@ -43,6 +47,19 @@ export function delayFor(base, side, dir) {
     const lead = 0.5 - 0.5 * dir * side;
     const k = DIR_WEIGHT * Math.abs(dir);
     return base * (1 - k) + lead * k;
+}
+
+export const orderFor = (height, random) => clamp01(HEIGHT_ORDER * (1 - height) + (1 - HEIGHT_ORDER) * random);
+
+export const reformedAt = t => clamp01((t * (1 + SCRUB.lag) - 1 + SCRUB.fall / 2) / SCRUB.lag);
+
+export const SWITCH = (REFORMED * SCRUB.lag + 1 - SCRUB.fall / 2) / (1 + SCRUB.lag);
+
+export function labelStep(position, count, current, hold = 0.04) {
+    if (count < 2) return 0;
+    const { k, t } = transitionAt(position, count);
+    const next = k + 1;
+    return t > (current === next ? SWITCH - hold : SWITCH) ? next : k;
 }
 
 export function createLayout(name = "wide") {
@@ -138,5 +155,17 @@ export function createPath(layout, places, edge = SCRUB.edge) {
         return move.t < 0.5 ? move.from : move.to;
     };
 
-    return { at, channel: (s, delay) => lagged(s, delay), trail, direction, active, restX, count };
+    const uniformsAt = (s, out = {}) => {
+        const move = at(s);
+        out.trail = trail(s, out.trail || new Float32Array(TRAIL * 2));
+        let widest = 0;
+        for (let k = 1; k < out.trail.length; k += 2) widest = Math.max(widest, out.trail[k]);
+        out.active = widest > SCRUB.glow ? 1 : 0;
+        out.dir = direction(s);
+        out.field = s * FIELD_RATE;
+        out.t = move.t;
+        return out;
+    };
+
+    return { at, channel: (s, delay) => lagged(s, delay), trail, direction, active, restX, count, uniformsAt };
 }

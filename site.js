@@ -386,35 +386,31 @@
 
         const bound = (value, low, high) => Math.min(high, Math.max(low, value));
         const EDGE = 0.2;
+        const SWITCH = 0.745;
+        const SWITCH_HOLD = 0.04;
         const SMOOTH = 0.2;
         const last = items.length - 1;
         let scene = null;
         let active = -1;
-        let placed = -1;
         const showStep = (index, instant) => {
             active = index;
             year(index, instant);
             counter(index, instant);
             division(index, 0, instant);
-            podium.dataset.step = String(index);
-        };
-        const showPlace = (index, instant) => {
-            placed = index;
             place(index, 0.04, instant);
+            podium.dataset.step = String(index);
         };
         const apply = (position, instant) => {
             const clamped = bound(position, 0, Math.max(0, last));
             const k = Math.min(Math.max(0, last - 1), Math.floor(clamped));
             const t = last > 0 ? clamp((clamped - k - EDGE) / (1 - 2 * EDGE)) : 0;
             const next = Math.min(last, k + 1);
-            const stepWant = t > (active === next ? 0.46 : 0.54) ? next : k;
-            const placeWant = reducedMotion ? stepWant : t > 0.72 ? next : t < 0.28 ? k : placed === k || placed === next ? placed : stepWant;
+            const stepWant = t > (active === next ? SWITCH - SWITCH_HOLD : SWITCH) ? next : k;
             setBar((clamped / Math.max(1, last)) * 0.98 + 0.02);
             if (stepWant !== active) {
                 showStep(stepWant, instant || active < 0);
                 if (scene && reducedMotion) scene.show(stepWant);
             }
-            if (placeWant !== placed) showPlace(placeWant, instant || placed < 0);
             if (scene && !reducedMotion) scene.scrub(clamped);
         };
         const follower = { value: 0, speed: 0, target: 0, at: 0, running: false };
@@ -476,7 +472,7 @@
 
         const loadScene = () => {
             if (window.performance && performance.mark) performance.mark("podium-mount");
-            return import("./js/podium.js?v=9")
+            return import("./js/podium.js?v=10")
                 .then(module => module.mountPodium(podium, { gsap, reduced: reducedMotion, edge: EDGE }))
                 .then(mounted => {
                     scene = mounted;

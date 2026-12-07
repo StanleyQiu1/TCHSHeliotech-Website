@@ -1,4 +1,4 @@
-import { FIGURE } from "./podium-choreo.js";
+import { FIGURE, orderFor } from "./podium-choreo.js";
 
 export function rng(seed) {
     let a = seed >>> 0;
@@ -85,7 +85,7 @@ export function buildPoints(decoded, { take = decoded.count, expand = 3, seed = 
             seeds[out * 4 + 2] = random();
             seeds[out * 4 + 3] = random();
             const height = Math.min(1, Math.max(0, py / FIGURE.height));
-            meta[out * 4] = Math.min(1, Math.max(0, 0.42 * (1 - height) + 0.58 * random()));
+            meta[out * 4] = orderFor(height, random());
             meta[out * 4 + 1] = 0.75 + 0.6 * r * r;
             meta[out * 4 + 2] = decoded.depths[i] / 255;
             meta[out * 4 + 3] = random();
@@ -106,7 +106,7 @@ export function buildMotes(sparks, bokeh, seed = 31) {
     for (let i = 0; i < count; i++) {
         const isBokeh = i >= sparks;
         const spreadX = (random() + random() + random() - 1.5) / 1.5;
-        position[i * 3] = spreadX * MOTE_REACH.x * 1.25;
+        position[i * 3] = spreadX * MOTE_REACH.x * (isBokeh ? 0.75 : 1.25);
         position[i * 3 + 1] = random() * MOTE_REACH.y;
         position[i * 3 + 2] = (random() - 0.5) * 2 * MOTE_REACH.z;
         seeds[i * 4] = random();
