@@ -116,11 +116,11 @@ void main() {
     glow *= mix(1.0, 0.42, aMeta.z);
     float tw = step(0.9, aMeta.w) * pow(0.5 + 0.5 * sin(uTime * (1.3 + 2.4 * aSeed.x) + aSeed.y * 6.2831), 6.0);
     float spark = w * step(0.78, aMeta.w) * (0.5 + 0.5 * sin(uTime * 6.0 + aSeed.z * 40.0));
-    vec3 gold = mix(vec3(1.0, 0.624, 0.11), vec3(1.0, 0.71, 0.28), aSeed.w);
+    vec3 gold = mix(vec3(1.0, 0.56, 0.07), vec3(1.0, 0.7, 0.24), aSeed.w);
     vec3 warm = vec3(1.0, 0.92, 0.76);
-    vec3 col = mix(gold, warm, clamp(rim * 1.1 + up * 0.08 + (tw + spark) * 0.6, 0.0, 0.9));
+    vec3 col = mix(gold, warm, clamp(rim * 1.1 + up * 0.05 + (tw + spark) * 0.6, 0.0, 0.9));
     vec3 cool = vec3(0.3, 0.5, 1.0);
-    col = mix(col, cool, clamp(0.55 * shade * (1.0 - 0.5 * up) * (1.0 - rim) + 0.1 * (1.0 - up), 0.0, 0.6));
+    col = mix(col, cool, clamp(0.5 * shade * (1.0 - 0.4 * up) * (1.0 - rim), 0.0, 0.5));
     glow *= 1.0 - 0.35 * shade * (1.0 - up);
     vColor = col * clamp(glow * 1.6 + tw * 0.5 + spark * 0.3, 0.3, 1.6);
     vAlpha = clamp(uAlpha * (1.0 + 0.8 * tw + 0.4 * spark), 0.0, 0.95) * (1.0 - 0.3 * w);

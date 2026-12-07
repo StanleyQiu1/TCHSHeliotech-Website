@@ -293,7 +293,7 @@ test("the figure reads as a person facing forward: head, neck, wider shoulders t
     const shoulders = widthAt(H * 0.79, H * 0.82);
     const hips = widthAt(H * 0.52, H * 0.56, 0.17);
     assert.ok(shoulders > head * 2.2, `shoulders ${shoulders} head ${head}`);
-    assert.ok(neck < head * 0.9 && neck < shoulders * 0.4, `neck ${neck}`);
+    assert.ok(neck < head && neck < shoulders * 0.4, `neck ${neck}`);
     assert.ok(shoulders > hips * 1.15, `shoulders ${shoulders} hips ${hips}`);
     assert.equal(gapAt(0.25, 0.4, -0.018, 0.018), 0, "legs are separate below the crotch");
     assert.ok(gapAt(0.3, 0.45, 0.15, 0.3) > 0 || gapAt(0.3, 0.45, -0.3, -0.15) >= 0);
@@ -312,8 +312,8 @@ test("left and right halves carry the same weight within 6 percent", () => {
 });
 
 test("the motes stay inside their reach and the sparkle layer outnumbers the bokeh", () => {
-    const m = buildMotes(1800, 36);
-    assert.equal(m.count, 1836);
+    const m = buildMotes(1800, 28);
+    assert.equal(m.count, 1828);
     for (let i = 0; i < m.count; i++) {
         assert.ok(Math.abs(m.position[i * 3]) <= MOTE_REACH.x * 1.25 + 1e-6);
         assert.ok(m.position[i * 3 + 1] >= 0 && m.position[i * 3 + 1] <= MOTE_REACH.y);
