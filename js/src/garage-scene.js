@@ -38,6 +38,12 @@ const SHOWCASE_COLORS = [
     "#ffc44c", "#a9def4", "#68c978", "#6677df", "#b7c4cc"
 ];
 
+const CLASSIFIED_COLORS = [
+    "#1c2026", "#5d7f96", "#b8763a", "#6b737b", "#2a2f36",
+    "#6f7aa0", "#7d858c", "#575f67", "#8a847c", "#3f5a8a",
+    "#a8873f", "#6c90a3", "#3f5e4b", "#3c4675", "#7f888f"
+];
+
 const NIGHT = "#020817";
 const TINT = "#eaf0fc";
 const AMBER = "#ff9f1c";
@@ -51,8 +57,8 @@ const RETURN_SECONDS = 1.1;
 const EXIT_STEP = 0.25;
 
 const CARS = [
-    { id: "cruiser", file: "models/garage-cruiser.glb", side: -1, length: 4.3, turn: 0, aim: 1, key: 70, recolor: true, ghost: "#0f3fb5" },
-    { id: "classified", file: "models/garage-classified.glb", side: 1, length: 5.0, turn: 0, aim: 0, key: 48, recolor: true, ghost: "#8796a8" }
+    { id: "cruiser", file: "models/garage-cruiser.glb", side: -1, length: 4.3, turn: 0, aim: 1, key: 70, recolor: true, palette: SHOWCASE_COLORS, ghost: "#0f3fb5" },
+    { id: "classified", file: "models/garage-classified.glb", side: 1, length: 5.0, turn: 0, aim: 0, key: 48, recolor: true, palette: CLASSIFIED_COLORS, ghost: "#8796a8" }
 ];
 
 const FRAMES = {
@@ -253,7 +259,7 @@ const SHELL_FINISH = {
 };
 const SHELL_PARTS = { 0: "shell", 1: "wheel", 11: "wheel" };
 
-function applyShowcasePalette(object, parser, environment) {
+function applyShowcasePalette(object, parser, environment, palette) {
     const order = parser.json.materials.map(material => material.name);
     const made = new Map();
     object.traverse(node => {
@@ -263,7 +269,7 @@ function applyShowcasePalette(object, parser, environment) {
             const index = order.indexOf(name);
             made.set(name, new MeshPhysicalMaterial({
                 name,
-                color: new Color(SHOWCASE_COLORS[index] || "#b9c5cd"),
+                color: new Color(palette[index] || "#b9c5cd"),
                 envMap: environment,
                 side: DoubleSide,
                 ...SHELL_FINISH[SHELL_PARTS[index] || "trim"]
@@ -415,7 +421,7 @@ export async function createGarage(canvas, options = {}) {
     const cars = CARS.map((car, index) => {
         const gltf = carScenes[index];
         const model = gltf.scene;
-        if (car.recolor) applyShowcasePalette(model, gltf.parser, environment);
+        if (car.recolor) applyShowcasePalette(model, gltf.parser, environment, car.palette);
         else dressMaterials(model, environment, "car");
         fitCar(model, car.length);
         const body = new Group();

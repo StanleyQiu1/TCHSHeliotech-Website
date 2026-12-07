@@ -52,6 +52,23 @@
     line-height: 1.6;
 }
 
+.cars-tour .model-story {
+    padding: clamp(20px, 2vw, 28px);
+    background: rgba(2, 8, 23, .78);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+}
+
+.cars-tour .model-story h2,
+.cars-tour .model-story h3 {
+    margin-top: 12px;
+}
+
+.cars-tour .model-story p {
+    margin-bottom: 0;
+}
+
 .cars-fleet {
     scroll-margin-top: var(--header);
 }

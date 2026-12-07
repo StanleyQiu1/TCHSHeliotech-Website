@@ -8,11 +8,7 @@ if (section) {
     const picks = [...section.querySelectorAll(".garage-pick")];
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const TOUR_LEAD = 1400;
-    const TOUR_HOLD = 4500;
-    const TOUR_MOVE = 1000;
-    const TOUR_TAIL = 1200;
-    const TOUR_LINEAR = 16000;
+    const GLIDE = 1400;
     const CLEAR_AT = 0.7;
     const CLEAR_CEILING = 2500;
     const TAKEOVER = 4;
@@ -21,7 +17,6 @@ if (section) {
     const smooth = () => (motion && motion.lenis) || null;
 
     let showcase = null;
-    let after = null;
     let garage = null;
     let busy = false;
     let tour = 0;
@@ -196,51 +191,25 @@ if (section) {
         return element.getBoundingClientRect().top + window.scrollY;
     }
 
-    function storyStops(showcaseTop) {
+    function landing(showcaseTop) {
         const travel = Math.max(1, showcase.offsetHeight - window.innerHeight);
-        return [...showcase.querySelectorAll("[data-model-step]")]
+        const first = [...showcase.querySelectorAll("[data-model-step]")]
             .map(step => ({ start: Number(step.dataset.start), end: Number(step.dataset.end) }))
             .filter(step => Number.isFinite(step.start) && Number.isFinite(step.end) && step.end > step.start)
-            .sort((a, b) => a.start - b.start)
-            .map(({ start, end }) => {
-                const middle = (start + end) / 2;
-                const drift = (end - start) * 0.15;
-                return [showcaseTop + (middle - drift) * travel, showcaseTop + (middle + drift) * travel];
-            });
-    }
-
-    function tourLegs(start, showcaseTop, finish) {
-        const stops = storyStops(showcaseTop);
-        if (!stops.length) {
-            const showcaseEnd = showcaseTop + showcase.offsetHeight - window.innerHeight;
-            return [
-                { from: start, to: showcaseTop, duration: TOUR_LEAD, ease: easeInOut },
-                { from: showcaseTop, to: showcaseEnd, duration: TOUR_LINEAR, ease: t => t },
-                { from: showcaseEnd, to: finish, duration: TOUR_TAIL, ease: easeInOut }
-            ];
-        }
-        const legs = [{ from: start, to: stops[0][0], duration: TOUR_LEAD, ease: easeInOut }];
-        stops.forEach(([from, to], index) => {
-            legs.push({ from, to, duration: TOUR_HOLD, ease: easeInOut });
-            const next = stops[index + 1];
-            if (next) legs.push({ from: to, to: next[0], duration: TOUR_MOVE, ease: easeInOut });
-        });
-        legs.push({ from: stops.at(-1)[1], to: finish, duration: TOUR_TAIL, ease: easeInOut });
-        return legs;
+            .sort((x, y) => x.start - y.start)[0];
+        return first ? showcaseTop + ((first.start + first.end) / 2 - (first.end - first.start) * 0.15) * travel : showcaseTop;
     }
 
     function runTour() {
         if (!showcase) return;
         const showcaseTop = documentTop(showcase);
-        const showcaseEnd = showcaseTop + showcase.offsetHeight - window.innerHeight;
-        const finish = after ? documentTop(after) - (document.querySelector(".site-header")?.offsetHeight || 0) : showcaseEnd;
         if (reducedMotion.matches) {
             scrollToY(showcaseTop);
             focusShowcase();
             return;
         }
-        const legs = tourLegs(window.scrollY, showcaseTop, finish);
-        const total = legs.reduce((sum, leg) => sum + leg.duration, 0);
+        const from = window.scrollY;
+        const to = landing(showcaseTop);
         let began = 0;
         section.classList.add("is-touring");
         listenForCancel(true);
@@ -252,18 +221,10 @@ if (section) {
                 return;
             }
             if (!began) began = now;
-            let elapsed = now - began;
-            let top = finish;
-            for (const leg of legs) {
-                if (elapsed <= leg.duration) {
-                    top = leg.from + (leg.to - leg.from) * leg.ease(clamp(elapsed / leg.duration));
-                    break;
-                }
-                elapsed -= leg.duration;
-            }
-            scrollToY(top);
+            const t = clamp((now - began) / GLIDE);
+            scrollToY(from + (to - from) * easeInOut(t));
             lastTop = window.scrollY;
-            if (now - began < total) tour = requestAnimationFrame(frame);
+            if (t < 1) tour = requestAnimationFrame(frame);
             else finishTour();
         };
         tour = requestAnimationFrame(frame);
@@ -276,10 +237,7 @@ if (section) {
         section.classList.remove("is-touring");
         listenForCancel(false);
         syncSmooth();
-        if (hadFocus && after) {
-            if (!after.hasAttribute("tabindex")) after.setAttribute("tabindex", "-1");
-            after.focus({ preventScroll: true });
-        }
+        if (hadFocus) focusShowcase();
         showSkip(false);
         settle(false);
     }
@@ -303,7 +261,6 @@ if (section) {
     function aim(id) {
         const pick = picks.find(item => item.dataset.car === id);
         showcase = target(pick?.dataset.tour, document.querySelector(".vehicle-story"));
-        after = target(pick?.dataset.tourEnd, showcase?.nextElementSibling || null);
     }
 
     function choose(id) {
@@ -315,7 +272,7 @@ if (section) {
         markHover(null);
         setPicksInert(true);
         if (garage && !reducedMotion.matches) {
-            announce(`${nameOf(id)} is driving out, then the page tours the vehicle. Press Escape or scroll to stop.`);
+            announce(`${nameOf(id)} is driving out, then the page moves to its walkthrough. Scroll to explore it.`);
             pickedAt = window.scrollY;
             const go = () => {
                 if (!pending) return;
@@ -427,7 +384,7 @@ if (section) {
         }
         section.classList.add("is-loading");
         try {
-            const { createGarage } = await import("./garage-scene.js?v=7");
+            const { createGarage } = await import("./garage-scene.js?v=8");
             measure();
             garage = await createGarage(canvas, {
                 reducedMotion: reducedMotion.matches,

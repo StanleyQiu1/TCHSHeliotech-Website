@@ -18,6 +18,12 @@
         - candidates: GLB files to try, in order
         - orientation: change this if the chassis loads rotated
     */
+    const CLASSIFIED_COLORS = [
+        "#1c2026", "#5d7f96", "#b8763a", "#6b737b", "#2a2f36",
+        "#6f7aa0", "#7d858c", "#575f67", "#8a847c", "#3f5a8a",
+        "#a8873f", "#6c90a3", "#3f5e4b", "#3c4675", "#7f888f"
+    ];
+
     const VEHICLE_CONFIGS = {
 
         "car-model": {
@@ -25,7 +31,8 @@
                 "./models/heliotech-car.glb",
                 "./models/Full Assemby.glb"
             ],
-            orientation: "0deg -90deg 0deg"
+            orientation: "0deg -90deg 0deg",
+            colors: CLASSIFIED_COLORS
         },
 
         "chassis-model": {
@@ -147,7 +154,7 @@
                     const pbr = material.pbrMetallicRoughness;
                     if (!pbr) return;
 
-                    pbr.setBaseColorFactor(MODEL_COLORS[index] || "#b9c5cd");
+                    pbr.setBaseColorFactor((config.colors || MODEL_COLORS)[index] || "#b9c5cd");
                     pbr.setMetallicFactor(.03);
                     pbr.setRoughnessFactor(.78);
 
