@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { BASE_YAW, LABEL_GAP, LAYOUTS, buildTimeline, marksOf, stateAt } from "../../js/cruizer-choreo.js";
 
 const require = createRequire(process.env.PW_FROM || import.meta.url);
 const pw = require("playwright");
@@ -9,15 +10,39 @@ const OUT = process.env.OUT || "/tmp/cruizer-e2e";
 mkdirSync(OUT, { recursive: true });
 
 const VIEWPORTS = [
-    { name: "desktop", width: 1440, height: 900 },
-    { name: "phone", width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }
+    { name: "desktop-1440x900", width: 1440, height: 900 },
+    { name: "phone-390x844", width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+    { name: "desktop-1920x1080", width: 1920, height: 1080 },
+    { name: "tablet-768x1024", width: 768, height: 1024, isMobile: true, hasTouch: true },
+    { name: "phone-375x667", width: 375, height: 667, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }
 ];
+
+const DATA = [
+    { year: "2026", division: "Cruizer Division", place: "First place" },
+    { year: "2025", division: "Cruizer Division", place: "First place" },
+    { year: "2025", division: "Classic Division", place: "Second place" },
+    { year: "2024", division: "Classic Division", place: "Second place" }
+];
+const TL = buildTimeline([1, 1, 2, 2]);
+const MARKS = marksOf(TL);
+const quarter = (() => {
+    let lo = TL.segments[0].start;
+    let hi = MARKS.firstSpin;
+    for (let i = 0; i < 40; i++) {
+        const mid = (lo + hi) / 2;
+        if (stateAt(TL, mid).yaw < BASE_YAW + Math.PI / 2) lo = mid;
+        else hi = mid;
+    }
+    return lo;
+})();
+
 const STOPS = [
-    { key: "row1-gold", p: 0 },
-    { key: "row2-gold", p: 1 / 3 },
-    { key: "mid-gold-to-silver", p: 0.5 },
-    { key: "row3-silver", p: 2 / 3 },
-    { key: "row4-silver", p: 1 }
+    { key: "1-first-2026-mid-rotation", p: MARKS.firstSpin, label: 0, step: 0, tone: "gold" },
+    { key: "2-first-2025-still-first", p: MARKS.firstHold, label: 1, step: 0, tone: "gold", rest: true },
+    { key: "3-flight-gold-to-silver", p: MARKS.flight, tone: "both" },
+    { key: "4-second-2025-landed", p: MARKS.landed, label: 2, step: 1, tone: "silver", rest: true },
+    { key: "5-second-2025-mid-rotation", p: MARKS.secondSpin, label: 2, step: 1, tone: "silver" },
+    { key: "6-second-2024-still-second", p: MARKS.lastHold, label: 3, step: 1, tone: "silver", rest: true }
 ];
 
 const failures = [];
@@ -29,7 +54,7 @@ const check = (ok, message) => {
 
 const NOISE = /GPU stall|GL Driver|Performance, GL_|DevTools|favicon|Download the|font-size-adjust/i;
 
-async function open(browser, vp, { url = BASE, reduced = false, block = false } = {}) {
+async function open(browser, vp, { url = BASE, reduced = false, block = false, noGL = false } = {}) {
     const ctx = await browser.newContext({
         viewport: { width: vp.width, height: vp.height },
         deviceScaleFactor: vp.deviceScaleFactor || 1,
@@ -44,6 +69,12 @@ async function open(browser, vp, { url = BASE, reduced = false, block = false } 
     });
     page.on("pageerror", e => errors.push("pageerror: " + e.message));
     if (block) await page.route(/jsdelivr|cruizer-scene/, route => route.abort());
+    if (noGL) await page.addInitScript(() => {
+        const real = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+            return /webgl/.test(type) ? null : real.call(this, type, ...rest);
+        };
+    });
     await page.addInitScript(() => {
         window.__long = [];
         try {
@@ -58,6 +89,11 @@ async function open(browser, vp, { url = BASE, reduced = false, block = false } 
     return { ctx, page, errors };
 }
 
+const modeOf = page => page.evaluate(() => {
+    const s = document.querySelector(".rs-stage");
+    return s ? `${s.dataset.mode}:${s.dataset.reason || ""}` : "none";
+});
+
 async function layoutOf(page) {
     return page.evaluate(() => {
         const sec = document.querySelector("#results");
@@ -65,27 +101,36 @@ async function layoutOf(page) {
     });
 }
 
-async function goTo(page, lay, p, settle = 1000) {
+async function goTo(page, lay, p, settle = 900) {
     await page.evaluate(([t, h, vh, q]) => scrollTo(0, t + (h - vh) * q), [lay.top, lay.height, lay.vh, p]);
     await page.waitForTimeout(settle);
 }
 
-async function textRects(page) {
+async function domOf(page) {
     return page.evaluate(() => {
-        const out = [];
-        for (const row of document.querySelectorAll(".rs-row")) {
-            const e = Number(row.dataset.e);
-            for (const sel of [".rs-year", ".rs-meta", ".rs-desc", ".rs-tile"]) {
-                const el = row.querySelector(sel);
-                if (!el) continue;
-                if (sel === ".rs-desc" && e < 0.5) continue;
-                const b = el.getBoundingClientRect();
-                const cs = getComputedStyle(el);
-                if (!b.width || !b.height || cs.display === "none") continue;
-                out.push({ sel, left: b.left, top: b.top, right: b.right, bottom: b.bottom, e });
-            }
-        }
-        return out;
+        const rect = el => {
+            const b = el.getBoundingClientRect();
+            return { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+        };
+        const rows = [...document.querySelectorAll(".rs-row")].map(row => {
+            const parts = [...row.children].map(rect);
+            return {
+                on: Number(getComputedStyle(row).opacity),
+                year: row.querySelector(".rs-year").getAttribute("aria-label"),
+                division: row.querySelector(".rs-div").textContent,
+                place: row.querySelector(".rs-place").textContent,
+                box: {
+                    left: Math.min(...parts.map(p => p.left)),
+                    top: Math.min(...parts.map(p => p.top)),
+                    right: Math.max(...parts.map(p => p.right)),
+                    bottom: Math.max(...parts.map(p => p.bottom))
+                }
+            };
+        });
+        const tops = [...document.querySelectorAll(".rs-step-top")].map(rect);
+        const faces = [...document.querySelectorAll(".rs-step-face")].map(rect);
+        const stage = document.querySelector(".rs-stage");
+        return { rows, tops, faces, layout: stage.dataset.layout, stick: rect(document.querySelector(".rs-stick")) };
     });
 }
 
@@ -95,7 +140,7 @@ async function carBox(page, browser, vp) {
     const without = await page.screenshot({ animations: "disabled" });
     await page.evaluate(() => document.getElementById("cz-hide").remove());
     const probe = await browser.newPage();
-    const box = await probe.evaluate(async ([a, b, w, h]) => {
+    const box = await probe.evaluate(async ([a, b, w]) => {
         const load = src => new Promise(res => {
             const img = new Image();
             img.onload = () => res(img);
@@ -113,121 +158,236 @@ async function carBox(page, browser, vp) {
         const A = await read(a);
         const B = await read(b);
         const sx = A.w / w;
-        let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, count = 0;
+        let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, count = 0, gold = 0, silver = 0;
         for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) {
             const i = (y * A.w + x) * 4;
             const d = Math.abs(A.data[i] - B.data[i]) + Math.abs(A.data[i + 1] - B.data[i + 1]) + Math.abs(A.data[i + 2] - B.data[i + 2]);
-            if (d > 24) {
-                count++;
-                if (x < x0) x0 = x;
-                if (x > x1) x1 = x;
-                if (y < y0) y0 = y;
-                if (y > y1) y1 = y;
-            }
+            if (d <= 24) continue;
+            count++;
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+            if (d < 90) continue;
+            const r = A.data[i];
+            const bl = A.data[i + 2];
+            if (Math.max(r, bl) < 170) continue;
+            if (bl >= r * 0.9) silver++;
+            else if (r > bl * 1.3) gold++;
         }
-        return count < 40 ? null : { left: x0 / sx, top: y0 / sx, right: (x1 + 1) / sx, bottom: (y1 + 1) / sx, count };
-    }, [withCar.toString("base64"), without.toString("base64"), vp.width, vp.height]);
+        return count < 40 ? null : { left: x0 / sx, top: y0 / sx, right: (x1 + 1) / sx, bottom: (y1 + 1) / sx, count, gold, silver };
+    }, [withCar.toString("base64"), without.toString("base64"), vp.width]);
     await probe.close();
     return { box, withCar };
 }
 
-const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+const round = box => [box.left, box.top, box.right, box.bottom].map(Math.round).join(",");
+
+function checkLabels(tag, dom, index) {
+    const shown = dom.rows.map((row, i) => (row.on > 0.01 ? i : -1)).filter(i => i >= 0);
+    check(shown.length === 1 && shown[0] === index && dom.rows[index].on > 0.99, `${tag}: only label ${index + 1} is shown (shown ${shown.join("/")})`);
+    const row = dom.rows[index];
+    const want = DATA[index];
+    check(row.year === want.year && row.division === want.division && row.place === want.place, `${tag}: label reads ${row.year} / ${row.division} / ${row.place}`);
+}
+
+function checkScene(tag, vp, dom, box, stop, labelBottom) {
+    const limit = labelBottom + LABEL_GAP;
+    for (const [i, top] of dom.tops.entries()) check(top.top >= limit - 0.5, `${tag}: step ${i + 1} is ${Math.round(top.top - labelBottom)}px under the label`);
+    const all = [...dom.tops, ...dom.faces];
+    const inside = all.every(r => r.left >= 0 && r.right <= vp.width + 0.5 && r.bottom <= vp.height + 0.5 && r.top >= 0);
+    check(inside, `${tag}: both steps inside the viewport`);
+    check(dom.faces[0].bottom - dom.tops[0].top > dom.faces[1].bottom - dom.tops[1].top && dom.tops[0].top < dom.tops[1].top, `${tag}: first step stands taller than second`);
+    if (!box) return;
+    check(box.top >= limit - 1, `${tag}: particles ${Math.round(box.top - labelBottom)}px under the label (24 needed)`);
+    check(box.left >= -1 && box.right <= vp.width + 1 && box.bottom <= vp.height + 1, `${tag}: car inside the viewport box ${round(box)}`);
+    if (stop.step === undefined) return;
+    const top = dom.tops[stop.step];
+    const face = dom.faces[stop.step];
+    const cx = (box.left + box.right) / 2;
+    const mid = (top.left + top.right) / 2;
+    const scale = (top.right - top.left) / LAYOUTS[dom.layout].width;
+    if (stop.rest) {
+        check(Math.abs(cx - mid) < scale * 0.5, `${tag}: car centred on step ${stop.step + 1} (off by ${Math.round(cx - mid)}px)`);
+        check(box.bottom >= top.top && box.bottom <= face.top + scale * 0.35, `${tag}: wheels on the top face of step ${stop.step + 1} (bottom ${Math.round(box.bottom)}, face ${Math.round(top.top)} to ${Math.round(face.top)})`);
+        check(box.top < top.top - scale, `${tag}: car body stands above step ${stop.step + 1}`);
+    } else {
+        check(box.left >= top.left - scale && box.right <= top.right + scale, `${tag}: turning car stays over step ${stop.step + 1}`);
+    }
+}
+
+function checkTone(tag, box, tone) {
+    if (!box) return;
+    const total = box.gold + box.silver || 1;
+    const gold = box.gold / total;
+    if (tone === "gold") check(gold > 0.85, `${tag}: car is gold (${Math.round(gold * 100)}% gold)`);
+    if (tone === "silver") check(gold < 0.15, `${tag}: car is silver (${Math.round(gold * 100)}% gold)`);
+    if (tone === "both") check(gold > 0.12 && gold < 0.88, `${tag}: stream is part gold, part silver (${Math.round(gold * 100)}% gold)`);
+}
+
+async function similarity(browser, a, b) {
+    const probe = await browser.newPage();
+    const r = await probe.evaluate(async ([x, y]) => {
+        const load = s => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.src = "data:image/png;base64," + s; });
+        const BLOCK = 32;
+        const blocks = async s => {
+            const img = await load(s);
+            const c = document.createElement("canvas");
+            c.width = img.width;
+            c.height = img.height;
+            const g = c.getContext("2d");
+            g.drawImage(img, 0, 0);
+            const data = g.getImageData(0, 0, img.width, img.height).data;
+            const cols = Math.ceil(img.width / BLOCK);
+            const rows = Math.ceil(img.height / BLOCK);
+            const sum = new Float64Array(cols * rows * 3);
+            const count = new Float64Array(cols * rows);
+            for (let py = 0; py < img.height; py++) for (let px = 0; px < img.width; px++) {
+                const cell = Math.floor(py / BLOCK) * cols + Math.floor(px / BLOCK);
+                const i = (py * img.width + px) * 4;
+                sum[cell * 3] += data[i];
+                sum[cell * 3 + 1] += data[i + 1];
+                sum[cell * 3 + 2] += data[i + 2];
+                count[cell]++;
+            }
+            return { sum, count };
+        };
+        const A = await blocks(x);
+        const B = await blocks(y);
+        let worst = 0;
+        for (let cell = 0; cell < A.count.length; cell++) for (let k = 0; k < 3; k++) {
+            worst = Math.max(worst, Math.abs(A.sum[cell * 3 + k] - B.sum[cell * 3 + k]) / A.count[cell]);
+        }
+        return worst;
+    }, [a.toString("base64"), b.toString("base64")]);
+    await probe.close();
+    return r;
+}
+
+async function walk(name, browser, vp, page, tag, want) {
+    const lay = await layoutOf(page);
+    const widths = {};
+    for (const stop of STOPS) {
+        await goTo(page, lay, stop.p);
+        const dom = await domOf(page);
+        const labelBottom = Math.max(...dom.rows.map(r => r.box.bottom));
+        const { box, withCar } = await carBox(page, browser, vp);
+        writeFileSync(`${OUT}/${name}-${vp.name}${want === "live" ? "" : "-" + want}-${stop.key}.png`, withCar);
+        const at = `${tag} ${stop.key}`;
+        check(!!box, `${at}: car visible`);
+        if (stop.label !== undefined) checkLabels(at, dom, stop.label);
+        checkScene(at, vp, dom, box, stop, labelBottom);
+        if (want === "live" || stop.tone !== "both") checkTone(at, box, stop.tone);
+        if (box) widths[stop.key] = box.right - box.left;
+        if (stop === STOPS[0]) notes.push(`info ${tag} layout ${dom.layout}, car ${Math.round(box ? box.right - box.left : 0)}px wide`);
+    }
+    return { lay, widths };
+}
 
 async function mainRun(name, launcher) {
     const browser = await launcher.launch(name === "chromium" ? { args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } : {});
-    for (const vp of VIEWPORTS) {
+    const wanted = process.env.VP ? VIEWPORTS.filter(v => v.name.includes(process.env.VP)) : VIEWPORTS;
+    for (const vp of wanted) {
         const tag = `${name}/${vp.name}`;
         const { ctx, page, errors } = await open(browser, vp);
         await page.waitForTimeout(4500);
-        const mode = await page.evaluate(() => {
-            const c = document.querySelector(".rs-car");
-            return c ? `${c.dataset.mode}:${c.dataset.reason || ""}` : "none";
-        });
+        const mode = await modeOf(page);
         check(mode.startsWith("live"), `${tag} mounts live (got ${mode})`);
         const idleFrom = await page.evaluate(() => performance.now());
         await page.waitForTimeout(3000);
         const idleLong = await page.evaluate(from => (window.__long || []).filter(t => t.at > from + 150), idleFrom);
         check(idleLong.length === 0, `${tag} no long tasks while idle after mount ${JSON.stringify(idleLong)}`);
-        const lay = await layoutOf(page);
-        const shots = {};
-        for (const stop of STOPS) {
-            await goTo(page, lay, stop.p);
-            const { box, withCar } = await carBox(page, browser, vp);
-            writeFileSync(`${OUT}/${name}-${vp.name}-${stop.key}.png`, withCar);
-            shots[stop.key] = withCar;
-            const rest = !stop.key.startsWith("mid");
-            check(!!box, `${tag} ${stop.key}: car visible`);
-            if (box && rest) {
-                const texts = await textRects(page);
-                const hit = texts.filter(t => overlaps(box, t));
-                check(hit.length === 0, `${tag} ${stop.key}: car clear of text (${hit.map(h => h.sel).join(",") || "none"}) box ${Math.round(box.left)},${Math.round(box.top)},${Math.round(box.right)},${Math.round(box.bottom)}`);
-                const inside = box.left >= -2 && box.top >= 0 && box.right <= vp.width + 2 && box.bottom <= vp.height + 2;
-                check(inside, `${tag} ${stop.key}: car inside viewport`);
+        const { lay, widths } = await walk(name, browser, vp, page, tag, "live");
+
+        await goTo(page, lay, quarter, 1600);
+        const side = await carBox(page, browser, vp);
+        const rest = widths["2-first-2025-still-first"];
+        check(side.box && rest && side.box.right - side.box.left < rest * 0.82, `${tag} a quarter turn shows the car end on (${Math.round(side.box ? side.box.right - side.box.left : 0)}px against ${Math.round(rest || 0)}px at rest)`);
+        const half = widths["1-first-2026-mid-rotation"];
+        check(half && rest && Math.abs(half - rest) < rest * 0.12, `${tag} half turn is as wide as the resting car (${Math.round(half || 0)}px, ${Math.round(rest || 0)}px)`);
+
+        const frames = {};
+        for (const pass of ["down", "up"]) {
+            for (const key of pass === "down" ? ["flight", "landed"] : ["landed", "flight"]) {
+                await goTo(page, lay, MARKS[key]);
+                frames[`${pass}-${key}`] = key === "flight" ? (await carBox(page, browser, vp)).box : await page.screenshot({ animations: "disabled", clip: { x: 0, y: 96, width: vp.width, height: vp.height - 96 } });
+            }
+            if (pass === "down") {
+                await goTo(page, lay, 1);
+                await goTo(page, lay, 0);
+                await goTo(page, lay, 1);
             }
         }
-        await goTo(page, lay, 0.5);
-        const again = await page.screenshot({ animations: "disabled" });
-        await goTo(page, lay, 1);
-        await goTo(page, lay, 0.5);
-        const back = await page.screenshot({ animations: "disabled" });
-        const similarity = await (async () => {
-            const probe = await browser.newPage();
-            const r = await probe.evaluate(async ([a, b]) => {
-                const load = s => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.src = "data:image/png;base64," + s; });
-                const px = async s => {
-                    const img = await load(s);
-                    const c = document.createElement("canvas");
-                    c.width = 96;
-                    c.height = 64;
-                    const g = c.getContext("2d");
-                    g.drawImage(img, 0, 0, 96, 64);
-                    return g.getImageData(0, 0, 96, 64).data;
-                };
-                const A = await px(a);
-                const B = await px(b);
-                let diff = 0;
-                for (let i = 0; i < A.length; i++) diff += Math.abs(A[i] - B[i]);
-                return diff / A.length;
-            }, [again.toString("base64"), back.toString("base64")]);
-            await probe.close();
-            return r;
-        })();
-        check(similarity < 4, `${tag} reverse scrub lands on the same frame (mean diff ${similarity.toFixed(2)})`);
+        if (process.env.DEBUG) for (const k of ["down-landed", "up-landed"]) writeFileSync(`${OUT}/debug-${name}-${vp.name}-${k}.png`, frames[k]);
+        const diff = await similarity(browser, frames["down-landed"], frames["up-landed"]);
+        check(diff < 12, `${tag} reverse scrub lands on the same frame (worst 32px block differs by ${diff.toFixed(1)} of 255)`);
+        const a = frames["down-flight"];
+        const b = frames["up-flight"];
+        const drift = a && b ? Math.max(Math.abs(a.left - b.left), Math.abs(a.right - b.right), Math.abs(a.top - b.top), Math.abs(a.bottom - b.bottom)) : 1e9;
+        check(drift < vp.width * 0.04, `${tag} reverse scrub puts the stream in the same place (edges differ by ${Math.round(drift)}px)`);
+        await goTo(page, lay, 0);
+        const first = await domOf(page);
+        checkLabels(`${tag} back at the top`, first, 0);
         check(errors.length === 0, `${tag} no console errors ${errors.slice(0, 3).join(" | ")}`);
         const long = await page.evaluate(() => window.__long);
         notes.push(`info ${tag} long tasks over the whole run (software GL while scrubbing): ${JSON.stringify(long)}`);
         await ctx.close();
     }
-    {
-        const vp = VIEWPORTS[0];
+    if (!process.env.VP || process.env.FALLBACKS) for (const vp of VIEWPORTS.slice(0, 2)) {
+        const tag = `${name}/${vp.name}`;
         const lite = await open(browser, vp, { url: BASE + "?net=lite" });
-        await lite.page.waitForTimeout(4000);
-        const mode = await lite.page.evaluate(() => document.querySelector(".rs-car").dataset.mode);
-        check(mode === "poster", `${name} lite shows the poster (got ${mode})`);
-        const lay = await layoutOf(lite.page);
-        await goTo(lite.page, lay, 0);
-        writeFileSync(`${OUT}/${name}-lite-row1.png`, await lite.page.screenshot());
-        await goTo(lite.page, lay, 1);
-        writeFileSync(`${OUT}/${name}-lite-row4.png`, await lite.page.screenshot());
-        check(lite.errors.length === 0, `${name} lite no console errors ${lite.errors.join("|")}`);
+        await lite.page.waitForTimeout(3500);
+        const lm = await modeOf(lite.page);
+        check(lm === "poster:lite", `${tag} lite shows the poster (got ${lm})`);
+        await walk(name, browser, vp, lite.page, `${tag} lite`, "lite");
+        check(lite.errors.length === 0, `${tag} lite no console errors ${lite.errors.join("|")}`);
         await lite.ctx.close();
-
-        const blocked = await open(browser, vp, { block: true });
-        await blocked.page.waitForTimeout(5000);
-        const bm = await blocked.page.evaluate(() => document.querySelector(".rs-car").dataset.mode);
-        check(bm === "poster", `${name} blocked three falls back to the poster (got ${bm})`);
-        const rowsOk = await blocked.page.evaluate(() => document.querySelectorAll(".rs-row .rs-place").length === 4);
-        check(rowsOk, `${name} text rows intact when the car fails`);
-        await blocked.ctx.close();
 
         const still = await open(browser, vp, { reduced: true });
         await still.page.waitForTimeout(2500);
-        const sm = await still.page.evaluate(() => document.querySelector(".rs-car").dataset.mode);
-        check(sm === "static", `${name} reduced motion shows the final static state (got ${sm})`);
+        const sm = await modeOf(still.page);
+        check(sm === "static:reduced-motion", `${tag} reduced motion is static (got ${sm})`);
         await still.page.evaluate(() => document.querySelector(".rs").scrollIntoView());
         await still.page.waitForTimeout(600);
-        writeFileSync(`${OUT}/${name}-reduced.png`, await still.page.screenshot({ fullPage: false }));
+        const dom = await domOf(still.page);
+        check(dom.rows.every(r => r.on === 1), `${tag} reduced motion shows all four labels`);
+        dom.rows.forEach((row, i) => check(row.year === DATA[i].year && row.division === DATA[i].division && row.place === DATA[i].place, `${tag} reduced label ${i + 1}: ${row.year} / ${row.division} / ${row.place}`));
+        const labelBottom = Math.max(...dom.rows.map(r => r.box.bottom));
+        check(dom.tops.every(t => t.top >= labelBottom + LABEL_GAP), `${tag} reduced podium sits under the labels`);
+        const clash = dom.rows.some((r, i) => dom.rows.some((o, j) => j > i && r.box.left < o.box.right && r.box.right > o.box.left && r.box.top < o.box.bottom && r.box.bottom > o.box.top));
+        check(!clash, `${tag} reduced labels do not overlap each other`);
+        check(dom.rows.every(r => r.box.left >= 0 && r.box.right <= vp.width), `${tag} reduced labels stay inside the page`);
+        const sticky = await still.page.evaluate(() => getComputedStyle(document.querySelector(".rs-stick")).position);
+        check(sticky !== "sticky", `${tag} reduced motion does not pin the section`);
+        const shot = await still.page.locator("#results").screenshot();
+        writeFileSync(`${OUT}/${name}-${vp.name}-reduced-motion.png`, shot);
+        check(still.errors.length === 0, `${tag} reduced no console errors ${still.errors.join("|")}`);
         await still.ctx.close();
+    }
+    if (!process.env.VP || process.env.FALLBACKS) {
+        const vp = VIEWPORTS[0];
+        const blocked = await open(browser, vp, { block: true });
+        await blocked.page.waitForTimeout(5000);
+        const bm = await modeOf(blocked.page);
+        check(bm === "poster:load-failed", `${name} blocked 3d library falls back to the poster (got ${bm})`);
+        const lay = await layoutOf(blocked.page);
+        await goTo(blocked.page, lay, MARKS.lastHold);
+        checkLabels(`${name} blocked 3d library`, await domOf(blocked.page), 3);
+        await blocked.ctx.close();
+
+        const flat = await open(browser, vp, { noGL: true });
+        await flat.page.waitForTimeout(4500);
+        const fm = await modeOf(flat.page);
+        check(fm === "poster:no-webgl", `${name} no WebGL falls back to the poster (got ${fm})`);
+        const flatLay = await layoutOf(flat.page);
+        await goTo(flat.page, flatLay, MARKS.firstHold);
+        const dom = await domOf(flat.page);
+        checkLabels(`${name} no WebGL`, dom, 1);
+        const { box, withCar } = await carBox(flat.page, browser, vp);
+        writeFileSync(`${OUT}/${name}-${vp.name}-no-webgl-2-first-2025.png`, withCar);
+        check(!!box, `${name} no WebGL: poster car visible`);
+        check(flat.errors.length === 0, `${name} no WebGL no console errors ${flat.errors.join("|")}`);
+        await flat.ctx.close();
     }
     await browser.close();
 }
@@ -238,7 +398,7 @@ for (const [name, launcher] of [["chromium", pw.chromium], ["webkit", pw.webkit]
     try {
         await mainRun(name, launcher);
     } catch (error) {
-        failures.push(`${name} crashed: ${error.message}`);
+        failures.push(`${name} crashed: ${error.stack}`);
     }
 }
 console.log(notes.join("\n"));

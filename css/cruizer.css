@@ -1,9 +1,61 @@
-.rs-car {
+.rs-stage {
+    position: relative;
+    height: clamp(300px, 54vw, 640px);
+    margin-top: clamp(24px, 4vw, 48px);
+    pointer-events: none;
+}
+
+.rs-live .rs-stage {
     position: absolute;
     inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    overflow: hidden;
+    z-index: 1;
+    height: auto;
+    margin: 0;
+}
+
+.rs-steps,
+.rs-car,
+.rs-posters {
+    position: absolute;
+    inset: 0;
+}
+
+.rs-step-top,
+.rs-step-face {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.rs-step-top {
+    background: linear-gradient(180deg, #0a2a80, #0d379e);
+}
+
+.rs-step-face {
+    background: linear-gradient(180deg, #0c2466, var(--ink) 78%);
+    box-shadow: inset 0 2px 0 rgba(234, 240, 252, .5);
+}
+
+.rs-step-face[data-place="1"] {
+    box-shadow: inset 0 2px 0 var(--amber);
+}
+
+.rs-step-num {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    display: grid;
+    place-items: center;
+    color: rgba(234, 240, 252, .62);
+}
+
+.rs-step-face[data-place="1"] .rs-step-num {
+    color: var(--amber);
+}
+
+.rs-step-num .hx-glyph {
+    height: min(46%, 64px);
 }
 
 .rs-canvas {
@@ -15,8 +67,26 @@
     transition: opacity 500ms ease;
 }
 
-.rs-car.is-live .rs-canvas {
+.rs-stage.is-live .rs-canvas {
     opacity: 1;
+}
+
+.rs-posters {
+    opacity: 1;
+    transition: opacity 400ms ease;
+}
+
+.rs-stage[data-mode="live"] .rs-posters {
+    opacity: 0;
+}
+
+.rs-stage[data-mode="poster"] .rs-canvas,
+.rs-stage[data-mode="static"] .rs-canvas {
+    display: none;
+}
+
+.rs-stage[data-mode="poster"] .rs-posters {
+    transition: none;
 }
 
 .rs-poster {
@@ -25,12 +95,10 @@
     left: 0;
     top: 0;
     width: 0;
-    aspect-ratio: 1000 / 352;
-    opacity: 0;
+    aspect-ratio: 1000 / 390;
     background: var(--amber);
-    -webkit-mask: url("../images/cruizer-poster.svg") center / contain no-repeat;
-    mask: url("../images/cruizer-poster.svg") center / contain no-repeat;
-    transition: opacity 400ms ease;
+    -webkit-mask: url("../images/cruizer-poster.svg?v=2") center / contain no-repeat;
+    mask: url("../images/cruizer-poster.svg?v=2") center / contain no-repeat;
 }
 
 .rs-poster::after {
@@ -39,27 +107,4 @@
     inset: 0;
     background: var(--tint);
     opacity: var(--silver);
-}
-
-.rs-car[data-mode="poster"] .rs-poster {
-    opacity: .9;
-}
-
-.rs-car[data-mode="poster"] .rs-canvas,
-.rs-car[data-mode="static"] .rs-canvas {
-    display: none;
-}
-
-.rs-static .rs-car {
-    position: static;
-    height: auto;
-    padding: 28px var(--gutter) 0;
-    overflow: visible;
-}
-
-.rs-static .rs-poster {
-    position: relative;
-    width: min(560px, 86%);
-    margin: 0 auto;
-    opacity: .9;
 }

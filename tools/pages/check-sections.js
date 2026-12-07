@@ -24,19 +24,19 @@ const scrollTo = (page, y) => page.evaluate(v => (window.HX && HX.lenis ? HX.len
             return { top: s.getBoundingClientRect().top + scrollY, height: s.offsetHeight, rows: s.querySelectorAll(".rs-row").length };
         });
         expect(`${vp.width} results has 4 rows`, rs.rows === 4, rs);
-        for (let i = 0; i < rs.rows; i++) {
-            const p = i / (rs.rows - 1);
+        const choreo = await import("../../js/cruizer-choreo.js");
+        const marks = choreo.marksOf(choreo.buildTimeline([1, 1, 2, 2]));
+        for (const [i, p] of [marks.firstSpin, marks.firstHold, marks.secondSpin, marks.lastHold].entries()) {
             await scrollTo(page, rs.top + (rs.height - vp.height) * p);
             await page.waitForTimeout(350);
-            const state = await page.evaluate(() => [...document.querySelectorAll(".rs-row")].map(row => Number(getComputedStyle(row).getPropertyValue("--e"))));
-            const heights = await page.evaluate(() => [...document.querySelectorAll(".rs-row")].map(row => row.getBoundingClientRect().height));
-            const tallest = heights.indexOf(Math.max(...heights));
-            expect(`${vp.width} results row ${i + 1} is expanded at its step`, state[i] === 1 && tallest === i, { state, heights });
-            const inView = await page.evaluate(() => {
-                const list = document.querySelector(".rs-list").getBoundingClientRect();
-                return [...document.querySelectorAll(".rs-row")].every(row => row.getBoundingClientRect().bottom <= list.bottom + 1 && row.getBoundingClientRect().top >= list.top - 1);
+            const state = await page.evaluate(() => [...document.querySelectorAll(".rs-row")].map(row => Number(getComputedStyle(row).opacity)));
+            expect(`${vp.width} results label ${i + 1} is the only one shown at its step`, state.every((on, k) => on === (k === i ? 1 : 0)), { state });
+            const clear = await page.evaluate(() => {
+                const bottom = Math.max(...[...document.querySelectorAll(".rs-row > *")].map(el => el.getBoundingClientRect().bottom));
+                const tops = [...document.querySelectorAll(".rs-step-top")].map(el => el.getBoundingClientRect());
+                return tops.length === 2 && tops.every(top => top.top >= bottom + 24 && top.left >= 0 && top.right <= innerWidth);
             });
-            expect(`${vp.width} results rows stay inside the stage at step ${i + 1}`, inView, {});
+            expect(`${vp.width} results podium sits under the label at step ${i + 1}`, clear, {});
         }
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
         expect(`${vp.width} results no horizontal overflow`, overflow <= 0, overflow);
