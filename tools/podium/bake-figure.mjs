@@ -4,9 +4,8 @@ import { BOX, SCALE, gradient, sdf } from "./figure-sdf.mjs";
 const COUNT = Number(process.argv[2]) || 30000;
 const OUT = process.argv[3] || new URL("../../models/podium-figure-points.bin", import.meta.url).pathname;
 const SHELL = 0.03;
-const SURFACE_SHARE = 0.72;
 const LEG_TOP = 0.9;
-const LEG_KEEP = 0.6;
+const LEG_KEEP = 1;
 
 const rng = seed => {
     let a = seed >>> 0;
@@ -34,11 +33,17 @@ while (points.length < COUNT) {
     if (Math.abs(sdf(q)) > 0.0015) continue;
     if (q[1] < LEG_TOP && random() > LEG_KEEP) continue;
     const n = gradient(q);
-    const surface = random() < SURFACE_SHARE;
-    const depth = surface ? random() * 0.002 : 0.004 + random() * random() * 0.026;
-    const at = [q[0] - n[0] * depth, q[1] - n[1] * depth, q[2] - n[2] * depth];
-    if (at[1] < 0.0) continue;
-    points.push({ at, n, depth: Math.min(1, depth / 0.03) });
+    if (q[1] < 0.0) continue;
+    let open = 0;
+    let weight = 0;
+    for (let k = 1; k <= 5; k++) {
+        const h = k * 0.012;
+        const probe = sdf([q[0] + n[0] * h, q[1] + n[1] * h, q[2] + n[2] * h]);
+        open += Math.min(1, Math.max(0, probe / h)) / k;
+        weight += 1 / k;
+    }
+    const occlusion = 1 - open / weight;
+    points.push({ at: q, n, depth: Math.min(1, occlusion * 1.6) });
 }
 
 const lo = [Infinity, Infinity, Infinity];

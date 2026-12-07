@@ -6,11 +6,11 @@ const PHONE_WIDTH = 600;
 const IDLE_SECONDS = 8;
 const IDLE_FPS = 30;
 const SETS = {
-    desktop: { take: 30000, expand: 4, sparks: 1400, bokeh: 22 },
-    phone: { take: 12000, expand: 3, sparks: 520, bokeh: 16 },
+    desktop: { take: 45000, expand: 3, sparks: 1400, bokeh: 22 },
+    phone: { take: 30000, expand: 3, sparks: 520, bokeh: 16 },
     software: { take: 8000, expand: 3, sparks: 500, bokeh: 20 }
 };
-const FIGURE_URL = new URL("../models/podium-figure-points.bin?v=2", import.meta.url);
+const FIGURE_URL = new URL("../models/podium-figure-points.bin?v=3", import.meta.url);
 
 async function loadFigure() {
     const response = await fetch(FIGURE_URL);

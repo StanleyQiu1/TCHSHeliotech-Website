@@ -226,8 +226,8 @@ test("the vertex shaders skip noise at rest, keep the hash small-magnitude and c
 
 test("the baked asset is small, versioned and decodes to unit normals", () => {
     assert.equal(raw.toString("ascii", 0, 4), "PFG1");
-    assert.ok(statSync(ASSET).size < 300 * 1024, `asset ${statSync(ASSET).size} bytes`);
-    assert.equal(decoded.count, 30000);
+    assert.ok(statSync(ASSET).size < 600 * 1024, `asset ${statSync(ASSET).size} bytes`);
+    assert.equal(decoded.count, 60000);
     const n = [0, 0, 0];
     for (let i = 0; i < decoded.count; i += 37) {
         normalAt(decoded, i, n);
