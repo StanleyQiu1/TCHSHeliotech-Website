@@ -359,26 +359,32 @@
     margin: 0;
     padding: 0;
     list-style: none;
+    border-top: 1px solid var(--line);
 }
 
 .tm-fold-row {
     position: relative;
-    transform-origin: 50% 0;
-    backface-visibility: hidden;
+    z-index: 1;
+    transform-origin: 100% 0;
+    outline: 1px solid transparent;
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(240px, 1.2fr);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
     grid-template-rows: auto 1fr;
     column-gap: clamp(20px, 3vw, 48px);
-    padding: clamp(20px, 2.4vw, 32px) 0;
-    border-top: 1px solid var(--line);
+    padding: clamp(10px, 1vw, 14px) 0;
+    border-bottom: 1px solid var(--line);
 }
 
 .tm-fold-row:first-child {
-    border-top: 0;
+    z-index: 4;
 }
 
-.tm-fold-row:last-child {
-    border-bottom: 1px solid var(--line);
+.tm-fold-row:nth-child(2) {
+    z-index: 3;
+}
+
+.tm-fold-row:nth-child(3) {
+    z-index: 2;
 }
 
 .tm-fold-head {
@@ -421,7 +427,9 @@
 .tm-fold-media {
     grid-column: 3;
     grid-row: 1 / -1;
-    height: clamp(220px, 34svh, 380px);
+    height: clamp(170px, 24svh, 260px);
+    aspect-ratio: 4 / 3;
+    justify-self: end;
 }
 
 .tm-fold-leaf {
@@ -432,11 +440,20 @@
     transform-origin: 50% 0;
 }
 
+.tm-fold-row::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 -100vmax;
+    z-index: -1;
+    background: inherit;
+    pointer-events: none;
+}
+
 .tm-fold-row::after {
     content: "";
     position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(2, 8, 23, 0), rgba(2, 8, 23, .7));
+    inset: 0 0 0 -100vmax;
+    background: linear-gradient(180deg, #000, rgba(0, 0, 0, 0));
     opacity: var(--shade, 0);
     pointer-events: none;
 }
@@ -445,6 +462,12 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+@media (min-width: 992px) {
+    .tm-fold {
+        clip-path: inset(-2px 0 -2px -100vmax);
+    }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -477,7 +500,9 @@
 
     .tm-fold-media {
         order: 1;
+        width: 100%;
         height: auto;
+        justify-self: stretch;
         aspect-ratio: 4 / 3;
     }
 
