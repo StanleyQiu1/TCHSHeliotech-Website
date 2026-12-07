@@ -4,9 +4,9 @@
     if (!net || !stories.length) return;
 
     var SOURCES = [
-        "https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer-module.min.js",
-        "https://cdn.jsdelivr.net/npm/@google/model-viewer-effects@1.5.0/dist/model-viewer-effects.min.js"
-    ];
+        "js/vendor/model-viewer-4.4.0.min.js",
+        "js/vendor/model-viewer-effects-1.5.0.min.js"
+    ].map(function (path) { return new URL(path, document.baseURI).href; });
     var LIBRARY_LIMIT = 20000;
     var MODEL_LIMIT = 35000;
     var pending = null;

@@ -713,6 +713,9 @@
     pointer-events: none;
 }
 
+.intro-on .intro{animation:intro-failsafe 0s linear 9s forwards}
+@keyframes intro-failsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+
 .intro-video {
     display: block;
     width: 100%;
