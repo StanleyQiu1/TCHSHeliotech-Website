@@ -89,26 +89,6 @@
     grid-column: 1 / span 2;
 }
 
-.tm-card-blank {
-    display: grid;
-    place-items: center;
-    width: 100%;
-    aspect-ratio: 4 / 5;
-    border: 3px solid var(--tint);
-    background: var(--deep);
-    font-family: var(--font-head);
-    font-size: clamp(22px, 2.4vw, 34px);
-    font-weight: 300;
-    letter-spacing: .12em;
-    color: rgba(234, 240, 252, .5);
-}
-
-.pg-stack.is-live .tm-card-blank {
-    height: calc(100% - var(--cap-h, 34px));
-    aspect-ratio: auto;
-    box-shadow: 0 18px 40px rgba(2, 8, 23, .45);
-}
-
 .tm-card-role.is-captain {
     color: var(--amber);
 }
@@ -364,10 +344,6 @@
 
     .tm-stack .pg-stack-card:nth-child(6) {
         grid-column: 2 / span 2;
-    }
-
-    .tm-card-blank {
-        border-width: 2px;
     }
 
     .tm-card-name {
