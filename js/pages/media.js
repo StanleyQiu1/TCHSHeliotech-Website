@@ -309,20 +309,23 @@
         const tail = 0.55;
         const slot = (1 + (head - tail) * span) / Math.max(1, count - 1);
         let viewport = window.innerHeight;
+        let heights = photos.map(photo => photo.offsetHeight);
+        const last = photos.map(() => "");
         const measure = () => {
             viewport = window.innerHeight;
+            heights = photos.map(photo => photo.offsetHeight);
+            last.fill("");
         };
         const render = progress => {
-            photos.forEach((photo, index) => {
+            for (let index = 0; index < count; index++) {
                 const start = index * slot - span * head;
                 const t = clamp((progress - start) / span);
-                const height = photo.offsetHeight;
-                const y = viewport * 1.04 - t * (viewport * 1.04 + height * 1.04);
-                const value = y.toFixed(1) + "px";
-                if (photo.dataset.y === value) return;
-                photo.dataset.y = value;
-                photo.style.setProperty("--y", value);
-            });
+                const y = viewport * 1.04 - t * (viewport * 1.04 + heights[index] * 1.04);
+                const value = "translate3d(0," + y.toFixed(1) + "px,0)";
+                if (last[index] === value) continue;
+                last[index] = value;
+                photos[index].style.transform = value;
+            }
         };
         const begin = () => {
             const { ScrollTrigger } = window;
@@ -345,6 +348,7 @@
         const warm = () => photos.forEach(photo => {
             const img = photo.querySelector("img");
             if (img.loading === "lazy") img.loading = "eager";
+            if (img.decode) img.decode().catch(() => {});
         });
         if ("IntersectionObserver" in window) {
             const warmer = new IntersectionObserver(entries => {

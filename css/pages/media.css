@@ -543,7 +543,6 @@ div.md-row {
 }
 
 .md-fly-photo {
-    --y: 110vh;
     position: absolute;
     top: 0;
     left: min(var(--x), calc(100% - var(--pw)));
@@ -554,8 +553,10 @@ div.md-row {
     margin: 0;
     overflow: hidden;
     background: var(--deep);
-    transform: translate3d(0, var(--y), 0);
+    transform: translate3d(0, 110vh, 0);
     will-change: transform;
+    backface-visibility: hidden;
+    contain: layout paint;
 }
 
 .md-fly-photo.is-back {
