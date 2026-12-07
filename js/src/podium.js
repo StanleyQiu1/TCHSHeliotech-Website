@@ -5,7 +5,7 @@ import { createScene } from "./podium-scene.js";
 const PHONE_WIDTH = 600;
 const QUIET_SECONDS = 4;
 const SETS = {
-    desktop: { take: 30000, expand: 3, sparks: 1800, bokeh: 36 },
+    desktop: { take: 30000, expand: 3, sparks: 1800, bokeh: 28 },
     phone: { take: 10000, expand: 3, sparks: 640, bokeh: 24 },
     software: { take: 8000, expand: 3, sparks: 500, bokeh: 20 }
 };
