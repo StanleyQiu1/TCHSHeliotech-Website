@@ -1,6 +1,6 @@
 import {
-    buildTimeline, labelAt, labelStyle, numeralsAt, pickFit, podiumBox, poolSize, posterRect, presenceAt, stateAt, stepRects
-} from "./cruizer-choreo.js?v=2";
+    buildTimeline, fieldStyle, heldOf, labelAt, numeralsAt, pickFit, podiumBox, poolSize, posterRect, presenceAt, stateAt, stepRects
+} from "./cruizer-choreo.js?v=3";
 
 const section = document.querySelector(".rs");
 const stick = section && section.querySelector(".rs-stick");
@@ -8,12 +8,13 @@ const list = section && section.querySelector(".rs-list");
 const rows = section ? [...section.querySelectorAll(".rs-row")] : [];
 
 const MODEL_URL = new URL("../models/cruizer-points.bin?v=1", import.meta.url);
-const SCENE_URL = "./cruizer-scene.js?v=2";
+const SCENE_URL = "./cruizer-scene.js?v=3";
 const LIBRARY_LIMIT = 10000;
 const MODEL_LIMIT = 12000;
 const IDLE_FRAME = 1000 / 30;
 const SVG = "http://www.w3.org/2000/svg";
-const DIGITS = { 1: 445, 2: 935 };
+const DIGITS = { 1: 445, 2: 935, 3: 911 };
+const FIELDS = [".rs-div", ".rs-year", ".rs-place"];
 
 if (section && stick && list && rows.length) boot();
 
@@ -46,7 +47,7 @@ function boot() {
     const stage = el("div", "rs-stage");
     stage.setAttribute("aria-hidden", "true");
     const stepsHost = el("div", "rs-steps", stage);
-    const steps = [1, 2].map(place => {
+    const steps = [1, 2, 3].map(place => {
         const top = el("i", "rs-step-top", stepsHost);
         const face = el("i", "rs-step-face", stepsHost);
         const band = el("span", "rs-step-num", face);
@@ -72,8 +73,18 @@ function boot() {
     let start = 0;
     let fallen = false;
     let loading = null;
-    const shown = rows.map(() => "");
-    const seen = [-1, -1];
+    const seen = [-1, -1, -1];
+    const fields = still ? [] : FIELDS.map(selector => {
+        const nodes = rows.map(row => row.querySelector(selector));
+        if (nodes.some(node => !node)) return [];
+        const held = heldOf(nodes.map(node => (node.getAttribute("aria-label") || node.textContent).trim()));
+        return nodes.map((node, i) => {
+            const pane = el("div", "rs-win");
+            node.replaceWith(pane);
+            pane.append(node);
+            return { node, held: held[i], shown: "" };
+        });
+    });
 
     const setMode = (next, reason) => {
         mode = next;
@@ -100,9 +111,7 @@ function boot() {
         const height = stage.clientHeight;
         if (!width || !height) return;
         const gutter = parseFloat(getComputedStyle(list).paddingLeft) || 20;
-        const stageTop = stage.getBoundingClientRect().top;
-        let labelBottom = 0;
-        for (const part of list.querySelectorAll(".rs-row > *")) labelBottom = Math.max(labelBottom, part.getBoundingClientRect().bottom - stageTop);
+        const labelBottom = list.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
         const area = still
             ? { x0: gutter, x1: width - gutter, y0: 0, y1: height - 8 }
             : podiumBox({ width, height }, labelBottom, gutter, parseFloat(getComputedStyle(stick).paddingBottom) || 16);
@@ -118,13 +127,13 @@ function boot() {
 
     const labels = () => {
         const at = labelAt(timeline, progress);
-        rows.forEach((row, i) => {
-            const { on, dy } = labelStyle(at, i);
+        for (const field of fields) field.forEach((item, i) => {
+            const { on, dy } = fieldStyle(at, i, item.held);
             const key = on + "," + dy;
-            if (shown[i] === key) return;
-            shown[i] = key;
-            row.style.opacity = String(on);
-            row.style.transform = `translate3d(0, ${dy}px, 0)`;
+            if (item.shown === key) return;
+            item.shown = key;
+            item.node.style.opacity = String(on);
+            item.node.style.transform = `translate3d(0, ${dy}%, 0)`;
         });
     };
 
@@ -137,14 +146,14 @@ function boot() {
     };
 
     const apply = () => {
+        if (!still) labels();
         if (!fit) return;
         if (still) {
             putPoster(poster, stateAt(timeline, 0));
             putPoster(second, stateAt(timeline, 1));
-            numerals([1, 1]);
+            numerals([1, 1, 0]);
             return;
         }
-        labels();
         const state = stateAt(timeline, progress);
         numerals(presenceAt(state));
         if (mode === "live" && scene) {

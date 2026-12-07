@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-    BASE_YAW, CAR, HEADROOM, LABEL_GAP, LAG, LIFT, MAX_SCALE, NOISE_RATE, SCATTER,
-    POSTER, buildTimeline, fitScene, labelAt, labelStyle, marksOf, numeralsAt, particleT, pickFit, podiumBox,
+    BASE_YAW, CAR, CAR_STEPS, HEADROOM, LABEL_GAP, LAG, LIFT, MAX_SCALE, NOISE_RATE, POSTER, SCATTER,
+    buildTimeline, fieldStyle, fitScene, heldOf, labelAt, labelStyle, marksOf, numeralsAt, particleT, pickFit, podiumBox,
     poolSize, posterRect, presenceAt, project, sceneBox, sceneOf, stateAt, stepRects, toScreen
 } from "../js/cruizer-choreo.js";
 
@@ -15,14 +15,30 @@ const VIEWPORTS = [
     { name: "375x667", width: 375, height: 667, label: 186, gutter: 20 },
     { name: "768x1024", width: 768, height: 1024, label: 200, gutter: 31 },
     { name: "1440x900", width: 1440, height: 900, label: 190, gutter: 56 },
-    { name: "1920x1080", width: 1920, height: 1080, label: 200, gutter: 56 }
+    { name: "1920x1080", width: 1920, height: 1080, label: 200, gutter: 56 },
+    { name: "1280x600", width: 1280, height: 600, label: 180, gutter: 51 },
+    { name: "812x375", width: 812, height: 375, label: 170, gutter: 32 }
 ];
 const boxOf = vp => podiumBox({ width: vp.width, height: vp.height }, vp.label, vp.gutter, 20);
+const sweep = (seg, n, fn) => {
+    for (let i = 0; i <= n; i++) fn(seg.start + (seg.end - seg.start) * (i / n) * 0.999999, i / n);
+};
+const turns = TL.segments.filter(s => s.type === "turn");
+const travel = TL.segments.find(s => s.type === "travel");
+const holds = TL.segments.filter(s => s.type === "dwell");
 
-test("timeline is dwell, dwell, travel, dwell, dwell for two firsts then two seconds", () => {
-    assert.deepEqual(TL.segments.map(s => s.type), ["dwell", "dwell", "travel", "dwell", "dwell"]);
-    assert.deepEqual(TL.segments.filter(s => s.type === "dwell").map(s => s.spin), [true, false, true, false]);
+test("timeline is hold, turn, hold, travel, hold, turn, hold for two firsts then two seconds", () => {
+    assert.deepEqual(TL.segments.map(s => s.type), ["dwell", "turn", "dwell", "travel", "dwell", "turn", "dwell"]);
+    assert.ok(holds.every(s => !s.spin));
     assert.deepEqual(TL.steps, [0, 0, 1, 1]);
+});
+
+test("a step with a single result still gets its full turn", () => {
+    const tl = buildTimeline([1, 2]);
+    assert.deepEqual(tl.segments.map(s => s.type + (s.spin ? "*" : "")), ["dwell*", "travel", "dwell*"]);
+    const seg = tl.segments[0];
+    assert.equal(stateAt(tl, seg.start).yaw, BASE_YAW);
+    assert.ok(Math.abs(stateAt(tl, seg.end - 1e-9).yaw - BASE_YAW - TURN) < 1e-6);
 });
 
 test("segments are ordered, touch each other and stay inside 0..1", () => {
@@ -44,19 +60,27 @@ test("the car starts gold on the first step and ends silver on the second", () =
     assert.deepEqual([last.stepA, last.stepB, last.w, last.silverA, last.silverB], [1, 1, 0, 1, 1]);
 });
 
-test("the first entry on a step makes exactly one full turn", () => {
-    for (const mark of [MARKS.firstSpin, MARKS.secondSpin]) {
-        const seg = TL.segments.find(s => s.type === "dwell" && s.start < mark && s.end > mark);
+test("the car never stands on the third step", () => {
+    for (let i = 0; i <= 1000; i++) {
+        const s = stateAt(TL, i / 1000);
+        assert.ok(s.stepA < CAR_STEPS && s.stepB < CAR_STEPS);
+    }
+});
+
+test("each step gets exactly one full turn and it only ever runs forwards", () => {
+    assert.equal(turns.length, 2);
+    turns.forEach((seg, k) => {
         assert.equal(stateAt(TL, seg.start).yaw, BASE_YAW);
         assert.ok(Math.abs(stateAt(TL, seg.end - 1e-9).yaw - BASE_YAW - TURN) < 1e-6);
-        assert.ok(Math.abs(stateAt(TL, mark).yaw - BASE_YAW - Math.PI) < 1e-9);
+        assert.ok(Math.abs(stateAt(TL, (seg.start + seg.end) / 2).yaw - BASE_YAW - Math.PI) < 1e-9);
         let prev = -Infinity;
-        for (let i = 0; i <= 200; i++) {
-            const yaw = stateAt(TL, seg.start + (seg.end - seg.start) * (i / 200) * 0.999999).yaw;
-            assert.ok(yaw >= prev - 1e-12);
-            prev = yaw;
-        }
-    }
+        sweep(seg, 200, p => {
+            const s = stateAt(TL, p);
+            assert.ok(s.yaw >= prev - 1e-12);
+            assert.deepEqual([s.stepA, s.stepB, s.w, s.silverA], [k, k, 0, k]);
+            prev = s.yaw;
+        });
+    });
 });
 
 test("a full turn ends facing the same way, so the handoff to the next state has no jump", () => {
@@ -65,41 +89,50 @@ test("a full turn ends facing the same way, so the handoff to the next state has
     assert.ok(Math.abs(Math.sin(turned) - Math.sin(BASE_YAW)) < 1e-12);
 });
 
-test("a hold never turns anywhere along its length and the colour blend stays between gold and silver", () => {
-    for (const seg of TL.segments.filter(x => x.type === "dwell" && !x.spin)) {
-        for (let i = 0; i <= 100; i++) assert.equal(stateAt(TL, seg.start + (seg.end - seg.start) * (i / 100) * 0.999999).yaw, BASE_YAW);
-    }
-    const travel = TL.segments.find(x => x.type === "travel");
-    for (let i = 0; i <= 50; i++) {
-        const s = stateAt(TL, travel.start + (travel.end - travel.start) * (i / 50) * 0.999999);
-        assert.ok(s.silverA === 0 && s.silverB === 1);
-        const p = posterRect(pickFit(boxOf(VIEWPORTS[3])), s);
-        assert.ok(p.silver >= 0 && p.silver <= 1);
-    }
+test("the text changes while the car turns: the swap starts and ends inside each turn", () => {
+    turns.forEach((seg, k) => {
+        const from = k * 2;
+        assert.equal(labelAt(TL, seg.start), from);
+        assert.equal(labelAt(TL, seg.end), from + 1);
+        assert.ok(Math.abs(labelAt(TL, (seg.start + seg.end) / 2) - from - 0.5) < 1e-9);
+        let moving = 0;
+        let turning = 0;
+        sweep(seg, 400, p => {
+            const at = labelAt(TL, p);
+            const yaw = stateAt(TL, p).yaw - BASE_YAW;
+            const swapping = at > from + 1e-6 && at < from + 1 - 1e-6;
+            if (swapping) {
+                moving++;
+                if (yaw > 0.05 && yaw < TURN - 0.05) turning++;
+            }
+        });
+        assert.ok(moving > 200);
+        assert.equal(turning, moving);
+    });
 });
 
-test("later entries on the same step do not turn", () => {
-    for (const mark of [MARKS.firstHold, MARKS.lastHold]) {
-        const s = stateAt(TL, mark);
-        assert.equal(s.yaw, BASE_YAW);
-        assert.equal(s.w, 0);
-    }
-    assert.equal(stateAt(TL, MARKS.firstHold).silverA, 0);
-    assert.equal(stateAt(TL, MARKS.lastHold).silverA, 1);
+test("holds never turn and never move the text", () => {
+    holds.forEach((seg, i) => sweep(seg, 100, p => {
+        assert.equal(stateAt(TL, p).yaw, BASE_YAW);
+        assert.equal(stateAt(TL, p).w, 0);
+        assert.equal(labelAt(TL, p), i);
+    }));
 });
 
 test("the travel runs from the first step to the second, gold to silver", () => {
     const mid = stateAt(TL, MARKS.flight);
     assert.deepEqual([mid.stepA, mid.stepB, mid.silverA, mid.silverB], [0, 1, 0, 1]);
     assert.ok(Math.abs(mid.w - 0.5) < 1e-9);
-    assert.equal(mid.yaw, BASE_YAW);
-    const travel = TL.segments.find(s => s.type === "travel");
     let prev = -1;
-    for (let i = 0; i <= 100; i++) {
-        const w = stateAt(TL, travel.start + (travel.end - travel.start) * (i / 100) * 0.999999).w;
-        assert.ok(w >= prev);
-        prev = w;
-    }
+    sweep(travel, 100, p => {
+        const s = stateAt(TL, p);
+        assert.ok(s.w >= prev);
+        assert.equal(s.yaw, BASE_YAW);
+        assert.ok(s.silverA === 0 && s.silverB === 1);
+        prev = s.w;
+    });
+    assert.equal(labelAt(TL, travel.start + (travel.end - travel.start) * 0.25), 1);
+    assert.equal(labelAt(TL, travel.start + (travel.end - travel.start) * 0.75), 2);
 });
 
 test("every particle leaves at w 0 and lands at w 1, front of the car first", () => {
@@ -112,41 +145,81 @@ test("every particle leaves at w 0 and lands at w 1, front of the car first", ()
     assert.ok(NOISE_RATE >= 3);
 });
 
-test("labels follow the data order and exactly one is fully shown at each mark", () => {
-    const expected = { firstSpin: 0, firstHold: 1, landed: 2, secondSpin: 2, lastHold: 3 };
+test("labels follow the data order and exactly one is fully shown at each rest", () => {
+    const expected = { start: 0, firstHold: 1, landed: 2, lastHold: 3 };
     for (const [mark, index] of Object.entries(expected)) {
         const at = labelAt(TL, MARKS[mark]);
-        assert.ok(Math.abs(at - index) < 1e-6, `${mark} shows label ${at}`);
-        PLACES.forEach((_, i) => assert.equal(labelStyle(at, i).on, i === index ? 1 : 0));
+        assert.equal(at, index, `${mark} shows label ${at}`);
+        PLACES.forEach((_, i) => {
+            const style = labelStyle(at, i);
+            assert.equal(style.on, i === index ? 1 : 0);
+            assert.equal(style.dy, Math.max(-100, Math.min(100, (i - index) * 100)));
+        });
     }
     assert.equal(labelAt(TL, 0), 0);
     assert.equal(labelAt(TL, 1), 3);
 });
 
-test("label position never goes backwards and two labels are never readable at once", () => {
-    let prev = -1;
-    for (let i = 0; i <= 2000; i++) {
-        const at = labelAt(TL, i / 2000);
-        assert.ok(at >= prev - 1e-12);
-        prev = at;
-        const shown = PLACES.map((_, k) => labelStyle(at, k).on).filter(on => on > 0);
-        assert.ok(shown.length <= 1);
+test("the label swap is a continuous roll: the old line rises out as the new one rises in", () => {
+    let prevAt = -1;
+    let prev = null;
+    for (let i = 0; i <= 4000; i++) {
+        const at = labelAt(TL, i / 4000);
+        assert.ok(at >= prevAt - 1e-12);
+        assert.ok(at - prevAt < 0.02 || prevAt < 0, "no jump between neighbouring scroll positions");
+        prevAt = at;
+        const styles = PLACES.map((_, k) => labelStyle(at, k));
+        const visible = styles.filter(s => s.on > 0);
+        assert.ok(visible.length >= 1 && visible.length <= 2);
+        const low = Math.floor(Math.min(at, PLACES.length - 1 - 1e-9));
+        assert.ok(styles[low].dy <= 0 && styles[low].dy >= -100);
+        if (low + 1 < PLACES.length) {
+            assert.ok(styles[low + 1].dy >= 0 && styles[low + 1].dy <= 100);
+            assert.ok(Math.abs(styles[low + 1].dy - styles[low].dy - 100) < 0.11, "the two lines stay one line height apart");
+        }
+        if (prev) styles.forEach((s, k) => assert.ok(Math.abs(s.on - prev[k].on) < 0.03 && Math.abs(s.dy - prev[k].dy) < 2));
+        prev = styles;
     }
 });
 
-test("the label changes in the middle of the flight, not before the car leaves", () => {
-    const travel = TL.segments.find(s => s.type === "travel");
-    assert.equal(labelAt(TL, travel.start + (travel.end - travel.start) * 0.3), 1);
-    assert.equal(labelAt(TL, travel.start + (travel.end - travel.start) * 0.7), 2);
+test("only the lines that change roll: an unchanged line holds still and swaps unseen at the midpoint", () => {
+    const years = ["2026", "2025", "2025", "2024"];
+    const divisions = ["Cruizer Division", "Cruizer Division", "Classic Division", "Classic Division"];
+    assert.deepEqual(heldOf(years), [[false, false], [false, true], [true, false], [false, false]]);
+    assert.deepEqual(heldOf(divisions), [[false, true], [true, false], [false, true], [true, false]]);
+    for (const values of [years, divisions]) {
+        const held = heldOf(values);
+        for (let i = 0; i <= 3000; i++) {
+            const at = (i / 3000) * 3;
+            const styles = values.map((_, k) => fieldStyle(at, k, held[k]));
+            const low = Math.min(2, Math.floor(at));
+            const same = values[low] === values[low + 1];
+            const lit = styles.filter(s => s.on > 0);
+            if (same) {
+                assert.equal(lit.length, 1);
+                assert.deepEqual(lit[0], { on: 1, dy: 0 });
+                assert.equal(values[styles.indexOf(lit[0])], values[low]);
+            } else {
+                assert.deepEqual(styles[low], labelStyle(at, low));
+                assert.deepEqual(styles[low + 1], labelStyle(at, low + 1));
+                assert.ok(!(styles[low].on > 0.5 && styles[low + 1].on > 0.5), "never two half-lit lines on top of each other");
+                if (at - low >= 0.5) assert.equal(styles[low].on, 0);
+            }
+            styles.forEach((s, k) => {
+                if (k !== low && k !== low + 1) assert.equal(s.on, 0);
+            });
+        }
+    }
+    for (let k = 0; k < 4; k++) assert.deepEqual(fieldStyle(k, k, heldOf(years)[k]), { on: 1, dy: 0 });
 });
 
-test("scrubbing back reproduces the exact same state and labels", () => {
-    const forward = [];
-    for (let p = 0; p <= 1; p += 0.013) forward.push([p, JSON.stringify(stateAt(TL, p)), labelAt(TL, p)]);
-    for (const [p, snap, label] of forward.reverse()) {
-        assert.equal(JSON.stringify(stateAt(TL, p)), snap);
-        assert.equal(labelAt(TL, p), label);
-    }
+test("scrubbing back retraces the same states and labels in reverse order", () => {
+    const down = [];
+    for (let i = 0; i <= 500; i++) down.push(JSON.stringify([stateAt(TL, i / 500), labelAt(TL, i / 500)]));
+    const up = [];
+    for (let i = 500; i >= 0; i--) up.push(JSON.stringify([stateAt(TL, i / 500), labelAt(TL, i / 500)]));
+    assert.deepEqual(up.reverse(), down);
+    assert.ok(new Set(down).size > 300);
 });
 
 test("out of range progress clamps", () => {
@@ -154,17 +227,39 @@ test("out of range progress clamps", () => {
     assert.deepEqual(stateAt(TL, 7), stateAt(TL, 1));
 });
 
-test("first place stands taller than second in both layouts", () => {
+test("three steps: first tallest, second lower, third lowest, and only two carry a car", () => {
     for (const name of ["wide", "compact"]) {
         const { steps, seats } = sceneOf(name);
-        assert.ok(steps[0].height > steps[1].height);
-        assert.equal(seats[0][1], steps[0].height);
-        assert.equal(seats[1][1], steps[1].height);
+        assert.equal(steps.length, 3);
+        assert.ok(steps[0].height > steps[1].height && steps[1].height > steps[2].height);
+        steps.forEach((step, i) => assert.equal(seats[i][1], step.height));
         assert.ok(steps[0].width >= CAR.length);
     }
+    assert.equal(CAR_STEPS, 2);
 });
 
-test("the whole scene fits its box at every viewport", () => {
+test("side by side the second step is on the left, the third on the right, mirrored about the first", () => {
+    const { steps } = sceneOf("wide");
+    assert.equal(steps[0].x, 0);
+    assert.ok(steps[1].x < 0 && steps[2].x > 0);
+    assert.equal(steps[1].x, -steps[2].x);
+    assert.ok(steps.every(s => s.z === 0 && s.width === steps[0].width));
+    assert.ok(steps[1].x + steps[1].width / 2 <= steps[0].x - steps[0].width / 2);
+});
+
+test("on narrow screens the second and third steps stand in front of the first, second left and third right", () => {
+    const { steps, seats } = sceneOf("compact");
+    assert.equal(steps[0].x, 0);
+    assert.ok(steps[1].z > steps[0].z && steps[2].z > steps[0].z);
+    assert.ok(steps[1].x < steps[2].x);
+    const seam = steps[2].x - steps[2].width / 2 - (steps[1].x + steps[1].width / 2);
+    assert.ok(seam > 0.05 && seam < 0.2);
+    assert.ok(Math.abs(steps[1].x - steps[1].width / 2 + steps[0].width / 2) < 1e-9);
+    assert.ok(Math.abs(steps[2].x + steps[2].width / 2 - steps[0].width / 2) < 1e-9);
+    assert.ok(seats[1][0] > steps[1].x - steps[1].width / 2 && seats[1][0] < steps[1].x + steps[1].width / 2);
+});
+
+test("the first step is exactly centred in its box and the whole scene fits at every viewport", () => {
     for (const vp of VIEWPORTS) {
         const box = boxOf(vp);
         const fit = pickFit(box);
@@ -172,19 +267,29 @@ test("the whole scene fits its box at every viewport", () => {
         assert.ok(fit.scale > 20 && fit.scale <= MAX_SCALE, `${vp.name} scale ${fit.scale}`);
         assert.ok(sb.x0 >= box.x0 - 1e-6 && sb.x1 <= box.x1 + 1e-6, `${vp.name} x`);
         assert.ok(sb.y0 >= box.y0 - 1e-6 && sb.y1 <= box.y1 + 1e-6, `${vp.name} y`);
+        const first = stepRects(fit)[0].top;
+        assert.ok(Math.abs(first.x + first.width / 2 - vp.width / 2) < 1e-6, `${vp.name} first step centre`);
+        for (const rect of stepRects(fit)) {
+            assert.ok(rect.top.x >= box.x0 - 1e-6 && rect.top.x + rect.top.width <= box.x1 + 1e-6, `${vp.name} step sides`);
+            assert.ok(rect.face.y + rect.face.height <= box.y1 + 1e-6, `${vp.name} step foot`);
+        }
     }
 });
 
-test("phones get the stair layout and wide screens get side by side", () => {
+test("phones and upright tablets get the stacked podium and wide screens get side by side", () => {
     const names = Object.fromEntries(VIEWPORTS.map(vp => [vp.name, pickFit(boxOf(vp)).name]));
     assert.equal(names["390x844"], "compact");
     assert.equal(names["375x667"], "compact");
+    assert.equal(names["768x1024"], "compact");
     assert.equal(names["1440x900"], "wide");
     assert.equal(names["1920x1080"], "wide");
 });
 
-test("steps and the car at rest, turning or in flight stay 24px or more below the labels", () => {
+test("steps and the car at rest, turning or in flight stay 24px or more below the labels and inside the sides", () => {
     const radius = Math.hypot(CAR.length, CAR.width) / 2;
+    const cy = Math.cos(BASE_YAW);
+    const sy = Math.sin(BASE_YAW);
+    const reach = Math.abs(CAR.length / 2 * sy) + Math.abs(CAR.width / 2 * cy);
     for (const vp of VIEWPORTS) {
         const box = boxOf(vp);
         const fit = pickFit(box);
@@ -194,18 +299,20 @@ test("steps and the car at rest, turning or in flight stay 24px or more below th
         for (const seat of [a, b]) {
             const top = toScreen(fit, seat[0], seat[1] + CAR.height, seat[2] - radius).y;
             assert.ok(top >= limit, `${vp.name} turning car top ${top}`);
+            assert.ok(toScreen(fit, seat[0] - radius, 0, 0).x >= 0, `${vp.name} turning car left`);
+            assert.ok(toScreen(fit, seat[0] + radius, 0, 0).x <= vp.width, `${vp.name} turning car right`);
         }
         for (let t = 0; t <= 1; t += 0.05) {
             const arc = Math.sin(Math.PI * t);
             const y = a[1] + (b[1] - a[1]) * t + CAR.height + arc * (LIFT * 1.4 + SCATTER);
-            const z = a[2] + (b[2] - a[2]) * t - CAR.width / 2 - arc * SCATTER;
+            const z = a[2] + (b[2] - a[2]) * t - reach - arc * SCATTER;
             assert.ok(toScreen(fit, 0, y, z).y >= limit, `${vp.name} flight at ${t}`);
         }
     }
     assert.ok(HEADROOM >= LIFT * 1.4 + SCATTER);
 });
 
-test("step faces sit under their top faces and the car seat is on the top face", () => {
+test("step faces sit under their top faces, seats are on the top faces and every number has room", () => {
     for (const vp of VIEWPORTS) {
         const fit = pickFit(boxOf(vp));
         stepRects(fit).forEach((rect, i) => {
@@ -220,25 +327,26 @@ test("step faces sit under their top faces and the car seat is on the top face",
     }
 });
 
-test("in the stair layout the second step hides part of the first step face", () => {
+test("in the stacked podium the front steps hide the lower part of the first step face", () => {
     const fit = fitScene({ x0: 0, x1: 400, y0: 0, y1: 600 }, "compact");
-    const [first, second] = stepRects(fit);
+    const [first, second, third] = stepRects(fit);
     assert.ok(first.band < first.face.height);
     assert.equal(second.band, second.face.height);
+    assert.equal(third.band, third.face.height);
     assert.ok(Math.abs(first.face.y + first.band - second.top.y) < 1e-6);
 });
 
 test("a step number hides only while the car stands on a step in front of it", () => {
-    const stair = fitScene({ x0: 0, x1: 400, y0: 0, y1: 600 }, "compact");
+    const stack = fitScene({ x0: 0, x1: 400, y0: 0, y1: 600 }, "compact");
     const side = fitScene({ x0: 0, x1: 1300, y0: 0, y1: 600 }, "wide");
-    assert.deepEqual(numeralsAt(stair, presenceAt(stateAt(TL, MARKS.firstHold))), [1, 1]);
-    assert.deepEqual(numeralsAt(stair, presenceAt(stateAt(TL, MARKS.flight))), [0.5, 1]);
-    assert.deepEqual(numeralsAt(stair, presenceAt(stateAt(TL, MARKS.lastHold))), [0, 1]);
-    assert.deepEqual(numeralsAt(stair, [1, 1]), [0, 1]);
-    for (const mark of Object.values(MARKS)) assert.deepEqual(numeralsAt(side, presenceAt(stateAt(TL, mark))), [1, 1]);
+    assert.deepEqual(numeralsAt(stack, presenceAt(stateAt(TL, MARKS.firstHold))), [1, 1, 1]);
+    assert.deepEqual(numeralsAt(stack, presenceAt(stateAt(TL, MARKS.flight))), [0.5, 1, 1]);
+    assert.deepEqual(numeralsAt(stack, presenceAt(stateAt(TL, MARKS.lastHold))), [0, 1, 1]);
+    assert.deepEqual(numeralsAt(stack, [1, 1, 0]), [0, 1, 1]);
+    for (const mark of Object.values(MARKS)) assert.deepEqual(numeralsAt(side, presenceAt(stateAt(TL, mark))), [1, 1, 1]);
 });
 
-test("the poster car stands on the same seat as the particle car", () => {
+test("the poster car stands on the same seat as the particle car and blends gold to silver in flight", () => {
     for (const vp of VIEWPORTS) {
         const fit = pickFit(boxOf(vp));
         for (const [mark, step, silver] of [[MARKS.firstHold, 0, 0], [MARKS.lastHold, 1, 1]]) {
@@ -252,7 +360,15 @@ test("the poster car stands on the same seat as the particle car", () => {
             assert.ok(rect.y >= vp.label + LABEL_GAP, `${vp.name} poster top`);
             assert.ok(rect.x >= 0 && rect.x + rect.width <= vp.width, `${vp.name} poster sides`);
         }
-        assert.ok(posterRect(fit, stateAt(TL, MARKS.flight)).alpha < 0.3);
+        let prev = -1;
+        sweep(travel, 50, p => {
+            const rect = posterRect(fit, stateAt(TL, p));
+            assert.ok(rect.silver >= prev && rect.silver <= 1);
+            prev = rect.silver;
+        });
+        const dip = posterRect(fit, stateAt(TL, MARKS.flight)).alpha;
+    assert.ok(dip >= 0.45 && dip < 0.6);
+        assert.ok(Math.abs(posterRect(fit, stateAt(TL, MARKS.flight)).silver - 0.5) < 1e-9);
     }
 });
 

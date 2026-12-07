@@ -10,15 +10,31 @@ export const LABEL_GAP = 24;
 export const MAX_SCALE = 130;
 export const WIDE_BIAS = 0.72;
 export const CAR = { length: 5.02, height: 1.48, width: 1.7 };
-export const DURATIONS = { lead: 0.25, spin: 1.6, hold: 0.8, travel: 1.2, tail: 0.25 };
+export const DURATIONS = { lead: 0.25, hold: 0.5, turn: 1.6, travel: 1.2, tail: 0.25 };
 export const SPIN_EDGE = 0.08;
-export const LABEL_BLEND = 0.012;
-export const LABEL_SHIFT = 16;
+export const LABEL_WINDOW = { turn: [0.2, 0.8], travel: [0.3, 0.7] };
+export const LABEL_FADE = { out: 2, in: 0.8 };
+export const TOP_GAP = 16;
+export const CAR_STEPS = 2;
 export const POSTER = { aspect: 1000 / 390, span: 5.1959, seatX: 0.4936, seatY: 0.853 };
 
 export const LAYOUTS = {
-    wide: { width: 5.8, depth: 3.2, heights: [2.1, 1.3], offset: [-5.9, 0], margin: 0.4 },
-    compact: { width: 5.4, depth: 2.4, heights: [3, 1.3], offset: [0, 2.4], margin: 0.2 }
+    wide: {
+        margin: 0.2,
+        steps: [
+            { x: 0, z: 0, width: 5.4, depth: 3.2, height: 3 },
+            { x: -5.5, z: 0, width: 5.4, depth: 3.2, height: 2 },
+            { x: 5.5, z: 0, width: 5.4, depth: 3.2, height: 1.3 }
+        ]
+    },
+    compact: {
+        margin: 0.2,
+        steps: [
+            { x: 0, z: 0, width: 5.4, depth: 2.4, height: 3.6 },
+            { x: -1, z: 2.4, width: 3.4, depth: 2.4, height: 1.7, seat: -0.4 },
+            { x: 1.75, z: 2.4, width: 1.9, depth: 2.4, height: 1 }
+        ]
+    }
 };
 
 const COS = Math.cos(PITCH);
@@ -32,8 +48,9 @@ export const smoothstep = (from, to, x) => {
 };
 export const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export const stepOf = place => Math.min(1, Math.max(0, (Number(place) || 1) - 1));
+export const stepOf = place => Math.min(2, Math.max(0, (Number(place) || 1) - 1));
 export const silverOf = step => (step >= 1 ? 1 : 0);
+export const ease = t => t * t * (3 - 2 * t);
 export const particleT = (w, delay, lag = LAG) => clamp01(w * (1 + lag) - delay * lag);
 export const project = (y, z) => y * COS - z * SIN;
 
@@ -41,15 +58,15 @@ export function buildTimeline(places) {
     const steps = places.map(stepOf);
     const segments = [];
     let t = DURATIONS.lead;
-    steps.forEach((step, i) => {
-        const first = i === 0 || steps[i - 1] !== step;
-        if (i > 0 && first) {
-            segments.push({ type: "travel", from: i - 1, to: i, start: t, end: t + DURATIONS.travel });
-            t += DURATIONS.travel;
-        }
-        const length = first ? DURATIONS.spin : DURATIONS.hold;
-        segments.push({ type: "dwell", entry: i, spin: first, start: t, end: t + length });
+    const push = (segment, length) => {
+        segments.push({ ...segment, start: t, end: t + length });
         t += length;
+    };
+    steps.forEach((step, i) => {
+        const arrived = i === 0 || steps[i - 1] !== step;
+        if (i > 0) push({ type: arrived ? "travel" : "turn", from: i - 1, to: i }, arrived ? DURATIONS.travel : DURATIONS.turn);
+        const alone = arrived && steps[i + 1] !== step;
+        push({ type: "dwell", entry: i, spin: alone }, alone ? DURATIONS.turn : DURATIONS.hold);
     });
     const units = t + DURATIONS.tail;
     for (const segment of segments) {
@@ -71,6 +88,8 @@ const locate = (timeline, p) => {
     return { segment: last, t: 1 };
 };
 
+const resting = (step, turn) => ({ stepA: step, stepB: step, w: 0, yaw: BASE_YAW + turn * Math.PI * 2, silverA: silverOf(step), silverB: silverOf(step) });
+
 export function stateAt(timeline, p) {
     const { segment, t } = locate(timeline, p);
     const { steps } = timeline;
@@ -79,66 +98,62 @@ export function stateAt(timeline, p) {
         const b = steps[segment.to];
         return { stepA: a, stepB: b, w: t, yaw: BASE_YAW, silverA: silverOf(a), silverB: silverOf(b) };
     }
-    const step = steps[segment.entry];
-    const turn = segment.spin ? easeInOut(clamp01((t - SPIN_EDGE) / (1 - SPIN_EDGE * 2))) : 0;
-    return { stepA: step, stepB: step, w: 0, yaw: BASE_YAW + turn * Math.PI * 2, silverA: silverOf(step), silverB: silverOf(step) };
+    if (segment.type === "turn") return resting(steps[segment.to], ease(t));
+    return resting(steps[segment.entry], segment.spin ? ease(clamp01((t - SPIN_EDGE) / (1 - SPIN_EDGE * 2))) : 0);
 }
 
 export function labelAt(timeline, p) {
-    const { segments } = timeline;
     const q = clamp01(p);
     let at = 0;
-    for (let i = 0; i < segments.length; i++) {
-        const segment = segments[i];
-        if (segment.type === "travel") {
-            const span = segment.end - segment.start;
-            at += smoothstep(segment.start + span * 0.35, segment.start + span * 0.65, q);
-        } else if (i > 0 && segments[i - 1].type === "dwell") {
-            at += smoothstep(segment.start - LABEL_BLEND, segment.start + LABEL_BLEND, q);
-        }
+    for (const segment of timeline.segments) {
+        const window = LABEL_WINDOW[segment.type];
+        if (!window) continue;
+        const span = segment.end - segment.start;
+        at += smoothstep(segment.start + span * window[0], segment.start + span * window[1], q);
     }
     return at;
 }
 
 export const labelStyle = (at, index) => {
-    const gap = index - at;
+    const gap = Math.max(-1, Math.min(1, index - at));
     return {
-        on: Math.round(clamp01(1 - Math.abs(gap) * 2) * 1000) / 1000,
-        dy: Math.round(Math.max(-1, Math.min(1, gap)) * LABEL_SHIFT * 10) / 10
+        on: Math.round(clamp01(gap <= 0 ? 1 + gap * LABEL_FADE.out : (1 - gap) / LABEL_FADE.in) * 1000) / 1000,
+        dy: Math.round(gap * 1000) / 10
     };
 };
 
+export const heldOf = values => values.map((value, i) => [i > 0 && values[i - 1] === value, i < values.length - 1 && values[i + 1] === value]);
+
+export const fieldStyle = (at, index, held) => {
+    const gap = Math.max(-1, Math.min(1, index - at));
+    if (gap > 0 ? held[0] : held[1]) return { on: gap > -0.5 && gap <= 0.5 ? 1 : 0, dy: 0 };
+    return labelStyle(at, index);
+};
+
 export function marksOf(timeline) {
-    const dwells = timeline.segments.filter(s => s.type === "dwell");
-    const travel = timeline.segments.find(s => s.type === "travel");
-    const mid = s => (s.start + s.end) / 2;
-    const spins = dwells.filter(s => s.spin);
-    const holds = dwells.filter(s => !s.spin);
+    const { segments } = timeline;
+    const mid = s => (s ? (s.start + s.end) / 2 : 0);
+    const dwells = segments.filter(s => s.type === "dwell");
+    const turns = segments.filter(s => s.type === "turn");
     return {
-        firstSpin: spins[0] ? mid(spins[0]) : 0,
-        firstHold: holds[0] ? mid(holds[0]) : 0,
-        flight: travel ? mid(travel) : 0,
-        landed: spins[1] ? spins[1].start + (spins[1].end - spins[1].start) * 0.03 : 1,
-        secondSpin: spins[1] ? mid(spins[1]) : 1,
-        lastHold: holds[1] ? mid(holds[1]) : 1
+        start: mid(dwells[0]),
+        firstSpin: mid(turns[0]),
+        firstHold: mid(dwells[1]),
+        flight: mid(segments.find(s => s.type === "travel")),
+        landed: mid(dwells[2]),
+        secondSpin: mid(turns[1]),
+        lastHold: mid(dwells[3])
     };
 }
 
 export function sceneOf(name) {
     const layout = LAYOUTS[name];
-    const steps = layout.heights.map((height, i) => ({
-        x: i === 0 ? 0 : layout.offset[0],
-        z: i === 0 ? 0 : layout.offset[1],
-        width: layout.width,
-        depth: layout.depth,
-        height
-    }));
-    const seats = steps.map(step => [step.x, step.height, step.z]);
-    const left = Math.min(...steps.map(s => s.x - s.width / 2)) - layout.margin;
-    const right = Math.max(...steps.map(s => s.x + s.width / 2)) + layout.margin;
-    const top = Math.max(...steps.map(s => project(s.height + CAR.height + HEADROOM, s.z - s.depth / 2)));
+    const steps = layout.steps;
+    const seats = steps.map(step => [step.seat === undefined ? step.x : step.seat, step.height, step.z]);
+    const half = Math.max(...steps.map(s => Math.abs(s.x) + s.width / 2)) + layout.margin;
+    const top = Math.max(...steps.map((s, i) => project(s.height + (i < CAR_STEPS ? CAR.height + HEADROOM : 0), s.z - s.depth / 2)));
     const bottom = Math.min(...steps.map(s => project(0, s.z + s.depth / 2))) - 0.05;
-    return { name, steps, seats, left, right, top, bottom };
+    return { name, steps, seats, left: -half, right: half, top, bottom };
 }
 
 export function fitScene(box, name) {
@@ -153,7 +168,7 @@ export function fitScene(box, name) {
         scene,
         scale,
         ox: box.x0 + (bw - w * scale) / 2 - scene.left * scale,
-        oy: box.y0 + (bh - h * scale) / 2 + scene.top * scale
+        oy: box.y0 + Math.min((bh - h * scale) / 2, TOP_GAP) + scene.top * scale
     };
 }
 
@@ -192,7 +207,7 @@ export function stepRects(fit) {
     });
 }
 
-export const presenceAt = state => [0, 1].map(step => (state.stepA === step ? 1 - state.w : 0) + (state.stepB === step ? state.w : 0));
+export const presenceAt = state => [0, 1, 2].map(step => (state.stepA === step ? 1 - state.w : 0) + (state.stepB === step ? state.w : 0));
 
 export function numeralsAt(fit, presence) {
     const { steps } = fit.scene;
@@ -200,7 +215,7 @@ export function numeralsAt(fit, presence) {
         let covered = 0;
         steps.forEach((other, j) => {
             const overlaps = Math.abs(other.x - step.x) < (other.width + step.width) / 2;
-            if (j !== i && overlaps && other.z > step.z) covered += presence[j];
+            if (j !== i && overlaps && other.z > step.z) covered += presence[j] || 0;
         });
         return Math.round(clamp01(1 - covered) * 1000) / 1000;
     });
@@ -229,7 +244,7 @@ export function posterRect(fit, state) {
         width,
         height,
         silver: lerp(state.silverA, state.silverB, t),
-        alpha: 1 - 0.8 * Math.sin(Math.PI * clamp01(state.w))
+        alpha: 1 - 0.5 * Math.sin(Math.PI * clamp01(state.w))
     };
 }
 

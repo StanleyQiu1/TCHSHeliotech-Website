@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { BASE_YAW, LABEL_GAP, LAYOUTS, buildTimeline, marksOf, stateAt } from "../../js/cruizer-choreo.js";
+import { BASE_YAW, LABEL_GAP, LAYOUTS, buildTimeline, marksOf, sceneOf, stateAt } from "../../js/cruizer-choreo.js";
 
 const require = createRequire(process.env.PW_FROM || import.meta.url);
 const pw = require("playwright");
@@ -26,7 +26,7 @@ const DATA = [
 const TL = buildTimeline([1, 1, 2, 2]);
 const MARKS = marksOf(TL);
 const quarter = (() => {
-    let lo = TL.segments[0].start;
+    let lo = TL.segments.find(s => s.type === "turn").start;
     let hi = MARKS.firstSpin;
     for (let i = 0; i < 40; i++) {
         const mid = (lo + hi) / 2;
@@ -37,12 +37,13 @@ const quarter = (() => {
 })();
 
 const STOPS = [
-    { key: "1-first-2026-mid-rotation", p: MARKS.firstSpin, label: 0, step: 0, tone: "gold" },
-    { key: "2-first-2025-still-first", p: MARKS.firstHold, label: 1, step: 0, tone: "gold", rest: true },
-    { key: "3-flight-gold-to-silver", p: MARKS.flight, tone: "both" },
-    { key: "4-second-2025-landed", p: MARKS.landed, label: 2, step: 1, tone: "silver", rest: true },
-    { key: "5-second-2025-mid-rotation", p: MARKS.secondSpin, label: 2, step: 1, tone: "silver" },
-    { key: "6-second-2024-still-second", p: MARKS.lastHold, label: 3, step: 1, tone: "silver", rest: true }
+    { key: "1-first-2026-rest", p: MARKS.start, label: 0, step: 0, tone: "gold", rest: true },
+    { key: "2-first-mid-rotation-text-changing", p: MARKS.firstSpin, swap: 0, step: 0, tone: "gold" },
+    { key: "3-first-2025-still-first", p: MARKS.firstHold, label: 1, step: 0, tone: "gold", rest: true },
+    { key: "4-flight-gold-to-silver", p: MARKS.flight, tone: "both" },
+    { key: "5-second-2025-landed", p: MARKS.landed, label: 2, step: 1, tone: "silver", rest: true },
+    { key: "6-second-mid-rotation-text-changing", p: MARKS.secondSpin, swap: 2, step: 1, tone: "silver" },
+    { key: "7-second-2024-still-second", p: MARKS.lastHold, label: 3, step: 1, tone: "silver", rest: true }
 ];
 
 const failures = [];
@@ -114,8 +115,14 @@ async function domOf(page) {
         };
         const rows = [...document.querySelectorAll(".rs-row")].map(row => {
             const parts = [...row.children].map(rect);
+            const part = selector => {
+                const node = row.querySelector(selector);
+                return { on: Number(getComputedStyle(node).opacity) * Number(getComputedStyle(row).opacity), box: rect(node), pane: rect(node.parentElement) };
+            };
+            const fields = { division: part(".rs-div"), year: part(".rs-year"), place: part(".rs-place") };
             return {
-                on: Number(getComputedStyle(row).opacity),
+                fields,
+                on: Math.min(...Object.values(fields).map(f => f.on)),
                 year: row.querySelector(".rs-year").getAttribute("aria-label"),
                 division: row.querySelector(".rs-div").textContent,
                 place: row.querySelector(".rs-place").textContent,
@@ -130,7 +137,7 @@ async function domOf(page) {
         const tops = [...document.querySelectorAll(".rs-step-top")].map(rect);
         const faces = [...document.querySelectorAll(".rs-step-face")].map(rect);
         const stage = document.querySelector(".rs-stage");
-        return { rows, tops, faces, layout: stage.dataset.layout, stick: rect(document.querySelector(".rs-stick")) };
+        return { rows, tops, faces, layout: stage.dataset.layout, list: rect(document.querySelector(".rs-list")), stick: rect(document.querySelector(".rs-stick")) };
     });
 }
 
@@ -183,12 +190,45 @@ async function carBox(page, browser, vp) {
 
 const round = box => [box.left, box.top, box.right, box.bottom].map(Math.round).join(",");
 
-function checkLabels(tag, dom, index) {
-    const shown = dom.rows.map((row, i) => (row.on > 0.01 ? i : -1)).filter(i => i >= 0);
-    check(shown.length === 1 && shown[0] === index && dom.rows[index].on > 0.99, `${tag}: only label ${index + 1} is shown (shown ${shown.join("/")})`);
+const FIELD_KEYS = ["division", "year", "place"];
+
+function checkLabels(tag, vp, dom, index) {
+    for (const key of FIELD_KEYS) {
+        const shown = dom.rows.map((row, i) => (row.fields[key].on > 0.01 ? i : -1)).filter(i => i >= 0);
+        check(shown.length === 1 && shown[0] === index && dom.rows[index].fields[key].on > 0.99, `${tag}: only label ${index + 1} shows its ${key} (shown ${shown.join("/")})`);
+    }
     const row = dom.rows[index];
     const want = DATA[index];
     check(row.year === want.year && row.division === want.division && row.place === want.place, `${tag}: label reads ${row.year} / ${row.division} / ${row.place}`);
+    if (vp) {
+        for (const key of FIELD_KEYS) {
+            const { box, pane } = row.fields[key];
+            const off = (box.left + box.right) / 2 - vp.width / 2;
+            check(Math.abs(off) < 2, `${tag}: ${key} is centred (off by ${off.toFixed(1)}px)`);
+            check(box.top >= pane.top - 1 && box.bottom <= pane.bottom + 1 && box.left >= 0 && box.right <= vp.width, `${tag}: ${key} sits fully inside its window`);
+        }
+        check(FIELD_KEYS.every(k => row.fields[k].box.top >= dom.list.top - 1 && row.fields[k].box.bottom <= dom.list.bottom + 1), `${tag}: label inside the list`);
+    }
+}
+
+function checkSwap(tag, dom, from) {
+    let rolled = 0;
+    for (const key of FIELD_KEYS) {
+        const out = dom.rows[from].fields[key];
+        const next = dom.rows[from + 1].fields[key];
+        const others = dom.rows.filter((_, i) => i !== from && i !== from + 1).map(r => r.fields[key]);
+        check(others.every(f => f.on === 0), `${tag}: no other ${key} shows during the swap`);
+        if (DATA[from][key] === DATA[from + 1][key]) {
+            const lit = [out, next].filter(f => f.on === 1);
+            check(lit.length === 1 && out.on + next.on === 1, `${tag}: the unchanged ${key} holds still (${out.on} and ${next.on})`);
+            check(lit.length === 1 && Math.abs(lit[0].box.top - lit[0].pane.top - (lit[0].pane.bottom - lit[0].box.bottom)) < 1, `${tag}: the unchanged ${key} has not moved`);
+            continue;
+        }
+        rolled++;
+        check(out.on < 0.5 && next.on > 0.2 && next.on < 0.9 && !(out.on > 0.5 && next.on > 0.5), `${tag}: the new ${key} is part way in and the old one has mostly gone while the car moves (${out.on.toFixed(2)} and ${next.on.toFixed(2)})`);
+        check(out.box.bottom <= next.box.top + 1 && out.box.top < out.pane.top && next.box.bottom > next.pane.bottom, `${tag}: old ${key} rises out as the new one rises in`);
+    }
+    check(rolled >= 1, `${tag}: at least one line of the label is rolling`);
 }
 
 function checkScene(tag, vp, dom, box, stop, labelBottom) {
@@ -196,23 +236,28 @@ function checkScene(tag, vp, dom, box, stop, labelBottom) {
     for (const [i, top] of dom.tops.entries()) check(top.top >= limit - 0.5, `${tag}: step ${i + 1} is ${Math.round(top.top - labelBottom)}px under the label`);
     const all = [...dom.tops, ...dom.faces];
     const inside = all.every(r => r.left >= 0 && r.right <= vp.width + 0.5 && r.bottom <= vp.height + 0.5 && r.top >= 0);
-    check(inside, `${tag}: both steps inside the viewport`);
-    check(dom.faces[0].bottom - dom.tops[0].top > dom.faces[1].bottom - dom.tops[1].top && dom.tops[0].top < dom.tops[1].top, `${tag}: first step stands taller than second`);
+    check(dom.tops.length === 3 && inside, `${tag}: all three steps inside the viewport`);
+    const [t1, t2, t3] = dom.tops;
+    check(t1.top < t2.top && t2.top < t3.top, `${tag}: first step tallest, second lower, third lowest`);
+    const centre = (t1.left + t1.right) / 2;
+    check(Math.abs(centre - vp.width / 2) < 1, `${tag}: first step centred in the viewport (off by ${(centre - vp.width / 2).toFixed(1)}px)`);
+    if (dom.layout === "wide") check(t2.right <= t1.left + 0.5 && t3.left >= t1.right - 0.5, `${tag}: second step left of first, third step right of first`);
+    else check(t2.left < t3.left && t2.top > t1.top && t3.top > t1.top, `${tag}: second step front left, third step front right`);
     if (!box) return;
     check(box.top >= limit - 1, `${tag}: particles ${Math.round(box.top - labelBottom)}px under the label (24 needed)`);
     check(box.left >= -1 && box.right <= vp.width + 1 && box.bottom <= vp.height + 1, `${tag}: car inside the viewport box ${round(box)}`);
     if (stop.step === undefined) return;
     const top = dom.tops[stop.step];
     const face = dom.faces[stop.step];
+    const scale = (t1.right - t1.left) / LAYOUTS[dom.layout].steps[0].width;
+    const seat = centre + sceneOf(dom.layout).seats[stop.step][0] * scale;
     const cx = (box.left + box.right) / 2;
-    const mid = (top.left + top.right) / 2;
-    const scale = (top.right - top.left) / LAYOUTS[dom.layout].width;
     if (stop.rest) {
-        check(Math.abs(cx - mid) < scale * 0.5, `${tag}: car centred on step ${stop.step + 1} (off by ${Math.round(cx - mid)}px)`);
+        check(Math.abs(cx - seat) < scale * 0.5, `${tag}: car centred on its seat on step ${stop.step + 1} (off by ${Math.round(cx - seat)}px)`);
         check(box.bottom >= top.top && box.bottom <= face.top + scale * 0.35, `${tag}: wheels on the top face of step ${stop.step + 1} (bottom ${Math.round(box.bottom)}, face ${Math.round(top.top)} to ${Math.round(face.top)})`);
         check(box.top < top.top - scale, `${tag}: car body stands above step ${stop.step + 1}`);
     } else {
-        check(box.left >= top.left - scale && box.right <= top.right + scale, `${tag}: turning car stays over step ${stop.step + 1}`);
+        check(box.left >= seat - scale * 3.4 && box.right <= seat + scale * 3.4, `${tag}: turning car stays over step ${stop.step + 1}`);
     }
 }
 
@@ -270,12 +315,13 @@ async function walk(name, browser, vp, page, tag, want) {
     for (const stop of STOPS) {
         await goTo(page, lay, stop.p);
         const dom = await domOf(page);
-        const labelBottom = Math.max(...dom.rows.map(r => r.box.bottom));
+        const labelBottom = dom.list.bottom;
         const { box, withCar } = await carBox(page, browser, vp);
         writeFileSync(`${OUT}/${name}-${vp.name}${want === "live" ? "" : "-" + want}-${stop.key}.png`, withCar);
         const at = `${tag} ${stop.key}`;
         check(!!box, `${at}: car visible`);
-        if (stop.label !== undefined) checkLabels(at, dom, stop.label);
+        if (stop.label !== undefined) checkLabels(at, vp, dom, stop.label);
+        if (stop.swap !== undefined) checkSwap(at, dom, stop.swap);
         checkScene(at, vp, dom, box, stop, labelBottom);
         if (want === "live" || stop.tone !== "both") checkTone(at, box, stop.tone);
         if (box) widths[stop.key] = box.right - box.left;
@@ -301,9 +347,9 @@ async function mainRun(name, launcher) {
 
         await goTo(page, lay, quarter, 1600);
         const side = await carBox(page, browser, vp);
-        const rest = widths["2-first-2025-still-first"];
+        const rest = widths["3-first-2025-still-first"];
         check(side.box && rest && side.box.right - side.box.left < rest * 0.82, `${tag} a quarter turn shows the car end on (${Math.round(side.box ? side.box.right - side.box.left : 0)}px against ${Math.round(rest || 0)}px at rest)`);
-        const half = widths["1-first-2026-mid-rotation"];
+        const half = widths["2-first-mid-rotation-text-changing"];
         check(half && rest && Math.abs(half - rest) < rest * 0.12, `${tag} half turn is as wide as the resting car (${Math.round(half || 0)}px, ${Math.round(rest || 0)}px)`);
 
         const frames = {};
@@ -327,7 +373,7 @@ async function mainRun(name, launcher) {
         check(drift < vp.width * 0.04, `${tag} reverse scrub puts the stream in the same place (edges differ by ${Math.round(drift)}px)`);
         await goTo(page, lay, 0);
         const first = await domOf(page);
-        checkLabels(`${tag} back at the top`, first, 0);
+        checkLabels(`${tag} back at the top`, vp, first, 0);
         check(errors.length === 0, `${tag} no console errors ${errors.slice(0, 3).join(" | ")}`);
         const long = await page.evaluate(() => window.__long);
         notes.push(`info ${tag} long tasks over the whole run (software GL while scrubbing): ${JSON.stringify(long)}`);
@@ -353,7 +399,7 @@ async function mainRun(name, launcher) {
         check(dom.rows.every(r => r.on === 1), `${tag} reduced motion shows all four labels`);
         dom.rows.forEach((row, i) => check(row.year === DATA[i].year && row.division === DATA[i].division && row.place === DATA[i].place, `${tag} reduced label ${i + 1}: ${row.year} / ${row.division} / ${row.place}`));
         const labelBottom = Math.max(...dom.rows.map(r => r.box.bottom));
-        check(dom.tops.every(t => t.top >= labelBottom + LABEL_GAP), `${tag} reduced podium sits under the labels`);
+        check(dom.tops.length === 3 && dom.tops.every(t => t.top >= labelBottom + LABEL_GAP), `${tag} reduced podium has three steps under the labels`);
         const clash = dom.rows.some((r, i) => dom.rows.some((o, j) => j > i && r.box.left < o.box.right && r.box.right > o.box.left && r.box.top < o.box.bottom && r.box.bottom > o.box.top));
         check(!clash, `${tag} reduced labels do not overlap each other`);
         check(dom.rows.every(r => r.box.left >= 0 && r.box.right <= vp.width), `${tag} reduced labels stay inside the page`);
@@ -372,7 +418,7 @@ async function mainRun(name, launcher) {
         check(bm === "poster:load-failed", `${name} blocked 3d library falls back to the poster (got ${bm})`);
         const lay = await layoutOf(blocked.page);
         await goTo(blocked.page, lay, MARKS.lastHold);
-        checkLabels(`${name} blocked 3d library`, await domOf(blocked.page), 3);
+        checkLabels(`${name} blocked 3d library`, vp, await domOf(blocked.page), 3);
         await blocked.ctx.close();
 
         const flat = await open(browser, vp, { noGL: true });
@@ -382,9 +428,9 @@ async function mainRun(name, launcher) {
         const flatLay = await layoutOf(flat.page);
         await goTo(flat.page, flatLay, MARKS.firstHold);
         const dom = await domOf(flat.page);
-        checkLabels(`${name} no WebGL`, dom, 1);
+        checkLabels(`${name} no WebGL`, vp, dom, 1);
         const { box, withCar } = await carBox(flat.page, browser, vp);
-        writeFileSync(`${OUT}/${name}-${vp.name}-no-webgl-2-first-2025.png`, withCar);
+        writeFileSync(`${OUT}/${name}-${vp.name}-no-webgl-3-first-2025.png`, withCar);
         check(!!box, `${name} no WebGL: poster car visible`);
         check(flat.errors.length === 0, `${name} no WebGL no console errors ${flat.errors.join("|")}`);
         await flat.ctx.close();

@@ -93,17 +93,24 @@
     z-index: 3;
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+    padding-bottom: 4px;
 }
 
 .rs-live .rs-row {
     grid-area: 1 / 1;
-    justify-self: start;
-    opacity: 0;
-    will-change: opacity, transform;
+    justify-self: center;
+    justify-items: center;
+    text-align: center;
 }
 
-.rs-live .rs-row:first-child {
-    opacity: 1;
+.rs-win {
+    overflow: hidden;
+    margin: -6px 0;
+    padding: 6px 0;
+}
+
+.rs-win > * {
+    will-change: opacity, transform;
 }
 
 .rs-live .rs-year {
@@ -111,17 +118,7 @@
 }
 
 .rs-live .rs-place {
-    font-size: clamp(18px, 2.2vw, 34px);
-}
-
-@media (min-width: 761px) {
-    .rs-live .rs-row {
-        grid-template-columns: auto minmax(0, 1fr);
-    }
-
-    .rs-live .rs-place {
-        margin-bottom: -.12em;
-    }
+    font-size: clamp(18px, 1.9vw, 30px);
 }
 
 @media (max-width: 760px) {
