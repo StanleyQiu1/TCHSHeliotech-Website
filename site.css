@@ -1510,23 +1510,6 @@ effect-composer {
     color: var(--white);
 }
 
-.hx-scroll {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--font-head);
-    font-size: 11px;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: rgba(234, 240, 252, .8);
-}
-
-.hx-scroll::before {
-    content: "+";
-    color: var(--amber);
-    font-size: 15px;
-}
-
 .hx-reel {
     position: relative;
     color: var(--white);
@@ -1666,8 +1649,7 @@ effect-composer {
     list-style: none;
 }
 
-#featured:not(.is-3d) .hx-reel-count,
-#featured:not(.is-3d) .hx-scroll {
+#featured:not(.is-3d) .hx-reel-count {
     display: none;
 }
 
@@ -1760,7 +1742,7 @@ effect-composer {
 
 .hx-reel-foot {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: 1fr auto;
     align-items: center;
     gap: 20px;
     padding-top: 16px;
@@ -1806,18 +1788,6 @@ effect-composer {
 
 .hx-reel-place span {
     color: var(--amber);
-}
-
-.hx-scroll {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.hx-scroll::before {
-    content: "+";
-    color: var(--amber);
-    font-size: 15px;
 }
 
 .hx-reel.is-3d {
@@ -3288,10 +3258,6 @@ effect-composer {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .hx-scroll {
-        display: none;
-    }
-
     .footer-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -3313,10 +3279,6 @@ effect-composer {
         width: 86vw;
     }
 
-    .hx-reel-foot {
-        grid-template-columns: 1fr auto;
-    }
-
     body {
         font-size: 16px;
     }
@@ -3324,10 +3286,6 @@ effect-composer {
     .brand-logo {
         height: 42px;
         max-width: 185px;
-    }
-
-    .hx-scroll {
-        display: none;
     }
 
     .hx-head {
