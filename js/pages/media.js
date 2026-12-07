@@ -194,7 +194,7 @@
             document.documentElement.style.overflow = "";
             if (window.HX) window.HX.start();
             closing = false;
-            const back = trigger && document.contains(trigger) && trigger.matches("button, a") ? trigger : document.querySelector(".md-stage-open");
+            const back = trigger && document.contains(trigger) && trigger.matches("button, a") ? trigger : document.querySelector(".md-card-btn");
             if (back) back.focus({ preventScroll: true });
         };
         const closeViewer = () => {
@@ -300,21 +300,50 @@
         });
     }
 
-    const stage = document.querySelector(".md-stage");
-    if (stage) {
-        const slides = [...stage.querySelectorAll(".md-slide")];
-        const frame = stage.querySelector(".md-stage-frame");
-        const nowEl = stage.querySelector(".md-stage-now");
-        const openBtn = stage.querySelector(".md-stage-open");
-        const prev = stage.querySelector(".md-stage-prev");
-        const next = stage.querySelector(".md-stage-next");
-        const live = !reduced;
-        stage.classList.add(live ? "is-live" : "is-manual");
-        if (!live) frame.setAttribute("aria-live", "polite");
-        let active = 0;
-        let running = null;
-        const warm = () => slides.forEach(slide => {
-            const img = slide.querySelector("img");
+    const fly = document.querySelector(".md-fly");
+    if (fly) {
+        const photos = [...fly.querySelectorAll(".md-fly-photo")];
+        const count = photos.length;
+        const span = 0.3;
+        const head = 0.45;
+        const tail = 0.55;
+        const slot = (1 + (head - tail) * span) / Math.max(1, count - 1);
+        let viewport = window.innerHeight;
+        const measure = () => {
+            viewport = window.innerHeight;
+        };
+        const render = progress => {
+            photos.forEach((photo, index) => {
+                const start = index * slot - span * head;
+                const t = clamp((progress - start) / span);
+                const height = photo.offsetHeight;
+                const y = viewport * 1.04 - t * (viewport * 1.04 + height * 1.04);
+                const value = y.toFixed(1) + "px";
+                if (photo.dataset.y === value) return;
+                photo.dataset.y = value;
+                photo.style.setProperty("--y", value);
+            });
+        };
+        const begin = () => {
+            const { ScrollTrigger } = window;
+            if (reduced || !ScrollTrigger) {
+                document.documentElement.classList.add("md-static");
+                return;
+            }
+            const trigger = ScrollTrigger.create({
+                trigger: fly,
+                start: "top top",
+                end: "bottom bottom",
+                onUpdate: self => render(self.progress),
+                onRefresh: self => {
+                    measure();
+                    render(self.progress);
+                }
+            });
+            render(trigger.progress);
+        };
+        const warm = () => photos.forEach(photo => {
+            const img = photo.querySelector("img");
             if (img.loading === "lazy") img.loading = "eager";
         });
         if ("IntersectionObserver" in window) {
@@ -323,73 +352,11 @@
                 warmer.disconnect();
                 warm();
             }, { rootMargin: "100% 0px" });
-            warmer.observe(stage);
+            warmer.observe(fly);
         } else {
             warm();
         }
-
-        const show = (index, dir) => {
-            if (index === active) return;
-            if (running) running.finish();
-            const from = slides[active];
-            const to = slides[index];
-            slides.forEach(slide => slide.classList.remove("is-prev"));
-            from.classList.remove("is-active");
-            to.classList.add("is-active");
-            active = index;
-            if (!live) {
-                nowEl.textContent = pad(index + 1);
-                return;
-            }
-            from.classList.add("is-prev");
-            running = wipe(to, to.querySelector("img"), {
-                dir,
-                duration: 480,
-                steps: 8,
-                done: () => {
-                    nowEl.textContent = pad(index + 1);
-                    from.classList.remove("is-prev");
-                    running = null;
-                }
-            });
-        };
-
-        let frameReq = 0;
-        const travel = () => stage.offsetHeight - window.innerHeight;
-        const update = () => {
-            frameReq = 0;
-            const rect = stage.getBoundingClientRect();
-            const t = travel();
-            const p = t > 0 ? clamp(-rect.top / t) : 0;
-            const index = Math.min(slides.length - 1, Math.floor(p * slides.length));
-            if (index !== active) show(index, index > active ? 1 : -1);
-        };
-        if (live) {
-            if (window.HX) window.HX.onScroll(update);
-            else window.addEventListener("scroll", () => {
-                if (!frameReq) frameReq = requestAnimationFrame(update);
-            }, { passive: true });
-            window.addEventListener("resize", update);
-            update();
-        }
-
-        const step = delta => {
-            const index = (active + delta + slides.length) % slides.length;
-            if (!live) {
-                show(index, delta);
-                return;
-            }
-            const top = stage.getBoundingClientRect().top + window.scrollY;
-            const y = Math.round(top + travel() * (index + .5) / slides.length);
-            if (window.HX && window.HX.lenis) window.HX.lenis.scrollTo(y, { duration: .9 });
-            else window.scrollTo({ top: y, behavior: "smooth" });
-        };
-        prev.addEventListener("click", () => step(-1));
-        next.addEventListener("click", () => step(1));
-
-        const openActive = from => openViewer(Number(slides[active].dataset.photo), from);
-        openBtn.addEventListener("click", () => openActive(openBtn));
-        frame.addEventListener("click", () => openActive(frame));
+        begin();
     }
 
     const grid = document.querySelector(".md-grid");
