@@ -913,33 +913,6 @@ effect-composer {
     pointer-events: none;
 }
 
-.vehicle-topbar,
-.vehicle-bottom {
-    position: absolute;
-    left: var(--gutter);
-    right: var(--gutter);
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--font-head);
-    font-size: 11px;
-    font-weight: 400;
-    letter-spacing: .2em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, .6);
-}
-
-.vehicle-topbar {
-    top: calc(var(--header) + 18px);
-    padding-bottom: 13px;
-    border-bottom: 1px solid var(--line);
-}
-
-.vehicle-bottom {
-    bottom: 24px;
-    padding-top: 13px;
-    border-top: 1px solid var(--line);
-}
-
 .model-story {
     position: absolute;
     width: min(520px, 40vw);
@@ -1005,15 +978,6 @@ effect-composer {
         gap: clamp(36px, 4vw, 56px) clamp(24px, 5vw, 80px);
         padding: 0 var(--gutter) clamp(48px, 6vw, 88px);
         pointer-events: auto;
-    }
-
-    .vehicle-story .vehicle-topbar {
-        top: 18px;
-        z-index: 15;
-    }
-
-    .vehicle-story .vehicle-bottom {
-        display: none;
     }
 
     .vehicle-story .model-story {
