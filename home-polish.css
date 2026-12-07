@@ -480,7 +480,7 @@
 
 .hp-subs-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     margin: 0;
     padding: 0;
     list-style: none;
@@ -654,8 +654,12 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .hp-sub:nth-child(3) {
+    .hp-sub:nth-child(odd) {
         border-left: 0;
+    }
+
+    .hp-sub:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
     }
 
     .hp-sub:nth-child(n + 3) {
