@@ -415,9 +415,9 @@ a {
 
 .roll {
     display: block;
-    height: 1em;
+    height: 1.25em;
     overflow: hidden;
-    line-height: 1;
+    line-height: 1.25;
 }
 
 .roll > span {
@@ -791,7 +791,7 @@ body.nav-open {
     width: 100%;
     height: 100vh;
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 60%, rgba(10, 31, 92, .7) 0%, transparent 70%);
+    background: radial-gradient(ellipse 52% 40% at 50% 60%, rgba(10, 31, 92, .7) 0%, rgba(10, 31, 92, .3) 55%, transparent 100%);
 }
 
 .vehicle-model-layer {
@@ -3515,10 +3515,10 @@ effect-composer {
     position: absolute;
     inset: 0 calc(var(--gutter) * -.5);
     z-index: -1;
-    background: var(--tint);
+    background: var(--amber);
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 260ms steps(6);
+    transition: transform 360ms var(--ease-out);
 }
 
 .pg-index-name {

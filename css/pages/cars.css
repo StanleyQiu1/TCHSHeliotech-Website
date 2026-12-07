@@ -2,17 +2,6 @@
     --pg-cap: 190px;
 }
 
-.cars-jump {
-    display: grid;
-    justify-items: end;
-    gap: 2px;
-}
-
-.cars-jump .bracket-link {
-    min-height: 44px;
-}
-
-.cars-jump .bracket-link:focus-visible,
 .cars-spec-go a:focus-visible {
     outline: 2px solid var(--amber);
     outline-offset: 4px;
@@ -339,10 +328,6 @@
 }
 
 @media (max-width: 760px) {
-    .cars-jump {
-        justify-items: start;
-    }
-
     .cars-tour .model-placeholder .placeholder-copy {
         top: auto;
         bottom: calc(50% + 56px);
@@ -362,4 +347,28 @@
     .cars-car-media img {
         transform: none;
     }
+}
+
+#vehicle .model-story {
+    padding: 0;
+    background: none;
+    border: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    text-shadow: 0 2px 28px rgba(2, 8, 23, .9);
+}
+
+#chassis-story .model-story {
+    overflow: hidden;
+    border-radius: 26px;
+    background:
+        radial-gradient(120% 90% at 0% 0%, rgba(234, 240, 252, .14), transparent 55%),
+        linear-gradient(135deg, rgba(234, 240, 252, .12), rgba(234, 240, 252, .03) 60%, rgba(234, 240, 252, .08));
+    border: 1px solid rgba(234, 240, 252, .24);
+    box-shadow:
+        inset 1px 1px 0 rgba(234, 240, 252, .42),
+        inset -1px -1px 0 rgba(234, 240, 252, .14),
+        0 24px 56px rgba(2, 8, 23, .4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.7);
+    backdrop-filter: blur(18px) saturate(1.7);
 }

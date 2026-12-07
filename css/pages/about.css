@@ -102,8 +102,8 @@
     -webkit-text-stroke: 1px rgba(234, 240, 252, .7);
 }
 
-.ab-timeline div.result-row {
-    pointer-events: none;
+.ab-timeline .is-next:hover .result-year {
+    -webkit-text-stroke-color: var(--ink);
 }
 
 .ab-timeline .result-view .hl {
