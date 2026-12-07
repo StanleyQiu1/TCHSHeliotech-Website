@@ -89,10 +89,6 @@
     grid-column: 1 / span 2;
 }
 
-.tm-card-role.is-captain {
-    color: var(--amber);
-}
-
 .tm-stack.is-live .pg-stack-card,
 .tm-stack.is-live .pg-stack-card:nth-child(n) {
     grid-column: auto;
@@ -140,7 +136,7 @@
 .tm-card-role {
     font-size: 14px;
     line-height: 1.35;
-    color: rgba(234, 240, 252, .74);
+    color: var(--amber);
 }
 
 .tm-subteams {
