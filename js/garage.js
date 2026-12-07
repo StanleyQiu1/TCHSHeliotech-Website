@@ -382,6 +382,7 @@ if (section) {
     let degraded = false;
     let loadButton = null;
     let stopMonitor = null;
+    let pendingBuild = null;
 
     function fallToStatic() {
         section.classList.replace("is-live", "is-static");
@@ -398,10 +399,12 @@ if (section) {
             loadButton.type = "button";
             loadButton.className = "garage-load";
             loadButton.addEventListener("click", () => {
-                loadButton.hidden = true;
+                loadButton.disabled = true;
+                loadButton.textContent = "Loading";
                 section.classList.remove("is-lite");
                 degraded = false;
                 if (garage) {
+                    loadButton.hidden = true;
                     section.classList.replace("is-static", "is-live");
                     garage.setVisible(inView);
                     watchFrames();
@@ -413,6 +416,7 @@ if (section) {
             stage.append(loadButton);
         }
         loadButton.textContent = label;
+        loadButton.disabled = false;
         loadButton.hidden = false;
         section.classList.add("is-lite");
     }
@@ -442,7 +446,7 @@ if (section) {
             }
         }
         section.classList.add("is-loading");
-        const building = (async () => {
+        const building = pendingBuild || (async () => {
             const { createGarage } = await import("./garage-scene.js?v=8");
             measure();
             return createGarage(canvas, {
@@ -450,10 +454,12 @@ if (section) {
                 onFrame: placePicks,
                 onLost: fallToStatic,
                 onRestored: () => {
-                    section.classList.replace("is-static", "is-live");
+                    if (!degraded) section.classList.replace("is-static", "is-live");
                 }
             });
         })();
+        pendingBuild = building;
+        building.catch(() => { pendingBuild = null; });
         try {
             garage = net ? await net.timeout(building, BUILD_LIMIT, "garage") : await building;
             garage.setVisible(inView);
@@ -464,6 +470,7 @@ if (section) {
             }).observe(stage);
             section.classList.remove("is-loading");
             section.classList.add("is-live");
+            if (loadButton) loadButton.hidden = true;
             watchFrames();
         } catch (error) {
             building.then(late => late.setVisible(false), () => {});

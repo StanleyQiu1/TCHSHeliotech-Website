@@ -13,6 +13,7 @@
     var started = false;
     var parts = stories.map(function (story) {
         var placeholder = story.querySelector(".model-placeholder");
+        if (placeholder) placeholder.setAttribute("aria-live", "polite");
         return {
             story: story,
             viewer: story.querySelector("model-viewer"),
@@ -26,9 +27,22 @@
     }).filter(function (part) { return part.viewer && part.placeholder; });
     if (!parts.length) return;
 
+    function fetchLibrary() {
+        if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("importmap")) {
+            return Promise.all(SOURCES.map(function (url) { return import(url); }));
+        }
+        SOURCES.forEach(function (url) {
+            var tag = document.createElement("script");
+            tag.type = "module";
+            tag.src = url;
+            document.head.append(tag);
+        });
+        return customElements.whenDefined("model-viewer");
+    }
+
     function loadLibrary() {
         if (!pending) {
-            pending = net.timeout(Promise.all(SOURCES.map(function (url) { return import(url); })), LIBRARY_LIMIT, "3D viewer");
+            pending = net.timeout(fetchLibrary(), LIBRARY_LIMIT, "3D viewer");
             pending.catch(function () { pending = null; });
         }
         return pending;
@@ -43,13 +57,15 @@
             part.button.type = "button";
             part.button.className = "net-load";
             part.button.addEventListener("click", function () {
-                part.button.hidden = true;
+                part.button.disabled = true;
+                part.button.textContent = "Loading";
                 part.action();
             });
             (part.text || part.placeholder).after(part.button);
         }
         part.action = action.run;
         part.button.textContent = action.label;
+        part.button.disabled = false;
         part.button.hidden = false;
     }
 
@@ -83,7 +99,6 @@
         if (started) return;
         started = true;
         parts.forEach(function (part) {
-            if (part.button) part.button.hidden = true;
             if (part.title) part.title.textContent = "Loading 3D model";
             if (part.text) part.text.textContent = "Loading the vehicle.";
             watchModel(part);

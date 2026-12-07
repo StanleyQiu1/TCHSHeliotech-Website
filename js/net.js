@@ -67,7 +67,10 @@
                             return;
                         }
                     }
-                } else deltas = [];
+                } else {
+                    deltas = [];
+                    strikes = 0;
+                }
                 last = now;
                 requestAnimationFrame(tick);
             }
@@ -99,11 +102,11 @@
         var entries = performance.getEntriesByType("resource");
         for (var i = 0; i < entries.length; i++) {
             var entry = entries[i];
-            if (entry.transferSize > 40000 && entry.duration > 50) rates.push(entry.transferSize * 8 / entry.duration);
+            if (entry.transferSize > 150000 && entry.responseEnd - entry.responseStart > 50) rates.push(entry.transferSize * 8 / (entry.responseEnd - entry.responseStart));
         }
-        if (rates.length >= 2 && median(rates) < 1200) net.flag("slow-throughput");
+        if (rates.length >= 3 && median(rates) < 1200) net.flag("slow-throughput");
         var nav0 = performance.getEntriesByType("navigation")[0];
-        if (nav0 && nav0.loadEventEnd && nav0.loadEventEnd > 9000) net.flag("slow-load");
+        if (nav0 && performance.now() > 9000) net.flag("slow-load");
     }
 
     function probeFrames(done) {
