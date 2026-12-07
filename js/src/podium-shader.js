@@ -149,7 +149,7 @@ ${under ? `
     float tw = step(0.93, aMeta.w) * pow(0.5 + 0.5 * sin(uTime * (1.3 + 2.4 * aSeed.x) + aSeed.y * 6.2831), 6.0);
     float spark = w * step(0.82, aMeta.w);
     col = mix(col, ${hex(BODY.rim)}, clamp(tw * 0.7 + spark * 0.5, 0.0, 0.8));
-    vColor = col * (1.0 + 0.4 * w + 0.6 * tw);
+    vColor = col * (1.0 + 0.4 * flight + 0.6 * tw) * (1.0 - 0.25 * w * (1.0 - along));
     vAlpha = uAlpha * (1.0 + 0.6 * tw + 0.4 * spark) * (1.0 + rim * mix(0.6, 1.4, upper) * (1.0 - aMeta.z));
     gl_PointSize = max(aMeta.y * uPx * depthScale * (1.0 + 0.6 * tw) * vStretch, 1.0);
 }
