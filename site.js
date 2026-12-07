@@ -388,7 +388,7 @@
         const EDGE = 0.2;
         const SWITCH = 0.745;
         const SWITCH_HOLD = 0.04;
-        const SMOOTH = 0.2;
+        const SMOOTH = 0.32;
         const last = items.length - 1;
         let scene = null;
         let active = -1;
