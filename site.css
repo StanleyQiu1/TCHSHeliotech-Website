@@ -3478,3 +3478,8 @@ html.has-smooth-scroll {
 .lenis.lenis-smooth iframe {
     pointer-events: none;
 }
+
+.transition-grid,
+.transition-line {
+    display: none;
+}
