@@ -12,7 +12,7 @@
     <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=31">
-    <link rel="stylesheet" href="css/pages/cars.css?v=3">
+    <link rel="stylesheet" href="css/pages/cars.css?v=4">
     <link rel="stylesheet" href="css/garage.css?v=7">
     <script async src="https://ga.jspm.io/npm:es-module-shims@1.7.1/dist/es-module-shims.js"></script>
     <script type="importmap">
@@ -28,7 +28,7 @@
     <script src="js/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
     <script src="js/vendor/lenis-1.3.30.min.js" defer></script>
     <script src="js/motion.js?v=2" defer></script>
-    <script src="script.js?v=5" defer></script>
+    <script src="script.js?v=6" defer></script>
     <script src="site.js?v=37" defer></script>
     <script src="js/pages/cars.js?v=2" defer></script>
     <script type="module" src="js/garage.js?v=7"></script>
@@ -118,11 +118,11 @@
         </picture>
         <canvas class="garage-canvas" aria-hidden="true"></canvas>
         <div class="garage-picks" role="group" aria-label="Cars in the garage">
-            <button class="garage-pick" type="button" data-car="cruiser" data-name="Cruizer" data-tour="#chassis-story" data-tour-end="#fleet">
+            <button class="garage-pick" type="button" data-car="cruiser" data-name="Cruizer" data-tour="#chassis-story">
                 <span class="garage-pick-name">Cruizer</span>
                 <span class="garage-pick-meta">2x Cruiser Division champion</span>
             </button>
-            <button class="garage-pick" type="button" data-car="classified" data-name="Classified" data-tour="#vehicle" data-tour-end="#fleet">
+            <button class="garage-pick" type="button" data-car="classified" data-name="Classified" data-tour="#vehicle">
                 <span class="garage-pick-name">Classified</span>
                 <span class="garage-pick-meta">Work in progress</span>
             </button>
@@ -151,15 +151,12 @@
                 alt="3D model of the TCHS HelioTech solar car"
                 camera-orbit="90deg 72deg 150%"
                 camera-target="auto auto auto"
-                field-of-view="38deg"
-                min-field-of-view="18deg"
-                max-field-of-view="50deg"
                 camera-controls
                 disable-pan
                 disable-zoom
                 interaction-prompt="none"
                 touch-action="pan-y"
-                interpolation-decay="180"
+                interpolation-decay="120"
                 shadow-intensity="0"
                 exposure="1.18"
                 environment-image="neutral"
@@ -224,15 +221,12 @@
                 alt="3D model of the TCHS HelioTech Cruizer chassis frame"
                 camera-orbit="90deg 72deg 150%"
                 camera-target="auto auto auto"
-                field-of-view="38deg"
-                min-field-of-view="18deg"
-                max-field-of-view="50deg"
                 camera-controls
                 disable-pan
                 disable-zoom
                 interaction-prompt="none"
                 touch-action="pan-y"
-                interpolation-decay="180"
+                interpolation-decay="120"
                 shadow-intensity="0"
                 exposure="1.18"
                 environment-image="neutral"

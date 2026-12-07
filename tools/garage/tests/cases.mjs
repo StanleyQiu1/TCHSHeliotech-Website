@@ -17,7 +17,6 @@ async function visualDrift(page, from) {
 
 
 const CLEAR_CEILING = 2500;
-const HOLD_MIN = 4000;
 
 async function session(browser, size, options, body) {
     const { context, page, errors } = await openPage(browser, size, options);
@@ -231,42 +230,20 @@ async function earlyStop(browser, size) {
 async function fullTour(browser, size) {
     return session(browser, size, {}, async page => {
         await bootGarage(page);
-        await page.evaluate(() => {
-            window.__steps = [];
-            const steps = [...document.querySelector(document.querySelector('.garage-pick[data-car="classified"]').dataset.tour).querySelectorAll("[data-model-step]")];
-            const sample = () => {
-                const active = steps.findIndex(step => step.classList.contains("is-active"));
-                const last = window.__steps.at(-1);
-                if (!last || last.index !== active) window.__steps.push({ index: active, t: performance.now() });
-                requestAnimationFrame(sample);
-            };
-            requestAnimationFrame(sample);
-        });
-        const clickedAt = Date.now();
         await press(page, size, "classified");
         const { box } = await expectTourStart(page);
-        const target = Math.min(box.endStop, box.maxScroll);
-        await until(async () => {
-            const y = await scrollY(page);
-            return Math.abs(y - target) < 3 && !(await page.evaluate(() => document.querySelector("#garage").classList.contains("is-touring")));
-        }, { timeout: 36000, interval: 250, message: `tour to end at #fleet (${Math.round(target)})` });
-        const total = (Date.now() - clickedAt) / 1000;
-        const holds = await page.evaluate(() => {
-            const count = document.querySelector(document.querySelector('.garage-pick[data-car="classified"]').dataset.tour).querySelectorAll("[data-model-step]").length;
-            const spans = window.__steps;
-            return Array.from({ length: count }, (_, index) => spans.reduce((sum, span, at) => {
-                if (span.index !== index) return sum;
-                const end = spans[at + 1]?.t ?? performance.now();
-                return sum + (end - span.t);
-            }, 0));
-        });
-        assert(holds.length >= 1, "no [data-model-step] articles in the showcase");
-        holds.forEach((held, index) => assert(held >= HOLD_MIN, `story step ${index + 1} was active for ${Math.round(held)} ms, expected at least ${HOLD_MIN}`));
-        assert(total > 20 && total < 30, `tour took ${total.toFixed(1)} s, expected about 24`);
-        const settled = await settledScroll(page, 600);
-        assert(settled.still, "scroll still moving after the tour ended");
-        await until(async () => !(await page.evaluate(() => "picked" in document.querySelector("#garage").dataset)), { timeout: 1000, message: "garage to reset after tour" });
-        return `#fleet at ${total.toFixed(1)} s, steps held ${holds.map(held => (held / 1000).toFixed(1)).join("/")} s`;
+        await until(async () => !(await page.evaluate(() => document.querySelector("#garage").classList.contains("is-touring"))), { timeout: 3000, interval: 50, message: "glide to finish" });
+        const landed = await scrollY(page);
+        const travel = box.showEnd - box.showTop;
+        assert(landed > box.showTop && landed < box.showTop + travel * 0.25, `landed at ${Math.round(landed)}, expected inside the first story step after ${Math.round(box.showTop)}`);
+        const active = await page.evaluate(id => [...document.getElementById(id).querySelectorAll("[data-model-step]")].findIndex(step => step.classList.contains("is-active")), box.showId);
+        assert(active === 0, `story step ${active + 1} active after landing, expected step 1`);
+        const settled = await settledScroll(page, 1500);
+        assert(settled.still && Math.abs(settled.second - landed) < 3, `page kept moving after the glide: ${Math.round(landed)} -> ${Math.round(settled.second)}`);
+        if (size.touch) await page.evaluate(dy => window.scrollBy({ top: dy, behavior: "instant" }), 600);
+        else await page.mouse.wheel(0, 600);
+        await until(async () => (await scrollY(page)) > landed + 200, { timeout: 3000, message: "user scroll to move the walkthrough" });
+        return `landed at step 1 (${Math.round(landed - box.showTop)} px in), page stayed put, user scroll drives the walkthrough`;
     });
 }
 
@@ -274,7 +251,7 @@ async function scrollPast(browser, size) {
     return session(browser, size, {}, async page => {
         await bootGarage(page);
         const box = await layout(page);
-        const target = Math.min(box.endStop, box.maxScroll);
+        const target = Math.min(box.fleetStop, box.maxScroll);
         const stepSize = Math.round(box.innerHeight * 0.8);
         let guard = 0;
         while ((await scrollY(page)) < target - 1 && guard++ < 200) {
@@ -346,17 +323,11 @@ async function keyboard(browser, size, browserName) {
         await page.keyboard.press("Enter");
         assert(await page.evaluate(() => document.querySelector("#garage").dataset.picked) === focused, "Enter did not pick the focused car");
         const { reachedIn, frame } = await expectTourStart(page);
-        assert(await page.evaluate(() => document.querySelector("#garage").classList.contains("is-touring")), "tour not running after Enter");
-        const skip = await skipState(page);
-        assert(skip && skip.shown && skip.focused, `skip control not shown and focused during the tour: ${JSON.stringify(skip)}`);
-        for (const chord of ["a", "Shift", "Control+Alt"]) await page.keyboard.press(chord);
-        await sleep(150);
-        assert(await touring(page), "a key outside the stop list (a, Shift, Ctrl+Alt) stopped the tour");
-        await page.keyboard.press("Escape");
-        await until(async () => !(await page.evaluate(() => document.querySelector("#garage").classList.contains("is-touring"))), { timeout: 1000, message: "Escape to stop the tour" });
+        assert((await log(page)).some(entry => entry.touring), "no glide ran after Enter");
+        await until(async () => !(await touring(page)), { timeout: 3000, message: "glide to finish" });
         const active = await page.evaluate(() => document.activeElement?.id || document.activeElement?.className || document.activeElement?.tagName);
-        assert(active !== "garage-skip" && active !== "BODY", `focus stranded on ${active} after Escape`);
-        return `${key} -> ${focused}, Enter -> tour (${reachedIn} ms, ${frame} ms/frame), skip focused, Escape -> focus ${active}`;
+        assert(active === "vehicle" || active === "chassis-story", `focus on ${active} after the glide, expected the walkthrough`);
+        return `${key} -> ${focused}, Enter -> glide (${reachedIn} ms, ${frame} ms/frame), focus ${active}`;
     });
 }
 
@@ -586,7 +557,6 @@ export async function perCarShowcase(browser, size) {
             await press(page, size, car);
             const { box } = await expectTourStart(page);
             assert(box.showId === id, `${car} tours #${box.showId}, expected #${id}`);
-            assert(box.endId === "fleet", `${car} tour ends at #${box.endId}, expected #fleet`);
             const inside = await page.evaluate(showcase => {
                 const rect = document.getElementById(showcase).getBoundingClientRect();
                 return rect.top <= window.innerHeight && rect.bottom >= 0;
@@ -599,7 +569,7 @@ export async function perCarShowcase(browser, size) {
             return `${car} in #${id}`;
         }));
     }
-    return `${found.join(", ")}, both end at #fleet`;
+    return found.join(", ");
 }
 
 async function homeHasNoGarage() {
@@ -636,7 +606,7 @@ export const CASES = [
     { id: 1, name: "boot", run: boot },
     { id: 2, name: "hover", run: hover },
     { id: 3, name: "click tour + stop", run: clickTour },
-    { id: 4, name: "full tour", run: fullTour },
+    { id: 4, name: "glide then hand over", run: fullTour },
     { id: 5, name: "scroll past + reset", run: scrollPast },
     { id: 6, name: "keyboard", run: keyboard },
     { id: 7, name: "reduced motion", run: reducedMotion },

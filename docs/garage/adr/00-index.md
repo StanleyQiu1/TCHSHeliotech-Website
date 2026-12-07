@@ -10,5 +10,6 @@
 - [08 Move to the cars page](08-move-to-cars-page.md): accepted. Garage moves from home to our cars.html; each car tours its own showcase.
 - [10 Repo models only](10-repo-models-only.md): accepted. The Cruiser is now the repo's Cruiser chassis model; the photo-based Blender Cruiser is removed.
 - [11 Names and walkthrough gate](11-names-and-gate.md): accepted. "Classified" and "Cruizer" names; walkthroughs only after a pick.
+- [12 Scroll-driven and readable](12-scroll-driven-and-readable.md): accepted. Pick glides to the walkthrough then hands scrolling back; original framing; caption panels; calmer Classified colors.
 
 Summary: [../architecture.md](../architecture.md)

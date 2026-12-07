@@ -119,18 +119,15 @@ export async function layout(page, car) {
         const picked = id || document.querySelector("#garage").dataset.picked || "classified";
         const pick = document.querySelector(`.garage-pick[data-car="${picked}"]`);
         const showcase = document.querySelector(pick.dataset.tour);
-        const finish = document.querySelector(pick.dataset.tourEnd);
-        const header = document.querySelector(".site-header")?.offsetHeight || 0;
         const stage = document.querySelector(".garage-stage");
         return {
             garageTop: top(document.querySelector("#garage")),
             stageTop: top(stage),
             stageHeight: stage.offsetHeight,
             showId: showcase.id,
-            endId: finish.id,
             showTop: top(showcase),
             showEnd: top(showcase) + showcase.offsetHeight - window.innerHeight,
-            endStop: top(finish) - header,
+            fleetStop: top(document.querySelector("#fleet")) - (document.querySelector(".site-header")?.offsetHeight || 0),
             maxScroll: document.documentElement.scrollHeight - window.innerHeight,
             innerHeight: window.innerHeight
         };
