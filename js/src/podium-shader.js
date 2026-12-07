@@ -139,18 +139,19 @@ ${under ? `
     float rim = pow(1.0 - abs(nv.z), 3.0);
     float upper = smoothstep(0.5, 0.74, height);
     float legs = smoothstep(0.06, 0.5, height);
-    float lit = 0.8 + 0.2 * clamp(nv.y + 0.35 * nv.x, -1.0, 1.0);
+    float lambert = clamp(dot(nv, normalize(vec3(-0.45, 0.6, 0.65))), 0.0, 1.0);
+    float lit = 0.5 + 0.85 * lambert;
     vec3 low = mix(${hex(BODY.ankle)}, ${hex(BODY.thigh)}, legs) * mix(0.42, 0.62, legs);
     vec3 mid = ${hex(BODY.waist)} * 0.78;
     vec3 top = mix(${hex(BODY.chest)}, ${hex(BODY.crown)}, smoothstep(0.62, 0.95, height) * 0.7 + 0.3 * nv.y) * 0.96;
     vec3 col = mix(mix(low, mid, smoothstep(0.38, 0.56, height)), top, upper) * lit;
-    col = mix(col, ${hex(BODY.rim)} * mix(0.75, 1.15, upper), rim * mix(0.12, 0.95, upper) * (1.0 - aMeta.z * 0.6));
-    col *= mix(1.0, 0.55, aMeta.z);
+    col = mix(col, ${hex(BODY.rim)} * mix(0.75, 1.15, upper), rim * mix(0.5, 1.0, upper) * (1.0 - aMeta.z * 0.4));
+    col *= mix(1.0, 0.4, aMeta.z);
     float tw = step(0.93, aMeta.w) * pow(0.5 + 0.5 * sin(uTime * (1.3 + 2.4 * aSeed.x) + aSeed.y * 6.2831), 6.0);
     float spark = w * step(0.82, aMeta.w);
     col = mix(col, ${hex(BODY.rim)}, clamp(tw * 0.7 + spark * 0.5, 0.0, 0.8));
     vColor = col * (1.0 + 0.4 * flight + 0.6 * tw) * (1.0 - 0.25 * w * (1.0 - along));
-    vAlpha = uAlpha * (1.0 + 0.6 * tw + 0.4 * spark) * (1.0 + rim * mix(0.6, 1.4, upper) * (1.0 - aMeta.z));
+    vAlpha = uAlpha * (1.0 + 0.6 * tw + 0.4 * spark) * (1.0 + rim * mix(1.2, 2.0, upper) * (1.0 - aMeta.z));
     gl_PointSize = max(aMeta.y * uPx * depthScale * (1.0 + 0.6 * tw) * vStretch, 1.0);
 }
 `}`;

@@ -43,7 +43,7 @@ const FLOOR_LIFT = 38;
 const PHONE_WIDTH = 600;
 const lerp = (a, b, t) => a + (b - a) * t;
 const CANVAS_PAD = 28;
-const BODY_PX = 1.1;
+const BODY_PX = 0.95;
 const UNDER_SIZE = 2.5;
 const UNDER_SHARE = 3;
 const BODY_GAIN = 2.6;
@@ -208,7 +208,7 @@ export async function createScene(section, { gsap, layout, build }) {
     const trail = new Float32Array(TRAIL * 2);
     const dpr = renderer.getPixelRatio();
     const shared = { uTime: { value: 0 }, uField: { value: 0 }, uRefZ: { value: 10 }, uDir: { value: 0 }, uActive: { value: 0 }, uTrail: { value: trail } };
-    const uniforms = { ...shared, uPx: { value: BODY_PX * dpr }, uAlpha: { value: 0.2 } };
+    const uniforms = { ...shared, uPx: { value: BODY_PX * dpr }, uAlpha: { value: 0.3 } };
     const particleMaterial = new ShaderMaterial({ uniforms, vertexShader: particleVertex(layout), fragmentShader: PARTICLE_FRAGMENT, transparent: true, depthWrite: false, depthTest: false, blending: AdditiveBlending });
     const particles = new Points(geometry, particleMaterial);
     particles.frustumCulled = false;

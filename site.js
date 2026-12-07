@@ -472,7 +472,7 @@
 
         const loadScene = () => {
             if (window.performance && performance.mark) performance.mark("podium-mount");
-            return import("./js/podium.js?v=11")
+            return import("./js/podium.js?v=12")
                 .then(module => module.mountPodium(podium, { gsap, reduced: reducedMotion, edge: EDGE }))
                 .then(mounted => {
                     scene = mounted;
