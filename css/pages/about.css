@@ -106,8 +106,60 @@
     -webkit-text-stroke-color: var(--ink);
 }
 
+.ab-timeline .result-row {
+    isolation: isolate;
+    align-items: center;
+    padding: 18px clamp(12px, 1.6vw, 24px);
+    column-gap: 12px;
+    transition: color 0s linear;
+}
+
+.ab-timeline .result-row::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--tint);
+    opacity: 0;
+    transform: scaleX(.94);
+    transform-origin: left center;
+    transition: opacity 120ms linear, transform 200ms steps(5);
+}
+
 .ab-timeline .result-view .hl {
     color: rgba(234, 240, 252, .6);
+}
+
+.ab-timeline .hl {
+    overflow: visible;
+    transition: color 120ms linear;
+}
+
+.ab-timeline .hl::before {
+    content: none;
+}
+
+.ab-timeline .hl > * {
+    padding: 0;
+    transition: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 950px) {
+    .ab-timeline .result-row:hover::before,
+    .ab-timeline .result-row:focus-visible::before {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+
+    .ab-timeline .result-row:hover .hl > *,
+    .ab-timeline .result-row:focus-visible .hl > * {
+        padding: 0;
+    }
+
+    .ab-timeline .result-row:hover .result-view .hl,
+    .ab-timeline .result-row:focus-visible .result-view .hl {
+        color: var(--ink);
+    }
 }
 
 .ab-wipe {
