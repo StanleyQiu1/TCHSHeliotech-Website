@@ -22,7 +22,7 @@ import {
     Vector3,
     WebGLRenderer
 } from "three";
-import { FIGURE, SCRUB, TRAIL } from "./podium-choreo.js";
+import { FIGURE, TRAIL } from "./podium-choreo.js";
 import { MOTE_FRAGMENT, PARTICLE_FRAGMENT, motesVertex, particleVertex } from "./podium-shader.js";
 import { DIGITS } from "./podium-glyphs.js";
 import { glyphShapes, roundedBox } from "./podium-shapes.js";
@@ -39,12 +39,17 @@ const PALETTE = {
 };
 const mix = (a, b, t) => a.clone().lerp(b, t);
 const TEXT_GAP = 24;
-const FLOOR_LIFT = 48;
+const FLOOR_LIFT = 38;
 const PHONE_WIDTH = 600;
 const lerp = (a, b, t) => a + (b - a) * t;
 const CANVAS_PAD = 28;
-const SPRITE_PX = 1.5;
-const COVERAGE = 0.9;
+const BODY_PX = 1.1;
+const UNDER_SIZE = 2.5;
+const UNDER_SHARE = 3;
+const BODY_GAIN = 2.6;
+const UNDER_COVER = 0.88;
+const SILHOUETTE = 0.15;
+const HAZE = { width: 2.3, ratio: 3.2, outer: 0.45, core: 0.26 };
 
 function shadowTexture() {
     const canvas = document.createElement("canvas");
@@ -201,36 +206,45 @@ export async function createScene(section, { gsap, layout, build }) {
     geometry.setAttribute("aSeed", new BufferAttribute(figure.seed, 4));
     geometry.setAttribute("aMeta", new BufferAttribute(figure.meta, 4));
     const trail = new Float32Array(TRAIL * 2);
-    const uniforms = { uTime: { value: 0 }, uScale: { value: 1 }, uDpr: { value: renderer.getPixelRatio() }, uDir: { value: 0 }, uActive: { value: 0 }, uAlpha: { value: 1 }, uSize: { value: 0.0065 }, uTrail: { value: trail } };
-    const particleMaterial = new ShaderMaterial({ uniforms, vertexShader: particleVertex(layout), fragmentShader: PARTICLE_FRAGMENT, transparent: true, depthWrite: false, blending: NormalBlending });
+    const dpr = renderer.getPixelRatio();
+    const shared = { uTime: { value: 0 }, uField: { value: 0 }, uRefZ: { value: 10 }, uDir: { value: 0 }, uActive: { value: 0 }, uTrail: { value: trail } };
+    const uniforms = { ...shared, uPx: { value: BODY_PX * dpr }, uAlpha: { value: 0.2 } };
+    const particleMaterial = new ShaderMaterial({ uniforms, vertexShader: particleVertex(layout), fragmentShader: PARTICLE_FRAGMENT, transparent: true, depthWrite: false, depthTest: false, blending: AdditiveBlending });
     const particles = new Points(geometry, particleMaterial);
     particles.frustumCulled = false;
     particles.renderOrder = 3;
     scene.add(particles);
 
+    const underGeometry = new BufferGeometry();
+    for (const name of ["position", "aNormal", "aSeed", "aMeta"]) underGeometry.setAttribute(name, geometry.getAttribute(name));
+    underGeometry.setDrawRange(0, Math.floor(figure.count / UNDER_SHARE));
+    const underUniforms = { ...shared, uPx: { value: BODY_PX * UNDER_SIZE * dpr }, uAlpha: { value: 0.25 } };
+    const underMaterial = new ShaderMaterial({ uniforms: underUniforms, vertexShader: particleVertex(layout, { under: true }), fragmentShader: PARTICLE_FRAGMENT, transparent: true, depthWrite: false, depthTest: false, blending: NormalBlending });
+    const under = new Points(underGeometry, underMaterial);
+    under.frustumCulled = false;
+    under.renderOrder = 2;
+    scene.add(under);
+
     const moteGeometry = new BufferGeometry();
     moteGeometry.setAttribute("position", new BufferAttribute(motes.position, 3));
     moteGeometry.setAttribute("aSeed", new BufferAttribute(motes.seed, 4));
     moteGeometry.setAttribute("aMote", new BufferAttribute(motes.mote, 4));
-    const moteUniforms = { uTime: uniforms.uTime, uScale: uniforms.uScale, uDpr: uniforms.uDpr, uActive: uniforms.uActive, uAlpha: { value: 0.8 }, uTrail: uniforms.uTrail };
+    const moteUniforms = { uTime: shared.uTime, uRefZ: shared.uRefZ, uTrail: shared.uTrail, uPx: { value: dpr }, uAlpha: { value: 1 } };
     const moteMaterial = new ShaderMaterial({ uniforms: moteUniforms, vertexShader: motesVertex(layout), fragmentShader: MOTE_FRAGMENT, transparent: true, depthWrite: false, blending: AdditiveBlending });
     const dust = new Points(moteGeometry, moteMaterial);
     dust.frustumCulled = false;
     dust.renderOrder = 4;
     scene.add(dust);
 
-    const haze = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: haloMap, color: PALETTE.glow, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0.5, toneMapped: false, fog: false }));
-    haze.scale.set(2.5, 1.55, 1);
+    const glow = (color, opacity) => new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: haloMap, color, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity, toneMapped: false, fog: false }));
+    const haze = glow(PALETTE.glow, HAZE.outer);
+    haze.scale.set(HAZE.width, HAZE.width / HAZE.ratio, 1);
     haze.renderOrder = 1;
     scene.add(haze);
-    const core = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: haloMap, color: PALETTE.amber, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0.16, toneMapped: false, fog: false }));
-    core.scale.set(1.0, 1.1, 1);
+    const core = glow(PALETTE.amber, HAZE.core);
+    core.scale.set(HAZE.width * 0.55, (HAZE.width * 0.55) / HAZE.ratio, 1);
     core.renderOrder = 1;
     scene.add(core);
-    const pad = new Mesh(new PlaneGeometry(1.5, 1.5), new MeshBasicMaterial({ map: haloMap, color: PALETTE.amber, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0, toneMapped: false }));
-    pad.rotation.x = -Math.PI / 2;
-    pad.renderOrder = 2;
-    scene.add(pad);
     await breathe();
 
     const camera = new PerspectiveCamera(28, 1, 0.1, 80);
@@ -314,10 +328,15 @@ export async function createScene(section, { gsap, layout, build }) {
         camera.setViewOffset(width, height, rect.x, rect.y + shift, rect.width, rect.height);
         camera.updateProjectionMatrix();
         size = { width, height };
-        uniforms.uScale.value = (renderer.getPixelRatio() * height) / (2 * Math.tan((camera.fov * Math.PI) / 360));
         const figurePx = ((new Vector3(0, layout.spots[0].h + FIGURE.height, 0).project(camera).y - new Vector3(0, layout.spots[0].h, 0).project(camera).y) / 2) * rect.height;
-        const overlap = (figure.count * SPRITE_PX * SPRITE_PX * 0.45) / Math.max(1, figurePx * figurePx * 0.28);
-        uniforms.uAlpha.value = Math.min(0.9, Math.max(0.05, 1 - Math.pow(1 - COVERAGE, 1 / overlap)));
+        shared.uRefZ.value = camera.position.distanceTo(aim);
+        const area = Math.max(1, figurePx * figurePx * SILHOUETTE) * dpr * dpr;
+        const dot = Math.max(1, BODY_PX * dpr);
+        const density = (figure.count * dot * dot * 0.35) / area;
+        uniforms.uAlpha.value = Math.min(0.85, Math.max(0.05, BODY_GAIN / density));
+        const underDot = BODY_PX * UNDER_SIZE * dpr;
+        const underOverlap = ((figure.count / UNDER_SHARE) * underDot * underDot * 0.3) / area;
+        underUniforms.uAlpha.value = Math.min(0.8, 1 - Math.pow(1 - UNDER_COVER, 1 / Math.max(1, underOverlap)));
         const figureTop = new Vector3(layout.spots[0].x, layout.spots[0].h + FIGURE.height, 0).project(camera);
         const figureFoot = new Vector3(layout.spots[0].x, layout.spots[0].h, 0).project(camera);
         frame = {
@@ -332,21 +351,21 @@ export async function createScene(section, { gsap, layout, build }) {
         return true;
     };
 
+    const state = {};
     const draw = (path, s, now) => {
-        path.trail(s, trail);
-        let widest = 0;
-        for (let k = 1; k < trail.length; k += 2) widest = Math.max(widest, trail[k]);
-        uniforms.uActive.value = widest > SCRUB.glow ? 1 : 0;
-        uniforms.uDir.value = path.direction(s);
-        uniforms.uTime.value = now;
+        state.trail = trail;
+        path.uniformsAt(s, state);
+        shared.uActive.value = state.active;
+        shared.uDir.value = state.dir;
+        shared.uField.value = state.field;
+        shared.uTime.value = now;
         const mid = path.channel(s, 0.5);
         const base = layout.floorHeight(mid.x);
-        pad.position.set(mid.x, base + 0.004, 0);
-        pad.material.opacity = 0.04 * (1 - mid.w);
-        haze.position.set(mid.x, base + FIGURE.height * 0.78, -0.45);
-        haze.material.opacity = 0.5 * (1 - 0.65 * mid.w);
+        haze.position.set(mid.x, base + FIGURE.height * 0.8, -0.45);
+        haze.material.opacity = HAZE.outer * (1 - 0.65 * mid.w);
         core.position.set(mid.x, base + FIGURE.height * 0.8, -0.3);
-        core.material.opacity = 0.16 * (1 - 0.8 * mid.w);
+        core.material.opacity = HAZE.core * (1 - 0.8 * mid.w);
+        return state.active === 1;
     };
 
     let ready = false;

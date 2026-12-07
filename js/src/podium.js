@@ -3,13 +3,14 @@ import { buildMotes, buildPoints, decodeFigure } from "./podium-points.js";
 import { createScene } from "./podium-scene.js";
 
 const PHONE_WIDTH = 600;
-const QUIET_SECONDS = 4;
+const IDLE_SECONDS = 8;
+const IDLE_FPS = 30;
 const SETS = {
-    desktop: { take: 30000, expand: 3, sparks: 1800, bokeh: 28 },
-    phone: { take: 10000, expand: 3, sparks: 640, bokeh: 24 },
+    desktop: { take: 30000, expand: 4, sparks: 1400, bokeh: 22 },
+    phone: { take: 12000, expand: 3, sparks: 520, bokeh: 16 },
     software: { take: 8000, expand: 3, sparks: 500, bokeh: 20 }
 };
-const FIGURE_URL = new URL("../models/podium-figure-points.bin?v=1", import.meta.url);
+const FIGURE_URL = new URL("../models/podium-figure-points.bin?v=2", import.meta.url);
 
 async function loadFigure() {
     const response = await fetch(FIGURE_URL);
@@ -50,14 +51,16 @@ export async function mountPodium(section, { gsap = window.gsap || null, reduced
     let drawn = Number.NaN;
     let visible = true;
     let running = false;
-    let skip = 0;
+    let inFlight = false;
     let quietSince = 0;
+    let paintedAt = 0;
     let fade = null;
     let raf = 0;
 
     const paint = now => {
         drawn = position;
-        scene.draw(path, position, now);
+        paintedAt = now;
+        inFlight = scene.draw(path, position, now);
         scene.render();
     };
 
@@ -65,13 +68,10 @@ export async function mountPodium(section, { gsap = window.gsap || null, reduced
         const now = clock();
         if (position !== drawn) {
             quietSince = now;
-            skip = 0;
             return paint(now);
         }
-        if (!visible || scene.software || reduced) return stop();
-        const every = now - quietSince > QUIET_SECONDS ? 4 : 2;
-        if (++skip % every) return;
-        paint(now);
+        if (!visible || scene.software || reduced || now - quietSince > IDLE_SECONDS) return stop();
+        if (inFlight || now - paintedAt >= 1 / IDLE_FPS - 0.002) paint(now);
     };
     const loop = () => {
         if (!running) return;
