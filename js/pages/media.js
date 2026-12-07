@@ -25,8 +25,10 @@
         height = viewport;
 
         const sizes = photos.map(photo => ({ w: photo.offsetWidth, h: photo.offsetHeight }));
-        const gap = Math.min(...sizes.map(size => size.w));
-        const step = gap * 1.1;
+        const tall = sizes.filter(size => size.h > size.w).map(size => size.w);
+        const gap = Math.ceil(Math.max(...(tall.length ? tall : sizes.map(size => size.w))));
+        const step = gap * 0.6;
+        const ends = [];
         const placed = [];
         let floor = 0;
         let bottom = 0;
@@ -36,7 +38,7 @@
             const slack = (index % 3) * lean * wide;
             const options = [index % 2, 1 - (index % 2)].map(lane => {
                 const x = lane === 0 ? edge * wide + slack : wide - edge * wide - slack - w;
-                let y = floor + (placed.length ? step : 0);
+                let y = Math.max(floor + (placed.length ? step : 0), ends.length > 2 ? ends[2] + viewport + 1 : 0);
                 let moved = true;
                 while (moved) {
                     moved = false;
@@ -55,6 +57,9 @@
             placed.push(pick);
             floor = pick.y;
             bottom = Math.max(bottom, pick.y + pick.h);
+            ends.push(pick.y + pick.h);
+            ends.sort((first, second) => second - first);
+            ends.length = Math.min(ends.length, 3);
             photo.style.setProperty("--lx", pick.x.toFixed(1) + "px");
             photo.style.setProperty("--ty", (viewport + pick.y).toFixed(1) + "px");
         });
