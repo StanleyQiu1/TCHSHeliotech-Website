@@ -17,47 +17,30 @@
         Per-vehicle settings, keyed by the <model-viewer> id.
         - candidates: GLB files to try, in order
         - orientation: change this if the chassis loads rotated
-        - labels: optional readout renames (the tour is shared)
     */
+    const CLASSIFIED_COLORS = [
+        "#1c2026", "#5d7f96", "#b8763a", "#6b737b", "#2a2f36",
+        "#6f7aa0", "#7d858c", "#575f67", "#8a847c", "#3f5a8a",
+        "#a8873f", "#6c90a3", "#3f5e4b", "#3c4675", "#7f888f"
+    ];
+
     const VEHICLE_CONFIGS = {
 
         "car-model": {
             candidates: [
-                "./models/heliotech-car-fixed.glb",
                 "./models/heliotech-car.glb",
-                "./models/Full Assemby.glb",
-                "./models/Full Assembly.glb",
-                "./heliotech-car-fixed.glb",
-                "./heliotech-car.glb",
-                "./Full Assemby.glb",
-                "./Full Assembly.glb"
+                "./models/Full Assemby.glb"
             ],
             orientation: "0deg -90deg 0deg",
-            labels: {}
+            colors: CLASSIFIED_COLORS
         },
 
         "chassis-model": {
             candidates: [
                 "./models/Cruizer Chassis Frame-compressed.compressed.glb",
-                "./models/Cruizer Chassis Frame.glb",
-                "./models/Cruiser Chassis Frame.glb",
-                "./models/cruiser-chassis-frame.glb",
-                "./Cruizer Chassis Frame.glb"
+                "./models/Cruizer Chassis Frame.glb"
             ],
-            orientation: "0deg 0deg 0deg",
-            labels: {
-                "FULL VEHICLE / FRONT": "FULL CHASSIS / FRONT",
-                "FULL VEHICLE": "FULL CHASSIS",
-                "FULL VEHICLE / COMPLETE": "FULL CHASSIS / COMPLETE",
-                "FRONT WHEEL / LEFT": "FRONT SUSPENSION / LEFT",
-                "FRONT WHEEL / RIGHT": "FRONT SUSPENSION / RIGHT",
-                "REAR WHEEL / LEFT": "REAR SUSPENSION / LEFT",
-                "REAR WHEEL / RIGHT": "REAR SUSPENSION / RIGHT",
-                "DRIVER / COCKPIT": "DRIVER CELL",
-                "ELECTRONICS / CENTER": "CENTER SECTION",
-                "SOLAR ARRAY / TOP": "UPPER FRAME",
-                "LOW ANGLE / CHASSIS": "LOW ANGLE / UNDERSIDE"
-            }
+            orientation: "0deg 0deg 0deg"
         }
 
     };
@@ -123,12 +106,9 @@
 
         const config = VEHICLE_CONFIGS[viewer.id] || {};
         const orientation = config.orientation || "0deg -90deg 0deg";
-        const labels = config.labels || {};
 
         const placeholder = story.querySelector(".model-placeholder");
         const steps = [...story.querySelectorAll("[data-model-step]")];
-        const orbitReadout = story.querySelector(".vehicle-topbar span:last-child");
-        const viewReadout = story.querySelector(".vehicle-bottom span:first-child");
 
         const candidates = [...(config.candidates || [])];
 
@@ -143,7 +123,9 @@
         let widthAxis = "x";
         let heightAxis = "y";
 
-        story.style.height = VEHICLE_SCROLL_HEIGHT;
+        const isStatic = reducedMotion.matches;
+
+        story.style.height = isStatic ? "" : VEHICLE_SCROLL_HEIGHT;
 
         /* ---------- placeholder ---------- */
 
@@ -172,7 +154,7 @@
                     const pbr = material.pbrMetallicRoughness;
                     if (!pbr) return;
 
-                    pbr.setBaseColorFactor(MODEL_COLORS[index] || "#b9c5cd");
+                    pbr.setBaseColorFactor((config.colors || MODEL_COLORS)[index] || "#b9c5cd");
                     pbr.setMetallicFactor(.03);
                     pbr.setRoughnessFactor(.78);
 
@@ -253,31 +235,30 @@
 
         function buildCameraTour() {
 
-            const stop = (p, orbit, phi, radius, target, label) => ({
-                p, orbit, phi, radius, target,
-                label: labels[label] || label
+            const stop = (p, orbit, phi, radius, target) => ({
+                p, orbit, phi, radius, target
             });
 
             cameraTour = [
-                stop(0.00,   0, 72, 165, modelTarget(0, 0, 0), "FULL VEHICLE / FRONT"),
-                stop(.055,  18, 70, 145, modelTarget(0, 0, 0), "FULL VEHICLE"),
-                stop(.11,   30, 69,  58, modelTarget(.67, 0, 0), "FRONT"),
-                stop(.17,   48, 70, DETAIL_DISTANCE, modelTarget(.60, -.20, 0), "FRONT / LEFT"),
-                stop(.23,   70, 78, WHEEL_DISTANCE, modelTarget(.58, -.42, -.18), "FRONT WHEEL / LEFT"),
-                stop(.29,   90, 70,  54, modelTarget(.10, -.16, 0), "LEFT SIDE"),
-                stop(.35,  110, 60, EXTREME_CLOSE_DISTANCE, modelTarget(.08, -.05, .12), "DRIVER / COCKPIT"),
-                stop(.41,  132, 66,  31, modelTarget(-.06, 0, .04), "ELECTRONICS / CENTER"),
-                stop(.47,  150, 78, WHEEL_DISTANCE, modelTarget(-.60, -.42, -.18), "REAR WHEEL / LEFT"),
-                stop(.53,  180, 70,  61, modelTarget(-.68, 0, 0), "REAR"),
-                stop(.59,  215, 78, WHEEL_DISTANCE, modelTarget(-.60, .42, -.18), "REAR WHEEL / RIGHT"),
-                stop(.65,  270, 70,  53, modelTarget(0, .16, 0), "RIGHT SIDE"),
-                stop(.71,  300, 78, WHEEL_DISTANCE, modelTarget(.58, .42, -.18), "FRONT WHEEL / RIGHT"),
-                stop(.77,  330, 67, DETAIL_DISTANCE, modelTarget(.50, .20, 0), "FRONT / RIGHT"),
-                stop(.83,  360, 22,  75, modelTarget(0, 0, .05), "TOP VIEW"),
-                stop(.88,  390, 29,  38, modelTarget(.15, 0, .24), "SOLAR ARRAY / TOP"),
-                stop(.93,  420, 108, 45, modelTarget(0, 0, -.22), "LOW ANGLE / CHASSIS"),
-                stop(.97,  450, 72, 145, modelTarget(0, 0, 0), "FULL VEHICLE"),
-                stop(1.00, 500, 68, 155, modelTarget(0, 0, 0), "FULL VEHICLE / COMPLETE")
+                stop(0.00,   0, 72, 165, modelTarget(0, 0, 0)),
+                stop(.055,  18, 70, 145, modelTarget(0, 0, 0)),
+                stop(.11,   30, 69,  58, modelTarget(.67, 0, 0)),
+                stop(.17,   48, 70, DETAIL_DISTANCE, modelTarget(.60, -.20, 0)),
+                stop(.23,   70, 78, WHEEL_DISTANCE, modelTarget(.58, -.42, -.18)),
+                stop(.29,   90, 70,  54, modelTarget(.10, -.16, 0)),
+                stop(.35,  110, 60, EXTREME_CLOSE_DISTANCE, modelTarget(.08, -.05, .12)),
+                stop(.41,  132, 66,  31, modelTarget(-.06, 0, .04)),
+                stop(.47,  150, 78, WHEEL_DISTANCE, modelTarget(-.60, -.42, -.18)),
+                stop(.53,  180, 70,  61, modelTarget(-.68, 0, 0)),
+                stop(.59,  215, 78, WHEEL_DISTANCE, modelTarget(-.60, .42, -.18)),
+                stop(.65,  270, 70,  53, modelTarget(0, .16, 0)),
+                stop(.71,  300, 78, WHEEL_DISTANCE, modelTarget(.58, .42, -.18)),
+                stop(.77,  330, 67, DETAIL_DISTANCE, modelTarget(.50, .20, 0)),
+                stop(.83,  360, 22,  75, modelTarget(0, 0, .05)),
+                stop(.88,  390, 29,  38, modelTarget(.15, 0, .24)),
+                stop(.93,  420, 108, 45, modelTarget(0, 0, -.22)),
+                stop(.97,  450, 72, 145, modelTarget(0, 0, 0)),
+                stop(1.00, 500, 68, 155, modelTarget(0, 0, 0))
             ];
         }
 
@@ -288,8 +269,7 @@
                     orbit: 0,
                     phi: 72,
                     radius: FULL_VIEW_DISTANCE,
-                    target: modelCenter,
-                    label: labels["FULL VEHICLE"] || "FULL VEHICLE"
+                    target: modelCenter
                 };
             }
 
@@ -313,8 +293,7 @@
                         orbit: lerp(start.orbit, end.orbit, t),
                         phi: lerp(start.phi, end.phi, t),
                         radius: lerp(start.radius, end.radius, t),
-                        target: mixTarget(start.target, end.target, t),
-                        label: rawT < .50 ? start.label : end.label
+                        target: mixTarget(start.target, end.target, t)
                     };
                 }
             }
@@ -433,10 +412,18 @@
 
         /* ---------- scroll progress + story text ---------- */
 
+        let storyTop = 0;
+        let storyHeight = 1;
+        let storyTravel = 1;
+
+        function measureStory() {
+            storyTop = story.getBoundingClientRect().top + window.scrollY;
+            storyHeight = story.offsetHeight;
+            storyTravel = Math.max(1, storyHeight - window.innerHeight);
+        }
+
         function progressOf() {
-            const rect = story.getBoundingClientRect();
-            const travel = Math.max(1, story.offsetHeight - window.innerHeight);
-            return clamp(-rect.top / travel);
+            return clamp((window.scrollY - storyTop) / storyTravel);
         }
 
         function updateStories(progress) {
@@ -469,6 +456,8 @@
 
        function update() {
 
+    if (isStatic) return;
+
     const progress = progressOf();
 
     updateStories(progress);
@@ -476,10 +465,10 @@
     if (!modelLoaded) return;
 
     /* Skip camera work when this section is far off-screen */
-    const rect = story.getBoundingClientRect();
+    const rectTop = storyTop - window.scrollY;
     const nearScreen =
-        rect.bottom > -window.innerHeight &&
-        rect.top < window.innerHeight * 2;
+        rectTop + storyHeight > -window.innerHeight &&
+        rectTop < window.innerHeight * 2;
 
     if (!nearScreen) return;
 
@@ -490,18 +479,11 @@
 
     viewer.cameraTarget =
         `${state.target.x}m ${state.target.y}m ${state.target.z}m`;
-
-    if (orbitReadout) {
-        const angle = ((state.orbit % 360) + 360) % 360;
-        orbitReadout.textContent =
-            `${Math.round(angle).toString().padStart(3, "0")}°`;
-    }
-
-    if (viewReadout) viewReadout.textContent = state.label;
 }
         initializeModel();
+        measureStory();
 
-        return { update };
+        return { update, measure: measureStory };
     }
 
     const vehicles = vehicleStories.map(createVehicle).filter(Boolean);
@@ -659,36 +641,29 @@
         navigateWithTransition(targetURL.href);
     });
 
-    /* =====================================================
-       TEXT FLICKER
-    ===================================================== */
+    if (flickerElements.length && !reducedMotion.matches && "IntersectionObserver" in window) {
 
-    const flickerObserver = new IntersectionObserver(
-        entries => {
-            entries.forEach(entry => {
+        const revealObserver = new IntersectionObserver(
+            entries => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add("flicker-visible");
+                    revealObserver.unobserve(entry.target);
+                });
+            },
+            {
+                threshold: .12,
+                rootMargin: "0px 0px -6% 0px"
+            }
+        );
 
-                if (!entry.isIntersecting) return;
+        flickerElements.forEach((element, index) => {
+            element.style.setProperty("--rd", `${(index % 3) * 80}ms`);
+            revealObserver.observe(element);
+        });
 
-                const element = entry.target;
-                const delay = Number(element.dataset.flickerDelay || 0);
-
-                window.setTimeout(() => {
-                    element.classList.add("flicker-visible");
-                }, delay);
-
-                flickerObserver.unobserve(element);
-            });
-        },
-        {
-            threshold: .18,
-            rootMargin: "0px 0px -8% 0px"
-        }
-    );
-
-    flickerElements.forEach((element, index) => {
-        element.dataset.flickerDelay = String((index % 3) * 75);
-        flickerObserver.observe(element);
-    });
+        document.documentElement.classList.add("hx-js");
+    }
 
     /* =====================================================
        PAGE MEASUREMENT
@@ -709,6 +684,8 @@
             };
         });
 
+        vehicles.forEach(vehicle => vehicle.measure());
+
         schedule();
     }
 
@@ -716,19 +693,26 @@
        ACTIVE NAV
     ===================================================== */
 
-    function updateNavigation() {
+    const hashLinks = nav ? [...nav.querySelectorAll('a[href^="#"]')] : [];
+    let activeChapter = null;
 
-        if (!nav) return;
+    function updateNavigation(y) {
+
+        if (!hashLinks.length) return;
 
         let active = chapterData[0]?.element.id || "home";
 
         chapterData.forEach(item => {
-            if (window.scrollY + window.innerHeight * .38 >= item.top) {
+            if (y + window.innerHeight * .38 >= item.top) {
                 active = item.element.id;
             }
         });
 
-        nav.querySelectorAll('a[href^="#"]').forEach(link => {
+        if (active === activeChapter) return;
+
+        activeChapter = active;
+
+        hashLinks.forEach(link => {
             if (link.hash === `#${active}`) {
                 link.setAttribute("aria-current", "location");
             } else {
@@ -741,17 +725,21 @@
        RENDER
     ===================================================== */
 
+    let lastProgress = -1;
+
     function render() {
 
         frame = 0;
 
-        const pageProgress = clamp(window.scrollY / maxScroll);
+        const y = window.scrollY;
+        const pageProgress = Math.round(clamp(y / maxScroll) * 10000) / 10000;
 
-        if (progressBar) {
+        if (progressBar && pageProgress !== lastProgress) {
+            lastProgress = pageProgress;
             progressBar.style.transform = `scaleX(${pageProgress})`;
         }
 
-        updateNavigation();
+        updateNavigation(y);
         updateVehicles();
     }
 
@@ -760,7 +748,16 @@
         frame = requestAnimationFrame(render);
     }
 
-    window.addEventListener("scroll", schedule, { passive: true });
+    if (window.HX) {
+        window.HX.onScroll(render);
+        if (window.HX.ScrollTrigger) {
+            window.HX.ScrollTrigger.addEventListener("refresh", measure);
+        }
+    } else {
+        window.addEventListener("scroll", schedule, { passive: true });
+    }
+
+    window.addEventListener("load", measure, { once: true });
 
     let resizeTimer = 0;
 
