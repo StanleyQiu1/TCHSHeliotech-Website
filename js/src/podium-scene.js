@@ -49,7 +49,7 @@ const UNDER_SHARE = 3;
 const BODY_GAIN = 2.6;
 const UNDER_COVER = 0.88;
 const SILHOUETTE = 0.15;
-const HAZE = { width: 2.3, ratio: 3.2, outer: 0.45, core: 0.26 };
+const HAZE = { width: 2.3, ratio: 3.2, outer: 0.5, core: 0.32 };
 
 function shadowTexture() {
     const canvas = document.createElement("canvas");
