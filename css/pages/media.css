@@ -271,8 +271,7 @@ div.md-row {
     position: relative;
     height: auto;
     display: block;
-    padding: 12vh var(--gutter);
-    overflow: visible;
+    padding: 12vh var(--gutter) 0;
 }
 
 .md-static .md-fly-title {
@@ -281,6 +280,7 @@ div.md-row {
 
 .md-static .md-fly-field {
     position: static;
+    padding: 0 var(--gutter) 12vh;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
     gap: 16px;
