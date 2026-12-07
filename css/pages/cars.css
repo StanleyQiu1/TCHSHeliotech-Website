@@ -1,0 +1,374 @@
+.page-cars .pg-type {
+    --pg-cap: 190px;
+}
+
+.cars-spec-go a:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 4px;
+}
+
+.cars-tour-head {
+    padding-top: clamp(24px, 4vw, 64px);
+    scroll-margin-top: var(--header);
+}
+
+.cars-tour .placeholder-copy strong {
+    text-transform: uppercase;
+}
+
+.cars-tour .model-story h3 {
+    margin: 14px 0 18px;
+}
+
+.cars-tour .model-placeholder .placeholder-copy {
+    position: absolute;
+    top: calc(50% + 72px);
+    left: 50%;
+    width: min(260px, 80vw);
+    transform: translateX(-50%);
+    text-align: center;
+    transition: opacity 200ms var(--ease-out);
+}
+
+@media (min-width: 761px) {
+    .cars-tour.is-left .model-placeholder .placeholder-copy {
+        opacity: 0;
+    }
+}
+
+.cars-tour .model-story p {
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.cars-tour .model-story {
+    padding: clamp(20px, 2vw, 28px);
+    background: rgba(2, 8, 23, .78);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+}
+
+.cars-tour .model-story h2,
+.cars-tour .model-story h3 {
+    margin-top: 12px;
+}
+
+.cars-tour .model-story p {
+    margin-bottom: 0;
+}
+
+.cars-fleet {
+    scroll-margin-top: var(--header);
+}
+
+.cars-fleet-meta {
+    margin-bottom: clamp(28px, 4vw, 56px);
+}
+
+.cars-fleet-title {
+    margin: 0;
+}
+
+.cars-car {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas:
+        "head head"
+        "media info";
+    gap: clamp(20px, 2.4vw, 36px) clamp(24px, 4vw, 64px);
+    padding-top: clamp(64px, 8vw, 128px);
+}
+
+.cars-car.is-flip {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:
+        "head head"
+        "info media";
+}
+
+.cars-car-head {
+    grid-area: head;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px 32px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+}
+
+.cars-car.is-flip .cars-car-head {
+    flex-direction: row-reverse;
+}
+
+.cars-car-name {
+    margin: 0;
+    font-family: var(--font-head);
+    font-size: clamp(34px, 7.2vw, 116px);
+    font-weight: 200;
+    line-height: .95;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--white);
+}
+
+.cars-car-tag {
+    display: flex;
+    gap: 22px;
+    margin: 0;
+}
+
+.cars-car-tag span:first-child {
+    padding-bottom: 3px;
+    color: var(--tint);
+    box-shadow: inset 0 -1px 0 var(--amber);
+    font-variant-numeric: tabular-nums;
+}
+
+.cars-car-media {
+    grid-area: media;
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+    background: var(--deep);
+}
+
+.cars-car-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cars-car-media::before,
+.cars-car-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: inset(0 0 0 100%);
+}
+
+.cars-car-media::before {
+    background: var(--amber);
+}
+
+.cars-car-media::after {
+    background: var(--cobalt);
+}
+
+.cars-car-info {
+    grid-area: info;
+    align-self: end;
+}
+
+.cars-spec {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+}
+
+.cars-spec > div {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 22px;
+    min-height: clamp(108px, 9vw, 140px);
+    padding: clamp(16px, 1.6vw, 24px);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.cars-spec dt {
+    font-family: var(--font-head);
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: rgba(234, 240, 252, .78);
+}
+
+.cars-spec dd {
+    margin: 0;
+    font-family: var(--font-head);
+    font-size: clamp(19px, 1.9vw, 28px);
+    font-weight: 300;
+    line-height: 1.15;
+    letter-spacing: .02em;
+    color: var(--white);
+    font-variant-numeric: tabular-nums;
+    text-wrap: balance;
+}
+
+.cars-dd-note {
+    display: block;
+    width: fit-content;
+    margin-top: 12px;
+    padding-bottom: 3px;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--tint);
+    box-shadow: inset 0 -1px 0 var(--amber);
+}
+
+.cars-spec .cars-spec-go {
+    isolation: isolate;
+}
+
+.cars-spec-go::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--tint);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 260ms steps(6);
+}
+
+.cars-spec-go dd {
+    font-size: 13px;
+}
+
+.cars-spec-go a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+}
+
+.cars-spec-go a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.cars-spec-go .bracket-link {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.cars-spec-go:active::before {
+    transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .cars-spec-go:hover::before,
+    .cars-spec-go:focus-within::before {
+        transform: scaleX(1);
+    }
+
+    .cars-spec-go:hover dt,
+    .cars-spec-go:focus-within dt,
+    .cars-spec-go:hover .bracket-link,
+    .cars-spec-go:focus-within .bracket-link {
+        color: var(--ink);
+    }
+
+    .cars-spec-go:hover .bracket-link::before,
+    .cars-spec-go:hover .bracket-link::after,
+    .cars-spec-go:focus-within .bracket-link::before,
+    .cars-spec-go:focus-within .bracket-link::after {
+        color: var(--deep);
+    }
+}
+
+.cars-js .cars-car-media::before,
+.cars-js .cars-car-media::after {
+    clip-path: inset(0);
+}
+
+.cars-js .cars-car-media img {
+    transform: scale(1.08);
+    transition: transform 900ms var(--ease-out) 200ms;
+}
+
+.cars-js .cars-car.is-in .cars-car-media::after {
+    clip-path: inset(0 0 0 100%);
+    transition: clip-path 280ms steps(6);
+}
+
+.cars-js .cars-car.is-in .cars-car-media::before {
+    clip-path: inset(0 0 0 100%);
+    transition: clip-path 280ms steps(6) 140ms;
+}
+
+.cars-js .cars-car.is-in .cars-car-media img {
+    transform: none;
+}
+
+.cars-next .hx-prefooter-copy {
+    width: min(880px, 100%);
+}
+
+.cars-next .hx-prefooter-copy .et {
+    margin: 0 auto;
+}
+
+@media (max-width: 900px) {
+    .cars-car,
+    .cars-car.is-flip {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "head"
+            "media"
+            "info";
+    }
+
+    .cars-car.is-flip .cars-car-head {
+        flex-direction: row;
+    }
+}
+
+@media (max-width: 760px) {
+    .cars-tour .model-placeholder .placeholder-copy {
+        top: auto;
+        bottom: calc(50% + 56px);
+    }
+
+    .cars-spec > div {
+        min-height: 96px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cars-car-media::before,
+    .cars-car-media::after {
+        display: none;
+    }
+
+    .cars-car-media img {
+        transform: none;
+    }
+}
+
+#vehicle .model-story {
+    padding: 0;
+    background: none;
+    border: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    text-shadow: 0 2px 28px rgba(2, 8, 23, .9);
+}
+
+#chassis-story .model-story {
+    overflow: hidden;
+    border-radius: 26px;
+    background:
+        radial-gradient(120% 90% at 0% 0%, rgba(234, 240, 252, .14), transparent 55%),
+        linear-gradient(135deg, rgba(234, 240, 252, .12), rgba(234, 240, 252, .03) 60%, rgba(234, 240, 252, .08));
+    border: 1px solid rgba(234, 240, 252, .24);
+    box-shadow:
+        inset 1px 1px 0 rgba(234, 240, 252, .42),
+        inset -1px -1px 0 rgba(234, 240, 252, .14),
+        0 24px 56px rgba(2, 8, 23, .4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.7);
+    backdrop-filter: blur(18px) saturate(1.7);
+}
