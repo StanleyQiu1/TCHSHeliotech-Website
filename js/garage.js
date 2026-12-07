@@ -377,30 +377,85 @@ if (section) {
         }
     }
 
-    async function boot() {
+    const net = window.HXNet || null;
+    const BUILD_LIMIT = 25000;
+    let degraded = false;
+    let loadButton = null;
+    let stopMonitor = null;
+
+    function fallToStatic() {
+        section.classList.replace("is-live", "is-static");
+        stage.classList.remove("is-pointing");
+        if (!tour && !pending) {
+            returning = false;
+            finishReset();
+        }
+    }
+
+    function offerLive(label) {
+        if (!loadButton) {
+            loadButton = document.createElement("button");
+            loadButton.type = "button";
+            loadButton.className = "garage-load";
+            loadButton.addEventListener("click", () => {
+                loadButton.hidden = true;
+                section.classList.remove("is-lite");
+                degraded = false;
+                if (garage) {
+                    section.classList.replace("is-static", "is-live");
+                    garage.setVisible(inView);
+                    watchFrames();
+                } else {
+                    section.classList.remove("is-static");
+                    boot(true);
+                }
+            });
+            stage.append(loadButton);
+        }
+        loadButton.textContent = label;
+        loadButton.hidden = false;
+        section.classList.add("is-lite");
+    }
+
+    function watchFrames() {
+        if (!net || stopMonitor) return;
+        stopMonitor = net.monitor(() => inView && !busy && !degraded && Boolean(garage), () => {
+            stopMonitor = null;
+            degraded = true;
+            garage.setVisible(false);
+            fallToStatic();
+            offerLive("Load interactive garage");
+        });
+    }
+
+    async function boot(forced = false) {
         if (!supportsWebGL()) {
             section.classList.add("is-static");
             return;
         }
+        if (net && !forced) {
+            await net.ready;
+            if (net.lite) {
+                section.classList.add("is-static");
+                offerLive("Load interactive garage");
+                return;
+            }
+        }
         section.classList.add("is-loading");
-        try {
+        const building = (async () => {
             const { createGarage } = await import("./garage-scene.js?v=8");
             measure();
-            garage = await createGarage(canvas, {
+            return createGarage(canvas, {
                 reducedMotion: reducedMotion.matches,
                 onFrame: placePicks,
-                onLost: () => {
-                    section.classList.replace("is-live", "is-static");
-                    stage.classList.remove("is-pointing");
-                    if (!tour && !pending) {
-                        returning = false;
-                        finishReset();
-                    }
-                },
+                onLost: fallToStatic,
                 onRestored: () => {
                     section.classList.replace("is-static", "is-live");
                 }
             });
+        })();
+        try {
+            garage = net ? await net.timeout(building, BUILD_LIMIT, "garage") : await building;
             garage.setVisible(inView);
             parallax();
             new ResizeObserver(() => {
@@ -409,9 +464,13 @@ if (section) {
             }).observe(stage);
             section.classList.remove("is-loading");
             section.classList.add("is-live");
+            watchFrames();
         } catch (error) {
+            building.then(late => late.setVisible(false), () => {});
+            garage = null;
             section.classList.remove("is-loading");
             section.classList.add("is-static");
+            if (net) offerLive("Retry interactive garage");
         }
     }
 
@@ -424,7 +483,7 @@ if (section) {
 
     new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting;
-        if (garage) garage.setVisible(inView);
+        if (garage && !degraded) garage.setVisible(inView);
         if (!inView) {
             const refocus = returning && wantFocus;
             wantFocus = false;
