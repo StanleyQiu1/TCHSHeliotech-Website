@@ -60,8 +60,8 @@
 
     const lenis = new window.Lenis({
         autoRaf: false,
-        lerp: .085,
-        wheelMultiplier: .9,
+        lerp: .17,
+        wheelMultiplier: 1.15,
         touchMultiplier: 1,
         smoothWheel: true,
         syncTouch: false,

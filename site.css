@@ -292,6 +292,7 @@ a {
     pointer-events: none;
     transition: transform 420ms var(--ease-out);
     --nav-ease: cubic-bezier(.625, .05, 0, 1);
+    --fold-ease: cubic-bezier(.3, .8, .2, 1);
 }
 
 .site-header.is-hidden:not(:has(:focus-visible)):not(.menu-open) {
@@ -304,14 +305,14 @@ a {
     background: rgba(2, 8, 23, .55);
     opacity: 0;
     visibility: hidden;
-    transition: opacity 500ms var(--nav-ease), visibility 0s linear 500ms;
+    transition: opacity 220ms ease, visibility 0s linear 220ms;
 }
 
 .site-header.menu-open .nav-scrim {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: opacity 500ms var(--nav-ease), visibility 0s;
+    transition: opacity 260ms ease, visibility 0s;
 }
 
 .navbar {
@@ -324,7 +325,7 @@ a {
     backdrop-filter: blur(16px) saturate(140%);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
     pointer-events: auto;
-    transition: max-width 600ms var(--nav-ease), background-color 300ms ease;
+    transition: max-width 340ms var(--fold-ease), background-color 200ms ease;
 }
 
 .site-header.menu-open .navbar {
@@ -355,6 +356,10 @@ a {
     width: auto;
     height: 46px;
     max-width: none;
+}
+
+.navbar-links {
+    display: none;
 }
 
 .navbar-ctas {
@@ -398,7 +403,8 @@ a {
 .nav-toggle:focus-visible,
 .nav-btn:focus-visible,
 .site-header .brand:focus-visible,
-#navigation a:focus-visible {
+#navigation a:focus-visible,
+.navbar-links a:focus-visible {
     outline: 2px solid var(--amber);
     outline-offset: 2px;
 }
@@ -423,7 +429,8 @@ a {
 @media (hover: hover) and (pointer: fine) {
     .nav-toggle:hover .roll > span,
     .nav-btn:hover .roll > span,
-    #navigation a:hover .roll > span {
+    #navigation a:hover .roll > span,
+    .navbar-links a:hover .roll > span {
         transform: translateY(-100%);
     }
 
@@ -452,7 +459,7 @@ a {
     height: 1.5px;
     border-radius: 2px;
     background: currentColor;
-    transition: transform 420ms var(--nav-ease);
+    transition: transform 260ms var(--fold-ease);
 }
 
 .nav-toggle-icon::before {
@@ -475,13 +482,13 @@ a {
     display: grid;
     grid-template-rows: 0fr;
     visibility: hidden;
-    transition: grid-template-rows 600ms var(--nav-ease), visibility 0s linear 600ms;
+    transition: grid-template-rows 240ms var(--fold-ease), visibility 0s linear 240ms;
 }
 
 .site-header.menu-open .navbar-panel {
     grid-template-rows: 1fr;
     visibility: visible;
-    transition: grid-template-rows 600ms var(--nav-ease), visibility 0s;
+    transition: grid-template-rows 360ms var(--fold-ease), visibility 0s;
 }
 
 .navbar-panel-inner {
@@ -501,16 +508,16 @@ a {
 .panel-col,
 .panel-feature {
     opacity: 0;
-    transform: translateY(16px);
-    transition: opacity 250ms ease, transform 250ms ease;
+    transform: translateY(10px);
+    transition: opacity 140ms ease, transform 140ms ease;
 }
 
 .site-header.menu-open .panel-col,
 .site-header.menu-open .panel-feature {
     opacity: 1;
     transform: none;
-    transition: opacity 500ms ease, transform 700ms var(--nav-ease);
-    transition-delay: calc(150ms + var(--i, 0) * 70ms);
+    transition: opacity 260ms ease, transform 340ms var(--fold-ease);
+    transition-delay: calc(70ms + var(--i, 0) * 45ms);
 }
 
 .panel-col {
@@ -655,6 +662,90 @@ a {
 
 body.nav-open {
     overflow: hidden;
+}
+
+@media (min-width: 1000px) {
+    .navbar {
+        max-width: 900px;
+    }
+
+    .site-header.menu-open .navbar {
+        max-width: 900px;
+    }
+
+    .navbar-top {
+        grid-template-columns: auto 1fr auto;
+        gap: 8px;
+        padding: 0 12px 0 14px;
+    }
+
+    .nav-toggle,
+    .navbar-panel,
+    .nav-scrim {
+        display: none;
+    }
+
+    .site-header .brand {
+        justify-self: start;
+    }
+
+    .navbar-links {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .navbar-links a {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        height: 40px;
+        padding: 0 12px;
+        border-radius: 8px;
+        font: 600 14px/1 var(--font-body);
+        letter-spacing: .02em;
+        white-space: nowrap;
+        color: rgba(255, 255, 255, .86);
+        transition: color 160ms ease, background-color 200ms ease;
+    }
+
+    .navbar-links a::after {
+        content: "";
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 4px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--amber);
+        transform: scaleX(0);
+        transition: transform 220ms var(--fold-ease);
+    }
+
+    .navbar-links a[aria-current] {
+        color: var(--amber);
+    }
+
+    .navbar-links a[aria-current]::after {
+        transform: scaleX(1);
+    }
+
+    .navbar-links a:focus-visible {
+        outline-offset: -2px;
+    }
+}
+
+@media (min-width: 1000px) and (hover: hover) and (pointer: fine) {
+    .navbar-links a:hover {
+        color: var(--white);
+        background-color: rgba(255, 255, 255, .06);
+    }
+
+    .navbar-links a[aria-current]:hover {
+        color: var(--amber);
+    }
 }
 
 @media (max-width: 900px) {
@@ -1194,83 +1285,30 @@ effect-composer {
 
 .transition-brand {
     position: relative;
-
     z-index: 5;
-
     display: flex;
-
     align-items: center;
     justify-content: center;
-
-    opacity: 0;
-
-    transform: scale(.96);
+    transform: translateX(0);
+    transition: transform 1.04s cubic-bezier(.76, 0, .18, 1);
 }
 
 .transition-logo-image {
     display: block;
-
     width: auto;
-
-    height:
-        clamp(
-            105px,
-            11vw,
-            170px
-        );
-
-    max-width:
-        min(
-            520px,
-            72vw
-        );
-
+    height: clamp(105px, 11vw, 170px);
+    max-width: min(520px, 72vw);
     object-fit: contain;
-
-    object-position: center;
-
-    filter:
-        brightness(0)
-        invert(1);
-
-    transform: none;
-
-    image-rendering: auto;
+    filter: brightness(0) invert(1);
 }
 
-.page-transition.is-entering
-.transition-brand,
-
-.page-transition.is-covering
-.transition-brand {
-    opacity: 1;
-    transform: none;
-    transition:
-        opacity 560ms var(--ease-reveal) 140ms,
-        transform 820ms var(--ease-reveal) 140ms;
-}
-
-.page-transition.is-arriving
-.transition-brand {
-    opacity: 1;
-    transform: none;
+.page-transition.is-preparing .transition-brand {
     transition: none;
+    transform: translateX(140vw);
 }
 
-.page-transition.is-preparing
-.transition-brand {
-    opacity: 0;
-    transform: scale(.96);
-    transition: none;
-}
-
-.page-transition.is-revealed
-.transition-brand {
-    opacity: 0;
-    transform: scale(1.02);
-    transition:
-        opacity 320ms ease-out,
-        transform 420ms var(--ease-reveal);
+.page-transition.is-revealed .transition-brand {
+    transform: translateX(-140vw);
 }
 
 .transition-line {
@@ -1695,15 +1733,10 @@ effect-composer {
     color: var(--amber);
 }
 
-.hx-reel.is-3d {
-    height: calc((var(--n) - 1) * 110vh + 100vh);
-}
 
 .hx-reel.is-3d .hx-reel-stick {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    padding-bottom: calc(28px + 100vh - 100svh);
+    position: relative;
+    height: clamp(560px, 100svh, 920px);
     grid-template-rows: auto 1fr auto;
     overflow: hidden;
     contain: layout paint;
@@ -1752,6 +1785,15 @@ effect-composer {
     display: block;
     perspective: max(927px, 103vw);
     perspective-origin: 50% var(--cy, 50%);
+    touch-action: pan-y;
+    overscroll-behavior-x: contain;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.hx-reel.is-dragging .hx-reel-track {
+    cursor: grabbing;
 }
 
 .hx-reel.is-3d .hx-reel-card {
