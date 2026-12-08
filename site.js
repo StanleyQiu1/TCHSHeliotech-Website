@@ -70,34 +70,6 @@
         new IntersectionObserver(([entry]) => {
             header.classList.toggle("is-scrolled", !entry.isIntersecting);
         }).observe(sentinel);
-
-        const maxScroll = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-        const hideAfter = 28;
-        const showAfter = 10;
-        const alwaysShownAbove = 96;
-        let lastY = Math.min(Math.max(window.scrollY, 0), maxScroll());
-        let travel = 0;
-        let hidden = false;
-        const setHidden = value => {
-            if (value === hidden) return;
-            hidden = value;
-            header.classList.toggle("is-hidden", value);
-        };
-        onScroll(rawY => {
-            const y = Math.min(Math.max(rawY, 0), maxScroll());
-            const delta = y - lastY;
-            lastY = y;
-            if (y <= alwaysShownAbove || header.classList.contains("menu-open")) {
-                travel = 0;
-                setHidden(false);
-                return;
-            }
-            if (delta === 0) return;
-            if (Math.sign(delta) !== Math.sign(travel)) travel = 0;
-            travel += delta;
-            if (travel >= hideAfter) setHidden(true);
-            else if (travel <= -showAfter) setHidden(false);
-        });
     }
 
     const nav = document.querySelector("#navigation");
