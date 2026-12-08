@@ -511,25 +511,3 @@
         padding-top: 0;
     }
 }
-
-@media (min-width: 992px) {
-    .tm-group:nth-of-type(even) {
-        grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-    }
-
-    .tm-group:nth-of-type(even) .tm-people {
-        order: -1;
-    }
-
-    .tm-group:nth-of-type(even) .tm-group-head {
-        padding-left: clamp(0px, 3vw, 48px);
-    }
-
-    .tm-group:first-of-type .tm-name {
-        font-size: clamp(30px, 4.4vw, 68px);
-    }
-
-    .tm-group:nth-of-type(3) {
-        padding-left: clamp(0px, 8vw, 130px);
-    }
-}
