@@ -33,7 +33,11 @@
     video.addEventListener("error", finish);
     var sources = video.querySelectorAll("source");
     if (sources.length) sources[sources.length - 1].addEventListener("error", finish);
-    window.setTimeout(finish, 6000);
+    var startGuard = window.setTimeout(finish, 1500);
+    video.addEventListener("playing", function () {
+        window.clearTimeout(startGuard);
+        window.setTimeout(finish, 6000);
+    });
 
     var started = video.play();
     if (started && started.catch) started.catch(finish);
