@@ -439,15 +439,16 @@ if (section) {
         }
         if (net && !forced) {
             await net.ready;
+            if (!net.lite) await Promise.all([net.settled(1500), calm()]);
             if (net.lite) {
                 section.classList.add("is-static");
                 offerLive("Load interactive garage");
                 return;
             }
-        }
+        } else if (!forced) await calm();
         section.classList.add("is-loading");
         const building = pendingBuild || (async () => {
-            const { createGarage } = await import("./garage-scene.js?v=8");
+            const { createGarage } = await import("./garage-scene.js?v=9");
             measure();
             return createGarage(canvas, {
                 reducedMotion: reducedMotion.matches,
@@ -480,6 +481,35 @@ if (section) {
             if (net) offerLive("Retry interactive garage");
         }
     }
+
+    const WIPE = 920;
+    const REVEAL_LIMIT = 4000;
+    const IDLE_LIMIT = 1500;
+    const overlay = document.querySelector("#page-transition");
+    const uncovered = () => !overlay || reducedMotion.matches || overlay.classList.contains("is-revealed") || overlay.style.display === "none";
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    const revealed = uncovered() ? Promise.resolve() : new Promise(resolve => {
+        const watch = new MutationObserver(() => {
+            if (uncovered()) finish(WIPE);
+        });
+        const limit = setTimeout(() => finish(0), REVEAL_LIMIT);
+        function finish(rest) {
+            watch.disconnect();
+            clearTimeout(limit);
+            wait(rest).then(resolve);
+        }
+        watch.observe(overlay, { attributes: true, attributeFilter: ["class", "style"] });
+    });
+
+    function idle() {
+        return new Promise(resolve => {
+            if ("requestIdleCallback" in window) requestIdleCallback(() => resolve(), { timeout: IDLE_LIMIT });
+            else setTimeout(resolve, 200);
+        });
+    }
+
+    const calm = () => revealed.then(idle);
 
     const loadWatch = new IntersectionObserver(entries => {
         if (!entries.some(entry => entry.isIntersecting)) return;

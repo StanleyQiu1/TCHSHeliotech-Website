@@ -332,6 +332,27 @@ function spring(state, target, stiffness, damping, dt) {
     return Math.abs(target - state.value) > 0.0005 || Math.abs(state.velocity) > 0.0005;
 }
 
+const breathe = () => new Promise(resolve => setTimeout(resolve, 0));
+
+function drained(gl) {
+    if (typeof gl.fenceSync !== "function") return breathe();
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    if (!sync) return breathe();
+    return new Promise(resolve => {
+        const started = performance.now();
+        (function poll() {
+            const status = gl.isContextLost() ? gl.WAIT_FAILED : gl.clientWaitSync(sync, 0, 0);
+            if (status === gl.TIMEOUT_EXPIRED && performance.now() - started < 3000) {
+                setTimeout(poll, 4);
+                return;
+            }
+            gl.deleteSync(sync);
+            resolve();
+        })();
+    });
+}
+
 export async function createGarage(canvas, options = {}) {
     const reduced = Boolean(options.reducedMotion);
     const narrowQuery = window.matchMedia("(max-width: 720px)");
@@ -345,6 +366,7 @@ export async function createGarage(canvas, options = {}) {
     renderer.toneMapping = ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.04;
     renderer.setClearColor(NIGHT);
+    await breathe();
 
     const scene = new Scene();
     scene.background = new Color(NIGHT);
@@ -352,6 +374,7 @@ export async function createGarage(canvas, options = {}) {
     const pmrem = new PMREMGenerator(renderer);
     const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
+    await drained(renderer.getContext());
 
     scene.add(new HemisphereLight("#9fb4ea", NIGHT, 0.35));
     const rim = new DirectionalLight("#8fa6e6", 1.1);
@@ -377,8 +400,10 @@ export async function createGarage(canvas, options = {}) {
         loader.loadAsync("models/garage-bay.glb"),
         ...CARS.map(car => loader.loadAsync(car.file))
     ]);
+    await breathe();
     dressMaterials(bay.scene, environment, "bay");
     scene.add(bay.scene);
+    await breathe();
 
     const floorGeometry = new PlaneGeometry(40, 40);
     const plain = floorShader();
@@ -418,7 +443,14 @@ export async function createGarage(canvas, options = {}) {
     const contactNear = contactTexture(0.16, 22, 0.95);
     const contactFar = contactTexture(0.08, 60, 0.7);
     const glow = glowTexture("255, 159, 28", 0.5);
-    const cars = CARS.map((car, index) => {
+    await breathe();
+    const cars = [];
+    for (const [index, car] of CARS.entries()) {
+        cars.push(buildCar(car, index));
+        await breathe();
+    }
+
+    function buildCar(car, index) {
         const gltf = carScenes[index];
         const model = gltf.scene;
         if (car.recolor) applyShowcasePalette(model, gltf.parser, environment, car.palette);
@@ -472,7 +504,7 @@ export async function createGarage(canvas, options = {}) {
             glow: { value: 0, velocity: 0 },
             exit: null
         };
-    });
+    }
 
     const view = { width: 1, height: 1, aspect: 1, sway: { value: 0, velocity: 0 }, swayTarget: 0, follow: { value: 0, velocity: 0 }, scroll: 0, narrow: false };
     let reflectDirty = true;
@@ -481,6 +513,7 @@ export async function createGarage(canvas, options = {}) {
     let last = 0;
     let visible = true;
     let lost = false;
+    let warmed = false;
 
     function frameCamera() {
         const frame = view.narrow ? FRAMES.narrow : FRAMES.wide;
@@ -643,7 +676,47 @@ export async function createGarage(canvas, options = {}) {
     }
 
     function requestRender() {
-        if (!raf && visible && !lost) raf = requestAnimationFrame(step);
+        if (!raf && warmed && visible && !lost) raf = requestAnimationFrame(step);
+    }
+
+    async function warm() {
+        if (document.hidden) return;
+        const gl = renderer.getContext();
+        const programs = renderer.info.programs;
+        const batches = new Map();
+        scene.traverseVisible(object => {
+            if (!object.isMesh || object === mirrorFloor) return;
+            const key = Array.isArray(object.material) ? object.material[0] : object.material;
+            if (!batches.has(key)) batches.set(key, []);
+            batches.get(key).push(object);
+        });
+        const show = (batch, value) => batch.forEach(mesh => { mesh.visible = value; });
+        batches.forEach(batch => show(batch, false));
+        renderer.setScissor(0, 0, 1, 1);
+        renderer.setScissorTest(true);
+        try {
+            let slice = performance.now();
+            for (const batch of [[], ...batches.values()]) {
+                if (lost || document.hidden) break;
+                const before = programs.length;
+                show(batch, true);
+                reflectDirty = true;
+                renderer.render(scene, camera);
+                show(batch, false);
+                if (programs.length > before) {
+                    await drained(gl);
+                    slice = performance.now();
+                } else if (performance.now() - slice > 8) {
+                    await breathe();
+                    slice = performance.now();
+                }
+            }
+            await drained(gl);
+        } finally {
+            batches.forEach(batch => show(batch, true));
+            renderer.setScissorTest(false);
+            reflectDirty = true;
+        }
     }
 
     const corner = new Vector3();
@@ -818,6 +891,13 @@ export async function createGarage(canvas, options = {}) {
 
     narrowQuery.addEventListener("change", resize);
     resize();
+    try {
+        await warm();
+    } catch (error) {
+        console.warn(error);
+    }
+    warmed = true;
+    requestRender();
 
     return { anchors, drive, home, pick, reset, resize, setHover, setScroll, setSway, setVisible, renderer };
 }
