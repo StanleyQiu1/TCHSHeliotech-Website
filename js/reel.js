@@ -233,20 +233,23 @@
         run();
     }
 
+    let travel = false; let origin = 0;
+
     const wheel = event => {
         const dx = event.deltaX;
         if (Math.abs(dx) <= Math.abs(event.deltaY) || event.ctrlKey) return;
         event.preventDefault();
         const scale = event.deltaMode === 1 ? 16 : 1;
-        goal = clamp(goal + dx * scale / unit() * 1.15, -.2, count - .8);
+        if (!travel) origin = goal; goal = clamp(goal + dx * scale / unit() * 1.15, Math.max(-.2, origin - 2.2), Math.min(count - .8, origin + 2.2)); travel = true;
         run();
         clearTimeout(idle);
-        idle = setTimeout(() => settle(goal), 110);
+        idle = setTimeout(() => { travel = false; settle(goal); }, 110);
     };
 
     let down = null;
 
     const press = event => {
+        clearTimeout(idle);
         if (event.pointerType === "mouse" && event.button !== 0) return;
         down = { id: event.pointerId, x: event.clientX, y: event.clientY, from: pos, t: event.timeStamp, lx: event.clientX, lt: event.timeStamp, v: 0, moved: false };
     };
@@ -255,6 +258,7 @@
         if (!down || event.pointerId !== down.id) return;
         const dx = event.clientX - down.x;
         if (!down.moved) {
+            const dy = event.clientY - down.y; if (Math.abs(dy) > Math.abs(dx) + 4) { down = null; return; }
             if (Math.abs(dx) < 7) return;
             down.moved = true;
             dragging = true;
@@ -282,7 +286,7 @@
         const throwTo = pos - was.v * 1000 * .22 / unit();
         settle(clamp(throwTo, was.from - 1.6, was.from + 1.6));
         suppress = true;
-        setTimeout(() => { suppress = false; }, 0);
+        setTimeout(() => { suppress = false; }, 60);
     };
 
     let suppress = false;
@@ -299,6 +303,7 @@
     }, true);
     reel.addEventListener("wheel", wheel, { passive: false });
     reel.addEventListener("keydown", event => {
+        if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
         if (event.key === "ArrowRight") {
             event.preventDefault();
             settle(goal + 1);
