@@ -11,6 +11,8 @@
     var MODEL_LIMIT = 35000;
     var LIBRARY_BYTES = 1220000;
     var MODEL_BYTES = 3000000;
+    var HOLD_LIMIT = 8000;
+    var garage = document.querySelector("#garage");
     var pending = null;
     var started = false;
     var run = 0;
@@ -141,13 +143,45 @@
         });
     }
 
+    function touring() {
+        if (!garage) return false;
+        if (garage.classList.contains("is-departing") || garage.classList.contains("is-touring")) return true;
+        if (!garage.hasAttribute("data-picked")) return false;
+        var box = garage.getBoundingClientRect();
+        return box.bottom > 0 && box.top < window.innerHeight;
+    }
+
+    function afterTour(next) {
+        if (!touring() || !("MutationObserver" in window)) {
+            next();
+            return;
+        }
+        var watch = new MutationObserver(function () {
+            if (!touring()) finish();
+        });
+        var limit = setTimeout(finish, HOLD_LIMIT);
+        function finish() {
+            watch.disconnect();
+            clearTimeout(limit);
+            next();
+        }
+        watch.observe(garage, { attributes: true, attributeFilter: ["class", "data-picked"] });
+    }
+
     function onNear(entries) {
         if (started || !entries.some(function (entry) { return entry.isIntersecting; })) return;
         watcher.disconnect();
         net.settled(1500).then(function () {
             if (started) return;
-            if (net.lite) pause();
-            else begin();
+            if (net.lite) {
+                pause();
+                return;
+            }
+            afterTour(function () {
+                if (started) return;
+                if (net.lite) pause();
+                else begin();
+            });
         });
     }
 

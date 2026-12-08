@@ -128,7 +128,7 @@ if (section) {
         cancelAnimationFrame(tour);
         tour = 0;
         lastTop = null;
-        section.classList.remove("is-touring");
+        section.classList.remove("is-touring", "is-departing");
         listenForCancel(false);
         syncSmooth();
         settle(hadFocus);
@@ -278,6 +278,7 @@ if (section) {
                 if (!pending) return;
                 clearTimeout(pending);
                 pending = 0;
+                section.classList.remove("is-departing");
                 if (Math.abs(window.scrollY - pickedAt) > TAKEOVER) {
                     listenForCancel(false);
                     settle(false);
@@ -286,6 +287,7 @@ if (section) {
                 runTour();
             };
             listenForCancel(true);
+            section.classList.add("is-departing");
             pending = setTimeout(go, CLEAR_CEILING);
             garage.drive(id, { clear: CLEAR_AT, onClear: go });
         } else {
