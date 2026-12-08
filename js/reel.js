@@ -49,7 +49,6 @@
     let goal = 0;
     let dragging = false;
     let ticking = false;
-    let idle = 0;
 
     const cover = item => {
         const nw = item.image.naturalWidth;
@@ -233,23 +232,26 @@
         run();
     }
 
-    let travel = false; let origin = 0;
+    let axis = "";
+    let lastWheel = 0;
 
     const wheel = event => {
-        const dx = event.deltaX;
-        if (Math.abs(dx) <= Math.abs(event.deltaY) || event.ctrlKey) return;
+        if (event.ctrlKey) return;
+        if (event.timeStamp - lastWheel > 140) {
+            axis = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? "x" : "y";
+        }
+        lastWheel = event.timeStamp;
+        if (axis !== "x") return;
         event.preventDefault();
+        event.stopPropagation();
         const scale = event.deltaMode === 1 ? 16 : 1;
-        if (!travel) origin = goal; goal = clamp(goal + dx * scale / unit() * 1.15, Math.max(-.2, origin - 2.2), Math.min(count - .8, origin + 2.2)); travel = true;
+        goal = clamp(goal + event.deltaX * scale / unit() * 1.15, 0, count - 1);
         run();
-        clearTimeout(idle);
-        idle = setTimeout(() => { travel = false; settle(goal); }, 110);
     };
 
     let down = null;
 
     const press = event => {
-        clearTimeout(idle);
         if (event.pointerType === "mouse" && event.button !== 0) return;
         down = { id: event.pointerId, x: event.clientX, y: event.clientY, from: pos, t: event.timeStamp, lx: event.clientX, lt: event.timeStamp, v: 0, moved: false };
     };
@@ -283,8 +285,8 @@
         if (!was.moved) return;
         dragging = false;
         reel.classList.remove("is-dragging");
-        const throwTo = pos - was.v * 1000 * .22 / unit();
-        settle(clamp(throwTo, was.from - 1.6, was.from + 1.6));
+        goal = clamp(pos - was.v * 1000 * .22 / unit(), 0, count - 1);
+        run();
         suppress = true;
         setTimeout(() => { suppress = false; }, 60);
     };
