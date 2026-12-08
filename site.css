@@ -79,6 +79,7 @@
 }
 
 html {
+    color-scheme: dark only;
     background: var(--night);
     -webkit-text-size-adjust: 100%;
 }
