@@ -1,0 +1,119 @@
+:root {
+    --gutter: max(clamp(20px, 4vw, 56px), env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+html {
+    -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button,
+summary,
+label,
+[role="button"] {
+    touch-action: manipulation;
+}
+
+.page-transition:not(.is-entering):not(.is-arriving):not(.is-revealed):not(.is-preparing):not(.is-covering) {
+    animation: pt-failsafe 0s linear 4s forwards;
+}
+
+@keyframes pt-failsafe {
+    to {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+
+.intro {
+    touch-action: none;
+}
+
+.navbar-top {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+}
+
+@media (min-width: 641px) {
+    .navbar-top {
+        padding-left: max(var(--gutter), env(safe-area-inset-left));
+        padding-right: max(var(--gutter), env(safe-area-inset-right));
+    }
+}
+
+.navbar-grid {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+.site-footer {
+    padding-bottom: calc(clamp(64px, 9vh, 110px) + env(safe-area-inset-bottom));
+}
+
+@media (hover: none), (pointer: coarse) {
+    .bracket-link {
+        padding-block: 13px;
+        margin-block: -13px;
+    }
+
+    .nav-toggle,
+    .nav-btn,
+    #navigation a {
+        min-height: 44px;
+    }
+
+    a:active,
+    button:active,
+    summary:active {
+        transition-duration: 0s;
+    }
+
+    .bracket-link:active,
+    .site-footer a:active,
+    #navigation a:active,
+    .ct-row.is-link:active,
+    main .button:active,
+    main button:active {
+        opacity: .62;
+    }
+
+    .bracket-link:active::before {
+        transform: translateX(-4px);
+    }
+
+    .bracket-link:active::after {
+        transform: translateX(4px);
+    }
+
+    input,
+    select,
+    textarea {
+        font-size: max(16px, 1em);
+    }
+}
+
+@supports (height: 100svh) {
+    .model-story-left {
+        bottom: calc(14vh + 100vh - 100svh);
+    }
+
+    .pg-stack.is-ready .pg-stack-stick {
+        padding-bottom: calc(clamp(28px, 4vw, 56px) + 100vh - 100svh);
+    }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+    .navbar-top {
+        height: 52px;
+    }
+
+    .site-header .brand-logo {
+        height: 38px;
+    }
+
+    .navbar-panel-inner {
+        max-height: calc(100dvh - 52px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+}
