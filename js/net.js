@@ -79,6 +79,151 @@
         }
     };
 
+    var PROBE_LIMIT = 6000;
+    var PROBE_KEEP = 600000;
+    var PROBE_BYTES = 30000;
+    var siteRoot = document.currentScript && document.currentScript.src ? new URL("..", document.currentScript.src).href : new URL(".", document.baseURI).href;
+    var probe = { rtt: null, down: null, up: null, done: false, timedOut: false };
+
+    net.probe = probe;
+    net.budget = function (bytes, floor) {
+        if (!(probe.down > 0)) return floor;
+        return Math.max(floor, Math.round(bytes * 8 / (probe.down * 1e6) * 1000 * 3));
+    };
+
+    net.settled = function (ms) {
+        return Promise.race([net.probeReady, new Promise(function (resolve) { setTimeout(resolve, ms); })]);
+    };
+
+    function probeUrl(name, pad) {
+        var url = siteRoot + name + "?t=" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        if (!pad) return url;
+        var bytes = new Uint8Array(Math.ceil(pad / 2));
+        (window.crypto || window.msCrypto).getRandomValues(bytes);
+        var text = "";
+        for (var i = 0; i < bytes.length; i++) text += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16);
+        return url + "&pad=" + text;
+    }
+
+    function measured(url, started, headAt, endAt) {
+        var entries = performance.getEntriesByName ? performance.getEntriesByName(url) : [];
+        var entry = entries[entries.length - 1];
+        if (entry && entry.requestStart > 0 && entry.responseStart >= entry.requestStart && entry.responseEnd >= entry.responseStart) {
+            return { head: entry.responseStart - entry.requestStart, body: entry.responseEnd - entry.responseStart };
+        }
+        return { head: headAt - started, body: endAt - headAt };
+    }
+
+    function roundTrip(url, signal) {
+        var started = performance.now();
+        return fetch(url, { cache: "no-store", credentials: "same-origin", signal: signal }).then(function (res) {
+            var headAt = performance.now();
+            if (!res.ok) throw new Error("probe " + res.status);
+            return res.arrayBuffer().then(function (body) {
+                var endAt = performance.now();
+                return new Promise(function (resolve) {
+                    setTimeout(function () {
+                        var trip = measured(url, started, headAt, endAt);
+                        trip.bytes = body.byteLength;
+                        resolve(trip);
+                    }, 0);
+                });
+            });
+        });
+    }
+
+    function rate(bytes, ms) {
+        return Math.round(bytes * 8 / (Math.max(1, ms) * 1000) * 100) / 100;
+    }
+
+    function judge() {
+        if (probe.rtt !== null && probe.rtt > 450) net.flag("probe-rtt");
+        if ((probe.down !== null && probe.down < 1.5) || (probe.up !== null && probe.up < .5)) net.flag("probe-speed");
+    }
+
+    function parsed() {
+        return new Promise(function (resolve) {
+            if (document.readyState !== "loading") resolve();
+            else document.addEventListener("DOMContentLoaded", resolve, { once: true });
+        });
+    }
+
+    net.probeReady = new Promise(function (resolve) {
+        var settled = false;
+        var control = "AbortController" in window ? new AbortController() : null;
+        var signal = control ? control.signal : undefined;
+        var timer = setTimeout(function () { settle("probe-timeout"); }, PROBE_LIMIT);
+
+        function settle(reason) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            probe.timedOut = reason === "probe-timeout";
+            probe.done = true;
+            if (reason) {
+                net.flag(reason);
+                if (control) control.abort();
+            } else {
+                try { sessionStorage.setItem("hx-probe", JSON.stringify({ at: Date.now(), rtt: probe.rtt, down: probe.down, up: probe.up })); } catch (e) {}
+            }
+            resolve(probe);
+        }
+
+        try {
+            var kept = JSON.parse(sessionStorage.getItem("hx-probe") || "null");
+            if (kept && Date.now() - kept.at < PROBE_KEEP && typeof kept.rtt === "number" && typeof kept.down === "number") {
+                probe.rtt = kept.rtt;
+                probe.down = kept.down;
+                probe.up = typeof kept.up === "number" ? kept.up : null;
+                judge();
+                settled = true;
+                clearTimeout(timer);
+                probe.done = true;
+                return resolve(probe);
+            }
+        } catch (e) {}
+
+        if (!window.fetch || !window.crypto) return settle("");
+
+        var trips = [];
+        function ping() {
+            return roundTrip(probeUrl("net-probe-small.txt"), signal).then(function (trip) {
+                trips.push(trip.head);
+                if (trips.length < 3) return ping();
+            });
+        }
+
+        var sent = 0;
+        var spent = 0;
+        function push() {
+            return roundTrip(probeUrl("net-probe-small.txt", PROBE_BYTES / 4), signal).then(function (trip) {
+                sent += PROBE_BYTES / 4;
+                spent += Math.max(1, trip.head - probe.rtt);
+                if (sent < PROBE_BYTES) return push();
+            });
+        }
+
+        ping().then(function () {
+            probe.rtt = Math.round(median(trips));
+            judge();
+            return parsed();
+        }).then(function () {
+            return roundTrip(probeUrl("net-probe.bin"), signal);
+        }).then(function (trip) {
+            probe.down = rate(trip.bytes, trip.head - probe.rtt + trip.body);
+            judge();
+            if (net.lite) return null;
+            return push().then(function () {
+                probe.up = rate(sent, spent);
+                judge();
+            }, function () {});
+        }).then(function () {
+            settle("");
+        }, function () {
+            settle("probe-failed");
+        });
+    });
+
     window.HXNet = net;
 
     if (forced === "lite") reasons.push("forced");

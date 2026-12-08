@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { LAG, LIFT, NOISE_RATE, PITCH, SCATTER, SQUEEZE } from "./cruizer-choreo.js?v=3";
+import { LAG, LIFT, NOISE_RATE, PITCH, SCATTER, SQUEEZE } from "./cruizer-choreo.js?v=4";
 
 const HEADER = 40;
 

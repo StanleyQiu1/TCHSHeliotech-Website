@@ -1,6 +1,6 @@
 import {
     buildTimeline, fieldStyle, heldOf, labelAt, numeralsAt, pickFit, podiumBox, poolSize, posterRect, presenceAt, stateAt, stepRects
-} from "./cruizer-choreo.js?v=3";
+} from "./cruizer-choreo.js?v=4";
 
 const section = document.querySelector(".rs");
 const stick = section && section.querySelector(".rs-stick");
@@ -8,7 +8,9 @@ const list = section && section.querySelector(".rs-list");
 const rows = section ? [...section.querySelectorAll(".rs-row")] : [];
 
 const MODEL_URL = new URL("../models/cruizer-points.bin?v=1", import.meta.url);
-const SCENE_URL = "./cruizer-scene.js?v=3";
+const SCENE_URL = "./cruizer-scene.js?v=4";
+const LIBRARY_BYTES = 742000;
+const MODEL_BYTES = 630000;
 const LIBRARY_LIMIT = 10000;
 const MODEL_LIMIT = 12000;
 const IDLE_FRAME = 1000 / 30;
@@ -202,13 +204,13 @@ function boot() {
 
     const loadScene = () => {
         if (loading) return loading;
-        const limit = (promise, ms, label) => (net ? net.timeout(promise, ms, label) : promise);
+        const limit = (promise, ms, bytes, label) => (net ? net.timeout(promise, net.budget(bytes, ms), label) : promise);
         loading = Promise.all([
-            limit(import(SCENE_URL), LIBRARY_LIMIT, "car library"),
+            limit(import(SCENE_URL), LIBRARY_LIMIT, LIBRARY_BYTES, "car library"),
             limit(fetch(MODEL_URL).then(res => {
                 if (!res.ok) throw new Error("model " + res.status);
                 return res.arrayBuffer();
-            }), MODEL_LIMIT, "car model")
+            }), MODEL_LIMIT, MODEL_BYTES, "car model")
         ]);
         return loading;
     };
@@ -266,6 +268,7 @@ function boot() {
 
     const begin = async () => {
         if (net && !net.lite) await net.ready;
+        if (net && !net.lite) await net.settled(1500);
         if (net && net.lite) return toPoster("lite");
         if (!supportsWebGL()) return toPoster("no-webgl");
         if (net) net.onChange(() => toPoster("slow-link"));

@@ -232,10 +232,10 @@ export function sceneBox(fit) {
 
 export function posterRect(fit, state) {
     const { seats } = fit.scene;
-    const a = seats[state.stepA];
-    const b = seats[state.stepB];
-    const t = easeInOut(clamp01(state.w));
-    const at = toScreen(fit, lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t));
+    const w = clamp01(state.w);
+    const landed = w >= 0.5;
+    const seat = seats[landed ? state.stepB : state.stepA];
+    const at = toScreen(fit, seat[0], seat[1], seat[2]);
     const width = POSTER.span * fit.scale;
     const height = width / POSTER.aspect;
     return {
@@ -243,8 +243,8 @@ export function posterRect(fit, state) {
         y: at.y - POSTER.seatY * height,
         width,
         height,
-        silver: lerp(state.silverA, state.silverB, t),
-        alpha: 1 - 0.5 * Math.sin(Math.PI * clamp01(state.w))
+        silver: landed ? state.silverB : state.silverA,
+        alpha: clamp01(landed ? (w - 0.8) / 0.2 : 1 - w / 0.2)
     };
 }
 

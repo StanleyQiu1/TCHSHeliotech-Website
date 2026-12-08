@@ -346,7 +346,7 @@ test("a step number hides only while the car stands on a step in front of it", (
     for (const mark of Object.values(MARKS)) assert.deepEqual(numeralsAt(side, presenceAt(stateAt(TL, mark))), [1, 1, 1]);
 });
 
-test("the poster car stands on the same seat as the particle car and blends gold to silver in flight", () => {
+test("the poster car stands on the same seat as the particle car and hides while it changes step", () => {
     for (const vp of VIEWPORTS) {
         const fit = pickFit(boxOf(vp));
         for (const [mark, step, silver] of [[MARKS.firstHold, 0, 0], [MARKS.lastHold, 1, 1]]) {
@@ -366,9 +366,18 @@ test("the poster car stands on the same seat as the particle car and blends gold
             assert.ok(rect.silver >= prev && rect.silver <= 1);
             prev = rect.silver;
         });
-        const dip = posterRect(fit, stateAt(TL, MARKS.flight)).alpha;
-    assert.ok(dip >= 0.45 && dip < 0.6);
-        assert.ok(Math.abs(posterRect(fit, stateAt(TL, MARKS.flight)).silver - 0.5) < 1e-9);
+        let seen = 0;
+        sweep(travel, 50, p => {
+            const state = stateAt(TL, p);
+            const rect = posterRect(fit, state);
+            const seat = fit.scene.seats[state.w < 0.5 ? state.stepA : state.stepB];
+            const at = toScreen(fit, seat[0], seat[1], seat[2]);
+            assert.ok(Math.abs(rect.x + POSTER.seatX * rect.width - at.x) < 1e-6, `${vp.name} poster stays on a step`);
+            if (state.w > 0.2 && state.w < 0.8) assert.equal(rect.alpha, 0, `${vp.name} poster hidden in flight`);
+            seen++;
+        });
+        assert.ok(seen > 10);
+        assert.equal(posterRect(fit, stateAt(TL, MARKS.flight)).alpha, 0);
     }
 });
 

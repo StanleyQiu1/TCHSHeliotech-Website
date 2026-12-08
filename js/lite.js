@@ -9,8 +9,11 @@
     ].map(function (path) { return new URL(path, document.baseURI).href; });
     var LIBRARY_LIMIT = 20000;
     var MODEL_LIMIT = 35000;
+    var LIBRARY_BYTES = 1220000;
+    var MODEL_BYTES = 3000000;
     var pending = null;
     var started = false;
+    var run = 0;
     var parts = stories.map(function (story) {
         var placeholder = story.querySelector(".model-placeholder");
         if (placeholder) placeholder.setAttribute("aria-live", "polite");
@@ -29,7 +32,10 @@
 
     function fetchLibrary() {
         if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("importmap")) {
-            return Promise.all(SOURCES.map(function (url) { return import(url); }));
+            return import(SOURCES[0]).then(function (viewer) {
+                import(SOURCES[1]).catch(function () {});
+                return viewer;
+            });
         }
         SOURCES.forEach(function (url) {
             var tag = document.createElement("script");
@@ -42,7 +48,7 @@
 
     function loadLibrary() {
         if (!pending) {
-            pending = net.timeout(fetchLibrary(), LIBRARY_LIMIT, "3D viewer");
+            pending = net.timeout(fetchLibrary(), net.budget(LIBRARY_BYTES, LIBRARY_LIMIT), "3D viewer");
             pending.catch(function () { pending = null; });
         }
         return pending;
@@ -74,11 +80,23 @@
     }
 
     function watchModel(part) {
+        var mine = run;
         clearTimeout(part.timer);
         part.timer = setTimeout(function () {
-            if (modelDone(part)) return;
+            if (mine !== run || modelDone(part)) return;
             show(part, "Still loading", "The 3D model is taking a while on this connection.", { label: "Try again", run: function () { retry(part); } });
-        }, MODEL_LIMIT);
+        }, net.budget(part.bytes || MODEL_BYTES, MODEL_LIMIT));
+        if (part.bytes || part.sized) return;
+        var source = part.viewer.getAttribute("src") || part.viewer.getAttribute("data-model-src");
+        if (!source || !window.fetch) return;
+        part.sized = true;
+        fetch(new URL(source, document.baseURI).href, { method: "HEAD" }).then(function (res) {
+            var bytes = res.ok ? Number(res.headers.get("content-length")) : 0;
+            if (!bytes || modelDone(part)) return;
+            part.bytes = bytes;
+            if (part.button && !part.button.hidden && !part.button.disabled) return;
+            watchModel(part);
+        }, function () {});
     }
 
     function retry(part) {
@@ -98,12 +116,15 @@
     function begin() {
         if (started) return;
         started = true;
+        var mine = ++run;
         parts.forEach(function (part) {
+            if (modelDone(part)) return;
             if (part.title) part.title.textContent = "Loading 3D model";
             if (part.text) part.text.textContent = "Loading the vehicle.";
             watchModel(part);
         });
         loadLibrary().catch(function () {
+            if (mine !== run) return;
             started = false;
             parts.forEach(function (part) {
                 clearTimeout(part.timer);
@@ -114,6 +135,8 @@
 
     function pause() {
         parts.forEach(function (part) {
+            if (modelDone(part)) return;
+            clearTimeout(part.timer);
             show(part, "3D model paused", "Saved to spare your connection. The page works fine without it.", { label: "Load 3D model", run: begin });
         });
     }
@@ -121,8 +144,11 @@
     function onNear(entries) {
         if (started || !entries.some(function (entry) { return entry.isIntersecting; })) return;
         watcher.disconnect();
-        if (net.lite) pause();
-        else begin();
+        net.settled(1500).then(function () {
+            if (started) return;
+            if (net.lite) pause();
+            else begin();
+        });
     }
 
     var watcher = "IntersectionObserver" in window
@@ -132,6 +158,9 @@
 
     if (net.lite) pause();
     net.onChange(function () {
-        if (!started) pause();
+        if (started && parts.every(modelDone)) return;
+        run++;
+        started = false;
+        pause();
     });
 })();

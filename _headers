@@ -6,3 +6,9 @@
 
 /video/*
   Cache-Control: public, max-age=86400
+
+/net-probe.bin
+  Cache-Control: no-store
+
+/net-probe-small.txt
+  Cache-Control: no-store
