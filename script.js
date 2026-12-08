@@ -7,6 +7,7 @@
     ===================================================== */
 
     const VEHICLE_SCROLL_HEIGHT = "1100vh";   // applied to every .vehicle-story
+    const VEHICLE_SCROLL_HEIGHT_PHONE = "800vh";
     const FULL_VIEW_DISTANCE = 150;
     const DETAIL_DISTANCE = 42;
     const WHEEL_DISTANCE = 30;
@@ -125,7 +126,7 @@
 
         const isStatic = reducedMotion.matches;
 
-        story.style.height = isStatic ? "" : VEHICLE_SCROLL_HEIGHT;
+        story.style.height = isStatic ? "" : (window.matchMedia("(max-width: 760px)").matches ? VEHICLE_SCROLL_HEIGHT_PHONE : VEHICLE_SCROLL_HEIGHT);
 
         /* ---------- placeholder ---------- */
 

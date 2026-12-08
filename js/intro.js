@@ -29,6 +29,7 @@
         }, 700);
     }
 
+    el.addEventListener("pointerdown", finish);
     video.addEventListener("ended", finish);
     video.addEventListener("error", finish);
     var sources = video.querySelectorAll("source");

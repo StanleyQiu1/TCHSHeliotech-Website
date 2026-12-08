@@ -79,7 +79,7 @@
 
     if (header && nav && toggle) {
         const isOpen = () => header.classList.contains("menu-open");
-        const setOpen = (open, returnFocus) => {
+        const setOpen = (open, returnFocus, viaKeyboard) => {
             header.classList.toggle("menu-open", open);
             document.body.classList.toggle("nav-open", open);
             toggle.setAttribute("aria-expanded", String(open));
@@ -94,11 +94,11 @@
                 if (open) HX.stop();
                 else HX.start();
             }
-            if (open) nav.querySelector("a").focus({ preventScroll: true });
+            if (open && viaKeyboard) nav.querySelector("a").focus({ preventScroll: true });
             else if (returnFocus) toggle.focus();
         };
 
-        toggle.addEventListener("click", () => setOpen(!isOpen(), false));
+        toggle.addEventListener("click", event => setOpen(!isOpen(), false, event.detail === 0));
         if (scrim) scrim.addEventListener("click", () => setOpen(false, false));
         nav.addEventListener("click", event => {
             if (event.target.closest("a")) setOpen(false, false);
