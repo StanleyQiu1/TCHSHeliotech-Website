@@ -325,7 +325,7 @@ a {
     backdrop-filter: blur(16px) saturate(140%);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
     pointer-events: auto;
-    transition: max-width 340ms var(--fold-ease), background-color 200ms ease;
+    transition: max-width 300ms var(--fold-ease), background-color 200ms ease;
 }
 
 .site-header.menu-open .navbar {
@@ -488,7 +488,7 @@ a {
 .site-header.menu-open .navbar-panel {
     grid-template-rows: 1fr;
     visibility: visible;
-    transition: grid-template-rows 360ms var(--fold-ease), visibility 0s;
+    transition: grid-template-rows 300ms var(--fold-ease), visibility 0s;
 }
 
 .navbar-panel-inner {
@@ -516,8 +516,8 @@ a {
 .site-header.menu-open .panel-feature {
     opacity: 1;
     transform: none;
-    transition: opacity 260ms ease, transform 340ms var(--fold-ease);
-    transition-delay: calc(70ms + var(--i, 0) * 45ms);
+    transition: opacity 220ms ease, transform 280ms var(--fold-ease);
+    transition-delay: calc(50ms + var(--i, 0) * 40ms);
 }
 
 .panel-col {
@@ -666,11 +666,11 @@ body.nav-open {
 
 @media (min-width: 1000px) {
     .navbar {
-        max-width: 900px;
+        max-width: 720px;
     }
 
     .site-header.menu-open .navbar {
-        max-width: 900px;
+        max-width: 720px;
     }
 
     .navbar-top {
@@ -708,7 +708,11 @@ body.nav-open {
         letter-spacing: .02em;
         white-space: nowrap;
         color: rgba(255, 255, 255, .86);
-        transition: color 160ms ease, background-color 200ms ease;
+        transition: color 160ms ease, background-color 200ms ease, transform 160ms var(--ease-out);
+    }
+
+    .navbar-links a:active {
+        transform: scale(.97);
     }
 
     .navbar-links a::after {

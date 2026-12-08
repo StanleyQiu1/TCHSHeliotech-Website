@@ -52,7 +52,7 @@
     const feature = document.querySelector(".hx-feature");
 
     const currentFile = decodeURIComponent(location.pathname.split("/").pop() || "index.html").toLowerCase();
-    document.querySelectorAll("#navigation a, .nav-btn").forEach(link => {
+    document.querySelectorAll("#navigation a, .navbar-links a, .nav-btn").forEach(link => {
         const target = decodeURIComponent(link.getAttribute("href") || "").split("#")[0].toLowerCase();
         if (target && target === currentFile) link.setAttribute("aria-current", "page");
     });
@@ -133,6 +133,12 @@
         });
         document.addEventListener("keydown", event => {
             if (event.key === "Escape" && isOpen()) setOpen(false, true);
+        });
+        window.matchMedia("(min-width: 1000px)").addEventListener("change", event => {
+            if (!event.matches || !isOpen()) return;
+            setOpen(false, false);
+            const first = document.querySelector(".navbar-links a");
+            if (first) first.focus({ preventScroll: true });
         });
     }
 
