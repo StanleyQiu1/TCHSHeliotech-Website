@@ -291,7 +291,6 @@ export async function hiddenFocusable(page) {
         const selector = "button, a[href], input, select, textarea, [tabindex]";
         return [...document.querySelector("#garage").querySelectorAll(selector)].filter(element => {
             if (element.closest("[inert]") || element.disabled || element.tabIndex < 0) return false;
-            if (element.classList.contains("garage-skip") && element.closest("#garage").classList.contains("is-touring")) return false;
             let node = element;
             let hidden = false;
             while (node && node !== document.body) {
@@ -301,26 +300,6 @@ export async function hiddenFocusable(page) {
             }
             return hidden;
         }).map(element => element.className || element.tagName);
-    });
-}
-
-export async function skipState(page) {
-    return page.evaluate(() => {
-        const skip = document.querySelector(".garage-skip");
-        if (!skip) return null;
-        const style = getComputedStyle(skip);
-        const rect = skip.getBoundingClientRect();
-        return {
-            shown: style.visibility === "visible" && Number(style.opacity) > 0.5 && !skip.inert,
-            inside: rect.top >= 0 && rect.bottom <= window.innerHeight && rect.left >= 0 && rect.right <= window.innerWidth,
-            height: rect.height,
-            width: rect.width,
-            font: style.fontFamily,
-            position: style.position,
-            focused: document.activeElement === skip,
-            x: rect.left + rect.width / 2,
-            y: rect.top + rect.height / 2
-        };
     });
 }
 

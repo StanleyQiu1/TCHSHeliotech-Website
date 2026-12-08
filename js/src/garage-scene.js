@@ -41,7 +41,7 @@ const SHOWCASE_COLORS = [
 const CLASSIFIED_COLORS = [
     "#1c2026", "#5d7f96", "#b8763a", "#6b737b", "#2a2f36",
     "#6f7aa0", "#7d858c", "#575f67", "#8a847c", "#3f5a8a",
-    "#a8873f", "#6c90a3", "#3f5e4b", "#3c4675", "#7f888f"
+    "#a8873f", "#6c90a3", "#2c52b0", "#3c4675", "#7f888f"
 ];
 
 const NIGHT = "#020817";

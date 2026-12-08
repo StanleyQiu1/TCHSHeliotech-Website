@@ -4,7 +4,6 @@ if (section) {
     const stage = section.querySelector(".garage-stage");
     const canvas = section.querySelector(".garage-canvas");
     const status = section.querySelector(".garage-status");
-    const skip = section.querySelector(".garage-skip");
     const picks = [...section.querySelectorAll(".garage-pick")];
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -90,15 +89,10 @@ if (section) {
         });
     }
 
-    function onSkip(event) {
-        return Boolean(skip) && event.target instanceof Element && skip.contains(event.target);
-    }
-
     function cancelInput(event) {
         if (event.type === "keydown") {
             if (event.ctrlKey || event.altKey || event.metaKey || !STOP_KEYS.has(event.key)) return;
-            if (onSkip(event) && event.key !== "Escape") return;
-        } else if (onSkip(event)) return;
+        }
         stopTour();
     }
 
@@ -109,12 +103,6 @@ if (section) {
         });
     }
 
-    function showSkip(active) {
-        if (!skip) return;
-        skip.inert = !active;
-        if (active) skip.focus({ preventScroll: true });
-    }
-
     function syncSmooth() {
         const lenis = smooth();
         if (lenis && lenis.isScrolling !== "smooth") lenis.reset();
@@ -122,7 +110,7 @@ if (section) {
 
     function stopTour(moveFocus) {
         if (!tour && !pending) return;
-        const hadFocus = moveFocus === true || (Boolean(skip) && document.activeElement === skip);
+        const hadFocus = moveFocus === true;
         clearTimeout(pending);
         pending = 0;
         cancelAnimationFrame(tour);
@@ -132,7 +120,6 @@ if (section) {
         listenForCancel(false);
         syncSmooth();
         settle(hadFocus);
-        showSkip(false);
     }
 
     function settle(moveFocus = false) {
@@ -213,7 +200,6 @@ if (section) {
         let began = 0;
         section.classList.add("is-touring");
         listenForCancel(true);
-        showSkip(true);
         lastTop = window.scrollY;
         const frame = now => {
             if (tookOver()) {
@@ -231,14 +217,11 @@ if (section) {
     }
 
     function finishTour() {
-        const hadFocus = Boolean(skip) && document.activeElement === skip;
         tour = 0;
         lastTop = null;
         section.classList.remove("is-touring");
         listenForCancel(false);
         syncSmooth();
-        if (hadFocus) focusShowcase();
-        showSkip(false);
         settle(false);
     }
 
@@ -305,11 +288,6 @@ if (section) {
         pick.addEventListener("focus", () => !busy && markHover(id));
         pick.addEventListener("blur", () => !busy && markHover(null));
     });
-
-    if (skip) {
-        skip.inert = true;
-        skip.addEventListener("click", () => stopTour(true));
-    }
 
     function point(event) {
         if (!garage || busy) return;
@@ -450,7 +428,7 @@ if (section) {
         } else if (!forced) await calm();
         section.classList.add("is-loading");
         const building = pendingBuild || (async () => {
-            const { createGarage } = await import("./garage-scene.js?v=9");
+            const { createGarage } = await import("./garage-scene.js?v=10");
             measure();
             return createGarage(canvas, {
                 reducedMotion: reducedMotion.matches,

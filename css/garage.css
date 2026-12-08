@@ -200,49 +200,6 @@
     pointer-events: none;
 }
 
-.garage-skip {
-    position: fixed;
-    left: 50%;
-    bottom: max(72px, calc(env(safe-area-inset-bottom) + 56px));
-    z-index: 30;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 22px;
-    border: 0;
-    border-radius: 6px;
-    background: var(--amber);
-    color: var(--ink);
-    font-family: var(--font-head);
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 44px;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    cursor: pointer;
-    box-shadow: 0 10px 30px rgba(2, 8, 23, .45);
-    opacity: 0;
-    visibility: hidden;
-    transform: translate(-50%, 12px);
-    transition: opacity 200ms var(--ease-out), transform 240ms var(--ease-out), visibility 0s linear 240ms, scale 160ms var(--ease-out);
-}
-
-.garage.is-touring .garage-skip {
-    opacity: 1;
-    visibility: visible;
-    transform: translate(-50%, 0);
-    transition: opacity 200ms var(--ease-out), transform 240ms var(--ease-out), visibility 0s, scale 160ms var(--ease-out);
-}
-
-.garage-skip:focus-visible {
-    outline: 2px solid var(--tint);
-    outline-offset: 3px;
-}
-
-.garage-skip:active {
-    scale: .97;
-}
-
 @media (max-width: 720px) {
     .garage-stage {
         height: clamp(360px, calc(100vw + 50px), calc(100vh - 240px));
@@ -276,14 +233,11 @@
 @media (prefers-reduced-motion: reduce) {
     .garage-canvas,
     .garage-pick,
-    .garage-pick::after,
-    .garage-skip,
-    .garage.is-touring .garage-skip {
+    .garage-pick::after {
         transition: opacity 200ms ease, visibility 0s;
     }
 
-    .garage-pick:active,
-    .garage-skip:active {
+    .garage-pick:active {
         scale: none;
     }
 }

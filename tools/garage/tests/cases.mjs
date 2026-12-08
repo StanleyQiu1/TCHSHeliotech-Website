@@ -1,7 +1,7 @@
 import { BASE_URL } from "./lib.mjs";
 import {
     Skip, assert, sleep, until, openPage, layout, centerStage, bootGarage, scrollY, settledScroll,
-    stopGesture, picksShown, picksHidden, log, pixelDiff, stableShot, hiddenFocusable, skipState, returned, headToTop,
+    stopGesture, picksShown, picksHidden, log, pixelDiff, stableShot, hiddenFocusable, returned, headToTop,
     expectTourStopped, waitForSettle, renderQuiet, touring, jumpTo
 } from "./lib.mjs";
 
@@ -187,8 +187,6 @@ async function clickTour(browser, size) {
         assert(hiddenDuringTour.length === 0, `hidden but focusable during the tour: ${hiddenDuringTour.join(", ")}`);
         const gesture = await stopGesture(page, size);
         const stop = await expectTourStopped(page, { gesture });
-        const skip = await skipState(page);
-        assert(skip && !skip.shown, "skip control still shown after the tour stopped");
         const hiddenAfter = await hiddenFocusable(page);
         assert(hiddenAfter.length === 0, `hidden but focusable after the stop: ${hiddenAfter.join(", ")}`);
         return `in the showcase after ${reachedIn} ms (${frame} ms/frame), ${gesture} stopped it at ${Math.round(stop.stoppedAt)}, settled ${Math.round(stop.drift)} px later in ${stop.ms} ms, nothing hidden is focusable`;
@@ -373,51 +371,6 @@ async function noWebGL(browser, size) {
     });
 }
 
-async function skipControl(browser, size) {
-    return session(browser, size, {}, async page => {
-        await bootGarage(page);
-        assert(!(await skipState(page)).shown, "skip control visible before any pick");
-        await press(page, size, "cruiser");
-        await until(async () => (await skipState(page)).shown, { timeout: 6000, interval: 20, message: "skip control to appear with the tour" });
-        const skip = await skipState(page);
-        assert(skip.inside && skip.position === "fixed", `skip control not fixed inside the viewport: ${JSON.stringify(skip)}`);
-        assert(skip.height >= 44 && skip.width >= 44, `skip target ${Math.round(skip.width)}x${Math.round(skip.height)} below 44px`);
-        assert(/Lexend Exa/.test(skip.font), `skip label font is ${skip.font}`);
-        const rail = await page.evaluate(() => {
-            const element = document.querySelector(`${document.querySelector('.garage-pick[data-car="cruiser"]').dataset.tour} .vehicle-bottom`);
-            if (!element) return null;
-            const rect = element.getBoundingClientRect();
-            return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
-        });
-        if (rail && rail.bottom > 0 && rail.top < size.height) {
-            const box = await page.evaluate(() => {
-                const rect = document.querySelector(".garage-skip").getBoundingClientRect();
-                return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
-            });
-            const overlap = box.bottom > rail.top && box.top < rail.bottom && box.right > rail.left && box.left < rail.right;
-            assert(!overlap, `skip ${JSON.stringify(box)} covers the showcase bottom rail ${JSON.stringify(rail)}`);
-        }
-        await page.evaluate(() => {
-            window.__skipClicks = 0;
-            document.querySelector(".garage-skip").addEventListener("click", () => {
-                window.__skipClicks += 1;
-            });
-        });
-        if (size.touch) await page.touchscreen.tap(skip.x, skip.y);
-        else await page.mouse.click(skip.x, skip.y);
-        const stop = await expectTourStopped(page, { gesture: "skip" });
-        assert(!(await skipState(page)).shown, "skip control still shown after skip");
-        assert(await page.evaluate(() => window.__skipClicks) === 1, "the skip button did not receive its own click");
-        const focus = await until(() => page.evaluate(() => {
-            const active = document.activeElement;
-            if (!active || active === document.body) return null;
-            return active.id || active.dataset.car || active.className;
-        }), { timeout: 3000, message: "focus to land on a showcase or a car button after skip" });
-        assert(focus === "vehicle" || focus === "chassis-story" || focus === "cruiser" || focus === "classified", `focus on ${focus} after skip`);
-        return `skip ${Math.round(skip.width)}x${Math.round(skip.height)} fixed, clear of the rail, own click, stopped at ${Math.round(stop.stoppedAt)}, focus ${focus}`;
-    });
-}
-
 async function scrollbarTakeover(browser, size) {
     return session(browser, size, {}, async page => {
         await bootGarage(page);
@@ -562,10 +515,8 @@ export async function perCarShowcase(browser, size) {
                 return rect.top <= window.innerHeight && rect.bottom >= 0;
             }, id);
             assert(inside, `#${id} not on screen while the ${car} tour runs`);
-            const skip = await skipState(page);
-            if (size.touch) await page.touchscreen.tap(skip.x, skip.y);
-            else await page.mouse.click(skip.x, skip.y);
-            await expectTourStopped(page, { gesture: "skip" });
+            const gesture = await stopGesture(page, size);
+            await expectTourStopped(page, { gesture });
             return `${car} in #${id}`;
         }));
     }
@@ -612,7 +563,6 @@ export const CASES = [
     { id: 7, name: "reduced motion", run: reducedMotion },
     { id: 8, name: "no WebGL", run: noWebGL },
     { id: 9, name: "stop during drive-out", run: earlyStop },
-    { id: 10, name: "skip control", run: skipControl },
     { id: 11, name: "scrollbar takeover", run: scrollbarTakeover },
     { id: 12, name: "return to bay + inert", run: returnToBay },
     { id: 13, name: "fold", run: fold },
