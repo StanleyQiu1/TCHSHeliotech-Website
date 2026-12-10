@@ -222,7 +222,16 @@ if (section) {
         section.classList.remove("is-touring");
         listenForCancel(false);
         syncSmooth();
+        const keep = focusIsFree();
         settle(false);
+        if (keep) focusShowcase();
+    }
+
+    function focusIsFree() {
+        const active = document.activeElement;
+        if (!active || active === document.body || active === document.documentElement) return true;
+        if (section.contains(active)) return true;
+        return active.matches(".page-inner, main");
     }
 
     function focusShowcase() {
