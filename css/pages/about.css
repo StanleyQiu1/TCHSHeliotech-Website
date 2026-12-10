@@ -602,12 +602,38 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .ab-fold-name a {
-        transition: color 160ms ease;
+    .ab-fold-row {
+        isolation: isolate;
     }
 
-    .ab-fold-name a:hover {
-        color: var(--amber);
+    .ab-fold-row::before {
+        content: "";
+        position: absolute;
+        inset: 0 calc(var(--gutter) * -.5);
+        z-index: -1;
+        background: var(--tint);
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 140ms var(--ease-out);
+    }
+
+    .ab-fold-name a,
+    .ab-fold-desc,
+    .ab-fold-idx {
+        transition: color 120ms linear;
+    }
+
+    .ab-fold-row:hover::before {
+        transform: scaleX(1);
+    }
+
+    .ab-fold-row:hover .ab-fold-name a,
+    .ab-fold-row:hover .ab-fold-desc {
+        color: var(--ink);
+    }
+
+    .ab-fold-row:hover .ab-fold-idx {
+        color: var(--cobalt);
     }
 }
 

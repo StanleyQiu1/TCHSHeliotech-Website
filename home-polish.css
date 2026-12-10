@@ -731,3 +731,12 @@
 .intro-on body {
     overflow: hidden;
 }
+
+#systems.hx-press {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+}
+
+#systems .hx-press-body {
+    gap: 18px;
+}
