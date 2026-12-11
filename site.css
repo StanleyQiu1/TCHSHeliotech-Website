@@ -1843,6 +1843,7 @@ effect-composer {
     background-size: var(--bw, var(--cw)) var(--bh, var(--ch));
     background-position: calc(var(--bx, 0px) - var(--k) * var(--sw)) var(--by, 0px);
     backface-visibility: hidden;
+    opacity: var(--o, 1);
 }
 
 
