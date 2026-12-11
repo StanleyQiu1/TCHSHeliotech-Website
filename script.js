@@ -652,6 +652,8 @@
 
         event.preventDefault();
 
+        if (link.classList.contains("brand")) link.classList.add("is-pressed");
+
         navigateWithTransition(targetURL.href);
     });
 

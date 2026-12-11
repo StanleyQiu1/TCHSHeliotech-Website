@@ -3517,3 +3517,20 @@ html.has-smooth-scroll {
 .transition-line {
     display: none;
 }
+
+.site-header .brand {
+    transition: transform 140ms var(--ease-out);
+}
+
+.site-header .brand-logo {
+    transition: filter 220ms var(--ease-out);
+}
+
+.site-header .brand:active,
+.site-header .brand.is-pressed {
+    transform: scale(0.94);
+}
+
+.site-header .brand.is-pressed .brand-logo {
+    filter: brightness(1.3) drop-shadow(0 0 12px rgba(255, 159, 28, 0.6));
+}
