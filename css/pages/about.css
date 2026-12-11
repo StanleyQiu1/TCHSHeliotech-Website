@@ -396,7 +396,8 @@
 }
 
 .ab-quote + .ab-quote p {
-    font-size: clamp(20px, 1.9vw, 28px);
+    font-size: clamp(17px, 1.5vw, 22px);
+    line-height: 1.4;
 }
 
 .ab-quote figcaption {
