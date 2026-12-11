@@ -462,10 +462,10 @@
     gap: 16px;
     align-items: center;
     padding: inherit;
-    background: var(--tint);
-    color: var(--ink);
+    background: linear-gradient(90deg, rgba(15, 63, 181, .5), rgba(15, 63, 181, .12));
+    color: var(--white);
     clip-path: inset(0 100% 0 0);
-    transition: clip-path 260ms steps(6);
+    transition: clip-path 420ms var(--ease-out);
     pointer-events: none;
 }
 
@@ -491,7 +491,7 @@
 }
 
 .tc-tab-ink .tc-tab-num {
-    color: var(--ink);
+    color: var(--amber);
 }
 
 .tc-tab:focus-visible {

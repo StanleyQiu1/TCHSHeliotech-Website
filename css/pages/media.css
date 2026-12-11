@@ -38,11 +38,11 @@
     align-items: center;
     gap: inherit;
     padding: inherit;
-    background: var(--tint);
-    color: var(--ink);
+    background: linear-gradient(90deg, rgba(15, 63, 181, .5), rgba(15, 63, 181, .12));
+    color: var(--white);
     clip-path: inset(0 100% 0 0);
     -webkit-clip-path: inset(0 100% 0 0);
-    transition: clip-path 240ms steps(5), -webkit-clip-path 240ms steps(5);
+    transition: clip-path 380ms var(--ease-out), -webkit-clip-path 380ms var(--ease-out);
     pointer-events: none;
 }
 
@@ -116,7 +116,7 @@ div.md-row {
     .md-row:focus-visible .md-row-title,
     .md-row:hover .hx-label,
     .md-row:focus-visible .hx-label {
-                color: var(--ink);
+                color: var(--white);
             }
 }
 

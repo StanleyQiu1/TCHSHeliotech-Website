@@ -196,10 +196,10 @@
     position: absolute;
     inset: 0 calc(var(--gutter) * -.5);
     z-index: -1;
-    background: var(--tint);
+    background: linear-gradient(90deg, rgba(15, 63, 181, .5), rgba(15, 63, 181, .12));
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 260ms steps(6);
+    transition: transform 420ms var(--ease-out);
 }
 
 .tm-role {
@@ -261,24 +261,20 @@
 
     .tm-person:focus-within .tm-name,
     .tm-person:focus-within .tm-links .bracket-link {
-        color: var(--ink);
+        color: var(--white);
     }
 
     .tm-person:focus-within .tm-role {
-        color: var(--deep);
+        color: rgba(255, 255, 255, .86);
     }
 
     .tm-person:focus-within .bracket-link::before,
     .tm-person:focus-within .bracket-link::after {
-        color: var(--cobalt);
+        color: var(--amber);
     }
 
     .tm-person:focus-within .tm-links .bracket-link:hover {
-        color: var(--cobalt);
-    }
-
-    .tm-person:focus-within .tm-links .bracket-link:focus-visible {
-        outline-color: var(--ink);
+        color: var(--amber);
     }
 }
 
