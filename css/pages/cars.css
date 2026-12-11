@@ -41,14 +41,6 @@
     line-height: 1.6;
 }
 
-.cars-tour .model-story {
-    padding: clamp(20px, 2vw, 28px);
-    background: rgba(2, 8, 23, .78);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    border: 1px solid var(--line);
-}
-
 .cars-tour .model-story h2,
 .cars-tour .model-story h3 {
     margin-top: 12px;
@@ -231,7 +223,14 @@
     background: var(--tint);
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 260ms steps(6);
+    transition: transform 140ms var(--ease-out);
+}
+
+.cars-spec-go .bracket-link,
+.cars-spec-go .bracket-link::before,
+.cars-spec-go .bracket-link::after,
+.cars-spec-go dt {
+    transition-duration: 120ms;
 }
 
 .cars-spec-go dd {
@@ -349,26 +348,51 @@
     }
 }
 
-#vehicle .model-story {
+
+.cars-tour .model-story {
     padding: 0;
     background: none;
     border: 0;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    text-shadow: 0 2px 28px rgba(2, 8, 23, .9);
+    text-shadow: 0 2px 24px rgba(2, 8, 23, .9);
 }
 
-#chassis-story .model-story {
-    overflow: hidden;
-    border-radius: 26px;
-    background:
-        radial-gradient(120% 90% at 0% 0%, rgba(234, 240, 252, .14), transparent 55%),
-        linear-gradient(135deg, rgba(234, 240, 252, .12), rgba(234, 240, 252, .03) 60%, rgba(234, 240, 252, .08));
-    border: 1px solid rgba(234, 240, 252, .24);
-    box-shadow:
-        inset 1px 1px 0 rgba(234, 240, 252, .42),
-        inset -1px -1px 0 rgba(234, 240, 252, .14),
-        0 24px 56px rgba(2, 8, 23, .4);
-    -webkit-backdrop-filter: blur(18px) saturate(1.7);
-    backdrop-filter: blur(18px) saturate(1.7);
+@media (prefers-reduced-motion: no-preference) {
+    .cars-tour .vehicle-model-layer {
+        bottom: clamp(190px, 30vh, 300px);
+    }
+
+    .cars-tour .model-story {
+        top: auto;
+        bottom: clamp(28px, 5vh, 56px);
+        width: min(520px, 42vw);
+    }
+
+    .cars-tour .model-story-left {
+        left: var(--gutter);
+        right: auto;
+    }
+
+    .cars-tour .model-story-right {
+        right: var(--gutter);
+        left: auto;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 760px) {
+    .cars-tour .vehicle-model-layer {
+        bottom: 38vh;
+        bottom: 38svh;
+    }
+
+    .cars-tour .model-story,
+    .cars-tour .model-story-left,
+    .cars-tour .model-story-right {
+        left: var(--gutter);
+        right: var(--gutter);
+        width: auto;
+        bottom: 5vh;
+        bottom: 5svh;
+    }
 }

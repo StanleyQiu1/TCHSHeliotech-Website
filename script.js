@@ -395,19 +395,32 @@
                 }
             }
 
-            if (window.customElements && window.customElements.whenDefined) {
-                window.customElements
-                    .whenDefined("model-viewer")
-                    .then(() => tryModelCandidate(0))
-                    .catch(error => {
-                        console.error("model-viewer failed:", error);
-                        setPlaceholderStatus(
-                            "3D VIEWER FAILED",
-                            "The 3D viewer library could not load."
-                        );
-                    });
+            const startLoading = () => {
+                if (window.customElements && window.customElements.whenDefined) {
+                    window.customElements
+                        .whenDefined("model-viewer")
+                        .then(() => tryModelCandidate(0))
+                        .catch(error => {
+                            console.error("model-viewer failed:", error);
+                            setPlaceholderStatus(
+                                "3D VIEWER FAILED",
+                                "The 3D viewer library could not load."
+                            );
+                        });
+                } else {
+                    tryModelCandidate(0);
+                }
+            };
+
+            if ("IntersectionObserver" in window) {
+                const nearby = new IntersectionObserver(entries => {
+                    if (!entries.some(entry => entry.isIntersecting)) return;
+                    nearby.disconnect();
+                    startLoading();
+                }, { rootMargin: "1200px 0px" });
+                nearby.observe(story);
             } else {
-                tryModelCandidate(0);
+                startLoading();
             }
         }
 
