@@ -427,6 +427,28 @@
     transition: transform 420ms var(--ease-out);
 }
 
+@keyframes sys-arrow-pass {
+    0% {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+
+    40% {
+        transform: translate3d(12px, 0, 0);
+        opacity: 0;
+    }
+
+    41% {
+        transform: translate3d(-12px, 0, 0);
+        opacity: 0;
+    }
+
+    100% {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+}
+
 .sys-arrow::after {
     content: "";
     position: absolute;
@@ -449,7 +471,7 @@
 
     #systems .result-row:hover .sys-arrow,
     #systems .result-row:focus-visible .sys-arrow {
-        transform: translate3d(4px, 0, 0);
+        animation: sys-arrow-pass 520ms var(--ease-out);
     }
 }
 
@@ -457,6 +479,7 @@
     #systems .hp-ink,
     #systems .sys-arrow {
         transition: none;
+        animation: none;
     }
 }
 
@@ -587,7 +610,7 @@
 }
 
 .hp-sub-link:focus-visible .sys-arrow {
-    transform: translate3d(4px, 0, 0);
+    animation: sys-arrow-pass 520ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -604,7 +627,7 @@
     }
 
     .hp-sub-link:hover .sys-arrow {
-        transform: translate3d(4px, 0, 0);
+        animation: sys-arrow-pass 520ms var(--ease-out);
     }
 }
 
@@ -646,6 +669,7 @@
     .hp-sub-go,
     .hp-sub .sys-arrow {
         transition: none;
+        animation: none;
     }
 }
 

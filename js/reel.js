@@ -27,8 +27,9 @@
 
     const HX = window.HX;
     const reel = document.querySelector("#featured.hx-reel");
-    if (!reel || !HX || HX.reduced || !HX.gsap) return;
+    if (!reel || !HX || HX.reduced || !HX.ScrollTrigger) return;
 
+    const ScrollTrigger = HX.ScrollTrigger;
     const stick = reel.querySelector(".hx-reel-stick");
     const head = reel.querySelector(".hx-reel-head");
     const foot = reel.querySelector(".hx-reel-foot");
@@ -45,10 +46,8 @@
     let slices = 0;
     let shown = -1;
     let filled = null;
-    let pos = 0;
-    let goal = 0;
-    let dragging = false;
-    let ticking = false;
+    let last = 0;
+    let trigger = null;
 
     const cover = item => {
         const nw = item.image.naturalWidth;
@@ -83,7 +82,8 @@
         if (image.complete) paint();
         image.addEventListener("load", paint);
         link.addEventListener("focus", () => {
-            if (link.matches(":focus-visible")) settle(index);
+            if (!trigger || !link.matches(":focus-visible")) return;
+            HX.scrollTo(spot(index));
         });
         link.setAttribute("draggable", "false");
         image.setAttribute("draggable", "false");
@@ -165,8 +165,21 @@
         }
     };
 
-    const render = cam => {
-        pos = cam;
+    const spot = index => {
+        const goal = Math.max(0, Math.min(count - 1, index));
+        let lo = 0;
+        let hi = 1;
+        for (let n = 0; n < 24; n += 1) {
+            const mid = (lo + hi) / 2;
+            if (camera(mid * (count - 1)) < goal) lo = mid;
+            else hi = mid;
+        }
+        return trigger.start + (trigger.end - trigger.start) * hi;
+    };
+
+    const render = progress => {
+        last = progress;
+        const cam = camera(progress * (count - 1));
         for (let i = 0; i < count; i += 1) {
             const item = items[i];
             const d = i - cam;
@@ -190,47 +203,16 @@
             shown = index;
             if (now) now.textContent = String(index + 1).padStart(2, "0");
         }
-        const fill = Math.round(Math.max(.02, Math.min(1, cam / (count - 1))) * 1000) / 1000;
+        const fill = Math.round(Math.max(.02, progress) * 1000) / 1000;
         if (fill !== filled && bar) {
             filled = fill;
             bar.style.transform = `scaleX(${fill})`;
         }
     };
 
-    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const span = () => trigger ? trigger.end - trigger.start : 1;
+    const perCard = () => span() / (count - 1);
     const unit = () => width * GAP;
-
-    const tick = (time, delta) => {
-        const dt = Math.min(.05, (delta || 16) / 1000);
-        if (dragging) {
-            render(pos);
-            return;
-        }
-        const next = pos + (goal - pos) * (1 - Math.exp(-dt * 13));
-        if (Math.abs(goal - next) < .0006) {
-            render(goal);
-            stop();
-            return;
-        }
-        render(next);
-    };
-
-    const run = () => {
-        if (ticking) return;
-        ticking = true;
-        HX.gsap.ticker.add(tick);
-    };
-
-    const stop = () => {
-        if (!ticking) return;
-        ticking = false;
-        HX.gsap.ticker.remove(tick);
-    };
-
-    function settle(index) {
-        goal = clamp(Math.round(index), 0, count - 1);
-        run();
-    }
 
     let axis = "";
     let lastWheel = 0;
@@ -245,37 +227,29 @@
         event.preventDefault();
         event.stopPropagation();
         const scale = event.deltaMode === 1 ? 16 : 1;
-        goal = clamp(goal + event.deltaX * scale / unit() * 1.15, 0, count - 1);
-        run();
+        HX.scrollTo(window.scrollY + event.deltaX * scale * perCard() / unit() * 1.15, { immediate: true, force: true });
     };
 
     let down = null;
+    let suppress = false;
 
     const press = event => {
         if (event.pointerType === "mouse" && event.button !== 0) return;
-        down = { id: event.pointerId, x: event.clientX, y: event.clientY, from: pos, t: event.timeStamp, lx: event.clientX, lt: event.timeStamp, v: 0, moved: false };
+        down = { id: event.pointerId, x: event.clientX, y: event.clientY, from: window.scrollY, moved: false };
     };
 
     const drag = event => {
         if (!down || event.pointerId !== down.id) return;
         const dx = event.clientX - down.x;
         if (!down.moved) {
-            const dy = event.clientY - down.y; if (Math.abs(dy) > Math.abs(dx) + 4) { down = null; return; }
+            const dy = event.clientY - down.y;
+            if (Math.abs(dy) > Math.abs(dx) + 4) { down = null; return; }
             if (Math.abs(dx) < 7) return;
             down.moved = true;
-            dragging = true;
             track.setPointerCapture(event.pointerId);
             reel.classList.add("is-dragging");
-            run();
         }
-        const dt = event.timeStamp - down.lt;
-        if (dt > 0) down.v = down.v * .6 + (event.clientX - down.lx) / dt * .4;
-        down.lx = event.clientX;
-        down.lt = event.timeStamp;
-        const raw = down.from - dx / unit();
-        const over = raw < 0 ? raw * .35 : raw > count - 1 ? count - 1 + (raw - count + 1) * .35 : raw;
-        pos = over;
-        goal = over;
+        HX.scrollTo(down.from - dx * perCard() / unit(), { immediate: true, force: true });
     };
 
     const release = event => {
@@ -283,15 +257,10 @@
         const was = down;
         down = null;
         if (!was.moved) return;
-        dragging = false;
         reel.classList.remove("is-dragging");
-        goal = clamp(pos - was.v * 1000 * .22 / unit(), 0, count - 1);
-        run();
         suppress = true;
         setTimeout(() => { suppress = false; }, 60);
     };
-
-    let suppress = false;
 
     track.addEventListener("pointerdown", press);
     track.addEventListener("pointermove", drag);
@@ -304,28 +273,34 @@
         }
     }, true);
     reel.addEventListener("wheel", wheel, { passive: false });
+
+    const current = () => Math.round(camera(last * (count - 1)));
     reel.addEventListener("keydown", event => {
         if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
         if (event.key === "ArrowRight") {
             event.preventDefault();
-            settle(goal + 1);
+            HX.scrollTo(spot(current() + 1));
         } else if (event.key === "ArrowLeft") {
             event.preventDefault();
-            settle(goal - 1);
+            HX.scrollTo(spot(current() - 1));
         }
     });
 
     reel.classList.add("is-3d");
     measure();
-    render(0);
-    new ResizeObserver(() => {
-        measure();
-        render(pos);
-    }).observe(stick);
+    trigger = ScrollTrigger.create({
+        trigger: reel,
+        start: "top top",
+        end: "bottom bottom",
+        onUpdate: self => render(self.progress),
+        onRefresh: self => render(self.progress)
+    });
+    ScrollTrigger.addEventListener("refreshInit", measure);
+    render(trigger.progress);
     if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => {
             measure();
-            render(pos);
+            render(last);
         });
     }
 })();

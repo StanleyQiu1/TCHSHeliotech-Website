@@ -1711,9 +1711,15 @@ effect-composer {
 }
 
 
+.hx-reel.is-3d {
+    height: calc((var(--n) - 1) * 110vh + 100vh);
+}
+
 .hx-reel.is-3d .hx-reel-stick {
-    position: relative;
-    height: clamp(560px, 100svh, 920px);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding-bottom: calc(28px + 100vh - 100svh);
     grid-template-rows: auto 1fr auto;
     overflow: hidden;
     contain: layout paint;
@@ -1953,7 +1959,7 @@ effect-composer {
 
 .hx-feature {
     position: relative;
-    height: calc(var(--n) * 100vh + 40vh);
+    height: calc(var(--n) * 170vh + 40vh);
 }
 
 .hx-feature-stick {
@@ -2061,26 +2067,6 @@ effect-composer {
 
 .hx-slide .hx-p {
     --gc: rgba(234, 240, 252, .86);
-}
-
-.hx-feature-progress {
-    position: absolute;
-    top: 50%;
-    right: var(--gutter);
-    z-index: 2;
-    width: 2px;
-    height: min(40vh, 360px);
-    background: rgba(234, 240, 252, .2);
-    transform: translateY(-50%);
-    opacity: 0;
-}
-
-.hx-feature-progress span {
-    position: absolute;
-    inset: 0;
-    background: var(--amber);
-    transform: scaleY(0);
-    transform-origin: top;
 }
 
 .hud span {
@@ -2995,10 +2981,6 @@ effect-composer {
     .hx-feature-copy {
         bottom: 32px;
         bottom: calc(32px + 100vh - 100svh);
-    }
-
-    .hx-feature-progress {
-        right: 10px;
     }
 
     .hx-spec dl {

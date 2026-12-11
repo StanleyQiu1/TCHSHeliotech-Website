@@ -235,8 +235,6 @@
         const media = feature.querySelector(".hx-feature-media");
         const inner = feature.querySelector(".hx-feature-inner");
         const shade = feature.querySelector(".hx-feature-shade");
-        const bar = feature.querySelector(".hx-feature-progress");
-        const fill = bar && bar.querySelector("span");
         const stick = feature.querySelector(".hx-feature-stick");
         let active = -1;
         let grown = false;
@@ -245,7 +243,6 @@
         let travel = 1;
         let height = 1;
         let lastG = -1;
-        let lastP = -1;
         let live = false;
         const show = () => {
             slides.forEach((slide, i) => {
@@ -272,13 +269,8 @@
                 media.style.transform = `scale(${(s * cx).toFixed(4)}, ${(s * cy).toFixed(4)})`;
                 inner.style.transform = `scale(${(1 / cx).toFixed(4)}, ${(1 / cy).toFixed(4)})`;
                 shade.style.opacity = g.toFixed(4);
-                if (bar) bar.style.opacity = g.toFixed(4);
             }
             const progress = Math.round(clamp((y - top) / travel) * 10000) / 10000;
-            if (progress !== lastP) {
-                lastP = progress;
-                if (fill) fill.style.transform = `scaleY(${progress.toFixed(4)})`;
-            }
             const index = Math.min(slides.length - 1, Math.floor(progress * slides.length));
             const isGrown = grown ? g > .6 : g > .9;
             if (index === active && isGrown === grown) return;
@@ -293,7 +285,6 @@
             lead = height * .75;
             travel = Math.max(1, feature.offsetHeight - height);
             lastG = -1;
-            lastP = -1;
             render(window.scrollY);
         });
         onScroll(render);
