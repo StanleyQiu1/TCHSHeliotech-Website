@@ -3533,3 +3533,36 @@ html.has-smooth-scroll {
 .site-header .brand.is-pressed .brand-logo {
     filter: brightness(1.3) drop-shadow(0 0 12px rgba(255, 159, 28, 0.6));
 }
+
+.pg-cover.has-text .pg-cover-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(6, 20, 63, .88) 0%, rgba(6, 20, 63, .55) 38%, rgba(6, 20, 63, 0) 72%);
+    pointer-events: none;
+}
+
+.pg-cover.has-text .pg-cover-text {
+    position: absolute;
+    margin: 0;
+    z-index: 1;
+    left: max(var(--gutter), (100% - var(--max)) / 2);
+    right: max(var(--gutter), (100% - var(--max)) / 2);
+    bottom: clamp(24px, 4vw, 56px);
+    max-width: 34ch;
+    font-size: clamp(18px, 1.9vw, 28px);
+    line-height: 1.35;
+    color: var(--white);
+    text-shadow: 0 1px 14px rgba(6, 20, 63, .55);
+}
+
+@media (max-width: 760px) {
+    .pg-cover.has-text .pg-cover-frame {
+        height: 72vh;
+    }
+
+    .pg-cover.has-text .pg-cover-text {
+        max-width: none;
+        font-size: 17px;
+    }
+}
