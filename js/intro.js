@@ -18,7 +18,8 @@
     var progress = 0;
     var shown = 0;
     var bar = el.querySelector(".intro-bar i");
-    var lit = el.querySelector(".intro-lit");
+    var video = el.querySelector("video");
+    var lastTime = 0;
 
     if (window.HX && window.HX.stop) {
         window.HX.stop();
@@ -44,7 +45,6 @@
         try {
             sessionStorage.setItem("hx-intro", "1");
         } catch (e) {}
-        el.classList.add("is-complete");
         bar.style.transform = "scaleX(1)";
         window.setTimeout(function () {
             el.classList.add("is-done");
@@ -60,10 +60,20 @@
         if (loaded && cycles >= MIN_CYCLES) finish();
     }
 
-    lit.addEventListener("animationiteration", function () {
-        cycles += 1;
-        maybeFinish();
-    });
+    function watchLoop() {
+        if (finished) return;
+        var t = video.currentTime;
+        if (t < lastTime - 0.5) {
+            cycles += 1;
+            maybeFinish();
+        }
+        lastTime = t;
+        window.requestAnimationFrame(watchLoop);
+    }
+
+    var started = video.play();
+    if (started && started.catch) started.catch(function () {});
+    window.requestAnimationFrame(watchLoop);
 
     el.addEventListener("pointerdown", finish);
     document.addEventListener("keydown", function (event) {
