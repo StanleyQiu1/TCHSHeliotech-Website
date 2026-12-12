@@ -1709,15 +1709,9 @@ effect-composer {
 }
 
 
-.hx-reel.is-3d {
-    height: calc((var(--n) - 1) * 110vh + 100vh);
-}
-
 .hx-reel.is-3d .hx-reel-stick {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    padding-bottom: calc(28px + 100vh - 100svh);
+    position: relative;
+    height: clamp(560px, 100svh, 920px);
     grid-template-rows: auto 1fr auto;
     overflow: hidden;
     contain: layout paint;
@@ -1843,7 +1837,6 @@ effect-composer {
     background-size: var(--bw, var(--cw)) var(--bh, var(--ch));
     background-position: calc(var(--bx, 0px) - var(--k) * var(--sw)) var(--by, 0px);
     backface-visibility: hidden;
-    opacity: var(--o, 1);
 }
 
 
