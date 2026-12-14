@@ -7,6 +7,28 @@
     --pg-cap: clamp(58px, 11.6vw, 176px);
 }
 
+.page-technical .pg-cover.has-text .pg-cover-frame::after {
+    background: linear-gradient(to top, rgba(6, 20, 63, .92) 0%, rgba(6, 20, 63, .7) 34%, rgba(6, 20, 63, 0) 78%), linear-gradient(to right, rgba(6, 20, 63, .5) 0%, rgba(6, 20, 63, 0) 55%);
+}
+
+.pg-cover.has-text .tc-cover-text {
+    display: grid;
+    gap: clamp(12px, 1.4vw, 20px);
+    max-width: 36rem;
+}
+
+.tc-cover-lead,
+.tc-cover-body {
+    margin: 0;
+}
+
+.tc-cover-body {
+    max-width: 46ch;
+    font-size: clamp(15px, 1.15vw, 18px);
+    line-height: 1.6;
+    color: rgba(234, 240, 252, .86);
+}
+
 .tc-jump {
     display: flex;
     flex-wrap: wrap;
@@ -797,6 +819,14 @@
 }
 
 @media (max-width: 760px) {
+    .pg-cover.has-text .tc-cover-text {
+        max-width: none;
+    }
+
+    .tc-cover-body {
+        font-size: 15px;
+    }
+
     .tc-jump {
         justify-content: flex-start;
     }

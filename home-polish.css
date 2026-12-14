@@ -741,7 +741,6 @@
     overscroll-behavior: none;
     place-items: center;
     align-content: center;
-    gap: clamp(22px, 4vh, 38px);
 }
 
 .intro-on .intro {
@@ -759,22 +758,6 @@
     height: 100%;
     object-fit: contain;
     pointer-events: none;
-}
-
-.intro-bar {
-    width: min(56vw, 360px);
-    height: 2px;
-    background: rgba(255, 255, 255, 0.1);
-    overflow: hidden;
-}
-
-.intro-bar i {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: var(--amber, #f0a03c);
-    transform: scaleX(0);
-    transform-origin: left center;
 }
 
 .intro-on .page-transition {

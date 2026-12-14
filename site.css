@@ -1709,11 +1709,16 @@ effect-composer {
 }
 
 
+html:has(.hx-reel.is-3d) {
+    overscroll-behavior-x: none;
+}
+
 .hx-reel.is-3d .hx-reel-stick {
     position: relative;
     height: clamp(560px, 100svh, 920px);
     grid-template-rows: auto 1fr auto;
     overflow: hidden;
+    overflow: clip;
     contain: layout paint;
 }
 

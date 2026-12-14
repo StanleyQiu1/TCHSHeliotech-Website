@@ -7,17 +7,13 @@
         return;
     }
 
-    var MIN_CYCLES = 1;
-    var CYCLE_MS = 2400;
+    var PERIOD_MS = 4933;
+    var PEAK = 2.45;
     var GIVE_UP_MS = 15000;
     var aborter = window.AbortController ? new AbortController() : null;
     var finished = false;
     var loaded = false;
-    var cycles = 0;
     var stopped = false;
-    var progress = 0;
-    var shown = 0;
-    var bar = el.querySelector(".intro-bar i");
     var video = el.querySelector("video");
     var lastTime = 0;
 
@@ -26,26 +22,14 @@
         stopped = true;
     }
 
-    function paint() {
-        shown += (progress - shown) * 0.18;
-        if (Math.abs(progress - shown) < 0.002) shown = progress;
-        bar.style.transform = "scaleX(" + shown.toFixed(4) + ")";
-        if (!finished && shown !== progress) window.requestAnimationFrame(paint);
-    }
-
-    function setProgress(value) {
-        progress = value;
-        window.requestAnimationFrame(paint);
-    }
-
     function finish() {
         if (finished) return;
         finished = true;
         if (aborter) aborter.abort();
+        video.pause();
         try {
             sessionStorage.setItem("hx-intro", "1");
         } catch (e) {}
-        bar.style.transform = "scaleX(1)";
         window.setTimeout(function () {
             el.classList.add("is-done");
             window.setTimeout(function () {
@@ -56,17 +40,10 @@
         }, 700);
     }
 
-    function maybeFinish() {
-        if (loaded && cycles >= MIN_CYCLES) finish();
-    }
-
     function watchLoop() {
         if (finished) return;
         var t = video.currentTime;
-        if (t < lastTime - 0.5) {
-            cycles += 1;
-            maybeFinish();
-        }
+        if (loaded && lastTime < PEAK && t >= PEAK) finish();
         lastTime = t;
         window.requestAnimationFrame(watchLoop);
     }
@@ -86,13 +63,10 @@
     var settled = window.HXNet && window.HXNet.probeReady ? window.HXNet.probeReady : Promise.resolve();
     var warm = settled.then(function () {
         if (finished || !window.HXPreload) return;
-        return window.HXPreload.run(setProgress, aborter && aborter.signal);
+        return window.HXPreload.run(null, aborter && aborter.signal);
     });
     warm.catch(function () {}).then(function () {
         loaded = true;
-        window.setTimeout(maybeFinish, 0);
-        window.setTimeout(function () {
-            if (!finished && cycles < MIN_CYCLES) finish();
-        }, CYCLE_MS * (MIN_CYCLES + 1));
+        window.setTimeout(finish, PERIOD_MS + 300);
     });
 })();
