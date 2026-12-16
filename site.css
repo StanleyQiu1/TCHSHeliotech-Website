@@ -1713,20 +1713,21 @@ html:has(.hx-reel.is-3d) {
     overscroll-behavior-x: none;
 }
 
-.hx-reel.is-3d {
-    height: calc(100svh + (var(--n) - 1) * 80vh);
-}
-
 .hx-reel.is-3d .hx-reel-stick {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    min-height: 320px;
+    position: relative;
+    height: clamp(560px, 100svh, 920px);
     grid-template-rows: auto 1fr auto;
     overflow: hidden;
     overflow: clip;
     contain: layout paint;
     touch-action: pan-y pinch-zoom;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.hx-reel.is-dragging .hx-reel-stick {
+    cursor: grabbing;
 }
 
 .hx-reel.is-3d .hx-reel-head,

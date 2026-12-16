@@ -62,13 +62,42 @@
 
     const view = { p: 0, s: 1, width: 0, height: 0 };
 
-    globalThis.HXReel = { pose, project, view };
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    const band = (v, lo, hi) => {
+        const reach = .35;
+        if (v < lo) return lo - reach * (lo - v) / (lo - v + reach);
+        if (v > hi) return hi + reach * (v - hi) / (v - hi + reach);
+        return v;
+    };
+
+    const unband = (v, lo, hi) => {
+        const reach = .35;
+        const back = over => over * reach / (reach - Math.min(over, reach * .97));
+        if (v < lo) return lo - back(lo - v);
+        if (v > hi) return hi + back(v - hi);
+        return v;
+    };
+
+    const GLIDE = .11;
+
+    const chase = (p, goal, dt) => p + (goal - p) * (1 - Math.exp(-dt / GLIDE));
+
+    const axisOf = (sx, sy, axis) => {
+        if (sx + sy < 6) return axis;
+        if (!axis) return sx > sy ? "x" : "y";
+        if (axis === "y" && sx > sy * 2 && sx > 12) return "x";
+        if (axis === "x" && sy > sx * 2 && sy > 12) return "y";
+        return axis;
+    };
+
+    globalThis.HXReel = { pose, project, view, band, unband, chase, axisOf };
 
     if (typeof document === "undefined") return;
 
     const HX = window.HX;
     const reel = document.querySelector("#featured.hx-reel");
-    if (!reel || !HX || HX.reduced || !HX.gsap || !HX.ScrollTrigger) return;
+    if (!reel || !HX || HX.reduced || !HX.gsap) return;
 
     const stick = reel.querySelector(".hx-reel-stick");
     const head = reel.querySelector(".hx-reel-head .hx-h");
@@ -162,7 +191,6 @@
     });
 
     let ratio = 1;
-    let trigger = null;
     let shown = -1;
     let queued = false;
 
@@ -275,6 +303,11 @@
         view.s = Math.max(.2, Math.min(wide, room / H));
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
+        if (down && held) {
+            down.from = unband(view.p, 0, top);
+            down.x = down.lx;
+            raw = down.from;
+        }
         items.forEach(item => {
             item.link.style.width = `${(W * view.s).toFixed(2)}px`;
             item.link.style.height = `${(H * view.s).toFixed(2)}px`;
@@ -297,57 +330,142 @@
         if (item.image.complete) ready();
     };
 
-    const step = () => (trigger.end - trigger.start) / (count - 1);
+    const top = count - 1;
+    const unit = () => 1234.5 * view.s;
+    let raw = 0;
+    let held = false;
+    let ticking = false;
+    let lastWheel = -1e9;
+
+    const tick = (time, delta) => {
+        const dt = Math.min(.05, (delta || 16.7) / 1000);
+        if (!held && performance.now() - lastWheel > 140) raw = clamp(raw, 0, top);
+        const goal = band(raw, 0, top);
+        view.p = held ? goal : chase(view.p, goal, dt);
+        if (!held && raw === clamp(raw, 0, top) && Math.abs(goal - view.p) < .0004) {
+            view.p = goal;
+            ticking = false;
+            HX.gsap.ticker.remove(tick);
+        }
+        draw();
+    };
+
+    const run = () => {
+        if (ticking) return;
+        ticking = true;
+        HX.gsap.ticker.add(tick);
+    };
 
     const go = index => {
-        const target = Math.max(0, Math.min(count - 1, index));
-        HX.scrollTo(trigger.start + target * step());
+        if (held) return;
+        raw = clamp(Math.round(index), 0, top);
+        run();
     };
+
+    let axis = "";
+    let sx = 0;
+    let sy = 0;
+    let stamp = -1e9;
 
     const wheel = event => {
         if (event.ctrlKey) return;
-        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? view.width : 1;
-        const dx = event.deltaX * unit;
-        const dy = event.deltaY * unit;
-        if (!dx || Math.abs(dx) < Math.abs(dy)) return;
+        const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? view.width : 1;
+        const dx = event.deltaX * scale;
+        const dy = event.deltaY * scale;
+        if (event.timeStamp - stamp > 160) {
+            axis = "";
+            sx = 0;
+            sy = 0;
+        }
+        stamp = event.timeStamp;
+        sx = sx * .8 + Math.abs(dx);
+        sy = sy * .8 + Math.abs(dy);
+        axis = axisOf(sx, sy, axis);
+        const sideways = Math.abs(dx) > Math.abs(dy);
+        if (axis !== "x" && !sideways) return;
         event.preventDefault();
         event.stopPropagation();
-        const from = HX.lenis ? HX.lenis.targetScroll : window.scrollY;
-        if (from < trigger.start - 2 || from > trigger.end + 2) return;
-        const to = Math.max(trigger.start, Math.min(trigger.end, from + dx * step() / (W * view.s)));
-        if (HX.lenis) HX.lenis.scrollTo(to, { programmatic: false, lerp: HX.lenis.options.lerp });
-        else window.scrollTo(0, to);
+        if (axis !== "x" || held) return;
+        const out = raw < 0 || raw > top;
+        raw = clamp(raw + dx / unit() * (out ? .35 : 1), -1, top + 1);
+        lastWheel = performance.now();
+        run();
+    };
+
+    let down = null;
+    let suppress = false;
+
+    const press = event => {
+        if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+        const moving = ticking && Math.abs(band(raw, 0, top) - view.p) > .02;
+        raw = unband(view.p, 0, top);
+        lastWheel = -1e9;
+        suppress = moving;
+        down = { id: event.pointerId, x: event.clientX, y: event.clientY, from: raw, lx: event.clientX, lt: event.timeStamp, v: 0, moved: false };
+    };
+
+    const drag = event => {
+        if (!down || event.pointerId !== down.id) return;
+        if (event.pointerType === "mouse" && !down.moved && !(event.buttons & 1)) {
+            down = null;
+            return;
+        }
+        const dx = event.clientX - down.x;
+        if (!down.moved) {
+            if (Math.abs(event.clientY - down.y) > Math.abs(dx) + 4) {
+                down = null;
+                return;
+            }
+            if (Math.abs(dx) < 7) return;
+            down.moved = true;
+            down.x = event.clientX;
+            down.from = unband(view.p, 0, top);
+            raw = down.from;
+            held = true;
+            stick.setPointerCapture(event.pointerId);
+            reel.classList.add("is-dragging");
+            run();
+        }
+        const dt = event.timeStamp - down.lt;
+        if (dt > 0) down.v = down.v * .6 + (event.clientX - down.lx) / dt * .4;
+        down.lx = event.clientX;
+        down.lt = event.timeStamp;
+        raw = down.from - (event.clientX - down.x) / unit();
+    };
+
+    const release = event => {
+        if (!down || event.pointerId !== down.id) return;
+        const was = down;
+        down = null;
+        if (!was.moved) {
+            raw = clamp(raw, 0, top);
+            run();
+            if (suppress) setTimeout(() => { suppress = false; }, 60);
+            return;
+        }
+        held = false;
+        reel.classList.remove("is-dragging");
+        const still = event.timeStamp - was.lt > 90;
+        const fling = still ? 0 : was.v * 1000 * GLIDE / unit();
+        raw = clamp(band(raw, 0, top) - fling, 0, top);
+        run();
+        suppress = true;
+        setTimeout(() => { suppress = false; }, 60);
     };
 
     const key = event => {
         if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
         const way = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
         if (!way) return;
-        const pinned = window.scrollY >= trigger.start - 2 && window.scrollY <= trigger.end + 2;
-        if (!reel.contains(event.target) && !(pinned && event.target === document.body)) return;
         event.preventDefault();
-        const from = ((HX.lenis ? HX.lenis.targetScroll : window.scrollY) - trigger.start) / step();
-        go(way > 0 ? Math.floor(from + .05) + 1 : Math.ceil(from - .05) - 1);
+        const at = clamp(raw, 0, top);
+        const to = clamp(way > 0 ? Math.floor(at + .05) + 1 : Math.ceil(at - .05) - 1, 0, top);
+        if (items.some(item => item.link === document.activeElement)) items[to].link.focus({ preventScroll: true });
+        go(to);
     };
 
     reel.classList.add("is-3d");
     stick.insertBefore(canvas, track);
-
-    const state = { p: 0 };
-    trigger = HX.gsap.to(state, {
-        p: count - 1,
-        ease: "none",
-        onUpdate: () => {
-            view.p = state.p;
-            draw();
-        },
-        scrollTrigger: {
-            trigger: reel,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: .3
-        }
-    }).scrollTrigger;
 
     measure();
 
@@ -363,11 +481,21 @@
 
     items.forEach(item => {
         item.link.addEventListener("focus", () => {
-            if (item.link.matches(":focus-visible")) requestAnimationFrame(() => go(item.index));
+            if (item.link.matches(":focus-visible")) go(item.index);
         });
     });
     reel.addEventListener("wheel", wheel, { passive: false });
-    document.addEventListener("keydown", key);
+    reel.addEventListener("keydown", key);
+    stick.addEventListener("pointerdown", press);
+    stick.addEventListener("pointermove", drag);
+    stick.addEventListener("pointerup", release);
+    stick.addEventListener("pointercancel", release);
+    stick.addEventListener("click", event => {
+        if (!suppress) return;
+        event.preventDefault();
+        event.stopPropagation();
+    }, true);
+    stick.addEventListener("dragstart", event => event.preventDefault());
     canvas.addEventListener("webglcontextlost", event => {
         event.preventDefault();
         lost = true;
@@ -382,5 +510,5 @@
 
     new ResizeObserver(() => requestAnimationFrame(measure)).observe(stick);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-    HX.ScrollTrigger.refresh();
+    if (HX.ScrollTrigger) HX.ScrollTrigger.refresh();
 })();
