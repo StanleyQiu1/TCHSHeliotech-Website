@@ -1,69 +1,77 @@
 (() => {
     "use strict";
 
-    const SLOTS = [
-        [-3, -1.9, .36, 1.05, 90, -70],
-        [-2, -2.0, .3, .91, 69, -50],
-        [-1, -1.27, .22, .64, 41, -18],
-        [0, 0, 0, 0, 0, 0],
-        [1, 1.02, -.2, -.72, -27, 13],
-        [2, 2.2, -.34, -1, -32, 14],
-        [3, 2.95, -.46, -1.25, -35, 15],
-        [4, 3.9, -.58, -1.5, -38, 16],
-        [5, 4.85, -.7, -1.75, -41, 17]
-    ];
+    const W = 774.5;
+    const H = 435.8;
+    const P = 1100;
+    const NEAR = -.75;
+    const FAR = 2.5;
+    const KEYS = ["X", "Y", "Z", "rx", "ry", "rz"];
 
-    const smooth = (a, b, v) => {
-        const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
-        return t * t * (3 - 2 * t);
-    };
-
-    const pose = d => {
-        const t = Math.max(-3, Math.min(5, d));
-        const i = Math.min(SLOTS.length - 2, Math.floor(t + 3));
-        const p0 = SLOTS[Math.max(0, i - 1)];
-        const p1 = SLOTS[i];
-        const p2 = SLOTS[i + 1];
-        const p3 = SLOTS[Math.min(SLOTS.length - 1, i + 2)];
-        const u = t - p1[0];
-        const out = [];
-        for (let k = 1; k < 6; k += 1) {
-            const a0 = p0[k];
-            const a1 = p1[k];
-            const a2 = p2[k];
-            const a3 = p3[k];
-            out.push(.5 * ((2 * a1) + (-a0 + a2) * u + (2 * a0 - 5 * a1 + 4 * a2 - a3) * u * u + (-a0 + 3 * a1 - 3 * a2 + a3) * u * u * u));
-        }
-        const wave = Math.sin(Math.PI * d);
-        const curve = .42 * smooth(0, 1, Math.abs(d)) + (d > 0 ? 1 : .75) * wave * wave;
+    const curve = d => {
+        const X = 1234.5 * d - 208.8 * d * d - 40.3 * d * d * d;
+        const x = X / 1000;
         return {
-            x: out[0],
-            y: out[1],
-            z: out[2],
-            ry: out[3],
-            rz: out[4],
-            bend: d < 0 ? -curve : curve
+            X,
+            Y: 27.75 * x ** 3 - 4.76 * x * x - 154.57 * x,
+            Z: -269.36 * x ** 3 - 80.76 * x * x - 217.55 * x,
+            rx: .186 * x ** 3 - 4.339 * x * x - .256 * x,
+            ry: -26.415 * x,
+            rz: 9.544 * x
         };
     };
 
-    const axisOf = (sx, sy, axis) => {
-        if (sx + sy < 6) return axis;
-        if (!axis) return sx > sy ? "x" : "y";
-        if (axis === "y" && sx > sy * 2 && sx > 12) return "x";
-        if (axis === "x" && sy > sx * 2 && sy > 12) return "y";
-        return axis;
+    const slope = d => {
+        const a = curve(d - .001);
+        const b = curve(d + .001);
+        const out = {};
+        KEYS.forEach(key => { out[key] = (b[key] - a[key]) / .002; });
+        return out;
     };
 
-    globalThis.HXReel = { pose, axisOf };
+    const farSlope = slope(1);
+    const nearSlope = slope(NEAR);
+
+    const pose = d => {
+        const at = Math.max(NEAR, Math.min(1, d));
+        const out = curve(at);
+        if (d > 1) KEYS.forEach(key => { out[key] += farSlope[key] * (d - 1); });
+        if (d < NEAR) out.X += nearSlope.X * (d - NEAR);
+        const wave = Math.sin(Math.PI * Math.max(NEAR, Math.min(2, d)));
+        out.k = -95 * wave;
+        out.c = 11.8 * wave;
+        return out;
+    };
+
+    const RAD = Math.PI / 180;
+
+    const project = (u, v, d) => {
+        const p = pose(d);
+        let x = u * W / 2;
+        let y = v * H / 2 + p.c * u * u;
+        let z = p.k * u * u;
+        let a = p.rx * RAD;
+        [y, z] = [y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)];
+        a = p.ry * RAD;
+        [x, z] = [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)];
+        a = p.rz * RAD;
+        [x, y] = [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+        const f = P / Math.max(1, P - z - p.Z);
+        return [(x + p.X) * f, (y + p.Y) * f];
+    };
+
+    const view = { p: 0, s: 1, width: 0, height: 0 };
+
+    globalThis.HXReel = { pose, project, view };
 
     if (typeof document === "undefined") return;
 
     const HX = window.HX;
     const reel = document.querySelector("#featured.hx-reel");
-    if (!reel || !HX || HX.reduced || !HX.gsap) return;
+    if (!reel || !HX || HX.reduced || !HX.gsap || !HX.ScrollTrigger) return;
 
     const stick = reel.querySelector(".hx-reel-stick");
-    const head = reel.querySelector(".hx-reel-head");
+    const head = reel.querySelector(".hx-reel-head .hx-h");
     const foot = reel.querySelector(".hx-reel-foot");
     const track = reel.querySelector(".hx-reel-track");
     const now = reel.querySelector(".hx-reel-now");
@@ -71,307 +79,308 @@
     const count = track.children.length;
     if (count < 2) return;
 
-    let width = 0;
-    let height = 0;
-    let slices = 0;
-    let span = 0;
-    let lens = 927;
-    let shown = -1;
-    let filled = null;
-    let pos = 0;
-    let goal = 0;
-    let dragging = false;
-    let ticking = false;
+    const canvas = document.createElement("canvas");
+    canvas.className = "hx-reel-gl";
+    canvas.setAttribute("aria-hidden", "true");
+    const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true });
+    if (!gl) return;
 
-    const cover = item => {
-        const nw = item.image.naturalWidth;
-        const nh = item.image.naturalHeight;
-        if (!nw || !width) return;
-        const scale = Math.max(width / nw, height / nh);
-        const style = item.frame.style;
-        style.setProperty("--bw", `${(nw * scale).toFixed(1)}px`);
-        style.setProperty("--bh", `${(nh * scale).toFixed(1)}px`);
-        style.setProperty("--bx", `${((width - nw * scale) / 2).toFixed(1)}px`);
-        style.setProperty("--by", `${((height - nh * scale) / 2).toFixed(1)}px`);
+    const VERTEX = `#version 300 es
+        in vec2 uv;
+        uniform vec2 size;
+        uniform vec3 rot;
+        uniform vec3 move;
+        uniform vec2 bend;
+        uniform vec2 scale;
+        out vec2 tc;
+        vec2 turn(vec2 v, float a) {
+            return vec2(v.x * cos(a) - v.y * sin(a), v.x * sin(a) + v.y * cos(a));
+        }
+        void main() {
+            vec3 q = vec3(uv.x * size.x * .5, uv.y * size.y * .5 + bend.y * uv.x * uv.x, bend.x * uv.x * uv.x);
+            q.yz = turn(q.yz, rot.x);
+            q.xz = turn(q.xz, -rot.y);
+            q.xy = turn(q.xy, rot.z);
+            q += move;
+            tc = uv * .5 + .5;
+            gl_Position = vec4(q.x * scale.x, -q.y * scale.y, 0., (${P}. - q.z) / ${P}.);
+        }`;
+
+    const FRAGMENT = `#version 300 es
+        precision highp float;
+        in vec2 tc;
+        uniform sampler2D map;
+        out vec4 color;
+        void main() {
+            color = vec4(texture(map, tc).rgb, 1.);
+        }`;
+
+    const SEGMENTS = 64;
+    let uniforms = null;
+    let blank = null;
+    let lost = false;
+
+    const setup = () => {
+        const program = gl.createProgram();
+        [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]].forEach(([type, source]) => {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            gl.attachShader(program, shader);
+        });
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
+        gl.useProgram(program);
+        const mesh = new Float32Array((SEGMENTS + 1) * 4);
+        for (let i = 0; i <= SEGMENTS; i += 1) {
+            const u = i / SEGMENTS * 2 - 1;
+            mesh.set([u, -1, u, 1], i * 4);
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.STATIC_DRAW);
+        const at = gl.getAttribLocation(program, "uv");
+        gl.enableVertexAttribArray(at);
+        gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+        uniforms = {};
+        ["size", "rot", "move", "bend", "scale"].forEach(name => {
+            uniforms[name] = gl.getUniformLocation(program, name);
+        });
+        gl.uniform2f(uniforms.size, W, H);
+        blank = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, blank);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([14, 29, 72, 255]));
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        return true;
     };
+
+    if (!setup()) return;
 
     const items = [...track.children].map((card, index) => {
         const link = card.querySelector("a");
-        const frame = card.querySelector(".hx-reel-frame");
-        const image = frame.querySelector("img");
-        const item = { card, link, frame, image, strips: [], source: "", on: null, move: "", bend: null };
-        card.style.zIndex = String(count - index);
-        image.loading = "eager";
-        const paint = () => {
-            if (!image.naturalWidth) return;
-            const source = image.currentSrc || image.src;
-            if (item.source === source) return;
-            item.source = source;
-            const apply = () => {
-                frame.style.setProperty("--img", `url("${source}")`);
-                cover(item);
-            };
-            if (typeof image.decode === "function") image.decode().then(apply, apply);
-            else apply();
-        };
-        if (image.complete) paint();
-        image.addEventListener("load", paint);
-        link.addEventListener("focus", () => {
-            if (link.matches(":focus-visible")) settle(index);
-        });
-        link.setAttribute("draggable", "false");
-        image.setAttribute("draggable", "false");
-        return item;
+        const image = card.querySelector("img");
+        return { index, card, link, image, texture: null, source: "", size: 0, on: null };
     });
 
-    const build = total => {
-        slices = total;
-        items.forEach(item => {
-            item.strips.forEach(strip => strip.remove());
-            item.strips = [];
-            for (let k = 0; k < total; k += 1) {
-                const strip = document.createElement("span");
-                strip.className = "hx-strip";
-                strip.setAttribute("aria-hidden", "true");
-                strip.style.setProperty("--k", String(k));
-                item.frame.append(strip);
-                item.strips.push(strip);
-            }
-            item.bend = null;
-        });
+    let ratio = 1;
+    let trigger = null;
+    let shown = -1;
+    let queued = false;
+
+    const upload = item => {
+        const { image } = item;
+        const nw = image.naturalWidth;
+        const nh = image.naturalHeight;
+        if (lost || !nw || !view.width) return;
+        const cropW = Math.min(nw, nh * W / H);
+        const cropH = cropW * H / W;
+        const limit = Math.min(2560, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+        const size = Math.max(2, Math.round(Math.min(limit, cropW, W * view.s * ratio * 1.25)));
+        const source = image.currentSrc || image.src;
+        if (item.texture && item.source === source && Math.abs(size - item.size) < item.size * .12) return;
+        const sheet = document.createElement("canvas");
+        sheet.width = size;
+        sheet.height = Math.max(2, Math.round(size * H / W));
+        const pen = sheet.getContext("2d");
+        pen.imageSmoothingQuality = "high";
+        pen.drawImage(image, (nw - cropW) / 2, (nh - cropH) / 2, cropW, cropH, 0, 0, sheet.width, sheet.height);
+        if (!item.texture) item.texture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, item.texture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        const sharp = gl.getExtension("EXT_texture_filter_anisotropic");
+        if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+        item.source = source;
+        item.size = size;
     };
 
-    const measure = () => {
-        const vw = stick.clientWidth;
-        span = vw;
-        lens = Math.max(927, window.innerWidth * 1.03);
-        const phone = vw < 760;
-        const box = stick.getBoundingClientRect();
-        const top = head.getBoundingClientRect().bottom - box.top;
-        const bottom = foot.getBoundingClientRect().top - box.top;
-        const room = bottom - top;
-        const ratio = phone ? 1.2 : .5625;
-        const pad = phone ? 28 : 44;
-        const total = phone ? 10 : 14;
-        if (total !== slices) build(total);
-        const wide = phone ? vw * .8 : Math.min(vw * .68, stick.clientHeight * .56 / ratio, 1160);
-        width = Math.max(160, Math.min(wide, (room - pad * 2) / ratio));
-        height = width * ratio;
-        const style = track.style;
-        style.setProperty("--cw", `${width.toFixed(1)}px`);
-        style.setProperty("--ch", `${height.toFixed(1)}px`);
-        style.setProperty("--sw", `${(width / slices).toFixed(3)}px`);
-        style.setProperty("--cy", `${(top + room / 2).toFixed(1)}px`);
-        items.forEach(item => {
-            cover(item);
-            item.move = "";
-            item.bend = null;
-        });
+    const visible = d => {
+        if (d > FAR) return false;
+        const halfW = view.width / 2 / view.s;
+        const halfH = view.height / 2 / view.s;
+        let left = 1e9;
+        let right = -1e9;
+        let top = 1e9;
+        let bottom = -1e9;
+        for (let i = -2; i <= 2; i += 1) {
+            for (let v = -1; v <= 1; v += 2) {
+                const [x, y] = project(i / 2, v, d);
+                left = Math.min(left, x);
+                right = Math.max(right, x);
+                top = Math.min(top, y);
+                bottom = Math.max(bottom, y);
+            }
+        }
+        return right > -halfW && left < halfW && bottom > -halfH && top < halfH;
     };
 
-    const curl = (item, bend) => {
-        const flat = Math.abs(bend) < .001;
-        const radius = flat ? 0 : width / bend;
-        const step = width / slices;
-        const mid = (slices - 1) / 2;
-        for (let k = 0; k < slices; k += 1) {
-            const offset = k - mid;
-            if (flat) {
-                item.strips[k].style.transform = `translate3d(${(offset * step).toFixed(2)}px,0,0)`;
-            } else {
-                const angle = offset * bend / slices;
-                item.strips[k].style.transform = `translate3d(${(radius * Math.sin(angle)).toFixed(2)}px,0,${(-radius * (1 - Math.cos(angle))).toFixed(2)}px) rotateY(${(angle * 57.29578).toFixed(3)}deg)`;
-            }
+    const place = (item, d) => {
+        const s = view.s;
+        const on = d > NEAR && d < 1.45 && visible(d);
+        const p = pose(on ? d : 0);
+        item.link.style.transform = `perspective(${(P * s).toFixed(1)}px) translate3d(${(p.X * s).toFixed(2)}px,${(p.Y * s).toFixed(2)}px,${(p.Z * s).toFixed(2)}px) rotateZ(${p.rz.toFixed(3)}deg) rotateY(${p.ry.toFixed(3)}deg) rotateX(${p.rx.toFixed(3)}deg)`;
+        item.card.style.zIndex = String(1000 - Math.round(d * 10));
+        if (on !== item.on) {
+            item.on = on;
+            item.card.classList.toggle("is-off", !on);
         }
     };
 
-    const render = cam => {
-        pos = cam;
-        for (let i = 0; i < count; i += 1) {
-            const item = items[i];
-            const d = i - cam;
-            const p = pose(d);
-            const near = lens / (lens - p.z * width);
-            const on = d > -3 && d < 5 && (Math.abs(p.x) - .65) * width * near < span / 2;
-            if (on !== item.on) {
-                item.on = on;
-                item.card.classList.toggle("is-off", !on);
-            }
-            if (!on && item.move) continue;
-            const move = `translate3d(${(p.x * width).toFixed(1)}px,${(p.y * width).toFixed(1)}px,${(p.z * width).toFixed(1)}px) rotateY(${p.ry.toFixed(2)}deg) rotateZ(${p.rz.toFixed(2)}deg)`;
-            if (move !== item.move) {
-                item.move = move;
-                item.card.style.transform = move;
-            }
-            const bend = Math.round(p.bend * 2000) / 2000;
-            if (bend !== item.bend) {
-                item.bend = bend;
-                curl(item, bend);
-            }
-        }
-        const index = Math.max(0, Math.min(count - 1, Math.round(cam)));
+    const draw = () => {
+        queued = false;
+        const at = view.p;
+        items.forEach(item => place(item, item.index - at));
+        const index = Math.max(0, Math.min(count - 1, Math.round(at)));
         if (index !== shown) {
             shown = index;
             if (now) now.textContent = String(index + 1).padStart(2, "0");
         }
-        const fill = Math.round(Math.max(.02, Math.min(1, cam / (count - 1))) * 1000) / 1000;
-        if (fill !== filled && bar) {
-            filled = fill;
-            bar.style.transform = `scaleX(${fill})`;
+        if (bar) bar.style.transform = `scaleX(${Math.max(0, Math.min(1, at / (count - 1))).toFixed(4)})`;
+        if (lost) return;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform2f(uniforms.scale, 2 * view.s / view.width, 2 * view.s / view.height);
+        for (let i = count - 1; i >= 0; i -= 1) {
+            const item = items[i];
+            const d = i - at;
+            if (!visible(d)) continue;
+            const p = pose(d);
+            gl.bindTexture(gl.TEXTURE_2D, item.texture || blank);
+            gl.uniform3f(uniforms.rot, p.rx * RAD, p.ry * RAD, p.rz * RAD);
+            gl.uniform3f(uniforms.move, p.X, p.Y, p.Z);
+            gl.uniform2f(uniforms.bend, p.k, p.c);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2);
         }
     };
 
-    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-    const unit = () => width * 1.02;
-
-    const tick = (time, delta) => {
-        const dt = Math.min(.05, (delta || 16) / 1000);
-        if (dragging) {
-            render(pos);
-            return;
-        }
-        const next = pos + (goal - pos) * (1 - Math.exp(-dt * 13));
-        if (Math.abs(goal - next) < .0006) {
-            render(goal);
-            stop();
-            return;
-        }
-        render(next);
+    const redraw = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(draw);
     };
 
-    const run = () => {
-        if (ticking) return;
-        ticking = true;
-        HX.gsap.ticker.add(tick);
+    const measure = () => {
+        const width = stick.clientWidth;
+        const height = stick.clientHeight;
+        if (!width || !height) return;
+        view.width = width;
+        view.height = height;
+        ratio = Math.min(2, window.devicePixelRatio || 1);
+        const top = stick.getBoundingClientRect().top;
+        const room = 2 * Math.min(height / 2 - (head.getBoundingClientRect().bottom - top), foot.getBoundingClientRect().top - top - height / 2);
+        const wide = width < 760 && height > width ? width * .82 / W : width / 1490;
+        view.s = Math.max(.2, Math.min(wide, room / H));
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        items.forEach(item => {
+            item.link.style.width = `${(W * view.s).toFixed(2)}px`;
+            item.link.style.height = `${(H * view.s).toFixed(2)}px`;
+            upload(item);
+        });
+        draw();
     };
 
-    const stop = () => {
-        if (!ticking) return;
-        ticking = false;
-        HX.gsap.ticker.remove(tick);
+    const load = item => {
+        const ready = () => {
+            if (!item.image.naturalWidth) return;
+            const apply = () => {
+                upload(item);
+                redraw();
+            };
+            if (typeof item.image.decode === "function") item.image.decode().then(apply, apply);
+            else apply();
+        };
+        item.image.addEventListener("load", ready);
+        if (item.image.complete) ready();
     };
 
-    function settle(index) {
-        goal = clamp(Math.round(index), 0, count - 1);
-        run();
-    }
+    const step = () => (trigger.end - trigger.start) / (count - 1);
 
-    let axis = "";
-    let sx = 0;
-    let sy = 0;
-    let lastWheel = -1e9;
+    const go = index => {
+        const target = Math.max(0, Math.min(count - 1, index));
+        HX.scrollTo(trigger.start + target * step());
+    };
 
     const wheel = event => {
         if (event.ctrlKey) return;
-        const scale = event.deltaMode === 1 ? 16 : 1;
-        const dx = event.deltaX * scale;
-        const dy = event.deltaY * scale;
-        if (event.timeStamp - lastWheel > 160) {
-            axis = "";
-            sx = 0;
-            sy = 0;
-        }
-        lastWheel = event.timeStamp;
-        sx = sx * .8 + Math.abs(dx);
-        sy = sy * .8 + Math.abs(dy);
-        axis = axisOf(sx, sy, axis);
-        const sideways = dx !== 0 && Math.abs(dx) >= Math.abs(dy);
-        if (axis !== "x" && !sideways) return;
+        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? view.width : 1;
+        const dx = event.deltaX * unit;
+        const dy = event.deltaY * unit;
+        if (!dx || Math.abs(dx) < Math.abs(dy)) return;
         event.preventDefault();
         event.stopPropagation();
-        if (axis !== "x") return;
-        goal = clamp(goal + dx / unit() * 1.15, 0, count - 1);
-        run();
+        const from = HX.lenis ? HX.lenis.targetScroll : window.scrollY;
+        if (from < trigger.start - 2 || from > trigger.end + 2) return;
+        const to = Math.max(trigger.start, Math.min(trigger.end, from + dx * step() / (W * view.s)));
+        if (HX.lenis) HX.lenis.scrollTo(to, { programmatic: false, lerp: HX.lenis.options.lerp });
+        else window.scrollTo(0, to);
     };
 
-    let down = null;
-
-    const press = event => {
-        if (event.pointerType === "mouse" && event.button !== 0) return;
-        down = { id: event.pointerId, x: event.clientX, y: event.clientY, from: pos, lx: event.clientX, lt: event.timeStamp, v: 0, moved: false };
-    };
-
-    const drag = event => {
-        if (!down || event.pointerId !== down.id) return;
-        if (event.pointerType === "mouse" && !down.moved && !(event.buttons & 1)) {
-            down = null;
-            return;
-        }
-        const dx = event.clientX - down.x;
-        if (!down.moved) {
-            const dy = event.clientY - down.y;
-            if (Math.abs(dy) > Math.abs(dx) + 4) {
-                down = null;
-                return;
-            }
-            if (Math.abs(dx) < 7) return;
-            down.moved = true;
-            down.x = event.clientX;
-            down.from = pos;
-            dragging = true;
-            track.setPointerCapture(event.pointerId);
-            reel.classList.add("is-dragging");
-            run();
-        }
-        const dt = event.timeStamp - down.lt;
-        if (dt > 0) down.v = down.v * .6 + (event.clientX - down.lx) / dt * .4;
-        down.lx = event.clientX;
-        down.lt = event.timeStamp;
-        const raw = down.from - (event.clientX - down.x) / unit();
-        const over = raw < 0 ? raw * .35 : raw > count - 1 ? count - 1 + (raw - count + 1) * .35 : raw;
-        pos = over;
-        goal = over;
-    };
-
-    let suppress = false;
-
-    const release = event => {
-        if (!down || event.pointerId !== down.id) return;
-        const was = down;
-        down = null;
-        if (!was.moved) return;
-        dragging = false;
-        reel.classList.remove("is-dragging");
-        const idle = event.timeStamp - was.lt > 90;
-        goal = clamp(pos - (idle ? 0 : was.v) * 1000 * .22 / unit(), 0, count - 1);
-        run();
-        suppress = true;
-        setTimeout(() => { suppress = false; }, 60);
-    };
-
-    track.addEventListener("pointerdown", press);
-    track.addEventListener("pointermove", drag);
-    track.addEventListener("pointerup", release);
-    track.addEventListener("pointercancel", release);
-    track.addEventListener("click", event => {
-        if (suppress) {
-            event.preventDefault();
-            event.stopPropagation();
-        }
-    }, true);
-    reel.addEventListener("wheel", wheel, { passive: false });
-    reel.addEventListener("keydown", event => {
+    const key = event => {
         if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
-        if (event.key === "ArrowRight") {
-            event.preventDefault();
-            settle(Math.floor(goal + .001) + 1);
-        } else if (event.key === "ArrowLeft") {
-            event.preventDefault();
-            settle(Math.ceil(goal - .001) - 1);
-        }
-    });
+        const way = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+        if (!way) return;
+        const pinned = window.scrollY >= trigger.start - 2 && window.scrollY <= trigger.end + 2;
+        if (!reel.contains(event.target) && !(pinned && event.target === document.body)) return;
+        event.preventDefault();
+        const from = ((HX.lenis ? HX.lenis.targetScroll : window.scrollY) - trigger.start) / step();
+        go(way > 0 ? Math.floor(from + .05) + 1 : Math.ceil(from - .05) - 1);
+    };
 
     reel.classList.add("is-3d");
+    stick.insertBefore(canvas, track);
+
+    const state = { p: 0 };
+    trigger = HX.gsap.to(state, {
+        p: count - 1,
+        ease: "none",
+        onUpdate: () => {
+            view.p = state.p;
+            draw();
+        },
+        scrollTrigger: {
+            trigger: reel,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: .3
+        }
+    }).scrollTrigger;
+
     measure();
-    render(0);
-    new ResizeObserver(() => {
-        measure();
-        render(pos);
-    }).observe(stick);
-    if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => {
-            measure();
-            render(pos);
+
+    const near = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        near.disconnect();
+        items.forEach(item => {
+            item.image.loading = "eager";
+            load(item);
         });
-    }
+    }, { rootMargin: "400% 0px" });
+    near.observe(reel);
+
+    items.forEach(item => {
+        item.link.addEventListener("focus", () => {
+            if (item.link.matches(":focus-visible")) requestAnimationFrame(() => go(item.index));
+        });
+    });
+    reel.addEventListener("wheel", wheel, { passive: false });
+    document.addEventListener("keydown", key);
+    canvas.addEventListener("webglcontextlost", event => {
+        event.preventDefault();
+        lost = true;
+    });
+    canvas.addEventListener("webglcontextrestored", () => {
+        lost = false;
+        items.forEach(item => { item.texture = null; });
+        setup();
+        items.forEach(upload);
+        redraw();
+    });
+
+    new ResizeObserver(() => requestAnimationFrame(measure)).observe(stick);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    HX.ScrollTrigger.refresh();
 })();
