@@ -2887,14 +2887,6 @@ html:not(.has-footer-reveal) .site-footer:has(:focus-visible) {
 }
 
 .pg-stack.is-ready .pg-stack-stick {
-.lenis.lenis-stopped {
-    overflow: clip;
-}
-
-.lenis.lenis-smooth iframe {
-    pointer-events: none;
-}
-
     position: sticky;
     top: 0;
     height: 100vh;
@@ -2979,6 +2971,14 @@ html:not(.has-footer-reveal) .site-footer:has(:focus-visible) {
 }
 
 html.lenis,
+.lenis.lenis-stopped {
+    overflow: clip;
+}
+
+.lenis.lenis-smooth iframe {
+    pointer-events: none;
+}
+
 html.lenis body {
     height: auto;
 }
