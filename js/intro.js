@@ -3,8 +3,11 @@
     var el = document.querySelector(".intro");
     var idle = function (fn) { return window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 300); };
     function warmLater() {
-        if (!window.HXPreload || (window.HXNet && window.HXNet.lite)) return;
-        idle(function () { window.HXPreload.later(); });
+        var ready = window.HXNet && window.HXNet.probeReady ? window.HXNet.probeReady : Promise.resolve();
+        ready.then(function () {
+            if (!window.HXPreload || (window.HXNet && window.HXNet.lite)) return;
+            idle(function () { window.HXPreload.later(); });
+        });
     }
     if (!el) return;
     if (!root.classList.contains("intro-on")) {

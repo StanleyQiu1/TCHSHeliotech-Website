@@ -485,7 +485,7 @@ if (section) {
         }
     }
 
-    const WIPE = 920;
+    const WIPE = 560;
     const REVEAL_LIMIT = 4000;
     const IDLE_LIMIT = 1500;
     const overlay = document.querySelector("#page-transition");

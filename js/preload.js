@@ -6,8 +6,6 @@
         { url: "models/heliotech-car.glb", bytes: 700000 },
         { url: "models/cruizer-points.bin?v=1", bytes: 630000 },
         { url: "js/cruizer-scene.js?v=4", bytes: 742000 },
-        { url: "js/vendor/model-viewer-4.4.0.min.js", bytes: 1100000 },
-        { url: "js/vendor/model-viewer-effects-1.5.0.min.js", bytes: 120000 },
         { url: "js/vendor/three-0.183.0.module.min.js", bytes: 150000 },
         { url: "js/vendor/three.core.min.js", bytes: 500000 }
     ];

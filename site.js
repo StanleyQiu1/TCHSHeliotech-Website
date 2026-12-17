@@ -499,14 +499,23 @@
         measure();
     });
 
+    const slowLink = () => {
+        const link = navigator.connection;
+        let asked = "";
+        try {
+            asked = sessionStorage.getItem("hx-net") || "";
+        } catch {}
+        return asked === "lite" || (window.HXNet && window.HXNet.lite) || (link && (link.saveData || /2g/.test(link.effectiveType || "")));
+    };
     const warm = () => {
-        if (window.HXNet && window.HXNet.lite) return;
+        if (slowLink()) return;
         document.querySelectorAll("img[loading='lazy']").forEach(image => {
             image.loading = "eager";
             if (image.decode) image.decode().catch(() => {});
         });
     };
     const idle = fn => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 600));
-    if (document.readyState === "complete") idle(warm);
-    else window.addEventListener("load", () => idle(warm), { once: true });
+    const settled = () => (window.HXNet && window.HXNet.probeReady ? window.HXNet.probeReady : Promise.resolve()).then(() => idle(warm));
+    if (document.readyState === "complete") settled();
+    else window.addEventListener("load", settled, { once: true });
 })();
