@@ -586,7 +586,7 @@
                     }
 
                     window.location.href = href;
-                }, 360);
+                }, 270);
             });
         });
     }

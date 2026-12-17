@@ -1057,7 +1057,7 @@ effect-composer {
 
     transition:
         transform
-        .5s
+        .42s
         cubic-bezier(
             .76,
             0,
@@ -1089,7 +1089,7 @@ effect-composer {
 
     transition:
         transform
-        .56s
+        .46s
         cubic-bezier(
             .76,
             0,
@@ -1185,7 +1185,7 @@ effect-composer {
 .page-transition.is-covering::before,
 .page-transition.is-covering::after,
 .page-transition.is-covering .transition-brand {
-    transition-duration: .34s;
+    transition-duration: .26s;
 }
 
 .transition-grid {
@@ -1229,7 +1229,7 @@ effect-composer {
     align-items: center;
     justify-content: center;
     transform: translateX(0);
-    transition: transform .53s cubic-bezier(.76, 0, .18, 1);
+    transition: transform .44s cubic-bezier(.76, 0, .18, 1);
 }
 
 .transition-logo-image {
@@ -1274,7 +1274,7 @@ effect-composer {
 .transition-line {
     animation:
         transition-progress
-        .34s
+        .26s
         ease
         forwards;
 }
