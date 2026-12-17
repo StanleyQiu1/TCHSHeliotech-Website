@@ -54,12 +54,33 @@
     scroll-margin-top: var(--header);
 }
 
-.cars-fleet-meta {
-    margin-bottom: clamp(28px, 4vw, 56px);
-}
-
 .cars-fleet-title {
     margin: 0;
+}
+
+.pg-cover.has-text .cars-cover-text {
+    display: grid;
+    gap: clamp(10px, 1.2vw, 16px);
+    max-width: 38rem;
+}
+
+.cars-cover-lead,
+.cars-cover-body {
+    margin: 0;
+}
+
+.cars-cover-lead {
+    font-family: var(--font-head);
+    font-size: clamp(24px, 2.6vw, 40px);
+    line-height: 1.1;
+    text-wrap: balance;
+}
+
+.cars-cover-body {
+    max-width: 44ch;
+    font-size: clamp(15px, 1.15vw, 18px);
+    line-height: 1.6;
+    color: rgba(234, 240, 252, .86);
 }
 
 .cars-car {
@@ -327,6 +348,18 @@
 }
 
 @media (max-width: 760px) {
+    .pg-cover.has-text .cars-cover-text {
+        max-width: none;
+    }
+
+    .cars-cover-lead {
+        font-size: 22px;
+    }
+
+    .cars-cover-body {
+        font-size: 15px;
+    }
+
     .cars-tour .model-placeholder .placeholder-copy {
         top: auto;
         bottom: calc(50% + 56px);

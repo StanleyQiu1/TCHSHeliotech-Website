@@ -53,12 +53,7 @@
 }
 
 .hp-spec-media figcaption {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
     margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
     font-family: var(--font-head);
     font-size: 11px;
     line-height: 1.4;
@@ -67,7 +62,7 @@
     color: rgba(234, 240, 252, .62);
 }
 
-.hp-spec-media figcaption span:first-child {
+.hp-spec-media figcaption span {
     color: var(--amber);
 }
 

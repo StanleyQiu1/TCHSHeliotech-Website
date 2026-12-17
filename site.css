@@ -1616,16 +1616,8 @@ effect-composer {
     list-style: none;
 }
 
-#featured:not(.is-3d) .hx-reel-count {
-    display: none;
-}
-
 #featured:not(.is-3d) .hx-reel-foot {
-    grid-template-columns: minmax(0, 1fr);
-}
-
-#featured:not(.is-3d) .hx-reel-place {
-    justify-self: start;
+    display: none;
 }
 
 .hx-reel-card a {
@@ -1662,11 +1654,8 @@ effect-composer {
 
 .hx-reel-foot {
     display: grid;
-    grid-template-columns: 1fr auto;
     align-items: center;
-    gap: 20px;
     padding-top: 16px;
-    border-top: 1px solid var(--line);
     font-family: var(--font-head);
     font-size: 11px;
     letter-spacing: .14em;
@@ -1702,13 +1691,6 @@ effect-composer {
     transform-origin: left;
 }
 
-.hx-reel-place {
-    justify-self: end;
-}
-
-.hx-reel-place span {
-    color: var(--amber);
-}
 
 
 html:has(.hx-reel.is-3d) {
@@ -3118,15 +3100,6 @@ html:not(.has-footer-reveal) .site-footer:has(:focus-visible) {
     display: grid;
     gap: clamp(20px, 3vw, 40px);
     padding: calc(var(--header) + clamp(56px, 9vw, 132px)) max(var(--gutter), (100% - var(--max)) / 2) clamp(40px, 6vw, 88px);
-}
-
-.pg-head-meta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 28px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--line);
 }
 
 .pg-title {

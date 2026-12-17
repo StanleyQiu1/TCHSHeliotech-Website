@@ -12,6 +12,10 @@
     justify-self: end;
 }
 
+.ab-leaders .ab-head {
+    justify-content: flex-start;
+}
+
 .ab-head {
     display: flex;
     flex-wrap: wrap;
