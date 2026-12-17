@@ -58,6 +58,8 @@
 
     root.classList.add("has-smooth-scroll");
 
+    let pad = false;
+    let lastWheel = -1e9;
     const lenis = new window.Lenis({
         autoRaf: false,
         lerp: .17,
@@ -67,7 +69,16 @@
         syncTouch: false,
         anchors: { offset: 0 },
         stopInertiaOnNavigate: true,
-        prevent: node => node.closest && node.closest("[data-lenis-prevent], canvas[data-orbit]")
+        prevent: node => node.closest && node.closest("[data-lenis-prevent], canvas[data-orbit]"),
+        virtualScroll: ({ event }) => {
+            if (event.type !== "wheel") return true;
+            if (event.timeStamp - lastWheel > 220) {
+                pad = event.deltaMode === 0 && (event.deltaX !== 0 || !Number.isInteger(event.deltaY) || Math.abs(event.deltaY) < 40);
+                if (pad && lenis.isSmooth) lenis.reset();
+            }
+            lastWheel = event.timeStamp;
+            return !pad;
+        }
     });
     HX.lenis = lenis;
 
