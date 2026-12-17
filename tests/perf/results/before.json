@@ -1,0 +1,595 @@
+{
+  "label": "before",
+  "at": "2026-12-17T03:58:08.191Z",
+  "network": "20 Mbps down, 40 ms RTT, cache off; phone adds 4x CPU slowdown",
+  "pages": {
+    "index.html": {
+      "desktop": {
+        "ttfb": 1.0999999977648258,
+        "fcp": 244,
+        "lcp": 248,
+        "dcl": 398.5,
+        "load": 997,
+        "settled": 1374,
+        "cls": 0.00010685723701131687,
+        "blocking": 0,
+        "requests": 71,
+        "kb": {
+          "html": 11,
+          "all": 2630,
+          "css": 19,
+          "font": 107,
+          "js": 273,
+          "image": 1154,
+          "other": 2,
+          "model": 657,
+          "video": 406
+        }
+      },
+      "phone": {
+        "ttfb": 1.699999999254942,
+        "fcp": 296,
+        "lcp": 348,
+        "dcl": 544,
+        "load": 895,
+        "settled": 1427,
+        "cls": 0,
+        "blocking": 0,
+        "requests": 73,
+        "kb": {
+          "html": 11,
+          "all": 2365,
+          "css": 19,
+          "font": 125,
+          "js": 273,
+          "image": 873,
+          "other": 2,
+          "video": 406,
+          "model": 657
+        }
+      },
+      "introDesktop": {
+        "ready": 9208,
+        "settled": 3348,
+        "kb": 7672
+      }
+    },
+    "about.html": {
+      "desktop": {
+        "ttfb": 2.5,
+        "fcp": 152,
+        "lcp": 340,
+        "dcl": 259.5,
+        "load": 392,
+        "settled": 559,
+        "cls": 0.00010685723701131687,
+        "blocking": 0,
+        "requests": 44,
+        "kb": {
+          "html": 6,
+          "all": 980,
+          "css": 16,
+          "js": 68,
+          "font": 93,
+          "image": 701,
+          "other": 2,
+          "model": 94
+        }
+      },
+      "phone": {
+        "ttfb": 2.800000000745058,
+        "fcp": 204,
+        "lcp": 296,
+        "dcl": 309.4000000022352,
+        "load": 431,
+        "settled": 585,
+        "cls": 0,
+        "blocking": 0,
+        "requests": 46,
+        "kb": {
+          "html": 6,
+          "all": 924,
+          "css": 16,
+          "js": 68,
+          "font": 110,
+          "image": 628,
+          "other": 2,
+          "model": 94
+        }
+      }
+    },
+    "The team.html": {
+      "desktop": {
+        "ttfb": 1,
+        "fcp": 148,
+        "lcp": 356,
+        "dcl": 272.4000000022352,
+        "load": 375,
+        "settled": 685,
+        "cls": 0.00010685723701131687,
+        "blocking": 0,
+        "requests": 45,
+        "kb": {
+          "html": 5,
+          "all": 1149,
+          "css": 16,
+          "js": 69,
+          "font": 110,
+          "image": 854,
+          "other": 2,
+          "model": 94
+        }
+      },
+      "phone": {
+        "ttfb": 1,
+        "fcp": 216,
+        "lcp": 300,
+        "dcl": 297.1000000014901,
+        "load": 386,
+        "settled": 794,
+        "cls": 0,
+        "blocking": 0,
+        "requests": 47,
+        "kb": {
+          "html": 5,
+          "all": 1219,
+          "css": 16,
+          "js": 69,
+          "font": 110,
+          "image": 924,
+          "other": 2,
+          "model": 94
+        }
+      }
+    },
+    "our cars.html": {
+      "desktop": {
+        "ttfb": 2.599999997764826,
+        "fcp": 192,
+        "lcp": 336,
+        "dcl": 357.0999999977648,
+        "load": 472,
+        "settled": 633,
+        "cls": 0.00010685723701131687,
+        "blocking": 0,
+        "requests": 47,
+        "kb": {
+          "html": 6,
+          "all": 770,
+          "css": 18,
+          "font": 107,
+          "js": 91,
+          "image": 453,
+          "other": 2,
+          "model": 94
+        }
+      },
+      "phone": {
+        "ttfb": 4.399999998509884,
+        "fcp": 368,
+        "lcp": 536,
+        "dcl": 508.30000000074506,
+        "load": 636,
+        "settled": 2294,
+        "cls": 0,
+        "blocking": 663,
+        "requests": 60,
+        "kb": {
+          "html": 6,
+          "all": 784,
+          "css": 18,
+          "font": 125,
+          "js": 91,
+          "image": 450,
+          "other": 2,
+          "model": 94
+        }
+      }
+    },
+    "Technical.html": {
+      "desktop": {
+        "ttfb": 2.600000001490116,
+        "fcp": 204,
+        "lcp": 344,
+        "dcl": 253.69999999925494,
+        "load": 343,
+        "settled": 343,
+        "cls": 0.00010685723701131687,
+        "blocking": 0,
+        "requests": 30,
+        "kb": {
+          "html": 6,
+          "all": 489,
+          "css": 17,
+          "image": 307,
+          "font": 93,
+          "js": 66
+        }
+      },
+      "phone": {
+        "ttfb": 1.300000000745058,
+        "fcp": 288,
+        "lcp": 396,
+        "dcl": 365.80000000074506,
+        "load": 391,
+        "settled": 388,
+        "cls": 0,
+        "blocking": 0,
+        "requests": 32,
+        "kb": {
+          "html": 6,
+          "all": 427,
+          "css": 17,
+          "image": 228,
+          "font": 110,
+          "js": 66
+        }
+      }
+    },
+    "media.html": {
+      "desktop": {
+        "ttfb": 1.0999999977648258,
+        "fcp": 156,
+        "lcp": 224,
+        "dcl": 206,
+        "load": 260,
+        "settled": 2191,
+        "cls": 0.00010685723701131687,
+        "blocking": 0,
+        "requests": 62,
+        "kb": {
+          "html": 6,
+          "all": 4812,
+          "css": 15,
+          "image": 4633,
+          "font": 93,
+          "js": 66
+        }
+      },
+      "phone": {
+        "ttfb": 1.5,
+        "fcp": 224,
+        "lcp": 280,
+        "dcl": 288.80000000074506,
+        "load": 2787,
+        "settled": 2779,
+        "cls": 0,
+        "blocking": 0,
+        "requests": 63,
+        "kb": {
+          "html": 6,
+          "all": 6273,
+          "css": 15,
+          "image": 6077,
+          "font": 110,
+          "js": 66
+        }
+      }
+    },
+    "sponsors.html": {
+      "desktop": {
+        "ttfb": 2.699999999254942,
+        "fcp": 212,
+        "lcp": 316,
+        "dcl": 259.4000000022352,
+        "load": 311,
+        "settled": 372,
+        "cls": 0.00010685723701131687,
+        "blocking": 0,
+        "requests": 25,
+        "kb": {
+          "html": 6,
+          "all": 519,
+          "css": 17,
+          "image": 338,
+          "font": 93,
+          "js": 65
+        }
+      },
+      "phone": {
+        "ttfb": 1.8999999985098839,
+        "fcp": 292,
+        "lcp": 384,
+        "dcl": 357.79999999701977,
+        "load": 413,
+        "settled": 410,
+        "cls": 0,
+        "blocking": 0,
+        "requests": 27,
+        "kb": {
+          "html": 6,
+          "all": 539,
+          "css": 17,
+          "image": 341,
+          "font": 110,
+          "js": 65
+        }
+      }
+    },
+    "Support us.html": {
+      "desktop": {
+        "ttfb": 1.5,
+        "fcp": 180,
+        "lcp": 312,
+        "dcl": 246,
+        "load": 323,
+        "settled": 323,
+        "cls": 0.00018584989068930042,
+        "blocking": 0,
+        "requests": 24,
+        "kb": {
+          "html": 6,
+          "all": 457,
+          "css": 15,
+          "image": 278,
+          "font": 93,
+          "js": 65
+        }
+      },
+      "phone": {
+        "ttfb": 1.3999999985098839,
+        "fcp": 320,
+        "lcp": 440,
+        "dcl": 403.8999999985099,
+        "load": 588,
+        "settled": 585,
+        "cls": 0,
+        "blocking": 0,
+        "requests": 30,
+        "kb": {
+          "html": 6,
+          "all": 911,
+          "css": 15,
+          "image": 715,
+          "font": 110,
+          "js": 65
+        }
+      }
+    },
+    "contact.html": {
+      "desktop": {
+        "ttfb": 4.699999999254942,
+        "fcp": 188,
+        "lcp": 196,
+        "dcl": 264.30000000074506,
+        "load": 281,
+        "settled": 282,
+        "cls": 0.00010685723701131687,
+        "blocking": 0,
+        "requests": 21,
+        "kb": {
+          "html": 4,
+          "all": 308,
+          "css": 16,
+          "font": 93,
+          "image": 126,
+          "js": 68
+        }
+      },
+      "phone": {
+        "ttfb": 2.5,
+        "fcp": 288,
+        "lcp": 368,
+        "dcl": 350.70000000298023,
+        "load": 371,
+        "settled": 362,
+        "cls": 0,
+        "blocking": 0,
+        "requests": 23,
+        "kb": {
+          "html": 4,
+          "all": 436,
+          "css": 16,
+          "image": 237,
+          "font": 110,
+          "js": 68
+        }
+      }
+    }
+  },
+  "scroll": {
+    "index.html": {
+      "chromium": {
+        "browser": "chromium",
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+        "frames": 580,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.4,
+        "worst": 450,
+        "slowShare": 1
+      },
+      "webkit": {
+        "browser": "webkit",
+        "renderer": "Apple GPU",
+        "frames": 243,
+        "p50": 17,
+        "p95": 19,
+        "p99": 51,
+        "worst": 111,
+        "slowShare": 3.3
+      }
+    },
+    "about.html": {
+      "chromium": {
+        "browser": "chromium",
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+        "frames": 255,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "worst": 133.4,
+        "slowShare": 0.4
+      },
+      "webkit": {
+        "browser": "webkit",
+        "renderer": "Apple GPU",
+        "frames": 129,
+        "p50": 17,
+        "p95": 17,
+        "p99": 18,
+        "worst": 40,
+        "slowShare": 0.8
+      }
+    },
+    "The team.html": {
+      "chromium": {
+        "browser": "chromium",
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+        "frames": 241,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.3,
+        "worst": 149.9,
+        "slowShare": 1.2
+      },
+      "webkit": {
+        "browser": "webkit",
+        "renderer": "Apple GPU",
+        "frames": 128,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "worst": 19,
+        "slowShare": 0
+      }
+    },
+    "our cars.html": {
+      "chromium": {
+        "browser": "chromium",
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+        "frames": 147,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 366.7,
+        "worst": 383.3,
+        "slowShare": 4.8
+      },
+      "webkit": {
+        "browser": "webkit",
+        "renderer": "Apple GPU",
+        "frames": 97,
+        "p50": 17,
+        "p95": 25,
+        "p99": 107,
+        "worst": 107,
+        "slowShare": 4.1
+      }
+    },
+    "Technical.html": {
+      "chromium": {
+        "browser": "chromium",
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+        "frames": 228,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 66.7,
+        "worst": 150.1,
+        "slowShare": 2.2
+      },
+      "webkit": {
+        "browser": "webkit",
+        "renderer": "Apple GPU",
+        "frames": 118,
+        "p50": 17,
+        "p95": 17,
+        "p99": 18,
+        "worst": 41,
+        "slowShare": 0.8
+      }
+    },
+    "media.html": {
+      "chromium": {
+        "browser": "chromium",
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+        "frames": 488,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 33.3,
+        "slowShare": 0.2
+      },
+      "webkit": {
+        "browser": "webkit",
+        "renderer": "Apple GPU",
+        "frames": 210,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "worst": 18,
+        "slowShare": 0
+      }
+    },
+    "sponsors.html": {
+      "chromium": {
+        "browser": "chromium",
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+        "frames": 167,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "worst": 33.3,
+        "slowShare": 0.6
+      },
+      "webkit": {
+        "browser": "webkit",
+        "renderer": "Apple GPU",
+        "frames": 120,
+        "p50": 16,
+        "p95": 18,
+        "p99": 18,
+        "worst": 18,
+        "slowShare": 0
+      }
+    },
+    "Support us.html": {
+      "chromium": {
+        "browser": "chromium",
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+        "frames": 212,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 50.1,
+        "slowShare": 0.5
+      },
+      "webkit": {
+        "browser": "webkit",
+        "renderer": "Apple GPU",
+        "frames": 118,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "worst": 18,
+        "slowShare": 0
+      }
+    },
+    "contact.html": {
+      "chromium": {
+        "browser": "chromium",
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+        "frames": 99,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.3,
+        "worst": 33.3,
+        "slowShare": 2
+      },
+      "webkit": {
+        "browser": "webkit",
+        "renderer": "Apple GPU",
+        "frames": 80,
+        "p50": 17,
+        "p95": 18,
+        "p99": 19,
+        "worst": 19,
+        "slowShare": 0
+      }
+    }
+  },
+  "code": {
+    "files": 46,
+    "lines": 22158,
+    "bytes": 1312945
+  }
+}
