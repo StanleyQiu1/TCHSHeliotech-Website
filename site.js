@@ -25,6 +25,13 @@
         measurers.forEach(fn => fn());
     };
     const docTop = el => el.getBoundingClientRect().top + window.scrollY;
+    const typeProbe = document.querySelector(".et");
+    const typeUrl = typeProbe && /url\(["']?([^"')]+)/.exec(getComputedStyle(typeProbe).getPropertyValue("--et"));
+    if (typeUrl) {
+        const probe = new Image();
+        probe.onerror = () => document.documentElement.classList.add("no-img");
+        probe.src = typeUrl[1];
+    }
     if (HX && HX.ScrollTrigger) {
         HX.ScrollTrigger.addEventListener("refresh", remeasure);
         if (!HX.lenis && document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
@@ -135,7 +142,7 @@
         if (HX && HX.lenis) {
             HX.scrollTo(top ? 0 : target, {
                 offset: 0,
-                duration: 1.4,
+                duration: .8,
                 easing: t => 1 - Math.pow(1 - t, 4),
                 onComplete: focus
             });
