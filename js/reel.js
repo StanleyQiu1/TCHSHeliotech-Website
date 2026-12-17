@@ -196,14 +196,16 @@
 
     const upload = item => {
         const { image } = item;
-        const nw = image.naturalWidth;
-        const nh = image.naturalHeight;
+        const source = image.currentSrc || image.src;
+        const pick = (image.srcset || "").split(",").map(part => part.trim().split(/\s+/)).find(([url]) => url && new URL(url, location.href).href === source);
+        const k = pick && /^\d+w$/.test(pick[1] || "") && image.naturalWidth ? parseInt(pick[1], 10) / image.naturalWidth : 1;
+        const nw = image.naturalWidth * k;
+        const nh = image.naturalHeight * k;
         if (lost || !nw || !view.width) return;
         const cropW = Math.min(nw, nh * W / H);
         const cropH = cropW * H / W;
         const limit = Math.min(2560, gl.getParameter(gl.MAX_TEXTURE_SIZE));
         const size = Math.max(2, Math.round(Math.min(limit, cropW, W * view.s * ratio * 1.25)));
-        const source = image.currentSrc || image.src;
         if (item.texture && item.source === source && Math.abs(size - item.size) < item.size * .12) return;
         const sheet = document.createElement("canvas");
         sheet.width = size;
