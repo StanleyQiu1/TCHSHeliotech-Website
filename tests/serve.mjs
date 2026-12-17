@@ -4,7 +4,7 @@ import { extname, join, normalize, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync, constants } from "node:zlib";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = process.env.SITE_ROOT ? resolve(process.env.SITE_ROOT) : resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const TYPES = {
     ".html": "text/html; charset=utf-8",

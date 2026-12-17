@@ -101,10 +101,10 @@
         const width = input.dataset.w;
         const portrait = "portrait" in input.dataset;
         return {
-            src: `images/gallery/800w/${name}.jpg`,
+            src: `images/gallery/800w/${name}.webp`,
             srcset: portrait
-                ? `images/gallery/800w/${name}.jpg 800w, images/gallery/${name}.jpg ${width}w`
-                : `images/gallery/800w/${name}.jpg 800w, images/gallery/1280w/${name}.jpg 1280w, images/gallery/${name}.jpg ${width}w`
+                ? `images/gallery/800w/${name}.webp 800w, images/gallery/${name}.webp ${width}w`
+                : `images/gallery/800w/${name}.webp 800w, images/gallery/1280w/${name}.webp 1280w, images/gallery/${name}.webp ${width}w`
         };
     };
 
