@@ -593,9 +593,6 @@
     color: rgba(234, 240, 252, .8);
 }
 
-
-
-
 .hp-sub:focus-within::before {
     transform: scaleX(1);
 }

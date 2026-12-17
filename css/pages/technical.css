@@ -29,59 +29,6 @@
     color: rgba(234, 240, 252, .86);
 }
 
-.tc-jump {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 28px;
-    justify-content: flex-end;
-}
-
-.tc-jump a {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-family: var(--font-head);
-    font-size: 11px;
-    font-weight: 400;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--white);
-}
-
-.tc-jump a::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 10px;
-    height: 1px;
-    background: var(--amber);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 200ms steps(5);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .tc-jump a:hover::after {
-        transform: scaleX(1);
-    }
-}
-
-.tc-jump a:focus-visible::after {
-    transform: scaleX(1);
-}
-
-.tc-line {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 24px;
-    padding-bottom: 14px;
-    margin-bottom: clamp(32px, 5vw, 64px);
-    border-bottom: 1px solid var(--line);
-}
-
 .tc-summary > .et,
 .tc-sys > .et,
 .tc-docs > .et {
@@ -827,10 +774,6 @@
         font-size: 15px;
     }
 
-    .tc-jump {
-        justify-content: flex-start;
-    }
-
     .tc-cars {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -908,7 +851,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tc-jump a::after,
     .tc-tab,
     .tc-tab-ink,
     .tc-loupe {

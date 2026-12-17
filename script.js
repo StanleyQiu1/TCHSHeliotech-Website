@@ -76,11 +76,9 @@
        DOM
     ===================================================== */
 
-    const menu = document.querySelector(".menu-toggle");
     const nav = document.querySelector("#navigation");
     const progressBar = document.querySelector(".scroll-progress");
     const transition = document.querySelector("#page-transition");
-    const flickerElements = [...document.querySelectorAll("[data-flicker]")];
     const chapters = [...document.querySelectorAll(".chapter")];
     const vehicleStories = [...document.querySelectorAll(".vehicle-story")];
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -515,35 +513,6 @@
     }
 
     /* =====================================================
-       MOBILE MENU
-    ===================================================== */
-
-    function closeMenu() {
-        if (!nav || !menu) return;
-        nav.classList.remove("open");
-        menu.setAttribute("aria-expanded", "false");
-        menu.textContent = "Menu +";
-    }
-
-    if (menu && nav) {
-
-        menu.addEventListener("click", () => {
-            const open = !nav.classList.contains("open");
-            nav.classList.toggle("open", open);
-            menu.setAttribute("aria-expanded", String(open));
-            menu.textContent = open ? "Close −" : "Menu +";
-        });
-
-        nav.addEventListener("click", event => {
-            if (event.target.closest("a")) closeMenu();
-        });
-
-        document.addEventListener("keydown", event => {
-            if (event.key === "Escape") closeMenu();
-        });
-    }
-
-    /* =====================================================
        PAGE TRANSITION
     ===================================================== */
 
@@ -683,30 +652,6 @@
 
         navigateWithTransition(targetURL.href);
     });
-
-    if (flickerElements.length && !reducedMotion.matches && "IntersectionObserver" in window) {
-
-        const revealObserver = new IntersectionObserver(
-            entries => {
-                entries.forEach(entry => {
-                    if (!entry.isIntersecting) return;
-                    entry.target.classList.add("flicker-visible");
-                    revealObserver.unobserve(entry.target);
-                });
-            },
-            {
-                threshold: .12,
-                rootMargin: "0px 0px -6% 0px"
-            }
-        );
-
-        flickerElements.forEach((element, index) => {
-            element.style.setProperty("--rd", `${(index % 3) * 80}ms`);
-            revealObserver.observe(element);
-        });
-
-        document.documentElement.classList.add("hx-js");
-    }
 
     /* =====================================================
        PAGE MEASUREMENT
