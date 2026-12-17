@@ -4,18 +4,21 @@
 
     var ASSETS = [
         { url: "models/heliotech-car.glb", bytes: 700000 },
-        { url: "models/Cruizer Chassis Frame-compressed.compressed.glb", bytes: 3024000 },
-        { url: "models/garage-classified.glb", bytes: 347000 },
-        { url: "models/garage-cruiser.glb", bytes: 537000 },
-        { url: "models/garage-bay.glb", bytes: 97000 },
         { url: "models/cruizer-points.bin?v=1", bytes: 630000 },
         { url: "js/cruizer-scene.js?v=4", bytes: 742000 },
         { url: "js/vendor/model-viewer-4.4.0.min.js", bytes: 1100000 },
         { url: "js/vendor/model-viewer-effects-1.5.0.min.js", bytes: 120000 },
         { url: "js/vendor/three-0.183.0.module.min.js", bytes: 150000 },
-        { url: "js/vendor/three.core.min.js", bytes: 500000 },
-        { url: "images/garage/garage-poster-wide.webp", bytes: 120000 },
-        { url: "images/garage/garage-poster-narrow.webp", bytes: 80000 }
+        { url: "js/vendor/three.core.min.js", bytes: 500000 }
+    ];
+
+    var LATER = [
+        "models/Cruizer Chassis Frame-compressed.compressed.glb",
+        "models/garage-classified.glb",
+        "models/garage-cruiser.glb",
+        "models/garage-bay.glb",
+        "images/garage/garage-poster-wide.webp",
+        "images/garage/garage-poster-narrow.webp"
     ];
 
     function absolute(path) {
@@ -56,8 +59,10 @@
         var images = [].slice.call(document.querySelectorAll("img[loading='lazy']"));
         return images.map(function (image) {
             return new Promise(function (resolve) {
-                if (image.complete) return resolve();
-                image.addEventListener("load", resolve, { once: true });
+                if (image.complete) return (image.decode ? image.decode() : Promise.resolve()).catch(function () {}).then(resolve);
+                image.addEventListener("load", function () {
+                    (image.decode ? image.decode() : Promise.resolve()).catch(function () {}).then(resolve);
+                }, { once: true });
                 image.addEventListener("error", resolve, { once: true });
                 image.loading = "eager";
             });
@@ -71,7 +76,7 @@
             if (onProgress) onProgress(total ? Math.min(1, done / total) : 1);
         };
 
-        return garageScene().then(function (extra) {
+        return Promise.resolve([]).then(function (extra) {
             var queue = ASSETS.concat(extra);
             queue.forEach(function (asset) {
                 total += asset.bytes;
@@ -110,5 +115,14 @@
         });
     }
 
-    window.HXPreload = { run: run };
+    function later() {
+        return garageScene().then(function (extra) {
+            var urls = LATER.concat(extra.map(function (asset) { return asset.url; }));
+            return urls.reduce(function (chain, url) {
+                return chain.then(function () { return fetchWarm(absolute(url), function () {}); });
+            }, Promise.resolve());
+        });
+    }
+
+    window.HXPreload = { run: run, later: later };
 })();

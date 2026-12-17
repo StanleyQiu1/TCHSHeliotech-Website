@@ -118,6 +118,15 @@ async function scrollJank(browser, file, device, name) {
     const height = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
     await page.mouse.move(device.viewport.width / 2, device.viewport.height / 2);
     await page.evaluate(() => {
+        window.__loaf = [];
+        try {
+            new PerformanceObserver(list => {
+                for (const entry of list.getEntries()) {
+                    if (entry.duration < 100) continue;
+                    window.__loaf.push({ at: Math.round(window.scrollY), ms: Math.round(entry.duration), scripts: entry.scripts.map(script => `${(script.sourceURL || "").split("/").pop()}:${script.sourceFunctionName || script.invoker} ${Math.round(script.duration)}ms`) });
+                }
+            }).observe({ type: "long-animation-frame" });
+        } catch {}
         window.__frames = [];
         let last = performance.now();
         const tick = now => {
@@ -138,6 +147,7 @@ async function scrollJank(browser, file, device, name) {
         window.__stopFrames = true;
         return window.__frames.slice(2);
     });
+    const hitches = await page.evaluate(() => window.__loaf || []);
     const renderer = await page.evaluate(() => {
         const gl = document.createElement("canvas").getContext("webgl");
         const info = gl && gl.getExtension("WEBGL_debug_renderer_info");
@@ -153,7 +163,8 @@ async function scrollJank(browser, file, device, name) {
         p95: +pct(frames, 0.95).toFixed(1),
         p99: +pct(frames, 0.99).toFixed(1),
         worst: +Math.max(...frames).toFixed(1),
-        slowShare: +(slow / frames.length * 100).toFixed(1)
+        slowShare: +(slow / frames.length * 100).toFixed(1),
+        hitches
     };
 }
 
@@ -172,7 +183,7 @@ const result = { label: LABEL, at: new Date().toISOString(), network: "20 Mbps d
 const chrome = await chromium.launch({ args: ["--enable-gpu", "--ignore-gpu-blocklist"] });
 const safari = await webkit.launch();
 
-for (const file of PAGES) {
+for (const file of process.env.SCROLL_ONLY ? [] : PAGES) {
     const row = {};
     for (const [device, profile] of [["desktop", DESKTOP], ["phone", PHONE]]) {
         const runs = [];

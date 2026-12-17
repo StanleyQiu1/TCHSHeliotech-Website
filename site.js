@@ -57,11 +57,6 @@
         if (target && target === currentFile) link.setAttribute("aria-current", "page");
     });
 
-    document.querySelectorAll(".brighten").forEach(el => {
-        const words = el.textContent.trim().split(/\s+/);
-        el.innerHTML = words.map((word, index) => `<span class="w" style="--wi:${index}">${word}</span>`).join(" ");
-    });
-
     if (header) {
         const sentinel = document.createElement("div");
         sentinel.setAttribute("aria-hidden", "true");
@@ -444,20 +439,14 @@
         measure();
     });
 
-    const revealTargets = document.querySelectorAll(".reveal-lines, .fade-up, .brighten");
-
-    if (reducedMotion || !("IntersectionObserver" in window)) {
-        revealTargets.forEach(el => el.classList.add("is-in"));
-        return;
-    }
-
-    const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add("is-in");
-            observer.unobserve(entry.target);
+    const warm = () => {
+        if (window.HXNet && window.HXNet.lite) return;
+        document.querySelectorAll("img[loading='lazy']").forEach(image => {
+            image.loading = "eager";
+            if (image.decode) image.decode().catch(() => {});
         });
-    }, { threshold: .25, rootMargin: "0px 0px -8% 0px" });
-
-    revealTargets.forEach(el => observer.observe(el));
+    };
+    const idle = fn => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 600));
+    if (document.readyState === "complete") idle(warm);
+    else window.addEventListener("load", () => idle(warm), { once: true });
 })();

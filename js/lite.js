@@ -189,6 +189,13 @@
         ? new IntersectionObserver(onNear, { rootMargin: "1400px 0px" })
         : { observe: function () { begin(); }, disconnect: function () {} };
     parts.forEach(function (part) { watcher.observe(part.story); });
+    if (parts.some(function (part) { return !part.story.hasAttribute("data-garage-walk"); })) {
+        window.addEventListener("load", function () {
+            var go = function () { onNear([{ isIntersecting: true }]); };
+            if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 2000 });
+            else setTimeout(go, 300);
+        }, { once: true });
+    }
 
     if (net.lite) pause();
     net.onChange(function () {

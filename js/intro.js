@@ -1,9 +1,16 @@
 (function () {
     var root = document.documentElement;
     var el = document.querySelector(".intro");
+    var idle = function (fn) { return window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 300); };
+    function warmLater() {
+        if (!window.HXPreload || (window.HXNet && window.HXNet.lite)) return;
+        idle(function () { window.HXPreload.later(); });
+    }
     if (!el) return;
     if (!root.classList.contains("intro-on")) {
         el.remove();
+        if (document.readyState === "complete") warmLater();
+        else window.addEventListener("load", warmLater, { once: true });
         return;
     }
 
@@ -36,6 +43,7 @@
                 root.classList.remove("intro-on");
                 if (stopped && window.HX && window.HX.start) window.HX.start();
                 el.remove();
+                warmLater();
             }, 650);
         }, 700);
     }

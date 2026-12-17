@@ -413,12 +413,20 @@
             };
 
             if ("IntersectionObserver" in window) {
-                const nearby = new IntersectionObserver(entries => {
-                    if (!entries.some(entry => entry.isIntersecting)) return;
+                let begun = false;
+                const begin = () => {
+                    if (begun) return;
+                    begun = true;
                     nearby.disconnect();
                     startLoading();
+                };
+                const nearby = new IntersectionObserver(entries => {
+                    if (entries.some(entry => entry.isIntersecting)) begin();
                 }, { rootMargin: "1200px 0px" });
                 nearby.observe(story);
+                if (!story.hasAttribute("data-garage-walk")) {
+                    window.addEventListener("load", () => (window.requestIdleCallback ? window.requestIdleCallback(begin, { timeout: 2000 }) : setTimeout(begin, 300)), { once: true });
+                }
             } else {
                 startLoading();
             }
