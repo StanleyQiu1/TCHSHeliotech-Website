@@ -24,7 +24,7 @@
 
 .tc-cover-body {
     max-width: 46ch;
-    font-size: clamp(15px, 1.15vw, 18px);
+    font-size: var(--fs-body);
     line-height: 1.6;
     color: rgba(234, 240, 252, .86);
 }
@@ -59,7 +59,7 @@
 
 .tc-car-tag {
     font-family: var(--font-head);
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 400;
     letter-spacing: .14em;
     text-transform: uppercase;
@@ -75,7 +75,7 @@
 
 .tc-figs dt {
     font-family: var(--font-head);
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 400;
     letter-spacing: .14em;
     text-transform: uppercase;
@@ -89,8 +89,8 @@
     gap: 0 .35em;
     margin: 10px 0 0;
     font-family: var(--font-head);
-    font-size: clamp(30px, 3.4vw, 54px);
-    font-weight: 200;
+    font-size: var(--fs-h2);
+    font-weight: 300;
     line-height: 1;
     letter-spacing: -.01em;
     color: var(--white);
@@ -99,7 +99,7 @@
 
 .tc-figs.is-text dd,
 .tc-figs dd.is-word {
-    font-size: clamp(18px, 1.75vw, 26px);
+    font-size: var(--fs-h3);
     font-weight: 300;
     letter-spacing: .02em;
     text-transform: uppercase;
@@ -108,7 +108,7 @@
 .tc-figs dd small {
     flex-basis: 100%;
     margin-top: 8px;
-    font-size: 12px;
+    font-size: var(--fs-label);
     font-weight: 400;
     line-height: 1.4;
     letter-spacing: .04em;
@@ -117,14 +117,14 @@
 }
 
 .tc-figs.is-text dd small {
-    font-size: 11px;
+    font-size: var(--fs-label);
     letter-spacing: .12em;
     text-transform: uppercase;
 }
 
 .tc-figs dd.is-open {
     font-family: var(--font-body);
-    font-size: 15px;
+    font-size: var(--fs-small);
     font-weight: 400;
     line-height: 1.4;
     letter-spacing: 0;
@@ -196,8 +196,8 @@
 
 .tc-node-num {
     font-family: var(--font-head);
-    font-size: clamp(28px, 3vw, 46px);
-    font-weight: 200;
+    font-size: var(--fs-h2);
+    font-weight: 300;
     line-height: 1;
     color: var(--amber);
     font-variant-numeric: tabular-nums;
@@ -205,7 +205,7 @@
 
 .tc-node-name {
     font-family: var(--font-head);
-    font-size: clamp(14px, 1.15vw, 17px);
+    font-size: var(--fs-body);
     font-weight: 400;
     line-height: 1.3;
     letter-spacing: .1em;
@@ -214,28 +214,28 @@
 
 .tc-node p {
     max-width: 26ch;
-    font-size: 15px;
+    font-size: var(--fs-small);
     line-height: 1.6;
     color: var(--tc-dim);
 }
 
 .tc-path.is-armed .tc-node::after {
-    transition: transform 240ms steps(6);
+    transition: transform var(--t-ui) var(--ease);
 }
 
 .tc-path.is-armed .tc-mark {
-    transition: background-color 120ms steps(2), border-color 120ms steps(2);
+    transition: background-color var(--t-ui) var(--ease), border-color var(--t-ui) var(--ease);
 }
 
 .tc-path.is-armed .tc-node-num {
     color: rgba(234, 240, 252, .42);
-    transition: color 120ms steps(2);
+    transition: color var(--t-ui) var(--ease);
 }
 
 .tc-path.is-armed .tc-node-name,
 .tc-path.is-armed .tc-node p {
     opacity: .82;
-    transition: opacity 200ms steps(3);
+    transition: opacity var(--t-ui) var(--ease);
 }
 
 .tc-node.is-lit::after,
@@ -311,7 +311,7 @@
 
 .tc-panel-lead {
     max-width: 46ch;
-    font-size: clamp(16px, 1.3vw, 19px);
+    font-size: var(--fs-lede);
     line-height: 1.55;
     color: rgba(234, 240, 252, .86);
 }
@@ -330,7 +330,7 @@
 
 .tc-specs dt {
     font-family: var(--font-head);
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 400;
     letter-spacing: .14em;
     text-transform: uppercase;
@@ -339,7 +339,7 @@
 
 .tc-specs dd {
     margin: 8px 0 0;
-    font-size: 16px;
+    font-size: var(--fs-body);
     line-height: 1.5;
     color: var(--white);
 }
@@ -363,7 +363,7 @@
 .tc-pending li {
     padding: 0;
     border: 0;
-    font-size: 15px;
+    font-size: var(--fs-small);
     line-height: 1.6;
     color: var(--tc-dim);
 }
@@ -420,7 +420,7 @@
     border-bottom: 1px solid var(--line);
     text-align: left;
     color: rgba(234, 240, 252, .7);
-    transition: color 200ms steps(3);
+    transition: color var(--t-ui) var(--ease);
 }
 
 .tc-tab-ink {
@@ -434,13 +434,13 @@
     background: linear-gradient(90deg, rgba(15, 63, 181, .5), rgba(15, 63, 181, .12));
     color: var(--white);
     clip-path: inset(0 100% 0 0);
-    transition: clip-path 420ms var(--ease-out);
+    transition: clip-path var(--t-move) var(--ease);
     pointer-events: none;
 }
 
 .tc-tab-name {
     font-family: var(--font-head);
-    font-size: clamp(15px, 1.4vw, 21px);
+    font-size: var(--fs-lede);
     font-weight: 300;
     line-height: 1.2;
     letter-spacing: .06em;
@@ -449,8 +449,8 @@
 
 .tc-tab-num {
     font-family: var(--font-head);
-    font-size: clamp(15px, 1.3vw, 19px);
-    font-weight: 200;
+    font-size: var(--fs-lede);
+    font-weight: 300;
     color: var(--amber);
     font-variant-numeric: tabular-nums;
 }
@@ -481,30 +481,17 @@
     }
 }
 
-.tc-sys.is-staged:not(.is-tabbed) .tc-panel-media img {
-    clip-path: inset(0 0 100% 0);
-}
-
-.tc-sys.is-staged:not(.is-tabbed) .tc-panel-media.is-in img {
-    clip-path: inset(0);
-    transition: clip-path 280ms steps(5);
-}
-
 .tc-panel.is-entering .tc-panel-media img {
-    animation: tc-wipe 280ms steps(5) both;
+    animation: tc-fade var(--t-ui) var(--ease) both;
 }
 
 .tc-panel.is-entering .tc-panel-copy {
-    animation: tc-rise 240ms var(--ease-out) both;
+    animation: tc-rise var(--t-ui) var(--ease) both;
 }
 
-@keyframes tc-wipe {
+@keyframes tc-fade {
     from {
-        clip-path: inset(0 0 100% 0);
-    }
-
-    to {
-        clip-path: inset(0);
+        opacity: 0;
     }
 }
 
@@ -554,7 +541,7 @@
 
 .tc-sch-meta dt {
     font-family: var(--font-head);
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 400;
     letter-spacing: .14em;
     text-transform: uppercase;
@@ -564,7 +551,7 @@
 .tc-sch-meta dd {
     margin: 6px 0 0;
     font-family: var(--font-head);
-    font-size: clamp(15px, 1.3vw, 19px);
+    font-size: var(--fs-lede);
     font-weight: 300;
     letter-spacing: .06em;
     text-transform: uppercase;
@@ -618,7 +605,7 @@
     outline-offset: -2px;
     box-shadow: 0 18px 40px rgba(2, 8, 23, .45);
     clip-path: inset(50%);
-    transition: clip-path 200ms steps(4);
+    transition: clip-path var(--t-ui) var(--ease);
     will-change: transform;
 }
 
@@ -688,7 +675,7 @@
 }
 
 .tc-doc:first-child .tc-doc-name {
-    font-size: clamp(20px, 2.2vw, 32px);
+    font-size: var(--fs-h3);
 }
 
 .tc-doc:not(:first-child) .tc-doc-name {
@@ -702,7 +689,7 @@
     min-width: 6.2em;
     border: 1px solid var(--amber);
     font-family: var(--font-head);
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 400;
     line-height: 1;
     letter-spacing: .14em;
@@ -713,7 +700,7 @@
 
 .tc-doc-name {
     font-family: var(--font-head);
-    font-size: clamp(16px, 1.5vw, 22px);
+    font-size: var(--fs-lede);
     font-weight: 300;
     line-height: 1.25;
     letter-spacing: .06em;
@@ -722,7 +709,7 @@
 
 .tc-doc p {
     max-width: 44ch;
-    font-size: 15px;
+    font-size: var(--fs-small);
     line-height: 1.6;
     color: var(--tc-dim);
 }
@@ -771,7 +758,7 @@
     }
 
     .tc-cover-body {
-        font-size: 15px;
+        font-size: var(--fs-small);
     }
 
     .tc-cars {

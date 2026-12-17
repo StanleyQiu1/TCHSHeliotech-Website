@@ -3,7 +3,7 @@
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (!reduced && "IntersectionObserver" in window) {
-        const targets = [...document.querySelectorAll(".sp-lead-media, .sp-cta-media")];
+        const targets = [];
         if (table && window.matchMedia("(min-width: 901px)").matches) {
             table.querySelectorAll("td.is-new").forEach(cell => {
                 cell.style.setProperty("--d", `${(cell.cellIndex - 1) * 90}ms`);

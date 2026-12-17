@@ -7,7 +7,7 @@
     background: rgba(6, 20, 63, .9);
     color: var(--tint);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--fs-label);
     letter-spacing: .14em;
     text-transform: uppercase;
     cursor: pointer;

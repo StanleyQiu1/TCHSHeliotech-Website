@@ -298,15 +298,68 @@
         if ("ResizeObserver" in window) new ResizeObserver(fitFooter).observe(footer);
     }
 
+    const revealPick = [
+        "main h2.et.is-sized",
+        ".pg-head-foot > *",
+        ".pg-cover-text",
+        ".ab-wipe-frame",
+        ".cars-car-media",
+        ".ct-row",
+        ".sp-lead-media",
+        ".sp-go-frame",
+        ".sp-kind-media",
+        ".sp-cta",
+        ".sp-cta-media"
+    ].join(",");
+    const revealSkip = "[data-hp-reveal], .hp-subs-head, .hx-feature, .hx-reel";
+    const cover = document.querySelector(".page-transition");
+    const whenShown = fn => {
+        if (!cover || reducedMotion || !/is-(entering|arriving)/.test(cover.className)) return fn();
+        const watch = new MutationObserver(() => {
+            if (!cover.classList.contains("is-revealed")) return;
+            watch.disconnect();
+            fn();
+        });
+        watch.observe(cover, { attributes: true, attributeFilter: ["class"] });
+    };
+    if (!reducedMotion && "IntersectionObserver" in window) {
+        const settle = el => {
+            el.classList.remove("rv", "rv-in");
+            el.style.removeProperty("--rv-i");
+        };
+        const revealer = new IntersectionObserver(entries => {
+            let order = 0;
+            entries.forEach(entry => {
+                const el = entry.target;
+                if (entry.isIntersecting) {
+                    el.style.setProperty("--rv-i", Math.min(order++, 6));
+                    el.classList.add("rv-in");
+                    el.addEventListener("transitionend", function done(event) {
+                        if (event.target !== el || event.propertyName !== "opacity") return;
+                        el.removeEventListener("transitionend", done);
+                        settle(el);
+                    });
+                } else if (entry.boundingClientRect.bottom < 0) {
+                    settle(el);
+                } else {
+                    return;
+                }
+                revealer.unobserve(el);
+            });
+        }, { threshold: .15, rootMargin: "0px 0px -5% 0px" });
+        const revealItems = [...document.querySelectorAll(revealPick)].filter(el => !el.closest(revealSkip) && !(el.parentElement && el.parentElement.closest(revealPick)));
+        revealItems.forEach(el => el.classList.add("rv"));
+        whenShown(() => revealItems.forEach(el => revealer.observe(el)));
+    }
+
     const pageTitles = reducedMotion ? [] : [...document.querySelectorAll(".pg-title")];
     pageTitles.forEach(title => {
         const glyphs = [...title.querySelectorAll(".pg-type path")];
         glyphs.forEach((glyph, i) => {
-            const key = Math.abs(Math.sin((i + 1) * 78.233) * 43758.5453) % 1;
-            glyph.style.setProperty("--gd", `${Math.round(key * 420)}ms`);
+            glyph.style.setProperty("--gd", `${Math.round(i / Math.max(1, glyphs.length - 1) * 240)}ms`);
         });
         title.classList.add("is-armed");
-        requestAnimationFrame(() => requestAnimationFrame(() => title.classList.add("is-in")));
+        whenShown(() => requestAnimationFrame(() => requestAnimationFrame(() => title.classList.add("is-in"))));
     });
 
     const covers = reducedMotion ? [] : [...document.querySelectorAll(".pg-cover")];

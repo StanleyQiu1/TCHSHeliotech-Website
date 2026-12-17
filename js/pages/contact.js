@@ -56,35 +56,6 @@
         });
     });
 
-    const list = document.querySelector("[data-ct-list]");
-    const later = list && !reduced && "IntersectionObserver" in window
-        ? [...list.children].filter(row => row.getBoundingClientRect().top > window.innerHeight)
-        : [];
-    if (later.length) {
-        later.forEach(row => row.classList.add("is-armed"));
-        let pending = later.slice();
-        const reveal = () => {
-            const edge = window.innerHeight;
-            const entering = pending.filter(row => {
-                const box = row.getBoundingClientRect();
-                return box.top < edge - box.height * .35;
-            });
-            if (!entering.length) return;
-            pending = pending.filter(row => !entering.includes(row));
-            if (!pending.length) listObserver.disconnect();
-            entering.forEach((row, index) => {
-                row.style.setProperty("--ct-i", index);
-                requestAnimationFrame(() => row.classList.add("is-in"));
-                setTimeout(() => {
-                    row.classList.remove("is-armed", "is-in");
-                    row.style.removeProperty("--ct-i");
-                }, 240 + index * 40 + 160);
-            });
-        };
-        const listObserver = new IntersectionObserver(reveal, { threshold: Array.from({ length: 21 }, (_, step) => step / 20) });
-        listObserver.observe(list);
-    }
-
     const form = document.querySelector("[data-ct-form]");
     if (!form) return;
 

@@ -22,19 +22,4 @@
         reveals.forEach(el => io.observe(el));
     }
     window.hpReady = true;
-
-    document.querySelectorAll("#systems .result-row").forEach(row => {
-        const ink = document.createElement("div");
-        ink.className = "hp-ink";
-        ink.setAttribute("aria-hidden", "true");
-        [...row.children].forEach(cell => ink.appendChild(cell.cloneNode(true)));
-        ink.querySelectorAll("h3").forEach(h => {
-            const d = document.createElement("div");
-            d.className = h.className;
-            d.style.cssText = h.style.cssText;
-            h.replaceWith(d);
-        });
-        ink.querySelectorAll(".visually-hidden").forEach(el => el.remove());
-        row.appendChild(ink);
-    });
 })();

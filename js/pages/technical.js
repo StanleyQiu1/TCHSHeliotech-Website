@@ -125,17 +125,6 @@
         window.addEventListener("hashchange", fromHash);
         apply();
 
-        if (!reduced && "IntersectionObserver" in window) {
-            const reveal = new IntersectionObserver(entries => {
-                entries.forEach(entry => {
-                    if (!entry.isIntersecting) return;
-                    entry.target.classList.add("is-in");
-                    reveal.unobserve(entry.target);
-                });
-            }, { rootMargin: "0px 0px -12% 0px" });
-            sys.classList.add("is-staged");
-            sys.querySelectorAll(".tc-panel-media").forEach(media => reveal.observe(media));
-        }
         if (window.location.hash) requestAnimationFrame(fromHash);
     }
 
