@@ -2660,17 +2660,15 @@ html:has(.hx-reel.is-3d) {
     z-index: 0;
 }
 
-@media (pointer: coarse) {
-    html:not(.has-footer-reveal) .site-footer {
-        position: sticky;
-        bottom: min(0px, calc(100dvh - var(--footer-h) - var(--header)));
-        z-index: 0;
-    }
+html:not(.has-footer-reveal) .site-footer {
+    position: sticky;
+    bottom: min(0px, calc(100dvh - var(--footer-h) - var(--header)));
+    z-index: 0;
+}
 
-    html:not(.has-footer-reveal) .site-footer:has(:focus-visible) {
-        position: relative;
-        bottom: auto;
-    }
+html:not(.has-footer-reveal) .site-footer:has(:focus-visible) {
+    position: relative;
+    bottom: auto;
 }
 
 .footer-wordmark {
