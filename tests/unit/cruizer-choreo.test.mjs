@@ -4,7 +4,7 @@ import {
     BASE_YAW, CAR, CAR_STEPS, HEADROOM, LABEL_GAP, LAG, LIFT, MAX_SCALE, NOISE_RATE, POSTER, SCATTER,
     buildTimeline, fieldStyle, fitScene, heldOf, labelAt, labelStyle, marksOf, numeralsAt, particleT, pickFit, podiumBox,
     poolSize, posterRect, presenceAt, project, sceneBox, sceneOf, stateAt, stepRects, toScreen
-} from "../js/cruizer-choreo.js";
+} from "../../js/cruizer-choreo.js";
 
 const PLACES = [1, 1, 2, 2];
 const TL = buildTimeline(PLACES);

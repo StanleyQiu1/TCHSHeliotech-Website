@@ -1,0 +1,156 @@
+import { test, expect, open, scrollTo, frames } from "./site.mjs";
+
+async function reach(page, selector, offset = 0) {
+    const y = await page.evaluate(([css, extra]) => {
+        const node = document.querySelector(css);
+        return node ? Math.round(node.getBoundingClientRect().top + window.scrollY + extra) : null;
+    }, [selector, offset]);
+    expect(y, `${selector} exists`).not.toBeNull();
+    await scrollTo(page, y);
+    return y;
+}
+
+test.describe("loader", () => {
+    test("intro plays on first visit, then gets out of the way", async ({ page, problems }) => {
+        await open(page, "index.html", { intro: true });
+        const intro = page.locator(".intro");
+        await expect(page.locator("html")).toHaveClass(/intro-on/);
+        await expect(intro).toBeVisible();
+        await expect(intro).toHaveCount(0, { timeout: 25_000 });
+        await expect(page.locator("html")).not.toHaveClass(/intro-on/);
+        await expect(page.locator(".hx-hero")).toBeVisible();
+        expect(problems).toEqual([]);
+    });
+
+    test("intro is skipped on the next page load in the same tab", async ({ page, problems }) => {
+        await open(page, "index.html");
+        await expect(page.locator(".intro")).toHaveCount(0);
+        await expect(page.locator("html")).not.toHaveClass(/intro-on/);
+        expect(problems).toEqual([]);
+    });
+});
+
+test.describe("home featured reel", () => {
+    test("arrow keys step the side scroller", async ({ page, problems }) => {
+        await open(page, "index.html");
+        await reach(page, "#featured");
+        const reel = page.locator("#featured");
+        await expect(reel).toHaveClass(/is-3d/);
+        const now = reel.locator(".hx-reel-now");
+        await expect(now).toHaveText("01");
+        await reel.locator(".hx-reel-card a").first().focus();
+        await page.keyboard.press("ArrowRight");
+        await expect(now).toHaveText("02");
+        await page.keyboard.press("ArrowRight");
+        await expect(now).toHaveText("03");
+        await page.keyboard.press("ArrowLeft");
+        await expect(now).toHaveText("02");
+        expect(problems).toEqual([]);
+    });
+
+    test("a sideways wheel moves the reel and never reaches browser back", async ({ page, problems, size }) => {
+        test.skip(size === "phone", "no wheel on phones");
+        await open(page, "index.html");
+        await reach(page, "#featured");
+        const reel = page.locator("#featured");
+        await expect(reel).toHaveClass(/is-3d/);
+        const box = await reel.boundingBox();
+        await page.mouse.move(box.x + box.width / 2, Math.min(box.y + box.height / 2, page.viewportSize().height / 2));
+        const url = page.url();
+        const before = await page.evaluate(() => window.scrollY);
+        for (let i = 0; i < 6; i++) await page.mouse.wheel(220, 0);
+        await expect(reel.locator(".hx-reel-now")).not.toHaveText("01");
+        expect(page.url()).toBe(url);
+        expect(Math.abs((await page.evaluate(() => window.scrollY)) - before), "sideways wheel does not scroll the page").toBeLessThan(4);
+        expect(problems).toEqual([]);
+    });
+});
+
+test.describe("home podium", () => {
+    test("the Cruizer podium goes live when scrolled to", async ({ page, problems }) => {
+        await open(page, "index.html");
+        await reach(page, ".rs", 200);
+        const stage = page.locator(".rs .rs-stage");
+        await expect(stage).toHaveAttribute("data-mode", "live", { timeout: 30_000 });
+        await expect(page.locator(".rs canvas.rs-canvas")).toHaveCount(1);
+        expect(problems).toEqual([]);
+    });
+});
+
+test.describe("3D vehicle tour", () => {
+    test("the home model viewer loads its model", async ({ page, problems }) => {
+        await open(page, "index.html");
+        await reach(page, ".vehicle-story:has(#car-model)", 100);
+        await expect(page.locator(".vehicle-story:has(#car-model)")).toHaveClass(/model-loaded/, { timeout: 45_000 });
+        expect(await page.locator("#car-model").evaluate(node => !!node.loaded)).toBe(true);
+        expect(problems).toEqual([]);
+    });
+
+    for (const [car, id] of [["classified", "car-model"], ["cruiser", "chassis-model"]]) {
+        test(`picking the ${car} in the garage opens its tour and loads its model`, async ({ page, problems, size }) => {
+            await open(page, "our cars.html");
+            await reach(page, "#garage");
+            await expect(page.locator("#garage")).toHaveClass(/is-live|is-static/, { timeout: 30_000 });
+            const pick = page.locator(`.garage-pick[data-car="${car}"]`);
+            if (size === "phone") await pick.tap();
+            else await pick.click();
+            const story = page.locator(`.vehicle-story:has(#${id})`);
+            await expect(story).toBeVisible({ timeout: 15_000 });
+            await expect(story).toHaveClass(/model-loaded/, { timeout: 45_000 });
+            expect(await page.locator(`#${id}`).evaluate(node => !!node.loaded)).toBe(true);
+            expect(problems).toEqual([]);
+        });
+    }
+});
+
+test.describe("our cars garage", () => {
+    test("the garage boots live and draws", async ({ page, problems }) => {
+        await open(page, "our cars.html");
+        await reach(page, "#garage");
+        const garage = page.locator("#garage");
+        await expect(garage).toHaveClass(/is-live/, { timeout: 30_000 });
+        await expect(garage.locator(".garage-canvas")).toBeVisible();
+        expect(problems).toEqual([]);
+    });
+});
+
+test.describe("team subteam folds", () => {
+    test("rows fold down from a stack into a list as the page scrolls", async ({ page, problems }) => {
+        await open(page, "The team.html");
+        const wide = await page.evaluate(() => window.matchMedia("(min-width: 992px)").matches);
+        const rows = page.locator(".tm-fold .tm-fold-row");
+        await expect(rows.first()).toBeVisible();
+        const list = await page.evaluate(() => {
+            const node = document.querySelector(".tm-fold");
+            const box = node.getBoundingClientRect();
+            return { top: Math.round(box.top + window.scrollY), height: Math.round(box.height) };
+        });
+        const view = page.viewportSize().height;
+        const shift = () => rows.nth(1).evaluate(node => {
+            const matrix = new DOMMatrixReadOnly(getComputedStyle(node).transform);
+            return Math.round(Math.abs(matrix.m42) + Math.abs(matrix.m12) * 100);
+        });
+        await scrollTo(page, Math.max(0, list.top + list.height * 0.25 - view + 10));
+        const folded = await shift();
+        await scrollTo(page, list.top + list.height * 1.2 - view);
+        await expect.poll(shift).toBeLessThanOrEqual(1);
+        if (wide) expect(folded, "second row starts tucked under the first").toBeGreaterThan(20);
+        else expect(folded, "no fold below 992px").toBeLessThanOrEqual(1);
+        expect(problems).toEqual([]);
+    });
+});
+
+test.describe("page transition", () => {
+    test("internal links cover, navigate and reveal the next page", async ({ page, problems, size }) => {
+        await open(page, "index.html");
+        if (size === "desktop") await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "About" }).click();
+        else {
+            await page.locator(".site-header .nav-toggle").click();
+            await page.locator("#navigation").getByRole("link", { name: /About/ }).first().click();
+        }
+        await expect(page).toHaveURL(/about\.html$/);
+        await expect(page.locator("#page-transition")).toHaveClass(/is-revealed/);
+        await frames(page, 2);
+        expect(problems).toEqual([]);
+    });
+});

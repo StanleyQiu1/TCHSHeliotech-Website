@@ -1,0 +1,18 @@
+{
+  "name": "heliotech-site-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node run.mjs",
+    "quick": "node run.mjs --quick",
+    "unit": "node --test unit/cruizer-choreo.test.mjs unit/reel-physics.test.mjs",
+    "update-shots": "playwright test visual --update-snapshots",
+    "report": "playwright show-report",
+    "perf": "node perf/measure.mjs",
+    "serve": "node serve.mjs 3100"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "postcss": "^8.5.35"
+  }
+}

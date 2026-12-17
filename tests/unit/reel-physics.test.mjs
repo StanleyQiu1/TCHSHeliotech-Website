@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-await import("../js/reel.js");
+await import("../../js/reel.js");
 const { band, unband, chase, axisOf } = globalThis.HXReel;
 
 test("band leaves values inside the range untouched", () => {

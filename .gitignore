@@ -1,0 +1,5 @@
+node_modules/
+tests/test-results/
+tests/playwright-report/
+tests/e2e/__screenshots__/
+tests/perf/results/*-raw.json
