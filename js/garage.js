@@ -27,6 +27,8 @@ if (section) {
     let pickedAt = 0;
     let lastPointerMove = -Infinity;
     const box = { width: 0, height: 0 };
+    const pickSize = new Map();
+    const EDGE = 12;
 
     const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
     const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -77,14 +79,19 @@ if (section) {
     function measure() {
         box.width = stage.clientWidth;
         box.height = stage.clientHeight;
+        picks.forEach(pick => pickSize.set(pick, { width: pick.offsetWidth, height: pick.offsetHeight }));
     }
 
     function placePicks(anchors) {
         anchors.forEach(anchor => {
             const pick = picks.find(item => item.dataset.car === anchor.id);
             if (!pick) return;
-            pick.style.setProperty("--px", `${(anchor.x * box.width).toFixed(1)}px`);
-            pick.style.setProperty("--py", `${(anchor.y * box.height).toFixed(1)}px`);
+            const size = pickSize.get(pick) || { width: 0, height: 0 };
+            const half = size.width / 2 + EDGE;
+            const x = clamp(anchor.x * box.width, half, Math.max(half, box.width - half));
+            const y = clamp(anchor.y * box.height, EDGE, Math.max(EDGE, box.height - size.height - EDGE));
+            pick.style.setProperty("--px", `${x.toFixed(1)}px`);
+            pick.style.setProperty("--py", `${y.toFixed(1)}px`);
             if (pick.classList.contains("is-gone") !== anchor.gone) pick.classList.toggle("is-gone", anchor.gone);
         });
     }
