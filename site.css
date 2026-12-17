@@ -1182,6 +1182,12 @@ effect-composer {
         skewX(-10deg);
 }
 
+.page-transition.is-covering::before,
+.page-transition.is-covering::after,
+.page-transition.is-covering .transition-brand {
+    transition-duration: .34s;
+}
+
 .transition-grid {
     display: none;
 
@@ -1268,7 +1274,7 @@ effect-composer {
 .transition-line {
     animation:
         transition-progress
-        .82s
+        .34s
         ease
         forwards;
 }

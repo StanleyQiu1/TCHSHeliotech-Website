@@ -552,7 +552,7 @@
 
             transitionTimer = window.setTimeout(() => {
                 transition.className = "page-transition is-revealed";
-            }, 180);
+            }, 40);
 
             return;
         }
@@ -586,7 +586,7 @@
                     }
 
                     window.location.href = href;
-                }, 520);
+                }, 360);
             });
         });
     }
