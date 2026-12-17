@@ -1786,7 +1786,7 @@ html:has(.hx-reel.is-3d) {
 
 .hx-feature {
     position: relative;
-    height: calc(var(--n) * 170vh + 40vh);
+    height: calc(var(--n) * 90vh + 30vh);
 }
 
 .hx-feature-stick {
