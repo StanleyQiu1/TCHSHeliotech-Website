@@ -1101,7 +1101,7 @@ effect-composer {
 
     transition:
         transform
-        .92s
+        .5s
         cubic-bezier(
             .76,
             0,
@@ -1133,7 +1133,7 @@ effect-composer {
 
     transition:
         transform
-        1.04s
+        .56s
         cubic-bezier(
             .76,
             0,

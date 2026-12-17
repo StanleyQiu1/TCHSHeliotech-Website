@@ -592,7 +592,7 @@
 
         transitionTimer = window.setTimeout(() => {
             transition.className = "page-transition is-revealed";
-        }, 760);
+        }, 400);
     }
 
     function navigateWithTransition(href) {
@@ -617,7 +617,7 @@
                     }
 
                     window.location.href = href;
-                }, 950);
+                }, 520);
             });
         });
     }
@@ -625,6 +625,25 @@
     /* =====================================================
        INTERNAL LINKS
     ===================================================== */
+
+    const fetched = new Set();
+    const prefetch = event => {
+        const link = event.target.closest && event.target.closest("a[href]");
+        if (!link || link.target === "_blank") return;
+        let url;
+        try {
+            url = new URL(link.getAttribute("href"), window.location.href);
+        } catch {
+            return;
+        }
+        if (url.origin !== window.location.origin || url.pathname === window.location.pathname || fetched.has(url.pathname)) return;
+        fetched.add(url.pathname);
+        const hint = document.createElement("link");
+        hint.rel = "prefetch";
+        hint.href = url.pathname;
+        document.head.append(hint);
+    };
+    ["pointerover", "focusin", "touchstart"].forEach(type => document.addEventListener(type, prefetch, { passive: true }));
 
     document.addEventListener("click", event => {
 
