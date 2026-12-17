@@ -83,15 +83,22 @@ if (section) {
     }
 
     function placePicks(anchors) {
-        anchors.forEach(anchor => {
+        let y = 0;
+        const placed = anchors.map(anchor => {
             const pick = picks.find(item => item.dataset.car === anchor.id);
-            if (!pick) return;
+            if (!pick) return null;
             const size = pickSize.get(pick) || { width: 0, height: 0 };
+            y = Math.max(y, clamp(anchor.y * box.height, EDGE, Math.max(EDGE, box.height - size.height - EDGE)));
+            return { anchor, pick, size };
+        });
+        placed.forEach(item => {
+            if (!item) return;
+            const { anchor, pick, size } = item;
             const half = size.width / 2 + EDGE;
             const x = clamp(anchor.x * box.width, half, Math.max(half, box.width - half));
-            const y = clamp(anchor.y * box.height, EDGE, Math.max(EDGE, box.height - size.height - EDGE));
+            const top = Math.min(y, Math.max(EDGE, box.height - size.height - EDGE));
             pick.style.setProperty("--px", `${x.toFixed(1)}px`);
-            pick.style.setProperty("--py", `${y.toFixed(1)}px`);
+            pick.style.setProperty("--py", `${top.toFixed(1)}px`);
             if (pick.classList.contains("is-gone") !== anchor.gone) pick.classList.toggle("is-gone", anchor.gone);
         });
     }

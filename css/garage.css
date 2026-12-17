@@ -141,7 +141,7 @@
 
 .garage-pick[data-car="classified"] {
     --gx: 80.6%;
-    --gy: 82.3%;
+    --gy: 80%;
 }
 
 .garage-pick::after {
@@ -221,12 +221,12 @@
 
     .garage-pick[data-car="cruiser"] {
         --gx: 15.9%;
-        --gy: 66.9%;
+        --gy: 67.3%;
     }
 
     .garage-pick[data-car="classified"] {
         --gx: 80.5%;
-        --gy: 67.7%;
+        --gy: 67.3%;
     }
 }
 
