@@ -70,9 +70,6 @@
 }
 
 .cars-cover-lead {
-    font-family: var(--font-head);
-    font-size: clamp(24px, 2.6vw, 40px);
-    line-height: 1.1;
     text-wrap: balance;
 }
 
@@ -104,7 +101,6 @@
     grid-area: head;
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
     align-items: flex-end;
     gap: 12px 32px;
     padding-bottom: 18px;
@@ -350,10 +346,6 @@
 @media (max-width: 760px) {
     .pg-cover.has-text .cars-cover-text {
         max-width: none;
-    }
-
-    .cars-cover-lead {
-        font-size: 22px;
     }
 
     .cars-cover-body {
