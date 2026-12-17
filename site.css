@@ -1786,7 +1786,7 @@ html:has(.hx-reel.is-3d) {
 
 .hx-feature {
     position: relative;
-    height: calc(var(--n) * 90vh + 30vh);
+    height: calc(var(--n) * 80vh + 30vh);
 }
 
 .hx-feature-stick {
@@ -1831,7 +1831,7 @@ html:has(.hx-reel.is-3d) {
     inset: 0;
     overflow: hidden;
     transform: translate3d(0, -100%, 0);
-    transition: transform 1000ms var(--ease-in-out);
+    transition: transform 560ms var(--ease-out);
 }
 
 .hx-feature-shot img {
@@ -1841,7 +1841,7 @@ html:has(.hx-reel.is-3d) {
     height: 100%;
     object-fit: cover;
     transform: translate3d(0, 100%, 0) scale(1.08);
-    transition: transform 1000ms var(--ease-in-out);
+    transition: transform 560ms var(--ease-out);
 }
 
 .hx-feature-shot.is-active,
@@ -1881,7 +1881,7 @@ html:has(.hx-reel.is-3d) {
     opacity: 1;
     visibility: visible;
     transform: none;
-    transition: opacity 500ms var(--ease-out) 120ms, transform 700ms var(--ease-out) 120ms, visibility 0s;
+    transition: opacity 400ms var(--ease-out) 80ms, transform 500ms var(--ease-out) 80ms, visibility 0s;
 }
 
 .hx-slide .et {

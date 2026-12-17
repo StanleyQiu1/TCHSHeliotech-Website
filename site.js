@@ -273,7 +273,7 @@
                 shade.style.opacity = g.toFixed(4);
             }
             const progress = Math.round(clamp((y - top) / travel) * 10000) / 10000;
-            const index = Math.min(slides.length - 1, Math.floor(progress * slides.length));
+            const index = Math.min(slides.length - 1, Math.floor((progress + .05) * slides.length));
             const isGrown = grown ? g > .6 : g > .9;
             if (index === active && isGrown === grown) return;
             active = index;
