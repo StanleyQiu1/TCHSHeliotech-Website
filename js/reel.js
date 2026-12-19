@@ -100,7 +100,7 @@
     if (!reel || !HX || HX.reduced || !HX.gsap) return;
 
     const stick = reel.querySelector(".hx-reel-stick");
-    const head = reel.querySelector(".hx-reel-head .hx-h");
+    const head = reel.querySelector(".hx-reel-head");
     const foot = reel.querySelector(".hx-reel-foot");
     const track = reel.querySelector(".hx-reel-track");
     const now = reel.querySelector(".hx-reel-now");
