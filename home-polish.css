@@ -896,3 +896,9 @@
     position: relative;
     z-index: 1;
 }
+.page-home .hx-hero-media .hx-hero-foot {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: calc(28px + 100vh - 100svh);
+}

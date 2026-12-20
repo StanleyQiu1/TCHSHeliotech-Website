@@ -160,7 +160,6 @@
         const inner = hero.querySelector(".hx-hero-inner");
         const shade = hero.querySelector(".hx-hero-shade");
         const title = hero.querySelector(".hx-hero-title");
-        const foot = hero.querySelector(".hx-hero-foot");
         const stick = hero.querySelector(".hx-hero-stick");
         const glyphs = [...hero.querySelectorAll(".hx-hero-type path")];
         const order = glyphs.map((glyph, i) => ({ glyph, key: Math.sin(i * 12.9898) * 43758.5453 % 1, shown: -1 }))
@@ -192,7 +191,6 @@
             inner.style.transform = `scale(${fixed(1 / sx)}, ${fixed(1 / sy)}) translate(${fixed(-tx)}%, ${fixed(-ty)}%) scale(${fixed(1.12 - .1 * sv)})`;
             shade.style.opacity = fixed(1 - .5 * sv);
             title.style.transform = `translate3d(0, ${(-.04 * sv * height).toFixed(2)}px, 0) rotate(${fixed(-1.6 * sv)}deg) scale(${fixed(1 - .1 * sv)})`;
-            if (foot) foot.style.opacity = fixed(clamp(1 - sv * 3));
             order.forEach(item => {
                 const o = Math.round(clamp(1 - (x - item.start) / .05) * 1000) / 1000;
                 if (o === item.shown) return;
