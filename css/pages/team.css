@@ -316,7 +316,7 @@
     padding: 0;
     list-style: none;
     background: rgb(6, 20, 63);
-    --fold-row: max(150px, 17vw);
+    --fold-row: max(150px, min(17vw, calc((100svh - var(--header)) / 3.6)));
     --fold-pad: clamp(8px, .7vw, 14px);
 }
 
