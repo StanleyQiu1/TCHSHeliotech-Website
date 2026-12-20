@@ -306,7 +306,7 @@ function boot() {
     new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         if (visible) wake();
-    }, { rootMargin: "200px 0px" }).observe(section);
+    }).observe(section);
 
     document.addEventListener("visibilitychange", wake);
 
