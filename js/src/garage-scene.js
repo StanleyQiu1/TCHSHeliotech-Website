@@ -30,6 +30,7 @@ import {
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { addWear } from "./garage-wear.js";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
 const SHOWCASE_COLORS = [
@@ -407,6 +408,8 @@ export async function createGarage(canvas, options = {}) {
     await breathe();
     dressMaterials(bay.scene, environment, "bay");
     scene.add(bay.scene);
+    await breathe();
+    addWear(scene, environment);
     await breathe();
 
     const floorGeometry = new PlaneGeometry(40, 40);

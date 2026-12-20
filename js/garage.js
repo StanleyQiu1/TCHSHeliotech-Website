@@ -440,7 +440,7 @@ if (section) {
     const loadScene = () => {
         if (!sceneModule) {
             SCENE_MODELS.forEach(url => fetch(url).catch(() => {}));
-            sceneModule = import("./garage-scene.js?v=11");
+            sceneModule = import("./garage-scene.js?v=12");
         }
         return sceneModule;
     };

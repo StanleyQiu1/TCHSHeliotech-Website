@@ -511,7 +511,7 @@
     const prefetchGarage = () => {
         if (document.body.classList.contains("page-cars")) return;
         const narrow = window.matchMedia("(max-width: 720px)").matches;
-        ["js/garage-scene.js?v=11", "models/garage-bay.glb", "models/garage-cruiser.glb", "models/garage-classified.glb", narrow ? "images/garage/garage-poster-narrow.webp?v=2" : "images/garage/garage-poster-wide.webp?v=2"].forEach(href => {
+        ["js/garage-scene.js?v=12", "models/garage-bay.glb", "models/garage-cruiser.glb", "models/garage-classified.glb", narrow ? "images/garage/garage-poster-narrow.webp?v=3" : "images/garage/garage-poster-wide.webp?v=3"].forEach(href => {
             const link = document.createElement("link");
             link.rel = "prefetch";
             link.href = href;
