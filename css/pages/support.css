@@ -211,7 +211,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(180deg, var(--ink), var(--night, #020817));
+    background: var(--ink);
 }
 
 .sp-cta-inner {

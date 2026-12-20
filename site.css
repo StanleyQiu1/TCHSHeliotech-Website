@@ -2126,8 +2126,7 @@ html:has(.hx-reel.is-3d) {
     z-index: -1;
     background:
         radial-gradient(ellipse 50% 40% at 50% 50%, rgba(4, 16, 51, .7), transparent),
-        linear-gradient(180deg, rgba(4, 16, 51, .92), rgba(4, 16, 51, .35) 30%, rgba(4, 16, 51, .35) 70%, rgba(7, 29, 92, .95)),
-        rgba(10, 36, 114, .3);
+        rgba(4, 16, 51, .5);
 }
 
 .hx-parallax-copy {
@@ -2166,7 +2165,7 @@ html:has(.hx-reel.is-3d) {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(180deg, rgba(7, 29, 92, .9), rgba(7, 29, 92, .35) 40%, rgba(12, 47, 143, .7));
+    background: rgba(7, 29, 92, .5);
 }
 
 .hx-prefooter-copy {

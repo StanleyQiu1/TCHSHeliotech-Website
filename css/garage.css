@@ -6,17 +6,6 @@
     padding-top: clamp(24px, 3vw, 40px);
 }
 
-.garage::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    height: clamp(80px, 10vw, 150px);
-    background: linear-gradient(to bottom, var(--night), rgba(2, 8, 23, .62) 38%, rgba(2, 8, 23, .2) 72%, rgba(2, 8, 23, 0));
-    pointer-events: none;
-}
-
 .garage-head {
     display: grid;
     justify-items: center;

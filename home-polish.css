@@ -670,7 +670,7 @@
 }
 
 .page-home .hx-small-media::after {
-    background: radial-gradient(ellipse 62% 52% at 50% 52%, rgba(6, 20, 63, .86), rgba(6, 20, 63, .5) 100%), linear-gradient(180deg, var(--cobalt) 0%, transparent 22%, transparent 82%, var(--ink) 100%);
+    background: radial-gradient(ellipse 62% 52% at 50% 52%, rgba(6, 20, 63, .86), rgba(6, 20, 63, .5) 100%);
 }
 
 .page-home .hx-small-media,
@@ -783,11 +783,11 @@
 
 @supports selector(:has(a)) {
     .page-home .hx-parallax::before {
-        background: linear-gradient(180deg, var(--ink) 0%, rgba(4, 16, 51, .35) 30%, rgba(4, 16, 51, .35) 70%, var(--cobalt) 100%);
+        background: rgba(4, 16, 51, .5);
     }
 
     .page-home .hx-prefooter::before {
-        background: linear-gradient(180deg, var(--cobalt) 0%, rgba(7, 29, 92, .35) 40%, rgba(12, 47, 143, .7) 100%);
+        background: rgba(7, 29, 92, .5);
     }
 }
 
@@ -889,7 +889,7 @@
     margin-top: clamp(-100px, -6.5vw, -16px);
     padding-top: var(--section-y);
     padding-inline: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
-    background: linear-gradient(180deg, var(--cobalt), var(--ink) calc(var(--section-y) * .6));
+    background: var(--ink);
 }
 
 .page-home .hx-spec + .hx-head .hx-h {

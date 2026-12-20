@@ -286,7 +286,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(180deg, rgba(2, 8, 23, .94), rgba(6, 20, 63, .78) 45%, rgba(2, 8, 23, .96));
+    background: rgba(4, 14, 43, .88);
 }
 
 .ab-quotes {
