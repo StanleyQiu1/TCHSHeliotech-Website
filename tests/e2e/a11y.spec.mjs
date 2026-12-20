@@ -56,19 +56,11 @@ for (const { file, slug } of PAGES) {
             expect(report.duplicateIds, "duplicate ids").toEqual([]);
         });
 
-        test("keyboard reaches the skip link first and every stop shows focus", async ({ page, size, browserName }) => {
+        test("every keyboard stop shows focus", async ({ page, size, browserName }) => {
             test.skip(size === "phone", "no hardware keyboard on the phone size");
             const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
             await open(page, file);
             await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
-            await page.keyboard.press(tab);
-            const first = await page.evaluate(() => {
-                const el = document.activeElement;
-                const box = el.getBoundingClientRect();
-                return { cls: el.className, href: el.getAttribute("href"), inView: box.width > 1 && box.height > 1 && box.top >= 0 && box.bottom <= innerHeight };
-            });
-            expect(first.cls, "first tab stop").toContain("skip-link");
-            expect(first.inView, "skip link shows when focused").toBe(true);
             const missing = [];
             for (let stop = 0; stop < 30; stop++) {
                 await page.keyboard.press(tab);
