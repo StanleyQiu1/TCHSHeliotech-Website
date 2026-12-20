@@ -5,7 +5,7 @@
     var ASSETS = [
         { url: "models/heliotech-car.glb", bytes: 700000 },
         { url: "models/cruizer-points.bin?v=1", bytes: 630000 },
-        { url: "js/cruizer-scene.js?v=4", bytes: 742000 },
+        { url: "js/cruizer-scene.js?v=10", bytes: 742000 },
         { url: "js/vendor/three-0.183.0.module.min.js", bytes: 150000 },
         { url: "js/vendor/three.core.min.js", bytes: 500000 }
     ];
