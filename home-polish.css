@@ -902,3 +902,8 @@
     right: var(--gutter);
     bottom: calc(28px + 100vh - 100svh);
 }
+
+.page-home #results.rs,
+.page-home #results .rs-stick {
+    background: var(--ink);
+}

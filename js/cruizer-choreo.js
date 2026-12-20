@@ -12,7 +12,7 @@ export const WIDE_BIAS = 0.72;
 export const CAR = { length: 5.02, height: 1.48, width: 1.7 };
 export const DURATIONS = { lead: 0.25, hold: 0.5, turn: 1.6, travel: 1.2, tail: 0.25 };
 export const SPIN_EDGE = 0.08;
-export const LABEL_WINDOW = { turn: [0.2, 0.8] };
+export const LABEL_WINDOW = { turn: [0.2, 0.8], travel: [0.25, 0.75] };
 export const LABEL_FADE = { out: 2, in: 0.8 };
 export const TOP_GAP = 16;
 export const CAR_STEPS = 2;
@@ -64,8 +64,9 @@ export function buildTimeline(places) {
         t += length;
     };
     steps.forEach((step, i) => {
-        if (i > 0 && steps[i - 1] !== step) push({ type: "travel", from: i - 1, to: i }, DURATIONS.travel);
-        if (i > 0) push({ type: "turn", from: i - 1, to: i }, DURATIONS.turn);
+        const travels = i > 0 && steps[i - 1] !== step;
+        if (travels) push({ type: "travel", from: i - 1, to: i, label: true }, DURATIONS.travel);
+        if (i > 0) push({ type: "turn", from: i - 1, to: i, label: !travels }, DURATIONS.turn);
         const alone = i === 0;
         push({ type: "dwell", entry: i, spin: alone }, alone ? DURATIONS.turn : DURATIONS.hold);
     });
@@ -97,11 +98,10 @@ export function stateAt(timeline, p) {
     if (segment.type === "travel") {
         const a = steps[segment.from];
         const b = steps[segment.to];
-        return { stepA: a, stepB: b, w: t, yaw: BASE_YAW, silverA: silverOf(a), silverB: silverOf(a), classicA: classicOf(a), classicB: classicOf(b) };
+        return { stepA: a, stepB: b, w: t, yaw: BASE_YAW, silverA: silverOf(a), silverB: silverOf(b), classicA: classicOf(a), classicB: classicOf(b) };
     }
     if (segment.type === "turn") {
-        const swap = smoothstep(LABEL_WINDOW.turn[0], LABEL_WINDOW.turn[1], t);
-        return resting(steps[segment.to], ease(t), lerp(silverOf(steps[segment.from]), silverOf(steps[segment.to]), swap));
+        return resting(steps[segment.to], ease(t));
     }
     return resting(steps[segment.entry], segment.spin ? ease(clamp01((t - SPIN_EDGE) / (1 - SPIN_EDGE * 2))) : 0);
 }
@@ -110,7 +110,7 @@ export function labelAt(timeline, p) {
     const q = clamp01(p);
     let at = 0;
     for (const segment of timeline.segments) {
-        const window = LABEL_WINDOW[segment.type];
+        const window = segment.label ? LABEL_WINDOW[segment.type] : null;
         if (!window) continue;
         const span = segment.end - segment.start;
         at += smoothstep(segment.start + span * window[0], segment.start + span * window[1], q);

@@ -1,4 +1,4 @@
-import { CAR, LABEL_GAP } from "./cruizer-choreo.js?v=6";
+import { CAR, LABEL_GAP } from "./cruizer-choreo.js?v=7";
 
 export const FOV = 36;
 export const CAP = 0.16;
@@ -18,11 +18,11 @@ export const STAGES = {
     },
     compact: {
         name: "compact",
-        pitch: 0.46,
+        pitch: 0.42,
         steps: [
-            { x: 0.4, z: -1.3, width: 5.6, depth: 3, height: 3.6 },
-            { x: -2.4, z: 1.9, width: 3.4, depth: 2.4, height: 2.1 },
-            { x: 2.7, z: 1.9, width: 2.8, depth: 2.4, height: 1.1 }
+            { x: 0, z: -1.3, width: 5.6, depth: 3, height: 7.4 },
+            { x: -2.2, z: 1.9, width: 5.2, depth: 2.6, height: 2.4 },
+            { x: 2, z: 1.9, width: 2.6, depth: 2.4, height: 1.4 }
         ]
     }
 };

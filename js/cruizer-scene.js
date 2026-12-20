@@ -1,9 +1,14 @@
 import * as THREE from "three";
-import { LAG, LIFT, NOISE_RATE, SCATTER, SQUEEZE } from "./cruizer-choreo.js?v=6";
+import { LAG, LIFT, NOISE_RATE, SCATTER, SQUEEZE } from "./cruizer-choreo.js?v=7";
 import { decode } from "./cruizer-points.js?v=1";
-import { CAP, FOV, STAGES, seatsOf } from "./cruizer-stage.js?v=1";
+import { CAP, FOV, STAGES, seatsOf } from "./cruizer-stage.js?v=3";
 
 const f = value => value.toFixed(5);
+const RIDE = 0.12;
+const CRUIZER_SCALE = 1.1;
+const CLASSIC_SCALE = 0.96;
+const HALO = 2;
+const BOUND = 0.72;
 
 const vertex = `
 uniform float uW;
@@ -12,7 +17,7 @@ uniform float uSilverA;
 uniform float uSilverB;
 uniform float uClassicA;
 uniform float uClassicB;
-uniform float uFocal;
+uniform float uDist;
 uniform float uSize;
 uniform float uPhase;
 uniform float uRatio;
@@ -27,7 +32,7 @@ void main() {
     float c = cos(uYaw);
     float s = sin(uYaw);
     float shape = mix(uClassicA, uClassicB, tp);
-    vec3 p = mix(position, aTarget.xyz, shape) * 0.92;
+    vec3 p = mix(position * ${f(CRUIZER_SCALE)}, aTarget.xyz * ${f(CLASSIC_SCALE)}, shape);
     vec3 r = vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c);
     float arc = sin(3.14159265 * tp);
     float phase = uPhase * ${f(NOISE_RATE)};
@@ -37,18 +42,19 @@ void main() {
         sin(aSeed.x * 23.0 + aSeed.z * 17.0 + phase * 0.7)
     );
     vec3 q = mix(uSeatA, uSeatB, tp) + r * (1.0 - ${f(SQUEEZE)} * arc);
-    q.y += arc * ${f(LIFT)} * (0.6 + 0.8 * aSeed.x);
+    q.y += ${f(RIDE)} + arc * ${f(LIFT)} * (0.6 + 0.8 * aSeed.x);
     q += n * (arc * ${f(SCATTER)} + 0.012);
     vec4 view = viewMatrix * vec4(q, 1.0);
     gl_Position = projectionMatrix * view;
-    float px = uSize * uFocal / max(0.5, -view.z);
-    gl_PointSize = clamp(px * (0.75 + aSeed.z * 0.7) * (1.0 + 0.15 * arc), 1.2 * uRatio, 3.4 * uRatio);
+    float px = uSize * uDist / max(0.5, -view.z);
+    gl_PointSize = clamp(px * (0.75 + aSeed.z * 0.7) * (1.0 + 0.15 * arc), 1.75 * uRatio, 5.5 * uRatio) * ${f(HALO)};
     float silver = mix(uSilverA, uSilverB, smoothstep(0.3, 0.7, tp));
     vec3 gold = mix(vec3(1.0, 0.6235, 0.1098), vec3(1.0, 0.7098, 0.2784), aSeed.x);
-    vec3 steel = mix(vec3(0.72, 0.77, 0.86), vec3(0.918, 0.941, 0.988), aSeed.x);
+    vec3 steel = mix(vec3(0.55, 0.68, 0.9), vec3(0.8, 0.9, 1.0), aSeed.x);
     float depth = mix(aSeed.w, aTarget.w, shape);
     float dim = mix(1.0, 0.24, min(1.0, depth * 1.6));
-    vColor = mix(gold, steel, silver) * mix(dim, 1.0, arc * 0.35);
+    float twinkle = 0.84 + 0.32 * sin(aSeed.z * 97.0 + uPhase * (1.4 + aSeed.x * 2.2));
+    vColor = mix(gold, steel, silver) * mix(dim, 1.0, arc * 0.35) * twinkle;
 }
 `;
 
@@ -56,17 +62,19 @@ const fragment = `
 uniform float uAlpha;
 varying vec3 vColor;
 void main() {
-    float d = length(gl_PointCoord - 0.5);
-    float a = smoothstep(0.5, 0.12, d) * uAlpha;
-    if (a < 0.01) discard;
-    gl_FragColor = vec4(vColor * a, a);
+    float d = length(gl_PointCoord - 0.5) * 2.0;
+    if (d > 1.0) discard;
+    float core = smoothstep(${f(1 / HALO)}, ${f(0.24 / HALO)}, d);
+    float halo = (1.0 - d) * (1.0 - d) * 0.16;
+    float a = (core + halo) * uAlpha;
+    gl_FragColor = vec4(vColor * a, a * ${f(BOUND)});
 }
 `;
 
 const PALETTE = [
-    { body: 0x1c4fd0, cap: 0x3a6ae6, trim: 0xff9f1c, rough: 0.5 },
-    { body: 0x143a9a, cap: 0x2f58c4, trim: 0xc7d3f0, rough: 0.55 },
-    { body: 0x0c2870, cap: 0x1f449f, trim: 0x6f86c4, rough: 0.6 }
+    { body: 0x0f2a6e, cap: 0x1b3d8f, trim: 0xff9f1c, rough: 0.5 },
+    { body: 0x0b2158, cap: 0x15337a, trim: 0xc7d3f0, rough: 0.55 },
+    { body: 0x081a48, cap: 0x102a66, trim: 0xa9b9e6, rough: 0.6 }
 ];
 
 const radial = (size, stops) => {
@@ -119,15 +127,11 @@ const buildSteps = (stage, group) => {
             new THREE.MeshStandardMaterial({ color: look.body, roughness: look.rough, metalness: 0.12 })
         );
         body.position.y = step.height / 2;
-        body.castShadow = true;
-        body.receiveShadow = true;
         const cap = new THREE.Mesh(
             new THREE.BoxGeometry(step.width + 0.1, CAP, step.depth + 0.1),
             new THREE.MeshStandardMaterial({ color: look.cap, roughness: 0.38, metalness: 0.2 })
         );
         cap.position.y = step.height + CAP / 2;
-        cap.castShadow = true;
-        cap.receiveShadow = true;
         const trim = new THREE.LineSegments(
             new THREE.EdgesGeometry(cap.geometry),
             new THREE.LineBasicMaterial({ color: look.trim, transparent: true, opacity: 0.7 })
@@ -157,9 +161,6 @@ export function createPodium(canvas, { points, dpr = 1, onLost }) {
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(2, dpr));
     renderer.setClearColor(0x000000, 0);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
-    renderer.shadowMap.autoUpdate = false;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 400);
@@ -168,11 +169,6 @@ export function createPodium(canvas, { points, dpr = 1, onLost }) {
 
     scene.add(new THREE.HemisphereLight(0x8aa6f5, 0x040a2a, 1.15));
     const key = new THREE.DirectionalLight(0xfff0dc, 3.1);
-    key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
-    key.shadow.bias = -0.0006;
-    key.shadow.normalBias = 0.03;
-    key.shadow.radius = 5;
     scene.add(key, key.target);
     const rim = new THREE.DirectionalLight(0x5b82ff, 1.1);
     rim.position.set(9, 6, -9);
@@ -181,10 +177,9 @@ export function createPodium(canvas, { points, dpr = 1, onLost }) {
     const floorFade = radial(256, [[0, "#ffffff"], [0.55, "#ffffff"], [1, "#000000"]]);
     const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(120, 80),
-        new THREE.MeshStandardMaterial({ color: 0x050f3a, roughness: 1, metalness: 0, alphaMap: floorFade, transparent: true })
+        new THREE.MeshLambertMaterial({ color: 0x040c2c, alphaMap: floorFade, transparent: true })
     );
     floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
     scene.add(floor);
 
     const contact = new THREE.Mesh(
@@ -205,8 +200,8 @@ export function createPodium(canvas, { points, dpr = 1, onLost }) {
         uSilverB: { value: 0 },
         uClassicA: { value: 0 },
         uClassicB: { value: 0 },
-        uFocal: { value: 600 },
-        uSize: { value: 0.03 },
+        uDist: { value: 40 },
+        uSize: { value: 2 },
         uPhase: { value: 0 },
         uRatio: { value: renderer.getPixelRatio() },
         uSeatA: { value: new THREE.Vector3() },
@@ -234,7 +229,7 @@ export function createPodium(canvas, { points, dpr = 1, onLost }) {
     let layout = "";
     let steps = [];
     let seats = [];
-    const baseAlpha = Math.min(0.9, Math.max(0.3, 40000 / points.count));
+    const baseAlpha = Math.min(0.9, Math.max(0.16, 26000 / points.count));
     const lost = event => {
         event.preventDefault();
         if (onLost) onLost();
@@ -260,14 +255,6 @@ export function createPodium(canvas, { points, dpr = 1, onLost }) {
         const bound = wide + 4;
         key.position.set(-8, 15, 11);
         key.target.position.set(0, 0, 0);
-        key.shadow.camera.left = -bound;
-        key.shadow.camera.right = bound;
-        key.shadow.camera.top = 12;
-        key.shadow.camera.bottom = -12;
-        key.shadow.camera.near = 1;
-        key.shadow.camera.far = 60;
-        key.shadow.camera.updateProjectionMatrix();
-        renderer.shadowMap.needsUpdate = true;
     };
 
     const placeCamera = fit => {
@@ -281,7 +268,8 @@ export function createPodium(canvas, { points, dpr = 1, onLost }) {
         camera.aspect = width / height;
         camera.setViewOffset(width, height, -shiftX, -shiftY, width, height);
         camera.updateProjectionMatrix();
-        uniforms.uFocal.value = (height / 2) / Math.tan((FOV * Math.PI) / 360) * renderer.getPixelRatio();
+        uniforms.uDist.value = distance;
+        uniforms.uSize.value = Math.min(4.25, Math.max(1.9, fit.unit * 0.04)) * renderer.getPixelRatio();
     };
 
     return {
@@ -315,7 +303,7 @@ export function createPodium(canvas, { points, dpr = 1, onLost }) {
             contact.material.opacity = 1 - 0.85 * lift;
             steps.forEach((step, i) => {
                 const on = emphasis[i];
-                step.face.material.opacity = 0.42 + 0.58 * on;
+                step.face.material.opacity = 0.8 + 0.2 * on;
                 step.trim.material.opacity = 0.45 + 0.55 * on;
             });
         },
