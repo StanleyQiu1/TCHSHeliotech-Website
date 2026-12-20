@@ -105,6 +105,8 @@
 
 .tm-subteams {
     padding-top: clamp(24px, 3vw, 48px);
+    background: rgb(6, 20, 63);
+    overflow-x: clip;
 }
 
 .tm-roster {
@@ -400,7 +402,7 @@
 .tm-fold-row::before {
     content: "";
     position: absolute;
-    inset: 0 0 0 -100vmax;
+    inset: 0 -100vmax 0 -100vmax;
     z-index: -1;
     background: inherit;
     pointer-events: none;
@@ -409,7 +411,7 @@
 .tm-fold-row::after {
     content: "";
     position: absolute;
-    inset: 0 0 0 -100vmax;
+    inset: 0 -100vmax 0 -100vmax;
     background: linear-gradient(180deg, #000, rgba(0, 0, 0, 0));
     opacity: var(--shade, 0);
     pointer-events: none;
@@ -423,7 +425,7 @@
 
 @media (min-width: 992px) {
     .tm-fold {
-        clip-path: inset(-2px 0 -2px -100vmax);
+        clip-path: inset(-2px -100vmax -2px -100vmax);
     }
 }
 
