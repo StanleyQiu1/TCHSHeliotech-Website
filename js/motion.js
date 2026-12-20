@@ -58,10 +58,46 @@
 
     root.classList.add("has-smooth-scroll");
 
+    const DRIVE = .3;
+    const GLIDE = .065;
+    let lerp = GLIDE;
+    let lastWheel = -1e9;
+    let lastTick = 0;
+    let fast = 0;
+    let peak = 0;
+    let pending = 0;
+    let pad = false;
+    let released = false;
+    window.addEventListener("wheel", event => {
+        const stamp = event.timeStamp;
+        const size = Math.abs(event.deltaY);
+        const gap = stamp - lastWheel;
+        if (gap > 160) {
+            pad = event.deltaMode === 0 && (event.deltaX !== 0 || !Number.isInteger(event.deltaY) || size < 40);
+            fast = peak = pending = 0;
+            released = false;
+        } else {
+            pending += size;
+            if (gap < 4) return;
+            const speed = pending / gap;
+            pending = 0;
+            if (speed < fast * .4) {
+                fast = peak = speed;
+                released = false;
+            } else {
+                fast += (speed - fast) * (1 - Math.exp(-gap / 50));
+                peak = Math.max(fast, peak * Math.exp(-gap / 1000));
+                if (fast < peak * .85) released = true;
+                else if (fast >= peak) released = false;
+            }
+        }
+        lastWheel = stamp;
+    }, { passive: true });
+
     const lenis = new window.Lenis({
         autoRaf: false,
-        lerp: .085,
-        wheelMultiplier: .9,
+        lerp: GLIDE,
+        wheelMultiplier: 1,
         touchMultiplier: 1,
         smoothWheel: true,
         syncTouch: false,
@@ -76,7 +112,16 @@
         emit();
     });
 
-    gsap.ticker.add(time => lenis.raf(time * 1000));
+    gsap.ticker.add(time => {
+        const now = performance.now();
+        const dt = Math.min(now - lastTick, 100);
+        lastTick = now;
+        const driving = pad && !released && now - lastWheel < 100;
+        lerp += ((driving ? DRIVE : GLIDE) - lerp) * (1 - Math.exp(-dt / (driving ? 20 : now - lastWheel < 100 ? 500 : 150)));
+        const animate = lenis.animate;
+        if (animate.isRunning && animate.lerp) animate.lerp = lerp;
+        lenis.raf(time * 1000);
+    });
     gsap.ticker.lagSmoothing(0);
 
     ScrollTrigger.addEventListener("refresh", () => lenis.resize());
