@@ -1,13 +1,3 @@
-.page-support {
-    --amber: #dcb468;
-    --amber-soft: #ebcf98;
-}
-
-.page-support .site-header {
-    --amber: #ff9f1c;
-    --amber-soft: #ffc56b;
-}
-
 .page-support .pg-title {
     --pg-cap: clamp(46px, 13.4vw, 194px);
 }
