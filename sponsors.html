@@ -13,7 +13,7 @@
     <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=63">
-    <link rel="stylesheet" href="css/pages/sponsors.css?v=23">
+    <link rel="stylesheet" href="css/pages/sponsors.css?v=24">
     <script src="js/vendor/gsap-3.15.1.min.js" defer></script>
     <script src="js/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
     <script src="js/vendor/lenis-1.3.30.min.js" defer></script>
@@ -38,6 +38,7 @@
                 <a href="Technical.html"><span class="roll"><span>Technical</span><span aria-hidden="true">Technical</span></span></a>
                 <a href="The%20team.html"><span class="roll"><span>Team</span><span aria-hidden="true">Team</span></span></a>
                 <a href="media.html"><span class="roll"><span>Media</span><span aria-hidden="true">Media</span></span></a>
+                <a href="sponsors.html" aria-current="page"><span class="roll"><span>Sponsors</span><span aria-hidden="true">Sponsors</span></span></a>
             </nav>
             <div class="navbar-ctas">
                 <a class="nav-btn nav-btn-amber" href="contact.html"><span class="roll"><span>Contact us</span><span aria-hidden="true">Contact us</span></span></a>
@@ -61,6 +62,7 @@
                         <p class="panel-label">Get involved</p>
                         <ul>
                             <li><a href="contact.html"><span class="roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a></li>
+                            <li><a href="sponsors.html" aria-current="page"><span class="roll"><span>Sponsors</span><span aria-hidden="true">Sponsors</span></span></a></li>
                             <li><a href="Support%20us.html"><span class="roll"><span>Support us</span><span aria-hidden="true">Support us</span></span></a></li>
                         </ul>
                         <p class="panel-label">Follow</p>
@@ -116,27 +118,29 @@
 
 <section class="pg-section sp-lead" id="leading" aria-labelledby="leading-title">
     <figure class="sp-lead-media">
-        <img src="images/gallery/800w/trophies-cruiser-sky.webp" srcset="images/gallery/800w/trophies-cruiser-sky.webp 800w, images/gallery/trophies-cruiser-sky.webp 904w" sizes="(max-width: 760px) 100vw, 36vw" alt="Two championship trophies on the Cruizer under a clear sky" loading="lazy" decoding="async">
+        <img src="images/gallery/la-auto-show-team.webp" width="640" height="480" sizes="(max-width: 760px) 100vw, 36vw" alt="The team seated in front of the LA Auto Show sign" loading="lazy" decoding="async">
     </figure>
     <div class="sp-lead-body">
         <h2 id="leading-title" class="et is-sized" style="--et:url('images/type/sponsors-leading.svg');--ar:6843/1661;--cap:var(--cap-lg);--k:2.40"><span class="visually-hidden">Leading support</span></h2>
         <p class="hx-label sp-lead-tiers">Diamond $10,000+ / Platinum $5,000+</p>
         <p class="hx-p">Our top-tier partners make the biggest difference in vehicle development, competition, manufacturing, and team operations.</p>
         <div class="sp-lead-slots">
-            <a class="sp-lead-slot is-diamond is-open">
-                <span class="sp-slot-logo"><span>Logo</span></span>
+            <div class="sp-lead-slot is-diamond is-filled">
                 <span class="sp-lead-copy">
                     <span class="sp-lead-level"><span>Diamond partner</span><span class="sp-lead-amt">$10,000+</span></span>
-                    <span class="sp-lead-name">Sponsor Name</span>
-                    <span class="sp-lead-note">Add one short sentence explaining how this partner supports HelioTech.</span>
+                    <span class="sp-lead-name">Demo Days</span>
                 </span>
-            </a>
-            <a class="sp-lead-slot is-platinum is-open">
-                <span class="sp-slot-logo"><span>Logo</span></span>
+            </div>
+            <div class="sp-lead-slot is-diamond is-filled">
+                <span class="sp-lead-copy">
+                    <span class="sp-lead-level"><span>Diamond partner</span><span class="sp-lead-amt">$10,000+</span></span>
+                    <span class="sp-lead-name">LA Auto Show</span>
+                </span>
+            </div>
+            <a class="sp-lead-slot is-platinum is-open" href="Support%20us.html">
                 <span class="sp-lead-copy">
                     <span class="sp-lead-level"><span>Platinum partner</span><span class="sp-lead-amt">$5,000+</span></span>
-                    <span class="sp-lead-name">Sponsor Name</span>
-                    <span class="sp-lead-note">Add one short sentence explaining how this partner supports HelioTech.</span>
+                    <span class="sp-lead-name">This can be you</span>
                 </span>
             </a>
         </div>
@@ -154,7 +158,7 @@
                 <p class="sp-tier-amt">$3,000+</p>
                 <p class="sp-tier-note">Major contributors to materials, equipment, fabrication, and race operations.</p>
             </div>
-            <ul class="sp-slots is-gold"><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li></ul>
+            <ul class="sp-slots is-gold"><li><a class="sp-slot is-open" href="Support%20us.html"><span class="sp-slot-logo"><span>This can be you</span></span></a></li></ul>
         </li>
         <li class="sp-tier is-silver" id="silver">
             <div class="sp-tier-meta">
@@ -162,7 +166,7 @@
                 <p class="sp-tier-amt">$1,000+</p>
                 <p class="sp-tier-note">Partners who keep the team designing, building, and testing throughout the year.</p>
             </div>
-            <ul class="sp-slots is-silver"><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li></ul>
+            <ul class="sp-slots is-silver"><li><div class="sp-slot is-filled"><span class="sp-slot-logo"><span>Foothill Transit</span></span></div></li><li><a class="sp-slot is-open" href="Support%20us.html"><span class="sp-slot-logo"><span>This can be you</span></span></a></li></ul>
         </li>
         <li class="sp-tier is-bronze" id="bronze">
             <div class="sp-tier-meta">
@@ -170,7 +174,7 @@
                 <p class="sp-tier-amt">$500+</p>
                 <p class="sp-tier-note">Sponsors whose logos travel on our cars, shirts, and website all season.</p>
             </div>
-            <ul class="sp-slots is-bronze"><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li></ul>
+            <ul class="sp-slots is-bronze"><li><div class="sp-slot is-filled"><span class="sp-slot-logo"><span>Precision Fabrics Group</span></span></div></li><li><a class="sp-slot is-open" href="Support%20us.html"><span class="sp-slot-logo"><span>This can be you</span></span></a></li></ul>
         </li>
         <li class="sp-tier is-community" id="community">
             <div class="sp-tier-meta">
@@ -179,7 +183,7 @@
                 <span class="sp-tier-levels">Supporter, Innovator, Visionary</span>
                 <p class="sp-tier-note">Individuals, families, and local businesses who give from $100 and help keep the team moving.</p>
             </div>
-            <ul class="sp-slots is-community"><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li><li><a class="sp-slot is-open"><span class="sp-slot-logo"><span>Logo</span></span><span class="sp-slot-name">Sponsor Name</span></a></li></ul>
+            <ul class="sp-slots is-community"><li><a class="sp-slot is-open" href="Support%20us.html"><span class="sp-slot-logo"><span>This can be you</span></span></a></li></ul>
         </li>
     </ol>
 </section>

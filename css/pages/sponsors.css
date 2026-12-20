@@ -348,6 +348,32 @@
     background: transparent;
 }
 
+.sp-lead-slot.is-filled,
+.sp-lead-slot.is-platinum.is-open {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.sp-lead-slot.is-open {
+    border-style: dashed;
+}
+
+.sp-slot.is-filled .sp-slot-logo {
+    background: rgba(234, 240, 252, .05);
+}
+
+.sp-slot.is-filled .sp-slot-logo span {
+    padding: 0 12px;
+    text-align: center;
+    line-height: 1.4;
+    color: var(--white);
+}
+
+.sp-slot.is-open .sp-slot-logo span {
+    padding: 0 12px;
+    text-align: center;
+    line-height: 1.4;
+}
+
 .sp-lead-slot.is-open.is-diamond {
     border-style: dashed;
     border-color: rgba(255, 159, 28, .45);
