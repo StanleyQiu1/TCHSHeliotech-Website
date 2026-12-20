@@ -435,6 +435,16 @@ if (section) {
         });
     }
 
+    let sceneModule = null;
+    const SCENE_MODELS = ["models/garage-bay.glb", "models/garage-cruiser.glb", "models/garage-classified.glb"];
+    const loadScene = () => {
+        if (!sceneModule) {
+            SCENE_MODELS.forEach(url => fetch(url).catch(() => {}));
+            sceneModule = import("./garage-scene.js?v=11");
+        }
+        return sceneModule;
+    };
+
     async function boot(forced = false) {
         if (!supportsWebGL()) {
             section.classList.add("is-static");
@@ -442,16 +452,22 @@ if (section) {
         }
         if (net && !forced) {
             await net.ready;
-            if (!net.lite) await Promise.all([net.settled(1500), calm()]);
+            if (!net.lite) {
+                loadScene();
+                await Promise.all([net.settled(1500), calm()]);
+            }
             if (net.lite) {
                 section.classList.add("is-static");
                 offerLive("Load interactive garage");
                 return;
             }
-        } else if (!forced) await calm();
+        } else if (!forced) {
+            loadScene();
+            await calm();
+        }
         section.classList.add("is-loading");
         const building = pendingBuild || (async () => {
-            const { createGarage } = await import("./garage-scene.js?v=10");
+            const { createGarage } = await loadScene();
             measure();
             return createGarage(canvas, {
                 reducedMotion: reducedMotion.matches,
