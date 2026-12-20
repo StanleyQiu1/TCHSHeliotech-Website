@@ -20,7 +20,7 @@ export const STAGES = {
         name: "compact",
         pitch: 0.42,
         steps: [
-            { x: 0, z: -1.3, width: 5.6, depth: 3, height: 7.4 },
+            { x: 0, z: -1.3, width: 5.6, depth: 3, height: 7.4, mark: 0.27 },
             { x: -2.2, z: 1.9, width: 5.2, depth: 2.6, height: 2.4 },
             { x: 2, z: 1.9, width: 2.6, depth: 2.4, height: 1.4 }
         ]

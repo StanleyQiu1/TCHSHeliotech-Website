@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { LAG, LIFT, NOISE_RATE, SCATTER, SQUEEZE } from "./cruizer-choreo.js?v=7";
 import { decode } from "./cruizer-points.js?v=1";
-import { CAP, FOV, STAGES, seatsOf } from "./cruizer-stage.js?v=3";
+import { CAP, FOV, STAGES, seatsOf } from "./cruizer-stage.js?v=4";
 
 const f = value => value.toFixed(5);
 const RIDE = 0.12;
@@ -90,7 +90,7 @@ const radial = (size, stops) => {
     return texture;
 };
 
-const numeralTexture = (digit, width, height) => {
+const numeralTexture = (digit, width, height, mark = 0.52) => {
     const pathNode = document.querySelector(`#hx-digit-${digit} path`);
     const canvas = document.createElement("canvas");
     const w = 512;
@@ -102,7 +102,7 @@ const numeralTexture = (digit, width, height) => {
         const tall = canvas.height * 0.4;
         const s = tall / 700;
         g.save();
-        g.translate((canvas.width - advance * s) / 2, canvas.height * 0.52 - tall / 2 + 700 * s);
+        g.translate((canvas.width - advance * s) / 2, canvas.height * mark - tall / 2 + 700 * s);
         g.scale(s, -s);
         g.lineJoin = "round";
         g.lineWidth = 3.2 / s;
@@ -140,7 +140,7 @@ const buildSteps = (stage, group) => {
         const face = new THREE.Mesh(
             new THREE.PlaneGeometry(step.width, step.height),
             new THREE.MeshBasicMaterial({
-                map: numeralTexture(i + 1, step.width, step.height),
+                map: numeralTexture(i + 1, step.width, step.height, step.mark),
                 color: look.trim,
                 transparent: true,
                 opacity: 0.55,

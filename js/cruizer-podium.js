@@ -1,7 +1,7 @@
 import {
     buildTimeline, fieldStyle, heldOf, labelAt, numeralsAt, pickFit, podiumBox, poolSize, posterRect, presenceAt, stateAt, stepRects
 } from "./cruizer-choreo.js?v=7";
-import { pickStage } from "./cruizer-stage.js?v=3";
+import { pickStage } from "./cruizer-stage.js?v=4";
 
 const section = document.querySelector(".rs");
 const stick = section && section.querySelector(".rs-stick");
@@ -10,7 +10,7 @@ const rows = section ? [...section.querySelectorAll(".rs-row")] : [];
 
 const MODEL_URL = new URL("../models/cruizer-points.bin?v=1", import.meta.url);
 const CLASSIC_URL = new URL("../models/classic-points.bin?v=3", import.meta.url);
-const SCENE_URL = "./cruizer-scene.js?v=9";
+const SCENE_URL = "./cruizer-scene.js?v=10";
 const LIBRARY_BYTES = 742000;
 const MODEL_BYTES = 1260000;
 const LIBRARY_LIMIT = 10000;
