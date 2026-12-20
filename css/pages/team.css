@@ -105,6 +105,7 @@
 
 .tm-subteams {
     padding-top: clamp(24px, 3vw, 48px);
+    padding-bottom: 0;
     background: rgb(6, 20, 63);
     overflow-x: clip;
 }
@@ -318,7 +319,9 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    background: rgb(2, 9, 30);
+    background: rgb(6, 20, 63);
+    --fold-row: max(132px, min(14.7vw, calc((100svh - var(--header) - 16px) / 4)));
+    --fold-pad: clamp(8px, .7vw, 14px);
 }
 
 .tm-fold-row {
@@ -330,8 +333,10 @@
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
     grid-template-rows: auto 1fr;
     column-gap: clamp(20px, 3vw, 48px);
-    padding: clamp(10px, 1vw, 14px) 0;
-    margin-bottom: 8px;
+    height: var(--fold-row);
+    box-sizing: border-box;
+    padding: var(--fold-pad) 0;
+    margin: 0;
     background: rgb(6, 20, 63);
 }
 
@@ -387,7 +392,7 @@
 .tm-fold-media {
     grid-column: 3;
     grid-row: 1 / -1;
-    height: clamp(170px, 24svh, 260px);
+    height: 100%;
     aspect-ratio: 4 / 3;
     justify-self: end;
 }
@@ -406,8 +411,7 @@
     inset: 0 -100vmax 0 -100vmax;
     z-index: -1;
     background: inherit;
-    border-top: 1px solid rgba(255, 255, 255, .45);
-    box-shadow: 0 22px 48px -10px rgba(0, 0, 0, .38);
+    border-top: 1px solid rgba(255, 255, 255, .12);
     pointer-events: none;
 }
 
@@ -429,6 +433,16 @@
 @media (min-width: 992px) {
     .tm-fold {
         clip-path: inset(-2px -100vmax -2px -100vmax);
+    }
+}
+
+@media (max-width: 991px) {
+    .tm-fold-row {
+        height: auto;
+    }
+
+    .tm-fold-media {
+        height: clamp(150px, 24svh, 220px);
     }
 }
 
