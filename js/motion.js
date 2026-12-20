@@ -58,23 +58,11 @@
 
     root.classList.add("has-smooth-scroll");
 
-    const PRESETS = {
-        a: { lerp: .085, wheelMultiplier: .9 },
-        b: { lerp: .04, wheelMultiplier: 1, drive: .3, settle: 700 },
-        c: { duration: 1.8, easing: t => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)), wheelMultiplier: 1 }
-    };
-    const preset = (() => {
-        try {
-            const asked = new URLSearchParams(location.search).get("scroll");
-            if (asked === "off") sessionStorage.removeItem("hx-scroll");
-            else if (PRESETS[asked]) sessionStorage.setItem("hx-scroll", asked);
-            return PRESETS[sessionStorage.getItem("hx-scroll")] || PRESETS.a;
-        } catch (error) {
-            return PRESETS.a;
-        }
-    })();
-
-    let lerp = preset.lerp;
+    const DRIVE = .3;
+    const GLIDE = .055;
+    const SETTLE = 600;
+    const STOP = 150;
+    let lerp = GLIDE;
     let lastWheel = -1e9;
     let lastTick = 0;
     let fast = 0;
@@ -82,7 +70,7 @@
     let pending = 0;
     let pad = false;
     let released = false;
-    if (preset.drive) window.addEventListener("wheel", event => {
+    window.addEventListener("wheel", event => {
         const stamp = event.timeStamp;
         const size = Math.abs(event.deltaY);
         const gap = stamp - lastWheel;
@@ -113,17 +101,15 @@
         const dt = Math.min(now - lastTick, 100);
         lastTick = now;
         const driving = pad && !released && now - lastWheel < 100;
-        lerp += ((driving ? preset.drive : preset.lerp) - lerp) * (1 - Math.exp(-dt / (driving ? 20 : now - lastWheel < 100 ? preset.settle : 150)));
+        lerp += ((driving ? DRIVE : GLIDE) - lerp) * (1 - Math.exp(-dt / (driving ? 20 : now - lastWheel < 100 ? SETTLE : STOP)));
         const animate = lenis.animate;
         if (animate.isRunning && animate.lerp) animate.lerp = lerp;
     };
 
     const lenis = new window.Lenis({
         autoRaf: false,
-        lerp: preset.lerp,
-        duration: preset.duration,
-        easing: preset.easing,
-        wheelMultiplier: preset.wheelMultiplier,
+        lerp: GLIDE,
+        wheelMultiplier: 1,
         touchMultiplier: 1,
         smoothWheel: true,
         syncTouch: false,
@@ -139,7 +125,7 @@
     });
 
     gsap.ticker.add(time => {
-        if (preset.drive) steer();
+        steer();
         lenis.raf(time * 1000);
     });
     gsap.ticker.lagSmoothing(0);

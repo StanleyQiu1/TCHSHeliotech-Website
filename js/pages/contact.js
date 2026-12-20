@@ -323,7 +323,7 @@
         sent.focus({ preventScroll: true });
         const wide = write && window.matchMedia("(min-width: 960px)").matches;
         const target = wide ? write : sent;
-        if (window.HX && window.HX.lenis) window.HX.lenis.scrollTo(target, { offset: -80 });
+        if (window.HX && window.HX.lenis) window.HX.lenis.scrollTo(target, { offset: -80, duration: .8, easing: t => 1 - Math.pow(1 - t, 4) });
         else target.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
     };
 
