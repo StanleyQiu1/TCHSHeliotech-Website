@@ -60,27 +60,20 @@
 
     const DRIVE_LERP = .2;
     const GLIDE_LERP = .085;
-    let pad = false;
     let lastWheel = -1e9;
+    window.addEventListener("wheel", () => {
+        lastWheel = performance.now();
+    }, { passive: true });
     const lenis = new window.Lenis({
         autoRaf: false,
         lerp: DRIVE_LERP,
-        wheelMultiplier: 1.15,
+        wheelMultiplier: 1,
         touchMultiplier: 1,
         smoothWheel: true,
         syncTouch: false,
         anchors: { offset: 0 },
         stopInertiaOnNavigate: true,
-        prevent: node => node.closest && node.closest("[data-lenis-prevent], canvas[data-orbit]"),
-        virtualScroll: ({ event }) => {
-            if (event.type !== "wheel") return true;
-            if (event.timeStamp - lastWheel > 220) {
-                pad = event.deltaMode === 0 && (event.deltaX !== 0 || !Number.isInteger(event.deltaY) || Math.abs(event.deltaY) < 40);
-                if (pad && lenis.isSmooth) lenis.reset();
-            }
-            lastWheel = event.timeStamp;
-            return !pad;
-        }
+        prevent: node => node.closest && node.closest("[data-lenis-prevent], canvas[data-orbit]")
     });
     HX.lenis = lenis;
 
