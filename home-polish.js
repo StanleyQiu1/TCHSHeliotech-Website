@@ -21,5 +21,21 @@
         }, { threshold: .22, rootMargin: "0px 0px -6% 0px" });
         reveals.forEach(el => io.observe(el));
     }
+    const champion = document.querySelector(".page-home .hx-spec + .hx-head .hx-h");
+    const { gsap, ScrollTrigger } = window;
+    if (champion && !reduce && gsap && ScrollTrigger) {
+        gsap.registerPlugin(ScrollTrigger);
+        gsap.fromTo(champion, { y: 70, opacity: 1 }, {
+            y: 190,
+            opacity: 0,
+            ease: "none",
+            scrollTrigger: {
+                trigger: champion,
+                start: "top 42%",
+                end: "top 4%",
+                scrub: true
+            }
+        });
+    }
     window.hpReady = true;
 })();

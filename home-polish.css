@@ -884,3 +884,8 @@
     padding-inline: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
     background: linear-gradient(180deg, var(--cobalt), var(--ink) calc(var(--section-y) * .6));
 }
+
+.page-home .hx-spec + .hx-head .hx-h {
+    position: relative;
+    z-index: 1;
+}
