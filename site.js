@@ -292,19 +292,6 @@
         onScroll(render);
     }
 
-    const footer = document.querySelector(".site-footer");
-    if (footer) {
-        const root = document.documentElement;
-        const fitFooter = () => {
-            const height = footer.offsetHeight;
-            root.style.setProperty("--footer-h", `${height}px`);
-            root.classList.toggle("has-footer-reveal", height <= window.innerHeight * .92);
-        };
-        fitFooter();
-        window.addEventListener("resize", fitFooter);
-        if ("ResizeObserver" in window) new ResizeObserver(fitFooter).observe(footer);
-    }
-
     const revealPick = [
         "main h2.et.is-sized",
         ".pg-head-foot > *",

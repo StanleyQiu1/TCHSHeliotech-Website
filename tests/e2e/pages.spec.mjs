@@ -63,7 +63,7 @@ for (const { file, slug } of PAGES) {
             expect(problems).toEqual([]);
         });
 
-        test("reveal footer sits still under the page and ends fully in view", async ({ page, problems }) => {
+        test("footer scrolls with the page and ends fully in view", async ({ page, problems }) => {
             await open(page, file);
             const footer = page.locator(".site-footer");
             await expect(footer.locator(".footer-wordmark")).toHaveCount(1);
@@ -73,13 +73,10 @@ for (const { file, slug } of PAGES) {
             await scrollTo(page, max);
             const after = await footer.boundingBox();
             const view = page.viewportSize();
-            const mode = await page.evaluate(() => ({
-                reveal: document.documentElement.classList.contains("has-footer-reveal"),
-                position: getComputedStyle(document.querySelector(".site-footer")).position
-            }));
-            expect(["fixed", "sticky"], "footer is pinned, not scrolled").toContain(mode.position);
-            expect(Math.abs(after.y + Math.min(after.height, view.height) - view.height), "footer ends at the bottom of the window").toBeLessThanOrEqual(2);
-            if (mode.reveal) expect(Math.abs(after.y - before.y), "fixed footer does not move while the page slides off it").toBeLessThanOrEqual(2);
+            const position = await page.evaluate(() => getComputedStyle(document.querySelector(".site-footer")).position);
+            expect(position, "footer is part of the page flow").toBe("relative");
+            expect(before.y - after.y, "footer moves up with the page").toBeGreaterThan(100);
+            expect(Math.abs(after.y + after.height - view.height), "footer ends at the bottom of the window").toBeLessThanOrEqual(2);
             expect(problems).toEqual([]);
         });
     });

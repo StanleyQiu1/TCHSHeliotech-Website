@@ -2206,30 +2206,6 @@ html:has(.hx-reel.is-3d) {
     color: var(--white);
 }
 
-.has-footer-reveal main {
-    margin-bottom: var(--footer-h, 0px);
-    box-shadow: 0 1px 0 var(--line);
-}
-
-.has-footer-reveal .site-footer {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 0;
-}
-
-html:not(.has-footer-reveal) .site-footer {
-    position: sticky;
-    bottom: min(0px, calc(100dvh - var(--footer-h) - var(--header)));
-    z-index: 0;
-}
-
-html:not(.has-footer-reveal) .site-footer:has(:focus-visible) {
-    position: relative;
-    bottom: auto;
-}
-
 .footer-wordmark {
     margin: 0 0 14px;
     color: var(--tint);
