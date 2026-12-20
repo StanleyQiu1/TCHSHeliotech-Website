@@ -139,7 +139,7 @@
 
 .sp-tier-amt {
     font-family: var(--font-head);
-    font-size: var(--fs-body);
+    font-size: var(--fs-lede);
     letter-spacing: .12em;
     font-variant-numeric: tabular-nums;
     color: var(--metal);
@@ -271,6 +271,8 @@
 
 
 .sp-name.is-open {
+    background: rgba(255, 159, 28, .08);
+    letter-spacing: .1em;
     display: inline-flex;
     align-items: center;
     gap: .7em;
@@ -360,8 +362,7 @@
 
 @media (hover: hover) and (pointer: fine) {
     .sp-name.is-open:hover {
-        color: var(--white);
-        border-color: var(--white);
+        background: rgba(255, 159, 28, .16);
     }
 
     .sp-more-link:hover,
@@ -383,7 +384,7 @@
     flex: none;
     width: 7px;
     height: 7px;
-    margin: 0 2px 0 0;
+    margin: 0 4px 0 -2px;
     border-top: 2px solid currentColor;
     border-right: 2px solid currentColor;
     transform: rotate(45deg);
@@ -392,12 +393,17 @@
 body[data-spv="b"] .sp-name.is-open {
     display: flex;
     justify-content: space-between;
-    width: min(100%, 28ch);
+    width: min(100%, 22ch);
     min-height: 56px;
     padding: 0 4px;
+    background: transparent;
     border: 0;
-    border-top: 1px solid var(--amber);
+    border-block: 1px solid rgba(255, 159, 28, .6);
     border-radius: 0;
+}
+
+body[data-spv="c"] .sp-name.is-open:focus-visible {
+    outline-color: var(--white);
 }
 
 body[data-spv="c"] .sp-name.is-open {
@@ -410,7 +416,9 @@ body[data-spv="c"] .sp-name.is-open {
 body[data-spv="b"] .pg-cover.has-text .pg-cover-text,
 body[data-spv="b"] .pg-cover.has-text .sp-cover-motto {
     padding: clamp(16px, 2vw, 32px) clamp(20px, 2.6vw, 40px);
-    background: var(--ink);
+    background: rgba(6, 20, 63, .84);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     box-shadow: inset 4px 0 0 var(--amber);
     text-shadow: none;
 }
@@ -424,15 +432,30 @@ body[data-spv="c"] .pg-cover.has-text .pg-cover-frame::after {
 }
 
 body[data-spv="c"] .pg-cover.has-text .sp-cover-motto {
-    top: 0;
-    bottom: 0;
-    display: flex;
-    align-items: center;
+    font-weight: 400;
 }
 
 @media (hover: hover) and (pointer: fine) {
     body[data-spv="c"] .sp-name.is-open:hover {
-        background: var(--amber-soft);
-        border-color: var(--amber-soft);
+        background: var(--amber);
+        filter: brightness(1.1);
+    }
+}
+
+.sp-names {
+    gap: .3em 0;
+}
+
+.sp-tier-meta {
+    gap: 12px;
+}
+
+@media (max-width: 800px) {
+    body[data-spv="c"] .pg-cover.has-text .pg-cover-frame::after {
+        background: linear-gradient(to top, rgba(6, 20, 63, .92) 0%, rgba(6, 20, 63, .62) 55%, rgba(6, 20, 63, .15) 100%);
+    }
+
+    .sp-tier {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
