@@ -27,15 +27,15 @@ const turns = TL.segments.filter(s => s.type === "turn");
 const travel = TL.segments.find(s => s.type === "travel");
 const holds = TL.segments.filter(s => s.type === "dwell");
 
-test("timeline is hold, turn, hold, travel, hold, turn, hold for two firsts then two seconds", () => {
-    assert.deepEqual(TL.segments.map(s => s.type), ["dwell", "turn", "dwell", "travel", "dwell", "turn", "dwell"]);
-    assert.ok(holds.every(s => !s.spin));
+test("timeline is spin, turn, hold, travel, turn, hold, turn, hold for two firsts then two seconds", () => {
+    assert.deepEqual(TL.segments.map(s => s.type + (s.spin ? "*" : "")), ["dwell*", "turn", "dwell", "travel", "turn", "dwell", "turn", "dwell"]);
+    assert.ok(holds.slice(1).every(s => !s.spin));
     assert.deepEqual(TL.steps, [0, 0, 1, 1]);
 });
 
 test("a step with a single result still gets its full turn", () => {
     const tl = buildTimeline([1, 2]);
-    assert.deepEqual(tl.segments.map(s => s.type + (s.spin ? "*" : "")), ["dwell*", "travel", "dwell*"]);
+    assert.deepEqual(tl.segments.map(s => s.type + (s.spin ? "*" : "")), ["dwell*", "travel", "turn", "dwell"]);
     const seg = tl.segments[0];
     assert.equal(stateAt(tl, seg.start).yaw, BASE_YAW);
     assert.ok(Math.abs(stateAt(tl, seg.end - 1e-9).yaw - BASE_YAW - TURN) < 1e-6);
@@ -67,8 +67,9 @@ test("the car never stands on the third step", () => {
     }
 });
 
-test("each step gets exactly one full turn and it only ever runs forwards", () => {
-    assert.equal(turns.length, 2);
+test("every result change is one full turn that only ever runs forwards", () => {
+    assert.equal(turns.length, 3);
+    const stepsOf = [0, 1, 1];
     turns.forEach((seg, k) => {
         assert.equal(stateAt(TL, seg.start).yaw, BASE_YAW);
         assert.ok(Math.abs(stateAt(TL, seg.end - 1e-9).yaw - BASE_YAW - TURN) < 1e-6);
@@ -77,7 +78,8 @@ test("each step gets exactly one full turn and it only ever runs forwards", () =
         sweep(seg, 200, p => {
             const s = stateAt(TL, p);
             assert.ok(s.yaw >= prev - 1e-12);
-            assert.deepEqual([s.stepA, s.stepB, s.w, s.silverA], [k, k, 0, k]);
+            assert.deepEqual([s.stepA, s.stepB, s.w], [stepsOf[k], stepsOf[k], 0]);
+            assert.equal(s.silverA, s.silverB);
             prev = s.yaw;
         });
     });
@@ -90,8 +92,7 @@ test("a full turn ends facing the same way, so the handoff to the next state has
 });
 
 test("the text changes while the car turns: the swap starts and ends inside each turn", () => {
-    turns.forEach((seg, k) => {
-        const from = k * 2;
+    turns.forEach((seg, from) => {
         assert.equal(labelAt(TL, seg.start), from);
         assert.equal(labelAt(TL, seg.end), from + 1);
         assert.ok(Math.abs(labelAt(TL, (seg.start + seg.end) / 2) - from - 0.5) < 1e-9);
@@ -111,28 +112,59 @@ test("the text changes while the car turns: the swap starts and ends inside each
     });
 });
 
+test("the first result opens with a full spin on the first step without moving the text", () => {
+    const seg = holds[0];
+    assert.equal(stateAt(TL, seg.start).yaw, BASE_YAW);
+    assert.ok(Math.abs(stateAt(TL, seg.end - 1e-9).yaw - BASE_YAW - TURN) < 1e-6);
+    sweep(seg, 100, p => {
+        assert.equal(stateAt(TL, p).stepA, 0);
+        assert.equal(labelAt(TL, p), 0);
+    });
+});
+
 test("holds never turn and never move the text", () => {
-    holds.forEach((seg, i) => sweep(seg, 100, p => {
+    holds.slice(1).forEach((seg, k) => sweep(seg, 100, p => {
+        const i = k + 1;
         assert.equal(stateAt(TL, p).yaw, BASE_YAW);
         assert.equal(stateAt(TL, p).w, 0);
         assert.equal(labelAt(TL, p), i);
     }));
 });
 
-test("the travel runs from the first step to the second, gold to silver", () => {
+test("the travel carries the car from the first step to the second still gold, under the old text", () => {
     const mid = stateAt(TL, MARKS.flight);
-    assert.deepEqual([mid.stepA, mid.stepB, mid.silverA, mid.silverB], [0, 1, 0, 1]);
+    assert.deepEqual([mid.stepA, mid.stepB, mid.silverA, mid.silverB], [0, 1, 0, 0]);
     assert.ok(Math.abs(mid.w - 0.5) < 1e-9);
     let prev = -1;
     sweep(travel, 100, p => {
         const s = stateAt(TL, p);
         assert.ok(s.w >= prev);
         assert.equal(s.yaw, BASE_YAW);
-        assert.ok(s.silverA === 0 && s.silverB === 1);
+        assert.equal(labelAt(TL, p), 1);
         prev = s.w;
     });
-    assert.equal(labelAt(TL, travel.start + (travel.end - travel.start) * 0.25), 1);
-    assert.equal(labelAt(TL, travel.start + (travel.end - travel.start) * 0.75), 2);
+});
+
+test("after landing on the second step the car spins once and turns silver as the text changes", () => {
+    const seg = TL.segments[TL.segments.indexOf(travel) + 1];
+    assert.equal(seg.type, "turn");
+    assert.equal(MARKS.arrival, (seg.start + seg.end) / 2);
+    const begin = stateAt(TL, seg.start);
+    const end = stateAt(TL, seg.end - 1e-9);
+    assert.deepEqual([begin.stepA, begin.w, begin.silverA, begin.yaw], [1, 0, 0, BASE_YAW]);
+    assert.ok(Math.abs(end.silverA - 1) < 1e-6);
+    assert.ok(Math.abs(end.yaw - BASE_YAW - TURN) < 1e-6);
+    const mid = stateAt(TL, MARKS.arrival);
+    assert.ok(Math.abs(mid.silverA - 0.5) < 1e-9);
+    assert.ok(Math.abs(labelAt(TL, MARKS.arrival) - 1.5) < 1e-9);
+    let prev = -1;
+    sweep(seg, 200, p => {
+        const s = stateAt(TL, p);
+        assert.ok(s.silverA >= prev - 1e-12);
+        assert.equal(s.silverA, s.silverB);
+        assert.ok(Math.abs(s.silverA - (labelAt(TL, p) - 1)) < 1e-9, "colour and text change together");
+        prev = s.silverA;
+    });
 });
 
 test("every particle leaves at w 0 and lands at w 1, front of the car first", () => {

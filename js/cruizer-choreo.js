@@ -12,7 +12,7 @@ export const WIDE_BIAS = 0.72;
 export const CAR = { length: 5.02, height: 1.48, width: 1.7 };
 export const DURATIONS = { lead: 0.25, hold: 0.5, turn: 1.6, travel: 1.2, tail: 0.25 };
 export const SPIN_EDGE = 0.08;
-export const LABEL_WINDOW = { turn: [0.2, 0.8], travel: [0.3, 0.7] };
+export const LABEL_WINDOW = { turn: [0.2, 0.8] };
 export const LABEL_FADE = { out: 2, in: 0.8 };
 export const TOP_GAP = 16;
 export const CAR_STEPS = 2;
@@ -63,9 +63,9 @@ export function buildTimeline(places) {
         t += length;
     };
     steps.forEach((step, i) => {
-        const arrived = i === 0 || steps[i - 1] !== step;
-        if (i > 0) push({ type: arrived ? "travel" : "turn", from: i - 1, to: i }, arrived ? DURATIONS.travel : DURATIONS.turn);
-        const alone = arrived && steps[i + 1] !== step;
+        if (i > 0 && steps[i - 1] !== step) push({ type: "travel", from: i - 1, to: i }, DURATIONS.travel);
+        if (i > 0) push({ type: "turn", from: i - 1, to: i }, DURATIONS.turn);
+        const alone = i === 0;
         push({ type: "dwell", entry: i, spin: alone }, alone ? DURATIONS.turn : DURATIONS.hold);
     });
     const units = t + DURATIONS.tail;
@@ -88,7 +88,7 @@ const locate = (timeline, p) => {
     return { segment: last, t: 1 };
 };
 
-const resting = (step, turn) => ({ stepA: step, stepB: step, w: 0, yaw: BASE_YAW + turn * Math.PI * 2, silverA: silverOf(step), silverB: silverOf(step) });
+const resting = (step, turn, silver = silverOf(step)) => ({ stepA: step, stepB: step, w: 0, yaw: BASE_YAW + turn * Math.PI * 2, silverA: silver, silverB: silver });
 
 export function stateAt(timeline, p) {
     const { segment, t } = locate(timeline, p);
@@ -96,9 +96,12 @@ export function stateAt(timeline, p) {
     if (segment.type === "travel") {
         const a = steps[segment.from];
         const b = steps[segment.to];
-        return { stepA: a, stepB: b, w: t, yaw: BASE_YAW, silverA: silverOf(a), silverB: silverOf(b) };
+        return { stepA: a, stepB: b, w: t, yaw: BASE_YAW, silverA: silverOf(a), silverB: silverOf(a) };
     }
-    if (segment.type === "turn") return resting(steps[segment.to], ease(t));
+    if (segment.type === "turn") {
+        const swap = smoothstep(LABEL_WINDOW.turn[0], LABEL_WINDOW.turn[1], t);
+        return resting(steps[segment.to], ease(t), lerp(silverOf(steps[segment.from]), silverOf(steps[segment.to]), swap));
+    }
     return resting(steps[segment.entry], segment.spin ? ease(clamp01((t - SPIN_EDGE) / (1 - SPIN_EDGE * 2))) : 0);
 }
 
@@ -135,13 +138,15 @@ export function marksOf(timeline) {
     const mid = s => (s ? (s.start + s.end) / 2 : 0);
     const dwells = segments.filter(s => s.type === "dwell");
     const turns = segments.filter(s => s.type === "turn");
+    const travel = segments.findIndex(s => s.type === "travel");
     return {
         start: mid(dwells[0]),
         firstSpin: mid(turns[0]),
         firstHold: mid(dwells[1]),
-        flight: mid(segments.find(s => s.type === "travel")),
+        flight: mid(segments[travel]),
+        arrival: mid(segments[travel + 1]),
         landed: mid(dwells[2]),
-        secondSpin: mid(turns[1]),
+        secondSpin: mid(turns[turns.length - 1]),
         lastHold: mid(dwells[3])
     };
 }
