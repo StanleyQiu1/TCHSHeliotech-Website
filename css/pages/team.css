@@ -318,7 +318,7 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--line);
+    background: rgb(2, 9, 30);
 }
 
 .tm-fold-row {
@@ -331,7 +331,8 @@
     grid-template-rows: auto 1fr;
     column-gap: clamp(20px, 3vw, 48px);
     padding: clamp(10px, 1vw, 14px) 0;
-    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+    background: rgb(6, 20, 63);
 }
 
 .tm-fold-row:first-child {
@@ -405,6 +406,8 @@
     inset: 0 -100vmax 0 -100vmax;
     z-index: -1;
     background: inherit;
+    border-top: 1px solid rgba(255, 255, 255, .45);
+    box-shadow: 0 16px 28px -6px rgba(0, 0, 0, .7);
     pointer-events: none;
 }
 

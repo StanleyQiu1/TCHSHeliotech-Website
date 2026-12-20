@@ -91,9 +91,23 @@
         photos.forEach(photo => seen.observe(photo));
     };
 
+    const grow = () => {
+        const HX = window.HX;
+        const net = window.HXNet || null;
+        if (!HX || !HX.gsap || !HX.ScrollTrigger || (net && net.lite)) return;
+        photos.forEach(photo => {
+            HX.gsap.fromTo(photo, { scale: 0.75 }, {
+                scale: 1,
+                ease: "none",
+                scrollTrigger: { trigger: photo, start: "0% 100%", end: "100% 0%", scrub: 0.25 }
+            });
+        });
+    };
+
     const begin = () => {
         place();
         warm();
+        grow();
         let timer = 0;
         window.addEventListener("resize", () => {
             clearTimeout(timer);
