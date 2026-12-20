@@ -411,8 +411,12 @@
     inset: 0 -100vmax 0 -100vmax;
     z-index: -1;
     background: inherit;
-    border-top: 1px solid rgba(255, 255, 255, .16);
+    border-bottom: 1px solid rgba(255, 255, 255, .16);
     pointer-events: none;
+}
+
+.tm-fold-row:last-child::before {
+    border-bottom: 0;
 }
 
 .tm-fold-row::after {
@@ -431,6 +435,10 @@
 }
 
 @media (min-width: 992px) {
+    .tm-fold-media {
+        margin-right: calc(14px - max(var(--gutter), (100vw - var(--max)) / 2));
+    }
+
     .tm-fold {
         clip-path: inset(-2px -100vmax -2px -100vmax);
     }
