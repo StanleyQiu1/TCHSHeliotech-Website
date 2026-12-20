@@ -411,7 +411,7 @@
     inset: 0 -100vmax 0 -100vmax;
     z-index: -1;
     background: inherit;
-    border-top: 1px solid rgba(255, 255, 255, .12);
+    border-top: 1px solid rgba(255, 255, 255, .16);
     pointer-events: none;
 }
 
