@@ -2969,6 +2969,11 @@ html.lenis body {
     height: auto;
 }
 
+html,
+body {
+    overscroll-behavior-x: none;
+}
+
 html.has-smooth-scroll {
     scroll-behavior: auto;
 }
