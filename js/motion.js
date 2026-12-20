@@ -58,16 +58,10 @@
 
     root.classList.add("has-smooth-scroll");
 
-    const DRIVE_LERP = .2;
-    const GLIDE_LERP = .085;
-    let lastWheel = -1e9;
-    window.addEventListener("wheel", () => {
-        lastWheel = performance.now();
-    }, { passive: true });
     const lenis = new window.Lenis({
         autoRaf: false,
-        lerp: DRIVE_LERP,
-        wheelMultiplier: 1,
+        lerp: .085,
+        wheelMultiplier: .9,
         touchMultiplier: 1,
         smoothWheel: true,
         syncTouch: false,
@@ -82,13 +76,7 @@
         emit();
     });
 
-    gsap.ticker.add(time => {
-        const animate = lenis.animate;
-        if (animate && animate.isRunning && animate.lerp) {
-            animate.lerp = performance.now() - lastWheel < 90 ? DRIVE_LERP : GLIDE_LERP;
-        }
-        lenis.raf(time * 1000);
-    });
+    gsap.ticker.add(time => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
 
     ScrollTrigger.addEventListener("refresh", () => lenis.resize());
