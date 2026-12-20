@@ -1,6 +1,7 @@
 import {
     buildTimeline, fieldStyle, heldOf, labelAt, numeralsAt, pickFit, podiumBox, poolSize, posterRect, presenceAt, stateAt, stepRects
-} from "./cruizer-choreo.js?v=4";
+} from "./cruizer-choreo.js?v=6";
+import { pickStage } from "./cruizer-stage.js?v=1";
 
 const section = document.querySelector(".rs");
 const stick = section && section.querySelector(".rs-stick");
@@ -8,9 +9,10 @@ const list = section && section.querySelector(".rs-list");
 const rows = section ? [...section.querySelectorAll(".rs-row")] : [];
 
 const MODEL_URL = new URL("../models/cruizer-points.bin?v=1", import.meta.url);
-const SCENE_URL = "./cruizer-scene.js?v=4";
+const CLASSIC_URL = new URL("../models/classic-points.bin?v=1", import.meta.url);
+const SCENE_URL = "./cruizer-scene.js?v=6";
 const LIBRARY_BYTES = 742000;
-const MODEL_BYTES = 630000;
+const MODEL_BYTES = 1260000;
 const LIBRARY_LIMIT = 10000;
 const MODEL_LIMIT = 12000;
 const IDLE_FRAME = 1000 / 30;
@@ -69,6 +71,7 @@ function boot() {
     let stopMonitor = null;
     let visible = false;
     let fit = null;
+    let fit3 = null;
     let progress = 0;
     let frame = 0;
     let lastFrame = 0;
@@ -118,13 +121,17 @@ function boot() {
             ? { x0: gutter, x1: width - gutter, y0: 0, y1: height - 8 }
             : podiumBox({ width, height }, labelBottom, gutter, parseFloat(getComputedStyle(stick).paddingBottom) || 16);
         fit = pickFit(area);
+        fit3 = pickStage(area, { width, height });
         stage.dataset.layout = fit.name;
         stepRects(fit).forEach((rect, i) => {
             box(steps[i].top, rect.top);
             box(steps[i].face, rect.face);
             steps[i].band.style.height = rect.band.toFixed(1) + "px";
         });
-        if (scene) scene.resize(width, height);
+        if (scene) {
+            scene.resize(width, height);
+            scene.fit(fit3);
+        }
     };
 
     const labels = () => {
@@ -157,11 +164,16 @@ function boot() {
             return;
         }
         const state = stateAt(timeline, progress);
-        numerals(presenceAt(state));
+        const presence = presenceAt(state);
+        numerals(presence);
         if (mode === "live" && scene) {
-            scene.set(state, fit);
-            scene.draw();
-            lastFrame = performance.now();
+            scene.set(state, presence);
+            if (visible && !document.hidden) {
+                scene.draw();
+                lastFrame = performance.now();
+            } else {
+                lastFrame = 0;
+            }
         } else {
             putPoster(poster, state);
         }
@@ -207,10 +219,10 @@ function boot() {
         const limit = (promise, ms, bytes, label) => (net ? net.timeout(promise, net.budget(bytes, ms), label) : promise);
         loading = Promise.all([
             limit(import(SCENE_URL), LIBRARY_LIMIT, LIBRARY_BYTES, "car library"),
-            limit(fetch(MODEL_URL).then(res => {
+            limit(Promise.all([MODEL_URL, CLASSIC_URL].map(url => fetch(url).then(res => {
                 if (!res.ok) throw new Error("model " + res.status);
                 return res.arrayBuffer();
-            }), MODEL_LIMIT, MODEL_BYTES, "car model")
+            }))), MODEL_LIMIT, MODEL_BYTES, "car model")
         ]);
         return loading;
     };
@@ -219,12 +231,12 @@ function boot() {
 
     const goLive = async () => {
         try {
-            const [library, bin] = await loadScene();
+            const [library, bins] = await loadScene();
             if (fallen) return;
             await pause();
-            const points = library.decode(bin, poolSize(window.innerWidth, navigator.deviceMemory));
+            const points = library.decode(bins[0], poolSize(window.innerWidth, navigator.deviceMemory), bins[1]);
             await pause();
-            const next = library.createCruizer(canvas, {
+            const next = library.createPodium(canvas, {
                 points,
                 dpr: window.devicePixelRatio || 1,
                 onLost: () => toPoster("context-lost")

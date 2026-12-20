@@ -50,6 +50,7 @@ export const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2
 
 export const stepOf = place => Math.min(2, Math.max(0, (Number(place) || 1) - 1));
 export const silverOf = step => (step >= 1 ? 1 : 0);
+export const classicOf = step => (step >= 1 ? 1 : 0);
 export const ease = t => t * t * (3 - 2 * t);
 export const particleT = (w, delay, lag = LAG) => clamp01(w * (1 + lag) - delay * lag);
 export const project = (y, z) => y * COS - z * SIN;
@@ -88,7 +89,7 @@ const locate = (timeline, p) => {
     return { segment: last, t: 1 };
 };
 
-const resting = (step, turn, silver = silverOf(step)) => ({ stepA: step, stepB: step, w: 0, yaw: BASE_YAW + turn * Math.PI * 2, silverA: silver, silverB: silver });
+const resting = (step, turn, silver = silverOf(step)) => ({ stepA: step, stepB: step, w: 0, yaw: BASE_YAW + turn * Math.PI * 2, silverA: silver, silverB: silver, classicA: classicOf(step), classicB: classicOf(step) });
 
 export function stateAt(timeline, p) {
     const { segment, t } = locate(timeline, p);
@@ -96,7 +97,7 @@ export function stateAt(timeline, p) {
     if (segment.type === "travel") {
         const a = steps[segment.from];
         const b = steps[segment.to];
-        return { stepA: a, stepB: b, w: t, yaw: BASE_YAW, silverA: silverOf(a), silverB: silverOf(a) };
+        return { stepA: a, stepB: b, w: t, yaw: BASE_YAW, silverA: silverOf(a), silverB: silverOf(a), classicA: classicOf(a), classicB: classicOf(b) };
     }
     if (segment.type === "turn") {
         const swap = smoothstep(LABEL_WINDOW.turn[0], LABEL_WINDOW.turn[1], t);
