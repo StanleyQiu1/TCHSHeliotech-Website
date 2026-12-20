@@ -10,7 +10,7 @@ const rows = section ? [...section.querySelectorAll(".rs-row")] : [];
 
 const MODEL_URL = new URL("../models/cruizer-points.bin?v=1", import.meta.url);
 const CLASSIC_URL = new URL("../models/classic-points.bin?v=3", import.meta.url);
-const SCENE_URL = "./cruizer-scene.js?v=10";
+const SCENE_URL = "./cruizer-scene.js?v=11";
 const LIBRARY_BYTES = 742000;
 const MODEL_BYTES = 1260000;
 const LIBRARY_LIMIT = 10000;

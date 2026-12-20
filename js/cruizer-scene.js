@@ -7,8 +7,6 @@ const f = value => value.toFixed(5);
 const RIDE = 0.12;
 const CRUIZER_SCALE = 1.1;
 const CLASSIC_SCALE = 0.96;
-const HALO = 2;
-const BOUND = 0.72;
 
 const vertex = `
 uniform float uW;
@@ -46,11 +44,11 @@ void main() {
     q += n * (arc * ${f(SCATTER)} + 0.012);
     vec4 view = viewMatrix * vec4(q, 1.0);
     gl_Position = projectionMatrix * view;
-    float px = uSize * uDist / max(0.5, -view.z);
-    gl_PointSize = clamp(px * (0.75 + aSeed.z * 0.7) * (1.0 + 0.15 * arc), 1.75 * uRatio, 5.5 * uRatio) * ${f(HALO)};
+    float near = mix(1.0, uDist / max(0.5, -view.z), 0.25);
+    gl_PointSize = clamp(uSize * near * (0.75 + aSeed.z * 0.7) * (1.0 + 0.15 * arc), 1.0 * uRatio, 5.0 * uRatio);
     float silver = mix(uSilverA, uSilverB, smoothstep(0.3, 0.7, tp));
     vec3 gold = mix(vec3(1.0, 0.6235, 0.1098), vec3(1.0, 0.7098, 0.2784), aSeed.x);
-    vec3 steel = mix(vec3(0.55, 0.68, 0.9), vec3(0.8, 0.9, 1.0), aSeed.x);
+    vec3 steel = mix(vec3(0.55, 0.68, 0.9), vec3(0.8, 0.9, 1.0), aSeed.x) * 0.45;
     float depth = mix(aSeed.w, aTarget.w, shape);
     float dim = mix(1.0, 0.24, min(1.0, depth * 1.6));
     float twinkle = 0.84 + 0.32 * sin(aSeed.z * 97.0 + uPhase * (1.4 + aSeed.x * 2.2));
@@ -62,12 +60,10 @@ const fragment = `
 uniform float uAlpha;
 varying vec3 vColor;
 void main() {
-    float d = length(gl_PointCoord - 0.5) * 2.0;
-    if (d > 1.0) discard;
-    float core = smoothstep(${f(1 / HALO)}, ${f(0.24 / HALO)}, d);
-    float halo = (1.0 - d) * (1.0 - d) * 0.16;
-    float a = (core + halo) * uAlpha;
-    gl_FragColor = vec4(vColor * a, a * ${f(BOUND)});
+    float d = length(gl_PointCoord - 0.5);
+    float a = smoothstep(0.5, 0.38, d) * uAlpha;
+    if (a < 0.01) discard;
+    gl_FragColor = vec4(vColor * a, a);
 }
 `;
 
@@ -218,7 +214,7 @@ export function createPodium(canvas, { points, dpr = 1, onLost }) {
         blending: THREE.CustomBlending,
         blendEquation: THREE.AddEquation,
         blendSrc: THREE.OneFactor,
-        blendDst: THREE.OneMinusSrcAlphaFactor
+        blendDst: THREE.OneFactor
     });
     const cloud = new THREE.Points(geometry, material);
     cloud.frustumCulled = false;
@@ -229,7 +225,7 @@ export function createPodium(canvas, { points, dpr = 1, onLost }) {
     let layout = "";
     let steps = [];
     let seats = [];
-    const baseAlpha = Math.min(0.9, Math.max(0.16, 26000 / points.count));
+    let baseAlpha = Math.min(0.9, Math.max(0.16, 26000 / points.count));
     const lost = event => {
         event.preventDefault();
         if (onLost) onLost();
@@ -269,7 +265,9 @@ export function createPodium(canvas, { points, dpr = 1, onLost }) {
         camera.setViewOffset(width, height, -shiftX, -shiftY, width, height);
         camera.updateProjectionMatrix();
         uniforms.uDist.value = distance;
-        uniforms.uSize.value = Math.min(4.25, Math.max(1.9, fit.unit * 0.04)) * renderer.getPixelRatio();
+        const size = Math.min(3.4, Math.max(1.5, fit.unit * 0.0276));
+        uniforms.uSize.value = size * renderer.getPixelRatio();
+        baseAlpha = Math.min(0.9, Math.max(0.08, (26000 / points.count) * ((fit.unit * 0.0276) / size) ** 2));
     };
 
     return {
