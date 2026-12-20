@@ -768,6 +768,13 @@
     padding-top: 6px;
 }
 
+@media (min-width: 1001px) {
+    .page-home .model-story p {
+        padding-top: 0;
+        text-box: trim-start cap alphabetic;
+    }
+}
+
 @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
     .page-home .model-story {
         width: min(540px, 40vw);
