@@ -18,7 +18,11 @@
 }
 
 .page-home .hx-small-media::after {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--cobalt) 100%, transparent) 0%, color-mix(in srgb, var(--cobalt) 95.7%, transparent) 5.25%, color-mix(in srgb, var(--cobalt) 84.4%, transparent) 10.5%, color-mix(in srgb, var(--cobalt) 68.4%, transparent) 15.75%, color-mix(in srgb, var(--cobalt) 50%, transparent) 21%, color-mix(in srgb, var(--cobalt) 31.6%, transparent) 26.25%, color-mix(in srgb, var(--cobalt) 15.6%, transparent) 31.5%, color-mix(in srgb, var(--cobalt) 4.3%, transparent) 36.75%, color-mix(in srgb, var(--cobalt) 0%, transparent) 42%), linear-gradient(180deg, color-mix(in srgb, var(--cobalt) 0%, transparent) 52%, color-mix(in srgb, var(--cobalt) 4.3%, transparent) 58%, color-mix(in srgb, var(--cobalt) 15.6%, transparent) 64%, color-mix(in srgb, var(--cobalt) 31.6%, transparent) 70%, color-mix(in srgb, var(--cobalt) 50%, transparent) 76%, color-mix(in srgb, var(--cobalt) 68.4%, transparent) 82%, color-mix(in srgb, var(--cobalt) 84.4%, transparent) 88%, color-mix(in srgb, var(--cobalt) 95.7%, transparent) 94%, color-mix(in srgb, var(--cobalt) 100%, transparent) 100%), radial-gradient(ellipse 62% 52% at 50% 52%, rgba(6, 20, 63, .86), rgba(6, 20, 63, .5) 100%);
+    background: radial-gradient(ellipse 62% 52% at 50% 52%, rgba(6, 20, 63, .86), rgba(6, 20, 63, .5) 100%);
+}
+
+.page-home .hx-feature {
+    background: var(--cobalt);
 }
 
 @supports selector(:has(a)) {
