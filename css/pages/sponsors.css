@@ -24,7 +24,7 @@
     gap: 10px;
     min-height: 48px;
     padding: 0 22px;
-    border: 1px solid rgba(234, 240, 252, .3);
+    border: 1px solid rgba(234, 240, 252, .5);
     border-radius: 999px;
     font-size: var(--fs-small);
     font-weight: 600;
@@ -457,5 +457,108 @@ body[data-spv="c"] .pg-cover.has-text .sp-cover-motto {
 
     .sp-tier {
         grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+body[data-spv="d"] .sp-name.is-open {
+    display: flex;
+    justify-content: space-between;
+    width: min(100%, 26ch);
+    min-height: 72px;
+    padding: 0 20px;
+    background: transparent;
+    border: 1px solid rgba(234, 240, 252, .5);
+    border-radius: 0;
+    color: rgba(234, 240, 252, .86);
+    letter-spacing: .08em;
+}
+
+body[data-spv="d"] .sp-name.is-open::after {
+    color: var(--amber);
+}
+
+body[data-spv="e"] .sp-name.is-open {
+    min-height: 56px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--amber);
+    font-size: max(var(--fs-lede), .5em);
+    font-weight: 300;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .35em;
+    letter-spacing: .04em;
+}
+
+body[data-spv="e"] .sp-name.is-open::after {
+    width: .4em;
+    height: .4em;
+    border-color: var(--amber);
+    border-width: 2px;
+}
+
+body[data-spv="f"] .sp-name.is-open {
+    display: flex;
+    justify-content: space-between;
+    width: min(100%, 26ch);
+    min-height: 72px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 0;
+    color: var(--white);
+    background:
+        linear-gradient(var(--amber), var(--amber)) left top / 14px 2px no-repeat,
+        linear-gradient(var(--amber), var(--amber)) left top / 2px 14px no-repeat,
+        linear-gradient(var(--amber), var(--amber)) right top / 14px 2px no-repeat,
+        linear-gradient(var(--amber), var(--amber)) right top / 2px 14px no-repeat,
+        linear-gradient(var(--amber), var(--amber)) left bottom / 14px 2px no-repeat,
+        linear-gradient(var(--amber), var(--amber)) left bottom / 2px 14px no-repeat,
+        linear-gradient(var(--amber), var(--amber)) right bottom / 14px 2px no-repeat,
+        linear-gradient(var(--amber), var(--amber)) right bottom / 2px 14px no-repeat,
+        rgba(255, 159, 28, .07);
+}
+
+body[data-spv="f"] .sp-name.is-open::after {
+    color: var(--amber);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    body[data-spv="d"] .sp-name.is-open:hover {
+        background: rgba(255, 159, 28, .1);
+        border-color: var(--amber);
+        color: var(--amber);
+    }
+
+    body[data-spv="e"] .sp-name.is-open:hover {
+        background: transparent;
+        color: var(--amber);
+    }
+
+    body[data-spv="f"] .sp-name.is-open:hover {
+        color: var(--amber);
+    }
+}
+
+.sp-name:not(.is-open) + .sp-name.is-open,
+.sp-names li:not(:only-child) + li .sp-name.is-open {
+    margin-top: .8em;
+}
+
+body[data-spv="e"] .sp-name.is-open::after {
+    transition: transform var(--t-ui) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    body[data-spv="e"] .sp-name.is-open:hover::after {
+        transform: translateX(5px) rotate(45deg);
+    }
+}
+
+@media (max-width: 800px) {
+    body[data-spv="d"] .sp-name.is-open,
+    body[data-spv="f"] .sp-name.is-open {
+        width: 100%;
     }
 }
