@@ -161,6 +161,10 @@ main {
     background: var(--cobalt);
 }
 
+.page-inner main {
+    background: linear-gradient(180deg, var(--night) 0%, #041033 18%, #071d5c 45%, #0c2f8f 72%, #0f3fb5 92%, #1846c2 100%);
+}
+
 ::selection {
     background: var(--amber);
     color: var(--ink);
