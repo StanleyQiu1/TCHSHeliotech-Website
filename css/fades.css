@@ -1,0 +1,32 @@
+.page-home .hx-spec + .hx-head {
+    position: relative;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--ink) 0%, var(--cobalt)) 0%, color-mix(in oklab, var(--ink) 4.3%, var(--cobalt)) 12.5%, color-mix(in oklab, var(--ink) 15.6%, var(--cobalt)) 25%, color-mix(in oklab, var(--ink) 31.6%, var(--cobalt)) 37.5%, color-mix(in oklab, var(--ink) 50%, var(--cobalt)) 50%, color-mix(in oklab, var(--ink) 68.4%, var(--cobalt)) 62.5%, color-mix(in oklab, var(--ink) 84.4%, var(--cobalt)) 75%, color-mix(in oklab, var(--ink) 95.7%, var(--cobalt)) 87.5%, color-mix(in oklab, var(--ink) 100%, var(--cobalt)) 100%);
+}
+
+.page-home .hx-spec + .hx-head::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 0;
+    height: 100%;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: .07;
+    mix-blend-mode: overlay;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
+}
+
+.page-home .hx-small-media::after {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--cobalt) 100%, transparent) 0%, color-mix(in srgb, var(--cobalt) 95.7%, transparent) 5.25%, color-mix(in srgb, var(--cobalt) 84.4%, transparent) 10.5%, color-mix(in srgb, var(--cobalt) 68.4%, transparent) 15.75%, color-mix(in srgb, var(--cobalt) 50%, transparent) 21%, color-mix(in srgb, var(--cobalt) 31.6%, transparent) 26.25%, color-mix(in srgb, var(--cobalt) 15.6%, transparent) 31.5%, color-mix(in srgb, var(--cobalt) 4.3%, transparent) 36.75%, color-mix(in srgb, var(--cobalt) 0%, transparent) 42%), linear-gradient(180deg, color-mix(in srgb, var(--cobalt) 0%, transparent) 52%, color-mix(in srgb, var(--cobalt) 4.3%, transparent) 58%, color-mix(in srgb, var(--cobalt) 15.6%, transparent) 64%, color-mix(in srgb, var(--cobalt) 31.6%, transparent) 70%, color-mix(in srgb, var(--cobalt) 50%, transparent) 76%, color-mix(in srgb, var(--cobalt) 68.4%, transparent) 82%, color-mix(in srgb, var(--cobalt) 84.4%, transparent) 88%, color-mix(in srgb, var(--cobalt) 95.7%, transparent) 94%, color-mix(in srgb, var(--cobalt) 100%, transparent) 100%), radial-gradient(ellipse 62% 52% at 50% 52%, rgba(6, 20, 63, .86), rgba(6, 20, 63, .5) 100%);
+}
+
+@supports selector(:has(a)) {
+    .page-home .hx-parallax::before {
+        background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 100%, transparent) 0%, color-mix(in srgb, var(--ink) 97.2%, transparent) 5.25%, color-mix(in srgb, var(--ink) 89.8%, transparent) 10.5%, color-mix(in srgb, var(--ink) 79.4%, transparent) 15.75%, color-mix(in srgb, var(--ink) 67.5%, transparent) 21%, color-mix(in srgb, var(--ink) 55.6%, transparent) 26.25%, color-mix(in srgb, var(--ink) 45.2%, transparent) 31.5%, color-mix(in srgb, var(--ink) 37.8%, transparent) 36.75%, color-mix(in srgb, var(--ink) 35%, transparent) 42%, color-mix(in srgb, var(--cobalt) 35%, transparent) 56%, color-mix(in srgb, var(--cobalt) 37.8%, transparent) 61.5%, color-mix(in srgb, var(--cobalt) 45.2%, transparent) 67%, color-mix(in srgb, var(--cobalt) 55.6%, transparent) 72.5%, color-mix(in srgb, var(--cobalt) 67.5%, transparent) 78%, color-mix(in srgb, var(--cobalt) 79.4%, transparent) 83.5%, color-mix(in srgb, var(--cobalt) 89.8%, transparent) 89%, color-mix(in srgb, var(--cobalt) 97.2%, transparent) 94.5%, color-mix(in srgb, var(--cobalt) 100%, transparent) 100%);
+    }
+
+    .page-home .hx-prefooter::before {
+        background: linear-gradient(180deg, color-mix(in oklab, var(--cobalt) 0%, var(--night)) 0%, color-mix(in oklab, var(--cobalt) 4.3%, var(--night)) 3.25%, color-mix(in oklab, var(--cobalt) 15.6%, var(--night)) 6.5%, color-mix(in oklab, var(--cobalt) 31.6%, var(--night)) 9.75%, color-mix(in oklab, var(--cobalt) 50%, var(--night)) 13%, color-mix(in oklab, var(--cobalt) 68.4%, var(--night)) 16.25%, color-mix(in oklab, var(--cobalt) 84.4%, var(--night)) 19.5%, color-mix(in oklab, var(--cobalt) 95.7%, var(--night)) 22.75%, color-mix(in oklab, var(--cobalt) 100%, var(--night)) 26%, color-mix(in srgb, var(--cobalt) 97.2%, transparent) 30%, color-mix(in srgb, var(--cobalt) 89.8%, transparent) 34%, color-mix(in srgb, var(--cobalt) 79.4%, transparent) 38%, color-mix(in srgb, var(--cobalt) 67.5%, transparent) 42%, color-mix(in srgb, var(--cobalt) 55.6%, transparent) 46%, color-mix(in srgb, var(--cobalt) 45.2%, transparent) 50%, color-mix(in srgb, var(--cobalt) 37.8%, transparent) 54%, color-mix(in srgb, var(--cobalt) 35%, transparent) 58%, rgba(12, 47, 143, .7) 100%);
+    }
+}
