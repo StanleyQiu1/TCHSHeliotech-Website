@@ -1465,7 +1465,7 @@ effect-composer {
     height: 100%;
     object-fit: cover;
     object-position: 50% 62%;
-    filter: grayscale(1) contrast(1.1) brightness(1.45);
+    filter: grayscale(1) contrast(1.1) brightness(.95);
     mix-blend-mode: luminosity;
 }
 
@@ -1473,8 +1473,8 @@ effect-composer {
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(180deg, rgba(2, 8, 23, .55) 0%, rgba(2, 8, 23, .05) 30%, rgba(2, 8, 23, .12) 62%, rgba(2, 8, 23, .72) 82%, rgba(2, 8, 23, .92) 100%),
-        radial-gradient(ellipse 60% 45% at 50% 50%, rgba(2, 8, 23, .4), transparent 75%);
+        linear-gradient(180deg, rgba(2, 8, 23, .75) 0%, rgba(2, 8, 23, .25) 30%, rgba(2, 8, 23, .35) 62%, rgba(2, 8, 23, .92) 100%),
+        radial-gradient(ellipse 60% 45% at 50% 50%, rgba(2, 8, 23, .58), transparent 75%);
 }
 
 .hx-hero.is-live .hx-hero-media,
