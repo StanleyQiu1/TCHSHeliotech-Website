@@ -1,4 +1,4 @@
-import { CAR, LABEL_GAP } from "./cruizer-choreo.js?v=7";
+import { CAR, LABEL_GAP } from "./cruizer-choreo.js?v=8";
 
 export const FOV = 36;
 export const CAP = 0.16;

@@ -114,9 +114,9 @@ test("the shipped Classic file matches the Cruizer file point for point in count
     assert.equal(classic.readUInt32LE(4), cruizer.readUInt32LE(4));
     assert.equal(classic.length, cruizer.length);
     const size = k => classic.readFloatLE(20 + k * 4) - classic.readFloatLE(8 + k * 4);
-    assert.ok(size(0) > 4.6 && size(0) < 5.5, "length " + size(0));
-    assert.ok(size(1) > 1.5 && size(1) < 2, "height " + size(1));
-    assert.ok(size(2) > 1.8 && size(2) < 2.4, "width " + size(2));
+    assert.ok(size(0) > 3.5 && size(0) < 4, "length " + size(0));
+    assert.ok(size(1) > 1 && size(1) < 1.2, "height " + size(1));
+    assert.ok(size(2) > 1.4 && size(2) < 1.6, "width " + size(2));
 });
 
 test("paired points are neighbours along the car, so the morph is a short slide and not a scramble", () => {

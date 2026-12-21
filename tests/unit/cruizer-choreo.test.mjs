@@ -417,7 +417,7 @@ test("projection lifts height and drops depth", () => {
 });
 
 test("pool is lighter on phones and low memory devices", () => {
-    assert.equal(poolSize(1440, 8), 90000);
+    assert.equal(poolSize(1440, 8), 160000);
     assert.equal(poolSize(390, 8), 25000);
     assert.equal(poolSize(1440, 2), 25000);
 });

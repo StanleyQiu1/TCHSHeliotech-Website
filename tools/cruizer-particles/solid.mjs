@@ -13,7 +13,7 @@ const CLOSE = 2;
 const ENVELOPE = Number(process.env.CRZ_ENVELOPE) || 6;
 const ROUND = 3;
 const SHELL = 2;
-const SHARE = { frame: 0.5, skin: 0.22 };
+const SHARE = { frame: 0.55, skin: 0.4 };
 
 const NEIGHBORS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 
@@ -144,6 +144,68 @@ function depthOf(solid, dims) {
     return depth;
 }
 
+export function even(xyz, n, reach) {
+    const total = xyz.length / 3;
+    if (n >= total) return Array.from({ length: total }, (_, k) => k);
+    const lo = [Infinity, Infinity, Infinity];
+    const hi = [-Infinity, -Infinity, -Infinity];
+    for (let k = 0; k < total * 3; k++) {
+        lo[k % 3] = Math.min(lo[k % 3], xyz[k]);
+        hi[k % 3] = Math.max(hi[k % 3], xyz[k]);
+    }
+    const pass = (r, stop) => {
+        const g = [0, 1, 2].map(k => Math.ceil((hi[k] - lo[k]) / r) + 1);
+        if (g[0] * g[1] * g[2] > 4e6) return Array.from({ length: Math.min(stop, total) }, (_, k) => k);
+        const head = new Int32Array(g[0] * g[1] * g[2]).fill(-1);
+        const next = new Int32Array(total);
+        const kept = [];
+        const r2 = r * r;
+        for (let k = 0; k < total && kept.length < stop; k++) {
+            const x = xyz[k * 3], y = xyz[k * 3 + 1], z = xyz[k * 3 + 2];
+            const cx = Math.floor((x - lo[0]) / r), cy = Math.floor((y - lo[1]) / r), cz = Math.floor((z - lo[2]) / r);
+            let ok = true;
+            for (let dz = -1; dz <= 1 && ok; dz++) for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 1 && ok; dx++) {
+                const X = cx + dx, Y = cy + dy, Z = cz + dz;
+                if (X < 0 || Y < 0 || Z < 0 || X >= g[0] || Y >= g[1] || Z >= g[2]) continue;
+                for (let m = head[X + g[0] * (Y + g[1] * Z)]; m >= 0; m = next[m]) {
+                    const ex = xyz[m * 3] - x, ey = xyz[m * 3 + 1] - y, ez = xyz[m * 3 + 2] - z;
+                    if (ex * ex + ey * ey + ez * ez < r2) { ok = false; break; }
+                }
+            }
+            if (!ok) continue;
+            const c = cx + g[0] * (cy + g[1] * cz);
+            next[k] = head[c];
+            head[c] = k;
+            kept.push(k);
+        }
+        return kept;
+    };
+    let low = 0, high = reach;
+    for (let it = 0; it < 16; it++) {
+        const mid = (low + high) / 2;
+        if (pass(mid, Infinity).length >= n) low = mid; else high = mid;
+    }
+    return low > 0 ? pass(low, n) : Array.from({ length: n }, (_, k) => k);
+}
+
+export function spread(list, n, dims, random) {
+    const order = Uint32Array.from(list);
+    for (let k = order.length - 1; k > 0; k--) {
+        const j = Math.floor(random() * (k + 1));
+        [order[k], order[j]] = [order[j], order[k]];
+    }
+    if (n >= order.length) return order;
+    const [nx, ny] = dims;
+    const xyz = new Float32Array(order.length * 3);
+    for (let k = 0; k < order.length; k++) {
+        const i = order[k];
+        xyz[k * 3] = i % nx;
+        xyz[k * 3 + 1] = Math.floor(i / nx) % ny;
+        xyz[k * 3 + 2] = Math.floor(i / (nx * ny));
+    }
+    return even(xyz, n, 16).map(k => order[k]);
+}
+
 export function buildSolid(tris, longCells) {
     const lo = [Infinity, Infinity, Infinity];
     const hi = [-Infinity, -Infinity, -Infinity];
@@ -194,8 +256,9 @@ export function buildSolid(tris, longCells) {
     const sample = (count, random, share = SHARE) => {
         const out = [];
         const pick = (list, n, flat) => {
+            const chosen = spread(list, n, dims, random);
             for (let k = 0; k < n; k++) {
-                const i = list[Math.floor(random() * list.length)];
+                const i = chosen[k % chosen.length];
                 const x = i % nx, y = Math.floor(i / nx) % ny, z = Math.floor(i / (nx * ny));
                 out.push({
                     at: [origin[0] + (x + random()) * pitch, origin[1] + (y + random()) * pitch, origin[2] + (z + random()) * pitch],

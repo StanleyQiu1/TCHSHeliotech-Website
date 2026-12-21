@@ -261,4 +261,4 @@ export const podiumBox = (stick, labelBottom, gutter, pad) => ({
     y1: stick.height - pad
 });
 
-export const poolSize = (width, memory) => (width < 600 || (memory && memory <= 4) ? 25000 : 90000);
+export const poolSize = (width, memory) => (width < 600 || (memory && memory <= 4) ? 25000 : 160000);

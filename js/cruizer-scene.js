@@ -1,12 +1,12 @@
 import * as THREE from "three";
-import { LAG, LIFT, NOISE_RATE, SCATTER, SQUEEZE } from "./cruizer-choreo.js?v=7";
+import { LAG, LIFT, NOISE_RATE, SCATTER, SQUEEZE } from "./cruizer-choreo.js?v=8";
 import { decode } from "./cruizer-points.js?v=1";
-import { CAP, FOV, STAGES, seatsOf } from "./cruizer-stage.js?v=4";
+import { CAP, FOV, STAGES, seatsOf } from "./cruizer-stage.js?v=5";
 
 const f = value => value.toFixed(5);
 const RIDE = 0.12;
 const CRUIZER_SCALE = 1.1;
-const CLASSIC_SCALE = 0.96;
+const CLASSIC_SCALE = 1.1;
 
 const vertex = `
 uniform float uW;
@@ -41,17 +41,17 @@ void main() {
     );
     vec3 q = mix(uSeatA, uSeatB, tp) + r * (1.0 - ${f(SQUEEZE)} * arc);
     q.y += ${f(RIDE)} + arc * ${f(LIFT)} * (0.6 + 0.8 * aSeed.x);
-    q += n * (arc * ${f(SCATTER)} + 0.012);
+    q += n * (arc * ${f(SCATTER)} + 0.003);
     vec4 view = viewMatrix * vec4(q, 1.0);
     gl_Position = projectionMatrix * view;
     float near = mix(1.0, uDist / max(0.5, -view.z), 0.25);
-    gl_PointSize = clamp(uSize * near * (0.75 + aSeed.z * 0.7) * (1.0 + 0.15 * arc), 1.0 * uRatio, 5.0 * uRatio);
+    gl_PointSize = clamp(uSize * near * (0.9 + aSeed.z * 0.2) * (1.0 + 0.15 * arc), 1.0 * uRatio, 5.0 * uRatio);
     float silver = mix(uSilverA, uSilverB, smoothstep(0.3, 0.7, tp));
     vec3 gold = mix(vec3(1.0, 0.6235, 0.1098), vec3(1.0, 0.7098, 0.2784), aSeed.x);
     vec3 steel = mix(vec3(0.55, 0.68, 0.9), vec3(0.8, 0.9, 1.0), aSeed.x) * 0.45;
     float depth = mix(aSeed.w, aTarget.w, shape);
     float dim = mix(1.0, 0.24, min(1.0, depth * 1.6));
-    float twinkle = 0.84 + 0.32 * sin(aSeed.z * 97.0 + uPhase * (1.4 + aSeed.x * 2.2));
+    float twinkle = 0.97 + 0.06 * sin(aSeed.z * 97.0 + uPhase * (1.4 + aSeed.x * 2.2));
     vColor = mix(gold, steel, silver) * mix(dim, 1.0, arc * 0.35) * twinkle;
 }
 `;
