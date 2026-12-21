@@ -10,7 +10,7 @@ const rows = section ? [...section.querySelectorAll(".rs-row")] : [];
 
 const MODEL_URL = new URL("../models/cruizer-points.bin?v=2", import.meta.url);
 const CLASSIC_URL = new URL("../models/classic-points.bin?v=5", import.meta.url);
-const SCENE_URL = "./cruizer-scene.js?v=12";
+const SCENE_URL = "./cruizer-scene.js?v=13";
 const LIBRARY_BYTES = 742000;
 const MODEL_BYTES = 1260000;
 const LIBRARY_LIMIT = 10000;
@@ -256,6 +256,13 @@ function boot() {
             start = performance.now();
             refit();
             stage.classList.add("is-live");
+            if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                window.addEventListener("pointermove", event => {
+                    if (!scene) return;
+                    scene.pointer((event.clientX / window.innerWidth) * 2 - 1, (event.clientY / window.innerHeight) * 2 - 1);
+                    wake();
+                }, { passive: true });
+            }
             wake();
             if (net) stopMonitor = net.monitor(() => mode === "live" && visible, () => {
                 net.flag("slow-frames");

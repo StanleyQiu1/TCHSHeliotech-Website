@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { LAG, LIFT, NOISE_RATE, SCATTER, SQUEEZE } from "./cruizer-choreo.js?v=8";
 import { decode } from "./cruizer-points.js?v=1";
 import { CAP, FOV, STAGES, seatsOf } from "./cruizer-stage.js?v=5";
+import { buildLook } from "./cruizer-looks.js?v=1";
 
 const f = value => value.toFixed(5);
 const RIDE = 0.12;
@@ -219,6 +220,10 @@ export function createPodium(canvas, { points, dpr = 1, onLost }) {
     const cloud = new THREE.Points(geometry, material);
     cloud.frustumCulled = false;
     scene.add(cloud);
+    const stagecraft = buildLook({ scene, renderer, cap: CAP, palette: PALETTE });
+    const aim = new THREE.Vector3();
+    const base = new THREE.Vector3();
+    const sway = { x: 0, y: 0, tx: 0, ty: 0, at: 0 };
 
     let width = 1;
     let height = 1;
@@ -245,6 +250,7 @@ export function createPodium(canvas, { points, dpr = 1, onLost }) {
         }
         const stage = STAGES[name];
         steps = buildSteps(stage, world);
+        stagecraft.restyle(stage, world, steps);
         seats = seatsOf(stage);
         layout = name;
         const wide = stage.steps.reduce((m, s) => Math.max(m, Math.abs(s.x) + s.width / 2), 0);
@@ -261,6 +267,9 @@ export function createPodium(canvas, { points, dpr = 1, onLost }) {
         camera.position.set(t[0], t[1] + distance * sin, t[2] + distance * cos);
         camera.up.set(0, 1, 0);
         camera.lookAt(t[0], t[1], t[2]);
+        aim.set(t[0], t[1], t[2]);
+        base.copy(camera.position);
+        stagecraft.fit(distance);
         camera.aspect = width / height;
         camera.setViewOffset(width, height, -shiftX, -shiftY, width, height);
         camera.updateProjectionMatrix();
@@ -308,7 +317,26 @@ export function createPodium(canvas, { points, dpr = 1, onLost }) {
         phase(value) {
             uniforms.uPhase.value = value;
         },
+        pointer(x, y) {
+            sway.tx = x;
+            sway.ty = y;
+        },
         draw() {
+            if (stagecraft) {
+                const now = performance.now();
+                const dt = sway.at ? Math.min(0.1, (now - sway.at) / 1000) : 0;
+                sway.at = now;
+                const k = 1 - Math.exp(-dt * 3.5);
+                sway.x += (sway.tx - sway.x) * k;
+                sway.y += (sway.ty - sway.y) * k;
+                const offset = base.clone().sub(aim);
+                offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), -sway.x * 0.06);
+                const side = new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), -sway.x * 0.06);
+                offset.applyAxisAngle(side, sway.y * 0.03);
+                camera.position.copy(aim).add(offset);
+                camera.lookAt(aim);
+                stagecraft.frame(uniforms.uPhase.value);
+            }
             renderer.render(scene, camera);
         },
         dispose() {
@@ -319,6 +347,7 @@ export function createPodium(canvas, { points, dpr = 1, onLost }) {
                 if (node.geometry) node.geometry.dispose();
                 if (node.material) node.material.dispose();
             });
+            stagecraft.dispose();
             renderer.dispose();
             renderer.forceContextLoss();
         }
