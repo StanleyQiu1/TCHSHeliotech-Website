@@ -187,7 +187,7 @@
     const items = [...track.children].map((card, index) => {
         const link = card.querySelector("a");
         const image = card.querySelector("img");
-        return { index, card, link, image, texture: null, source: "", size: 0, on: null };
+        return { index, card, link, image, texture: null, source: "", size: 0, on: null, ready: false };
     });
 
     let ratio = 1;
@@ -201,7 +201,7 @@
         const k = pick && /^\d+w$/.test(pick[1] || "") && image.naturalWidth ? parseInt(pick[1], 10) / image.naturalWidth : 1;
         const nw = image.naturalWidth * k;
         const nh = image.naturalHeight * k;
-        if (lost || !nw || !view.width) return;
+        if (!item.ready || lost || !nw || !view.width) return;
         const cropW = Math.min(nw, nh * W / H);
         const cropH = cropW * H / W;
         const limit = Math.min(2560, gl.getParameter(gl.MAX_TEXTURE_SIZE));
@@ -322,6 +322,7 @@
         const ready = () => {
             if (!item.image.naturalWidth) return;
             const apply = () => {
+                item.ready = true;
                 upload(item);
                 redraw();
             };
