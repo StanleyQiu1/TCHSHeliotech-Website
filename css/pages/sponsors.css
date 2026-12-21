@@ -152,6 +152,14 @@
     color: rgba(234, 240, 252, .72);
 }
 
+.sp-tier-levels {
+    font-family: var(--font-head);
+    font-size: var(--fs-small);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgba(234, 240, 252, .88);
+}
+
 .sp-names {
     list-style: none;
     display: grid;
@@ -891,7 +899,8 @@
     }
 }
 
-.sp-logo img[src*="miracle-creation"] {
+.sp-logo img[src*="miracle-creation"],
+.sp-logo img[src*="foothill-transit"] {
     padding: 8px 12px;
     border-radius: 6px;
     background: #fff;
