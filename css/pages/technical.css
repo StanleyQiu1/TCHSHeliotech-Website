@@ -849,3 +849,8 @@
         animation: none;
     }
 }
+
+.tc-tab-num,
+.tc-panel-num {
+    display: none;
+}
