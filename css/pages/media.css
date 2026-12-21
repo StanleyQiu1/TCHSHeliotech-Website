@@ -297,16 +297,16 @@ div.md-row {
     position: relative;
     height: auto;
     display: block;
-    padding: 12vh var(--gutter) 0;
+    padding: 32px var(--gutter) 0;
 }
 
 .md-static .md-fly-title {
-    margin: 0 auto 8vh;
+    margin: 0 auto 24px;
 }
 
 .md-static .md-fly-field {
     position: static;
-    padding: 0 var(--gutter) 12vh;
+    padding: 0 var(--gutter) 48px;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
     gap: 16px;
@@ -364,27 +364,54 @@ div.md-row {
     }
 }
 
-.md-fly-photo figcaption {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    padding: 44px 14px 12px;
-    background: linear-gradient(to top, rgba(6, 20, 63, .92) 20%, rgba(6, 20, 63, 0));
-    font-size: var(--md-cap);
-    line-height: 1.3;
-    color: var(--white);
-    text-wrap: balance;
-}
-
 .md-static .md-fly-photo {
-    position: relative;
+    position: static;
+    width: auto;
 }
 
 @media (max-width: 760px) {
-    .md-fly-photo figcaption {
-        padding: 32px 10px 8px;
-        font-size: 13px;
+    .md-fly-title {
+        width: 86vw;
+    }
+
+    .md-fly-photo {
+        --pw: min(calc(var(--w) * 3.3), 84vw);
+    }
+}
+
+#news .md-row {
+    transition: background-color var(--t-ui) var(--ease);
+}
+
+#news .md-row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -16px;
+    width: 3px;
+    background: var(--amber);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 240ms var(--ease-out);
+}
+
+#news .md-row:focus-visible::before {
+    transform: scaleY(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #news .md-row:hover {
+        background-color: rgba(255, 159, 28, .08);
+    }
+
+    #news .md-row:hover::before {
+        transform: scaleY(1);
+    }
+
+    #news .md-row:hover .md-row-title,
+    #news .md-row:hover .result-view .hl {
+        color: var(--amber);
     }
 }
 
@@ -394,4 +421,8 @@ div.md-row {
 
 .md-press {
     padding-top: clamp(16px, 2vw, 32px);
+}
+
+.md-row .result-view .hl {
+    font-size: 14px;
 }
