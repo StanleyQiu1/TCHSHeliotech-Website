@@ -897,3 +897,20 @@ body[data-em="c"] .sp-tier:not(.is-diamond):not(.is-platinum) {
 }
 
 
+
+.sp-matrix-more > summary {
+    list-style: none;
+    cursor: pointer;
+    width: max-content;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.sp-matrix-more > summary::-webkit-details-marker {
+    display: none;
+}
+
+.sp-matrix-more[open] > summary {
+    margin-bottom: clamp(20px, 2.4vw, 32px);
+}
