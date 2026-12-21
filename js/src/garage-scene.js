@@ -30,7 +30,6 @@ import {
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
-import { addWear } from "./garage-wear.js";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
 const SHOWCASE_COLORS = [
@@ -45,11 +44,10 @@ const CLASSIFIED_COLORS = [
     "#a8873f", "#6c90a3", "#2c52b0", "#3c4675", "#7f888f"
 ];
 
-const NIGHT = "#06143f";
+const NIGHT = "#020817";
 const TINT = "#eaf0fc";
 const AMBER = "#ff9f1c";
-const WARM = "#ffe6c4";
-const FLOOR = "#0b1533";
+const FLOOR = "#0a1846";
 const BAY_X = 2.7;
 const PARK_Z = -1.0;
 const HOVER_PULL = 0.6;
@@ -182,7 +180,7 @@ function floorShader() {
             tDiffuse: { value: null },
             textureMatrix: { value: new Matrix4() },
             texel: { value: new Vector2(1 / 512, 1 / 512) },
-            reflectivity: { value: 0.24 },
+            reflectivity: { value: 0.4 },
             pools: { value: CARS.map(car => new Vector4(car.side * BAY_X, PARK_Z + 0.15, 2.3, 3.1)) },
             poolColor: { value: new Color(TINT) },
             fogTint: { value: new Color(NIGHT) },
@@ -281,8 +279,6 @@ function applyShowcasePalette(object, parser, environment, palette) {
     });
 }
 
-const BAY_TINTS = { shutter: "#3b4868", wall: "#161e36", block: "#1a2340", trim: "#0e1530" };
-
 function dressMaterials(object, environment, finish) {
     const swaps = new Map();
     object.traverse(node => {
@@ -293,7 +289,7 @@ function dressMaterials(object, environment, finish) {
             let next = material;
             if (name === "lamp") next = new MeshBasicMaterial({ color: TINT, toneMapped: false });
             else if (name === "ceiling") next = new MeshBasicMaterial({ color: NIGHT });
-            else if (name === "amber" && finish === "bay") next = new MeshBasicMaterial({ color: new Color(AMBER).multiplyScalar(0.6), toneMapped: false });
+            else if (name === "amber" && finish === "bay") next = new MeshBasicMaterial({ color: new Color(AMBER).multiplyScalar(0.85), toneMapped: false });
             else if (name === "glass") {
                 next = new MeshStandardMaterial({
                     color: "#9fb4ea",
@@ -307,7 +303,6 @@ function dressMaterials(object, environment, finish) {
                     side: DoubleSide
                 });
             } else {
-                if (finish === "bay" && BAY_TINTS[name]) material.color.set(BAY_TINTS[name]);
                 material.envMap = environment;
                 material.envMapIntensity = finish === "car" ? 0.9 : name === "shutter" || name === "steel" ? 0.22 : 0.04;
                 if (finish === "car") material.side = DoubleSide;
@@ -389,7 +384,7 @@ export async function createGarage(canvas, options = {}) {
     fill.position.set(0, 2.5, 9);
     scene.add(fill);
     const keys = CARS.map(car => {
-        const key = new SpotLight(WARM, car.key, 0, 0.62, 0.85, 2);
+        const key = new SpotLight(TINT, car.key, 0, 0.62, 0.85, 2);
         const wash = new SpotLight("#9fb4ea", 9, 0, 0.75, 1, 2);
         wash.position.set(car.side * BAY_X, 4.4, -2.3);
         wash.target.position.set(car.side * BAY_X, 0.6, -4.0);
@@ -408,8 +403,6 @@ export async function createGarage(canvas, options = {}) {
     await breathe();
     dressMaterials(bay.scene, environment, "bay");
     scene.add(bay.scene);
-    await breathe();
-    addWear(scene, environment);
     await breathe();
 
     const floorGeometry = new PlaneGeometry(40, 40);

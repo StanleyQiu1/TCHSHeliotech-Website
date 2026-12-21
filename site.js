@@ -508,19 +508,8 @@
         } catch {}
         return asked === "lite" || (window.HXNet && window.HXNet.lite) || (link && (link.saveData || /2g/.test(link.effectiveType || "")));
     };
-    const prefetchGarage = () => {
-        if (document.body.classList.contains("page-cars")) return;
-        const narrow = window.matchMedia("(max-width: 720px)").matches;
-        ["js/garage-scene.js?v=12", "models/garage-bay.glb", "models/garage-cruiser.glb", "models/garage-classified.glb", narrow ? "images/garage/garage-poster-narrow.webp?v=3" : "images/garage/garage-poster-wide.webp?v=3"].forEach(href => {
-            const link = document.createElement("link");
-            link.rel = "prefetch";
-            link.href = href;
-            document.head.append(link);
-        });
-    };
     const warm = () => {
         if (slowLink()) return;
-        prefetchGarage();
         document.querySelectorAll("img[loading='lazy']").forEach(image => {
             image.loading = "eager";
             if (image.decode) image.decode().catch(() => {});
