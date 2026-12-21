@@ -576,3 +576,29 @@
         transition: none;
     }
 }
+
+@media (max-width: 760px) {
+    .ab-voices {
+        overflow: clip;
+        clip-path: inset(0);
+    }
+
+    .ab-voices-img {
+        position: fixed;
+        height: 100lvh;
+        filter: grayscale(1) brightness(.62) contrast(1.1);
+    }
+
+    .ab-voices::before {
+        background: rgba(4, 14, 43, .72);
+    }
+
+    .ab-quotes {
+        gap: 72px;
+    }
+
+    .ab-quote + .ab-quote p {
+        font-size: var(--fs-h3);
+        line-height: 1.35;
+    }
+}
