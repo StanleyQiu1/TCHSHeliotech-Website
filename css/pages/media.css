@@ -7,7 +7,6 @@
     --pg-cap: clamp(64px, 15.6vw, 232px);
 }
 
-
 .md-press {
     padding-top: var(--section-y);
     padding-bottom: var(--section-y);
@@ -330,57 +329,6 @@ div.md-row {
     }
 }
 
-.md-static .md-fly-photo {
-    position: static;
-    width: auto;
-}
-
-@media (max-width: 760px) {
-    .md-fly-title {
-        width: 92vw;
-    }
-
-    .md-fly-photo {
-        --pw: min(calc(var(--w) * 3.3), 84vw);
-    }
-}
-
-#news .md-row {
-    transition: background-color var(--t-ui) var(--ease);
-}
-
-#news .md-row::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: -16px;
-    width: 3px;
-    background: var(--amber);
-    transform: scaleY(0);
-    transform-origin: top;
-    transition: transform 240ms var(--ease-out);
-}
-
-#news .md-row:focus-visible::before {
-    transform: scaleY(1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    #news .md-row:hover {
-        background-color: rgba(255, 159, 28, .08);
-    }
-
-    #news .md-row:hover::before {
-        transform: scaleY(1);
-    }
-
-    #news .md-row:hover .md-row-title,
-    #news .md-row:hover .result-view .hl {
-        color: var(--amber);
-    }
-}
-
 .md-head {
     padding-bottom: clamp(16px, 2vw, 32px);
 }
@@ -392,4 +340,9 @@ div.md-row {
 .md-row .result-view .hl,
 #news .md-row .result-view .hl {
     font-size: 14px;
+}
+
+#news .md-row:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 4px;
 }

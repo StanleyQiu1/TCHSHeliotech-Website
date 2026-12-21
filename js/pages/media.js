@@ -15,7 +15,7 @@
     const drift = [0, 1, 0.16, 0.84, 0.3, 0.7, 0.08, 0.92, 0.22, 0.78];
     const centre = [0.44, 0.56, 0.5, 0.4, 0.6];
     const give = 0.3;
-    const hold = -0.35;
+    const hold = -0.45;
     let width = 0;
     let height = 0;
 
@@ -30,6 +30,7 @@
         const tall = sizes.filter(size => size.h > size.w).map(size => size.w);
         const gap = (wide <= 760 ? 0.3 : 0.8) * Math.ceil(Math.max(...(tall.length ? tall : sizes.map(size => size.w))));
         const step = gap * 0.4;
+        const lead = wide <= 760 ? 0.4 * viewport : 0;
         const ends = [];
         const placed = [];
         let floor = 0;
@@ -68,10 +69,10 @@
             ends.sort((first, second) => second - first);
             ends.length = Math.min(ends.length, 3);
             photo.style.setProperty("--lx", pick.x.toFixed(1) + "px");
-            photo.style.setProperty("--ty", (viewport + pick.y).toFixed(1) + "px");
+            photo.style.setProperty("--ty", (viewport + pick.y - lead).toFixed(1) + "px");
         });
 
-        fly.style.setProperty("--fly-h", (2 * viewport + bottom + hold * viewport).toFixed(0) + "px");
+        fly.style.setProperty("--fly-h", (2 * viewport + bottom - lead + hold * viewport).toFixed(0) + "px");
     };
 
     const warm = () => {
