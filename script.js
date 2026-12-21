@@ -234,8 +234,9 @@
 
         function buildCameraTour() {
 
+            const tall = window.innerWidth < 760 && window.innerHeight > window.innerWidth;
             const stop = (p, orbit, phi, radius, target) => ({
-                p, orbit, phi, radius, target
+                p, orbit, phi, radius: tall && radius > 100 ? 72 : radius, target
             });
 
             cameraTour = [

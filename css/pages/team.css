@@ -286,7 +286,7 @@
     }
 
     .tm-stack .pg-stack-track {
-        row-gap: 14px;
+        gap: 14px;
         max-width: min(100%, calc(100vh - 352px));
         max-width: min(100%, calc(100svh - 352px));
     }

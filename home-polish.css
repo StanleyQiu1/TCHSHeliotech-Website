@@ -924,3 +924,9 @@
 .page-home #results .rs-stick {
     background: var(--ink);
 }
+
+@media (max-width: 760px) and (orientation: portrait) {
+    .hx-reel.is-3d .hx-reel-stick {
+        height: clamp(460px, 64svh, 600px);
+    }
+}
