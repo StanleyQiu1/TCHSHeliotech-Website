@@ -1,4 +1,14 @@
 (() => {
+    const why = document.querySelector("[data-why]");
+    if (why && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+        const rows = [...why.querySelectorAll(".sp-why-row:not(.sp-why-cols)")];
+        why.classList.add("is-live");
+        const spotlight = new IntersectionObserver(entries => {
+            entries.forEach(entry => entry.target.classList.toggle("is-active", entry.isIntersecting));
+        }, { rootMargin: "-38% 0px -38% 0px" });
+        rows.forEach(row => spotlight.observe(row));
+    }
+
     const table = document.querySelector(".sp-matrix");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
