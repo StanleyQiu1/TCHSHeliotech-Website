@@ -58,11 +58,21 @@
 
     root.classList.add("has-smooth-scroll");
 
-    const DRIVE = .3;
-    const GLIDE = .055;
-    const SETTLE = 600;
-    const STOP = 150;
-    let lerp = GLIDE;
+    const MODES = {
+        live: { lerp: .085, wheelMultiplier: .9 },
+        hybrid: { lerp: .055, wheelMultiplier: 1, drive: .3, settle: 600, stop: 150 }
+    };
+    const mode = (() => {
+        try {
+            const asked = new URLSearchParams(location.search).get("scroll");
+            if (asked === "off") sessionStorage.removeItem("hx-scroll");
+            else if (MODES[asked]) sessionStorage.setItem("hx-scroll", asked);
+            return MODES[sessionStorage.getItem("hx-scroll")] || MODES.live;
+        } catch (error) {
+            return MODES.live;
+        }
+    })();
+    let lerp = mode.lerp;
     let lastWheel = -1e9;
     let lastTick = 0;
     let fast = 0;
@@ -70,7 +80,7 @@
     let pending = 0;
     let pad = false;
     let released = false;
-    window.addEventListener("wheel", event => {
+    if (mode.drive) window.addEventListener("wheel", event => {
         const stamp = event.timeStamp;
         const size = Math.abs(event.deltaY);
         const gap = stamp - lastWheel;
@@ -101,15 +111,15 @@
         const dt = Math.min(now - lastTick, 100);
         lastTick = now;
         const driving = pad && !released && now - lastWheel < 100;
-        lerp += ((driving ? DRIVE : GLIDE) - lerp) * (1 - Math.exp(-dt / (driving ? 20 : now - lastWheel < 100 ? SETTLE : STOP)));
+        lerp += ((driving ? mode.drive : mode.lerp) - lerp) * (1 - Math.exp(-dt / (driving ? 20 : now - lastWheel < 100 ? mode.settle : mode.stop)));
         const animate = lenis.animate;
         if (animate.isRunning && animate.lerp) animate.lerp = lerp;
     };
 
     const lenis = new window.Lenis({
         autoRaf: false,
-        lerp: GLIDE,
-        wheelMultiplier: 1,
+        lerp: mode.lerp,
+        wheelMultiplier: mode.wheelMultiplier,
         touchMultiplier: 1,
         smoothWheel: true,
         syncTouch: false,
@@ -125,7 +135,7 @@
     });
 
     gsap.ticker.add(time => {
-        steer();
+        if (mode.drive) steer();
         lenis.raf(time * 1000);
     });
     gsap.ticker.lagSmoothing(0);
