@@ -266,7 +266,7 @@
 
 .sp-tier.is-diamond {
     background: rgba(6, 20, 63, .55);
-    box-shadow: inset 4px 0 0 var(--amber);
+    box-shadow: inset 4px 0 0 var(--metal);
 }
 
 
