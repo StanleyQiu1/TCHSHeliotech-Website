@@ -6,8 +6,8 @@
        HELIOTECH 3D SETTINGS
     ===================================================== */
 
-    const VEHICLE_SCROLL_HEIGHT = "1100vh";   // applied to every .vehicle-story
-    const VEHICLE_SCROLL_HEIGHT_PHONE = "800vh";
+    const VEHICLE_SCROLL_HEIGHT = "520vh";   // applied to every .vehicle-story
+    const VEHICLE_SCROLL_HEIGHT_PHONE = "420vh";
     const FULL_VIEW_DISTANCE = 150;
     const DETAIL_DISTANCE = 42;
     const WHEEL_DISTANCE = 30;
