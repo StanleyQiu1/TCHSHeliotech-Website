@@ -943,11 +943,7 @@
     }
 }
 
-@media (min-width: 901px) and (max-width: 1180px) {
-    .sp-matrix-corner {
-        width: 24%;
-    }
-}
+
 
 @media (hover: hover) and (pointer: fine) {
     .sp-tier-levels a:hover {
@@ -967,4 +963,21 @@
 .sp-levels .hx-p,
 .sp-kind-body .hx-p {
     color: rgba(234, 240, 252, .86);
+}
+
+@media (min-width: 901px) and (max-width: 1180px) {
+    .sp-matrix .sp-matrix-corner {
+        width: 24%;
+    }
+
+    .sp-matrix .sp-lv-name {
+        font-family: var(--font-body, "Exo 2");
+        font-size: 12px;
+        letter-spacing: .04em;
+        font-weight: 600;
+    }
+}
+
+.sp-cta-actions .sp-more-link {
+    padding-block: 10px;
 }
