@@ -645,9 +645,7 @@
 
 .page-home main,
 .page-home .hx-hero-stick,
-.page-home .hx-feature-media,
-.page-home #results.rs,
-.page-home .rs-stick {
+.page-home .hx-feature-media {
     background: var(--cobalt);
 }
 
@@ -684,7 +682,6 @@
     background: var(--cobalt);
 }
 
-.page-home .rs-div,
 .page-home .hp-unit {
     color: var(--amber-soft);
 }
@@ -782,42 +779,9 @@
 }
 
 @supports selector(:has(a)) {
-    .page-home .hx-parallax::before {
-        background: rgba(4, 16, 51, .5);
-    }
-
     .page-home .hx-prefooter::before {
         background: rgba(7, 29, 92, .5);
     }
-}
-
-.page-home .hx-parallax-copy {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 clamp(32px, 4vw, 56px);
-    width: 100%;
-    max-width: 880px;
-}
-
-.page-home .hx-parallax-copy .et {
-    grid-column: 1 / -1;
-    width: min(84vw, 680px);
-    margin-bottom: clamp(40px, 6vh, 64px);
-}
-
-.page-home .hx-parallax-copy p {
-    align-self: stretch;
-    justify-self: stretch;
-    margin: 0;
-    text-align: left;
-}
-
-.page-home .hx-parallax-copy .hx-lead {
-    text-align: right;
-}
-
-.page-home .hx-parallax-copy .hx-p {
-    --gc: var(--tint);
-    color: var(--tint);
 }
 
 .page-home .hx-prefooter-copy .button {
@@ -870,18 +834,6 @@
         justify-self: start;
     }
 
-    .page-home .hx-parallax-copy {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .page-home .hx-parallax-copy p,
-    .page-home .hx-parallax-copy .hx-lead {
-        text-align: center;
-    }
-
-    .page-home .hx-parallax-copy .hx-p {
-        margin-top: 18px;
-    }
 }
 
 .page-home .hx-spec + .hx-head {
