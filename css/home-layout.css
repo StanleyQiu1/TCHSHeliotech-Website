@@ -1,34 +1,45 @@
 .hl-sponsors {
-    padding: clamp(40px, 5vw, 72px) var(--gutter);
+    padding-top: clamp(40px, 5vw, 72px);
     background: var(--ink);
 }
 
-.hl-sponsors-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(24px, 5vw, 80px);
-    max-width: var(--max);
-    margin: 0 auto;
+.hl-sponsors-head {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    padding: 0 var(--gutter) clamp(32px, 4vw, 56px);
+    text-align: center;
+    text-wrap: balance;
+}
+
+.hl-sponsors-list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.hl-sponsors-row a {
-    display: block;
-    opacity: .85;
-    transition: opacity 160ms ease;
+.hl-sponsors-list a {
+    display: flex;
+    justify-content: center;
+    padding: clamp(36px, 4vw, 56px) var(--gutter);
+    background: var(--lit);
+    transition: background-color 160ms ease;
 }
 
-.hl-sponsors-row a:hover,
-.hl-sponsors-row a:focus-visible {
-    opacity: 1;
+.hl-sponsors-list a:focus-visible {
+    outline-offset: -4px;
 }
 
-.hl-sponsors-row img {
+.hl-sponsors-list img {
     display: block;
     width: auto;
-    height: clamp(64px, 8vw, 110px);
-    max-width: 100%;
+    height: clamp(112px, 11vw, 160px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .hl-sponsors-list a:hover {
+        background: var(--lit-2);
+    }
 }

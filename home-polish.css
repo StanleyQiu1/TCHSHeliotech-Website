@@ -265,7 +265,7 @@
         padding-bottom: 40px;
     }
 
-    .hx-spec + .hx-head {
+    .hl-sponsors + .hx-head {
         padding-top: 56px;
     }
 
@@ -692,7 +692,7 @@
 
 .page-home .hx-small-media,
 .page-home #featured,
-.page-home .hx-spec + .hx-head,
+.page-home .hl-sponsors + .hx-head,
 .page-home #vehicle {
     background: var(--ink);
 }
@@ -901,14 +901,14 @@
     }
 }
 
-.page-home .hx-spec + .hx-head {
+.page-home .hl-sponsors + .hx-head {
     max-width: none;
     padding-top: var(--section-y);
     padding-inline: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
     background: var(--ink);
 }
 
-.page-home .hx-spec + .hx-head .hx-h {
+.page-home .hl-sponsors + .hx-head .hx-h {
     position: relative;
     z-index: 1;
 }
