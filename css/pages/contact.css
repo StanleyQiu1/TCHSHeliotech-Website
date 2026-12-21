@@ -665,3 +665,7 @@
         animation: none;
     }
 }
+
+#message {
+    scroll-margin-top: 24px;
+}
