@@ -896,12 +896,3 @@ body[data-em="c"] .sp-tier:not(.is-diamond):not(.is-platinum) {
     }
 }
 
-.sp-logo.is-tile {
-    padding: calc(var(--logo-h, 48px) * .16) calc(var(--logo-h, 48px) * .22);
-    background: #fff;
-    border-radius: 6px;
-}
-
-.sp-logo.is-tile img {
-    height: calc(var(--logo-h, 48px) * .68);
-}
