@@ -2260,11 +2260,6 @@ html:not(.has-footer-reveal) .site-footer:has(:focus-visible) {
     grid-row: 1 / span 2;
 }
 
-.footer-bottom-links {
-    display: flex;
-    gap: 28px;
-}
-
 .footer-legal {
     font-family: var(--font-body);
     font-size: var(--fs-label);
@@ -2289,8 +2284,7 @@ html:not(.has-footer-reveal) .site-footer:has(:focus-visible) {
     gap: 12px;
 }
 
-.footer-grid a,
-.footer-bottom a {
+.footer-grid a {
     font-family: var(--font-head);
     font-size: var(--fs-label);
     letter-spacing: .12em;
@@ -2335,7 +2329,6 @@ html:not(.has-footer-reveal) .site-footer:has(:focus-visible) {
 
 @media (hover: hover) and (pointer: fine) {
     .footer-grid a:hover,
-    .footer-bottom a:hover,
     .footer-wordmark:hover {
         color: var(--amber);
     }
@@ -2371,15 +2364,10 @@ html:not(.has-footer-reveal) .site-footer:has(:focus-visible) {
         gap: 0;
     }
 
-    .footer-grid li a,
-    .footer-bottom a {
+    .footer-grid li a {
         display: inline-flex;
         align-items: center;
         min-height: 44px;
-    }
-
-    .site-footer .footer-bottom-links {
-        row-gap: 0;
     }
 }
 
@@ -2548,11 +2536,6 @@ html:not(.has-footer-reveal) .site-footer:has(:focus-visible) {
 
     .footer-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .footer-bottom-links {
-        flex-wrap: wrap;
-        gap: 12px 24px;
     }
 
     .footer-bottom {
