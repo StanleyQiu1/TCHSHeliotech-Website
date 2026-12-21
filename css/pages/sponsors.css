@@ -264,10 +264,6 @@
     padding-inline: clamp(16px, 2.4vw, 40px);
 }
 
-.sp-tier.is-diamond {
-    background: rgba(6, 20, 63, .55);
-    box-shadow: inset 4px 0 0 var(--metal);
-}
 
 
 .sp-name.is-open {
@@ -453,10 +449,6 @@
     gap: clamp(20px, 3vw, 48px) clamp(28px, 4vw, 64px);
 }
 
-.sp-tier.is-platinum {
-    background: rgba(6, 20, 63, .35);
-    box-shadow: inset 4px 0 0 var(--metal);
-}
 
 @media (max-width: 900px) {
     .sp-matrix,
@@ -780,4 +772,138 @@
         transform: none;
         transition: opacity 0s linear var(--d, 0ms), transform 180ms steps(3) var(--d, 0ms);
     }
+}
+
+.sp-tier.is-diamond,
+.sp-tier.is-platinum {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(28px, 3.6vw, 56px);
+    padding-inline: clamp(20px, 3vw, 48px);
+    border: 0;
+}
+
+.sp-tier.is-diamond {
+    isolation: isolate;
+    padding-top: clamp(56px, 7vw, 112px);
+    padding-bottom: clamp(40px, 5vw, 72px);
+    border-radius: 14px 14px 0 0;
+    background: linear-gradient(180deg, rgba(168, 216, 240, .34) 0%, rgba(168, 216, 240, .1) 50%, rgba(168, 216, 240, 0) 100%);
+    --logo-h: clamp(130px, 17vw, 240px);
+}
+
+.sp-tier.is-diamond::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: .2;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%);
+    mask-image: linear-gradient(180deg, #000, transparent 85%);
+}
+
+.sp-tier.is-platinum {
+    padding-top: clamp(40px, 5vw, 72px);
+    padding-bottom: clamp(56px, 7vw, 112px);
+    margin-bottom: clamp(64px, 8vw, 128px);
+    border-top: 1px solid rgba(213, 220, 234, .3);
+    --logo-h: clamp(90px, 10vw, 140px);
+}
+
+:is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-tier-meta {
+    grid-template-columns: auto minmax(24px, 1fr) auto;
+    align-items: center;
+    gap: 0 clamp(16px, 2.4vw, 36px);
+}
+
+:is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-tier-meta::after {
+    content: "";
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--metal), rgba(255, 255, 255, .08));
+}
+
+:is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-tier-name {
+    grid-column: 1;
+    grid-row: 1;
+    letter-spacing: .1em;
+    line-height: 1;
+}
+
+:is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-tier-name::before {
+    display: none;
+}
+
+.sp-tier.is-diamond .sp-tier-name {
+    font-size: clamp(36px, 5vw, 80px);
+}
+
+.sp-tier.is-platinum .sp-tier-name {
+    font-size: clamp(30px, 3.8vw, 60px);
+    background: linear-gradient(180deg, #fff 30%, var(--metal));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+:is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-tier-amt {
+    grid-column: 3;
+    grid-row: 1;
+    font-size: clamp(24px, 3vw, 48px);
+    letter-spacing: .06em;
+}
+
+:is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-tier-note {
+    grid-column: 1 / -1;
+    max-width: 52ch;
+    margin-top: clamp(18px, 2vw, 28px);
+}
+
+.sp-tier.is-diamond .sp-tier-note {
+    color: rgba(240, 246, 255, .9);
+}
+
+:is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-names {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+}
+
+:is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-names > li {
+    flex: 1 1 0;
+    display: grid;
+    place-items: center;
+    padding: clamp(24px, 3vw, 48px) clamp(16px, 2vw, 32px);
+}
+
+:is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-names > li + li {
+    border-left: 1px solid rgba(255, 255, 255, .2);
+}
+
+@media (max-width: 800px) {
+    :is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-tier-meta {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 10px;
+    }
+
+    :is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-tier-meta::after {
+        display: none;
+    }
+
+    :is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-tier-amt {
+        grid-column: 1;
+        grid-row: 2;
+    }
+}
+
+.sp-logo img[src*="miracle-creation"] {
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: #fff;
 }
