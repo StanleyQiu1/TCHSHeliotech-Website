@@ -896,3 +896,7 @@ body[data-em="c"] .sp-tier:not(.is-diamond):not(.is-platinum) {
     }
 }
 
+
+.sp-logo.is-ink img {
+    filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 0 2px #fff);
+}
