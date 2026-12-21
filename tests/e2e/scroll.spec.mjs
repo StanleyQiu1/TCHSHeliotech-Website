@@ -17,10 +17,12 @@ const flick = () => {
     return events;
 };
 
-for (const { file, slug } of LANDINGS) {
-    test(`${slug}: a trackpad flick eases into the reveal footer`, async ({ page, size }) => {
+const VARIANTS = ["1", "2", "3"];
+
+for (const { file, slug } of LANDINGS) for (const variant of VARIANTS) {
+    test(`${slug}, scroll ${variant}: a trackpad flick eases into the reveal footer`, async ({ page, size }) => {
         test.skip(size !== "desktop", "the reveal footer is checked at 1440x900");
-        await open(page, file);
+        await open(page, `${file}?scroll=${variant}`);
         const setup = await page.evaluate(() => ({
             reveal: document.documentElement.classList.contains("has-footer-reveal"),
             position: getComputedStyle(document.querySelector(".site-footer")).position,
