@@ -18,7 +18,7 @@ try {
 
 const env = { ...process.env, SITE_PORT: String(PORT), GARAGE_URL: `http://localhost:${PORT}/our%20cars.html`, PLAYWRIGHT_MODULE: join(HERE, "node_modules/playwright/index.mjs") };
 const steps = [
-    ["unit tests", "node", ["--test", "unit/cruizer-choreo.test.mjs", "unit/reel-physics.test.mjs"]],
+    ["unit tests", "node", ["--test", "unit/reel-physics.test.mjs"]],
     ["browser tests", "npx", ["playwright", "test", ...(quick ? ["--project=chromium-desktop"] : []), ...extra]],
     ...(quick ? [] : [["garage tests", "node", ["../tools/garage/tests/run.mjs"]]])
 ];

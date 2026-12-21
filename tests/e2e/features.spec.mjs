@@ -66,13 +66,20 @@ test.describe("home featured reel", () => {
     });
 });
 
-test.describe("home podium", () => {
-    test("the Cruizer podium goes live when scrolled to", async ({ page, problems }) => {
+test.describe("home results", () => {
+    test("each placing shows a wreath, gold for first and silver for second", async ({ page, problems }) => {
         await open(page, "index.html");
-        await reach(page, ".rs", 200);
-        const stage = page.locator(".rs .rs-stage");
-        await expect(stage).toHaveAttribute("data-mode", "live", { timeout: 30_000 });
-        await expect(page.locator(".rs canvas.rs-canvas")).toHaveCount(1);
+        await reach(page, "#results");
+        const rows = page.locator("#results .rs-w");
+        await expect(rows).toHaveCount(4);
+        const colors = await rows.evaluateAll(items => items.map(item => [item.dataset.place, getComputedStyle(item.querySelector(".rs-laurel")).color]));
+        const gold = colors.filter(([place]) => place === "1").map(([, color]) => color);
+        const silver = colors.filter(([place]) => place === "2").map(([, color]) => color);
+        expect(gold.length).toBe(2);
+        expect(silver.length).toBe(2);
+        expect(new Set(gold).size).toBe(1);
+        expect(gold[0]).not.toBe(silver[0]);
+        expect(await page.locator("#results canvas").count()).toBe(0);
         expect(problems).toEqual([]);
     });
 });

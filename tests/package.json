@@ -5,7 +5,7 @@
   "scripts": {
     "test": "node run.mjs",
     "quick": "node run.mjs --quick",
-    "unit": "node --test unit/cruizer-choreo.test.mjs unit/cruizer-stage.test.mjs unit/reel-physics.test.mjs",
+    "unit": "node --test unit/reel-physics.test.mjs",
     "update-shots": "playwright test visual --update-snapshots",
     "report": "playwright show-report",
     "perf": "node perf/measure.mjs",
