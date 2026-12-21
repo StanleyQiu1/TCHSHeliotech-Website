@@ -187,7 +187,8 @@
     const items = [...track.children].map((card, index) => {
         const link = card.querySelector("a");
         const image = card.querySelector("img");
-        return { index, card, link, image, texture: null, source: "", size: 0, on: null, ready: false };
+        const label = card.querySelector(".hx-reel-label");
+        return { index, card, link, image, label, fade: -1, texture: null, source: "", size: 0, on: null, ready: false };
     });
 
     let ratio = 1;
@@ -252,6 +253,13 @@
         const p = pose(on ? d : 0);
         item.link.style.transform = `perspective(${(P * s).toFixed(1)}px) translate3d(${(p.X * s).toFixed(2)}px,${(p.Y * s).toFixed(2)}px,${(p.Z * s).toFixed(2)}px) rotateZ(${p.rz.toFixed(3)}deg) rotateY(${p.ry.toFixed(3)}deg) rotateX(${p.rx.toFixed(3)}deg)`;
         item.card.style.zIndex = String(1000 - Math.round(d * 10));
+        if (item.label) {
+            const fade = Math.round(clamp(Math.min((.8 - d) / .45, (d + .3) / .25), 0, 1) * 100) / 100;
+            if (fade !== item.fade) {
+                item.fade = fade;
+                item.label.style.opacity = String(fade);
+            }
+        }
         if (on !== item.on) {
             item.on = on;
             item.card.classList.toggle("is-off", !on);
@@ -300,7 +308,9 @@
         view.height = height;
         ratio = Math.min(2, window.devicePixelRatio || 1);
         const top = stick.getBoundingClientRect().top;
-        const room = 2 * Math.min(height / 2 - (head.getBoundingClientRect().bottom - top), foot.getBoundingClientRect().top - top - height / 2);
+        const first = items[0].label;
+        const tag = first ? first.offsetHeight + parseFloat(getComputedStyle(first).marginTop) : 0;
+        const room = 2 * (Math.min(height / 2 - (head.getBoundingClientRect().bottom - top), foot.getBoundingClientRect().top - top - height / 2) - tag);
         const wide = width < 760 && height > width ? width * .82 / W : width / 1490;
         view.s = Math.max(.2, Math.min(wide, room / H));
         canvas.width = Math.round(width * ratio);
