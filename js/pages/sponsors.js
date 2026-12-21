@@ -5,7 +5,7 @@
         why.classList.add("is-live");
         const spotlight = new IntersectionObserver(entries => {
             entries.forEach(entry => entry.target.classList.toggle("is-active", entry.isIntersecting));
-        }, { rootMargin: "-38% 0px -38% 0px" });
+        }, { rootMargin: "-49% 0px -49% 0px" });
         rows.forEach(row => spotlight.observe(row));
     }
 
