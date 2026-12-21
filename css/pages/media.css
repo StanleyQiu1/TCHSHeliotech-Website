@@ -106,18 +106,17 @@ div.md-row {
     transition: color var(--t-ui) var(--ease);
 }
 
-.md-kit {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-    gap: 0 clamp(24px, 4vw, 64px);
-    align-items: start;
+.md-ask {
+    padding-top: var(--section-y);
     padding-bottom: var(--section-y);
 }
 
-.md-kit .md-press-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+.md-ask-card {
+    max-width: 960px;
+    padding: clamp(32px, 6vw, 88px);
+    background: var(--ink);
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 60px -30px rgba(2, 8, 23, .6);
 }
 
 @media (min-width: 761px) {
@@ -130,13 +129,9 @@ div.md-row {
             }
 }
 
-.md-kit .md-contact {
-    grid-column: 2;
-}
-
 .md-contact {
     max-width: 30ch;
-    margin-top: clamp(48px, 7vw, 96px);
+    margin: 0;
     font-size: var(--fs-h2);
     font-weight: 400;
     line-height: 1.25;
@@ -155,16 +150,6 @@ div.md-row {
     .md-contact a:hover {
         color: var(--white);
     }
-}
-
-@media (max-width: 1080px) {
-    .md-kit {
-                grid-template-columns: minmax(0, 1fr);
-            }
-
-    .md-kit .md-contact {
-                grid-column: 1;
-            }
 }
 
 @media (max-width: 760px) {
