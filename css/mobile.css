@@ -47,7 +47,7 @@ label,
 }
 
 .site-footer {
-    padding-bottom: calc(clamp(64px, 9vh, 110px) + env(safe-area-inset-bottom));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
 }
 
 @media (hover: none), (pointer: coarse) {

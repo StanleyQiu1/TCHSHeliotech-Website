@@ -2251,8 +2251,8 @@ html:not(.has-footer-reveal) .site-footer:has(:focus-visible) {
 }
 
 .footer-social {
-    grid-column: 1;
-    grid-row: 2;
+    grid-column: 4;
+    grid-row: 1;
 }
 
 .footer-contact {
