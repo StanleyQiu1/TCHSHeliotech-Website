@@ -112,11 +112,63 @@ div.md-row {
 }
 
 .md-ask-card {
+    position: relative;
+    display: grid;
+    align-content: end;
+    gap: 20px;
+    overflow: hidden;
     max-width: 960px;
-    padding: clamp(32px, 6vw, 88px);
+    min-height: clamp(300px, 36vw, 420px);
+    padding: clamp(32px, 6vw, 80px);
     background: var(--ink);
     border: 1px solid var(--line);
-    box-shadow: 0 30px 60px -30px rgba(2, 8, 23, .6);
+    border-top-color: rgba(255, 255, 255, .26);
+    border-radius: 6px;
+    box-shadow: 0 40px 80px -40px rgba(2, 8, 23, .7);
+}
+
+.md-ask-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% 30%;
+}
+
+.md-ask-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(to top, rgba(6, 20, 63, .96) 25%, rgba(6, 20, 63, .6) 60%, rgba(6, 20, 63, .1)), linear-gradient(to right, rgba(6, 20, 63, .7), rgba(6, 20, 63, 0) 60%);
+}
+
+.md-ask-q {
+    position: relative;
+    z-index: 2;
+    max-width: 18ch;
+    margin: 0;
+    font-size: clamp(30px, 3.6vw, 52px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    color: var(--white);
+    text-wrap: balance;
+}
+
+.md-ask .md-contact {
+    position: relative;
+    z-index: 2;
+    max-width: 44ch;
+    font-size: var(--fs-h3);
+    line-height: 1.45;
+    color: rgba(255, 255, 255, .74);
+}
+
+.md-ask .md-contact a {
+    font-weight: 600;
+    text-decoration-thickness: 2px;
 }
 
 @media (min-width: 761px) {
@@ -219,6 +271,7 @@ div.md-row {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 70% 30%;
 }
 
 .md-static .md-fly {
