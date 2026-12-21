@@ -731,7 +731,7 @@
 
     .sp-adds {
         margin-left: 8px;
-        font-size: 11px;
+        font-size: 13px;
         color: rgba(234, 240, 252, .72);
     }
 
@@ -938,8 +938,14 @@
 
 @media (min-width: 901px) {
     .sp-matrix .sp-lv-name {
-        font-size: clamp(9.5px, .9vw, 12.5px);
+        font-size: clamp(11px, .9vw, 12.5px);
         letter-spacing: .02em;
+    }
+}
+
+@media (min-width: 901px) and (max-width: 1180px) {
+    .sp-matrix-corner {
+        width: 24%;
     }
 }
 
