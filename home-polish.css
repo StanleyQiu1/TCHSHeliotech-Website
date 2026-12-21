@@ -903,7 +903,7 @@
 
 .page-home .hl-sponsors + .hx-head {
     max-width: none;
-    padding-top: var(--section-y);
+    padding-top: clamp(56px, 6vw, 96px);
     padding-inline: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
     background: var(--ink);
 }

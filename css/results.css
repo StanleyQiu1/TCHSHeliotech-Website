@@ -54,6 +54,18 @@
     object-fit: cover;
 }
 
+.rs .rs-lede span {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 700;
+    color: var(--white);
+}
+
+.rs-ws-title {
+    grid-column: 6 / span 7;
+    margin: 0 0 clamp(24px, 3vw, 40px);
+}
+
 .rs-ws {
     display: grid;
     grid-column: 6 / span 7;
@@ -116,6 +128,17 @@
     opacity: .72;
 }
 
+@media (min-width: 761px) {
+    .rs-photo {
+        grid-row: span 2;
+    }
+
+    .rs-ws {
+        align-self: stretch;
+        align-content: space-between;
+    }
+}
+
 @media (max-width: 760px) {
     .rs-in,
     .rs-head {
@@ -137,6 +160,11 @@
 
     .rs-photo img {
         object-position: 50% 40%;
+    }
+
+    .rs-ws-title {
+        grid-column: 1;
+        margin: 0;
     }
 
     .rs-ws {
