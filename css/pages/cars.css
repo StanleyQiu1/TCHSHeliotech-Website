@@ -58,28 +58,6 @@
     margin: 0;
 }
 
-.pg-cover.has-text .cars-cover-text {
-    display: grid;
-    gap: clamp(10px, 1.2vw, 16px);
-    max-width: 38rem;
-}
-
-.cars-cover-lead,
-.cars-cover-body {
-    margin: 0;
-}
-
-.cars-cover-lead {
-    text-wrap: balance;
-}
-
-.cars-cover-body {
-    max-width: 44ch;
-    font-size: var(--fs-body);
-    line-height: 1.6;
-    color: rgba(234, 240, 252, .86);
-}
-
 .cars-car {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -260,14 +238,6 @@
 }
 
 @media (max-width: 760px) {
-    .pg-cover.has-text .cars-cover-text {
-        max-width: none;
-    }
-
-    .cars-cover-body {
-        font-size: var(--fs-small);
-    }
-
     .cars-tour .model-placeholder .placeholder-copy {
         top: auto;
         bottom: calc(50% + 56px);
