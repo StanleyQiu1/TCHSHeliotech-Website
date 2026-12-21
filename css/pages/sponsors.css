@@ -448,7 +448,7 @@
 .sp-tier.is-platinum { --logo-h: clamp(90px, 12vw, 150px); }
 .sp-tier.is-gold { --logo-h: clamp(72px, 9vw, 116px); }
 .sp-tier.is-silver { --logo-h: clamp(52px, 6vw, 84px); }
-.sp-tier.is-bronze { --logo-h: clamp(34px, 3.8vw, 56px); }
+.sp-tier.is-bronze { --logo-h: clamp(48px, 4.2vw, 60px); }
 
 .sp-names:has(.sp-logo) {
     display: flex;
@@ -525,14 +525,6 @@
     .sp-matrix tbody tr:not(.sp-group-head) + tr th {
         border-top: 0;
     }
-
-    .sp-why-row {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-
-    .sp-why-name {
-        grid-column: 1 / -1;
-    }
 }
 
 .sp-lead-amt,
@@ -568,6 +560,7 @@
 
 .sp-matrix-corner {
     width: 38%;
+    padding-left: 0;
 }
 
 .sp-matrix .sp-lv {
@@ -599,7 +592,7 @@
 
 .sp-matrix tbody tr:not(.sp-group-head) th {
     padding: 12px 24px 12px 0;
-    font-size: 15px;
+    font-size: var(--fs-body);
     line-height: 1.45;
     color: rgba(234, 240, 252, .86);
 }
@@ -798,8 +791,8 @@
 
 .sp-tier.is-platinum {
     padding-top: clamp(40px, 5vw, 72px);
-    padding-bottom: clamp(56px, 7vw, 112px);
-    margin-bottom: clamp(64px, 8vw, 128px);
+    padding-bottom: clamp(32px, 3.5vw, 52px);
+    margin-bottom: clamp(32px, 4vw, 64px);
     border-top: 1px solid rgba(213, 220, 234, .3);
     --logo-h: clamp(90px, 10vw, 140px);
 }
@@ -900,8 +893,57 @@
 }
 
 .sp-logo img[src*="miracle-creation"],
-.sp-logo img[src*="foothill-transit"] {
+.sp-logo img[src*="foothill-transit"],
+.sp-logo img[src*="pfg"] {
     padding: 8px 12px;
     border-radius: 6px;
     background: #fff;
+}
+
+.page-sponsors {
+    --section-y: clamp(64px, 7vw, 104px);
+}
+
+.sp-tier-note,
+.sp-go-note,
+.sp-levels .hx-p,
+.sp-kind-body .hx-p {
+    font-size: var(--fs-body);
+}
+
+.sp-tier-note {
+    color: rgba(234, 240, 252, .86);
+}
+
+:is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-names > li:only-child {
+    place-items: center start;
+    padding-inline: 0;
+}
+
+.sp-tier-levels a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: rgba(234, 240, 252, .4);
+}
+
+.sp-levels-cta {
+    padding-top: 40px;
+}
+
+.sp-kind-body .sp-more-link {
+    color: var(--white);
+}
+
+@media (min-width: 901px) {
+    .sp-matrix .sp-lv-name {
+        font-size: clamp(9.5px, .9vw, 12.5px);
+        letter-spacing: .08em;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .sp-tier-levels a:hover {
+        color: var(--amber);
+        text-decoration-color: currentColor;
+    }
 }

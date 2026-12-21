@@ -430,7 +430,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
     .sp-why-table.is-live .sp-why-row:not(.sp-why-cols) {
-        opacity: .5;
         transition: opacity 420ms var(--ease), border-color 420ms var(--ease);
     }
 
