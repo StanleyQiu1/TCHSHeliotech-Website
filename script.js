@@ -181,8 +181,8 @@
                 viewer.style.opacity = "0";
                 story.classList.remove("model-loaded");
                 setPlaceholderStatus(
-                    "MODEL FILE NOT FOUND",
-                    "Make sure the GLB is inside the models folder."
+                    "3D VIEWER FAILED",
+                    "The 3D viewer library could not load."
                 );
                 return;
             }
