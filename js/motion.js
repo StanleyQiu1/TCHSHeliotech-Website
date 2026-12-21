@@ -60,24 +60,7 @@
 
     const HEAVY = { lerp: .085, wheel: .9 };
     const FOLLOW = { lerp: .055, drive: .3, settle: 600, stop: 150 };
-    const MODES = {
-        heavy: { all: true },
-        hybrid: { follow: true },
-        1: { follow: true, edge: 1, hero: "switch", ramp: 300 },
-        2: { follow: true, edge: 1, hero: "blend", from: .6 },
-        3: { follow: true, edge: 1, hero: "exit", ramp: 700 }
-    };
-    const mode = (() => {
-        try {
-            const asked = new URLSearchParams(location.search).get("scroll");
-            if (asked === "off") sessionStorage.removeItem("hx-scroll");
-            else if (MODES[asked]) sessionStorage.setItem("hx-scroll", asked);
-            return MODES[sessionStorage.getItem("hx-scroll")] || MODES[1];
-        } catch (error) {
-            return MODES[1];
-        }
-    })();
-
+    const HERO = { ramp: 700, edge: 1 };
     let follow = FOLLOW.lerp;
     let lastWheel = -1e9;
     let lastTick = 0;
@@ -86,7 +69,7 @@
     let pending = 0;
     let pad = false;
     let released = false;
-    if (mode.follow) window.addEventListener("wheel", event => {
+    window.addEventListener("wheel", event => {
         const stamp = event.timeStamp;
         const size = Math.abs(event.deltaY);
         const gap = stamp - lastWheel;
@@ -112,7 +95,7 @@
         lastWheel = stamp;
     }, { passive: true });
 
-    const hero = mode.hero && document.querySelector(".hx-hero");
+    const hero = document.querySelector(".hx-hero");
     const zone = { top: 0, end: -1, bottom: -1 };
     const measure = () => {
         if (!hero) return;
@@ -126,40 +109,27 @@
         return t * t * (3 - 2 * t);
     };
     let held = 0;
-    let lerp = mode.all ? HEAVY.lerp : FOLLOW.lerp;
+    let lerp = FOLLOW.lerp;
     let lastY = 0;
     let lastTarget = 0;
     let lastDt = 16;
     let hand = 0;
     const heavyAt = (y, dt) => {
-        if (mode.all) return 1;
-        let weight = 0;
         if (hero && zone.end > zone.top) {
-            if (mode.hero === "blend") {
-                const start = zone.top + mode.from * (zone.end - zone.top);
-                weight = 1 - smooth((y - start) / (zone.end - start));
-            } else {
-                const goal = y < (mode.hero === "exit" ? zone.bottom : zone.end) ? 1 : 0;
-                const step = dt / mode.ramp;
-                held = goal > held ? Math.min(goal, held + step) : Math.max(goal, held - step);
-                weight = held;
-            }
+            const goal = y < zone.bottom ? 1 : 0;
+            const step = dt / HERO.ramp;
+            held = goal > held ? Math.min(goal, held + step) : Math.max(goal, held - step);
         }
-        if (mode.edge) {
-            const room = Math.min(y, lenis.limit - y);
-            weight = Math.max(weight, 1 - smooth(room / (mode.edge * window.innerHeight)));
-        }
-        return weight;
+        const room = Math.min(y, lenis.limit - y);
+        return Math.max(held, 1 - smooth(room / (HERO.edge * window.innerHeight)));
     };
 
     const steer = () => {
         const now = performance.now();
         const dt = Math.min(now - lastTick, 100);
         lastTick = now;
-        if (mode.follow) {
-            const driving = pad && !released && now - lastWheel < 100;
-            follow += ((driving ? FOLLOW.drive : FOLLOW.lerp) - follow) * (1 - Math.exp(-dt / (driving ? 20 : now - lastWheel < 100 ? FOLLOW.settle : FOLLOW.stop)));
-        }
+        const driving = pad && !released && now - lastWheel < 100;
+        follow += ((driving ? FOLLOW.drive : FOLLOW.lerp) - follow) * (1 - Math.exp(-dt / (driving ? 20 : now - lastWheel < 100 ? FOLLOW.settle : FOLLOW.stop)));
         const y = lenis.animatedScroll;
         const target = lenis.targetScroll;
         const weight = heavyAt(y, dt);
@@ -168,7 +138,7 @@
         hand += (Math.abs(target - lastTarget) / Math.max(dt, 1) - hand) * (1 - Math.exp(-dt / 50));
         const room = Math.max(Math.abs(y - lastY) / Math.max(lastDt, 1), hand) * dt;
         const even = room < gap && dt > 0 ? -Math.log(1 - room / gap) / (dt * .06) : goal;
-        lerp = mode.edge && goal > lerp ? Math.min(goal, Math.max(lerp, even)) : goal;
+        lerp = goal > lerp ? Math.min(goal, Math.max(lerp, even)) : goal;
         lastY = y;
         lastTarget = target;
         lastDt = dt;
@@ -180,8 +150,8 @@
 
     const lenis = new window.Lenis({
         autoRaf: false,
-        lerp: mode.all ? HEAVY.lerp : FOLLOW.lerp,
-        wheelMultiplier: mode.all ? HEAVY.wheel : 1,
+        lerp: FOLLOW.lerp,
+        wheelMultiplier: 1,
         touchMultiplier: 1,
         smoothWheel: true,
         syncTouch: false,
@@ -197,7 +167,7 @@
     });
 
     gsap.ticker.add(time => {
-        if (!mode.all) steer();
+        steer();
         lenis.raf(time * 1000);
     });
     gsap.ticker.lagSmoothing(0);
