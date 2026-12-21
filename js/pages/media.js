@@ -15,7 +15,7 @@
     const drift = [0, 1, 0.16, 0.84, 0.3, 0.7, 0.08, 0.92, 0.22, 0.78];
     const centre = [0.44, 0.56, 0.5, 0.4, 0.6];
     const give = 0.3;
-    const hold = -0.8;
+    const hold = -1;
     let width = 0;
     let height = 0;
 
