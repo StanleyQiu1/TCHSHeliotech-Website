@@ -6,7 +6,7 @@ export const DIM = {
     shift: 1.75,
     tub: { nose: 0.06, end: 1.05, width: 0.5, widthReach: 0.72, taper: 0.45, belly: 0.42, split: 0.6, tuck: 0.12, flat: 0.5, floor: 0.16, floorReach: 0.35, tip: 0.3, deck: 0.42, deckReach: 0.15, sill: 0.66 },
     canopy: { start: 0.15, peak: 0.88, end: 1.13, top: 0.9, width: 0.42, widthReach: 0.6, bulge: 0.5 },
-    body: { open: 1.5, start: 1.05, end: 3.3, floor: 0.13, roof: 1.02, width: 0.38, archEnd: 1.32, taper: 2.6, tail: 0.22, tailTop: 0.8, tailFloor: 0.4, tailFrom: 2.92, lean: 0.3 },
+    body: { open: 1.5, start: 1.05, end: 3.3, floor: 0.13, roof: 1.02, width: 0.38, archEnd: 1.32, taper: 2.6, tail: 0.22, tailTop: 0.8, tailFloor: 0.4, tailFrom: 3.1 },
     panel: { start: 0.92, end: 3.72, y: 1.06, thick: 0.03, half: 0.66, cols: 18, rows: 5 },
     wheel: { r: 0.254, tube: 0.022, rim: 0.228, spokes: 28 },
     front: { u: 1.0, s: 0.71 },
@@ -151,17 +151,11 @@ export const bodyRoof = u => {
 };
 export const bodyFloor = u => (u = Math.min(u, B.end - 0.001), u > B.tailFrom + 0.03 ? lerp(B.floor, B.tailFloor, smooth((u - B.tailFrom - 0.03) / (B.end - B.tailFrom - 0.03)) ** 1.4) : B.floor);
 
-export const tailAt = h => {
-    const floor = bodyFloor(B.end);
-    const roof = bodyRoof(B.end);
-    return B.end + B.lean * (1 - Math.min(1, Math.max(0, (h - floor) / (roof - floor))));
-};
-
 const inWell = (u, h) => Math.hypot(u - DIM.rear.u, h - DIM.wheel.r) < DIM.rear.well;
 
 const body = random => {
     const cells = 300;
-    const span = B.end + B.lean - B.start;
+    const span = B.end - B.start;
     const area = [];
     for (let i = 0; i < cells; i++) {
         const u = B.start + ((i + 0.5) / cells) * span;
@@ -173,14 +167,14 @@ const body = random => {
         for (;;) {
             const u = uOf();
             const h = lerp(bodyFloor(u), bodyRoof(u), random());
-            if (inWell(u, h) || (u < B.open && h > T.sill) || u > tailAt(h)) continue;
+            if (inWell(u, h) || (u < B.open && h > T.sill)) continue;
             return { at: at(u, h, (random() < 0.5 ? 1 : -1) * bodyHalf(u)), depth: SKIN };
         }
     };
     const roofU = () => {
         for (;;) {
             const u = uOf();
-            if (u >= B.open && u <= B.end) return u;
+            if (u >= B.open) return u;
         }
     };
     const plate = y => () => {
@@ -195,11 +189,11 @@ const body = random => {
     };
     const tailFace = () => {
         const h = lerp(bodyFloor(B.end - 0.001), bodyRoof(B.end - 0.001), random());
-        return { at: at(tailAt(h), h, (random() * 2 - 1) * B.tail), depth: EDGE };
+        return { at: at(B.end, h, (random() * 2 - 1) * B.tail), depth: EDGE };
     };
     const tailEdge = () => {
         const h = lerp(bodyFloor(B.end - 0.001), bodyRoof(B.end - 0.001), random());
-        return { at: at(tailAt(h), h, (random() < 0.5 ? 1 : -1) * B.tail), depth: LINE };
+        return { at: at(B.end, h, (random() < 0.5 ? 1 : -1) * B.tail), depth: LINE };
     };
     const well = () => {
         const a = random() * Math.PI;
