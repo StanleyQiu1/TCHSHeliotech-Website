@@ -616,7 +616,7 @@
     .ct-topic span {
         justify-content: center;
         width: 100%;
-        padding: 0 10px;
+        padding: 0 6px;
         letter-spacing: .06em;
         text-align: center;
         white-space: nowrap;
@@ -629,6 +629,12 @@
     .ct-submit {
         width: 100%;
         justify-content: center;
+    }
+}
+
+@media (max-width: 400px) {
+    .ct-topic span {
+        letter-spacing: .02em;
     }
 }
 

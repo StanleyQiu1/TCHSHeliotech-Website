@@ -385,6 +385,12 @@
     }
 }
 
+@media (max-width: 480px) {
+    .sp-more-title {
+        font-size: var(--fs-h2);
+    }
+}
+
 .sp-name.is-open::after {
     content: "";
     flex: none;

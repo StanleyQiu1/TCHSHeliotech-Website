@@ -271,6 +271,6 @@ div.md-row {
     }
 
     .md-fly-photo {
-        --pw: calc(var(--w) * 2.1);
+        --pw: min(calc(var(--w) * 3.3), 84vw);
     }
 }
