@@ -4,9 +4,9 @@ export const SEED = 20261221;
 
 export const DIM = {
     shift: 1.75,
-    tub: { end: 1.05, width: 0.47, widthReach: 0.85, taper: 0.62, belly: 0.42, split: 0.6, tuck: 0.12, flat: 0.7, floor: 0.12, floorReach: 0.35, tip: 0.3, deck: 0.42, deckReach: 0.15, sill: 0.66 },
-    canopy: { start: 0.15, peak: 0.88, end: 1.13, top: 1.0, width: 0.42, widthReach: 0.6, bulge: 0.5 },
-    body: { start: 1.05, end: 3.3, floor: 0.13, roof: 1.02, width: 0.38, archEnd: 1.32, taper: 2.6, tail: 0.22, tailTop: 0.8, tailFloor: 0.4, tailFrom: 2.92 },
+    tub: { nose: 0.06, end: 1.05, width: 0.5, widthReach: 0.72, taper: 0.45, belly: 0.42, split: 0.6, tuck: 0.12, flat: 0.5, floor: 0.16, floorReach: 0.35, tip: 0.3, deck: 0.42, deckReach: 0.15, sill: 0.66 },
+    canopy: { start: 0.15, peak: 0.88, end: 1.13, top: 0.9, width: 0.42, widthReach: 0.6, bulge: 0.5 },
+    body: { open: 1.5, start: 1.05, end: 3.3, floor: 0.13, roof: 1.02, width: 0.38, archEnd: 1.32, taper: 2.6, tail: 0.22, tailTop: 0.8, tailFloor: 0.4, tailFrom: 2.92, lean: 0.3 },
     panel: { start: 0.92, end: 3.72, y: 1.06, thick: 0.03, half: 0.66, cols: 18, rows: 5 },
     wheel: { r: 0.254, tube: 0.022, rim: 0.228, spokes: 28 },
     front: { u: 1.0, s: 0.71 },
@@ -60,9 +60,10 @@ const segment = (a, b, depth, random, spread = 0.01) => () => {
 const anyOf = (makers, random) => () => makers[random() * makers.length | 0]();
 
 const T = DIM.tub;
-export const tubHalf = u => T.width * Math.pow(Math.min(1, u / T.widthReach), T.taper);
-export const tubFloor = u => T.tip - (T.tip - T.floor) * Math.sqrt(Math.min(1, u / T.floorReach));
-export const tubSill = u => (u < T.deckReach ? T.tip + (T.deck - T.tip) * Math.sqrt(u / T.deckReach) : lerp(T.deck, T.sill, (u - T.deckReach) / (T.end - T.deckReach)));
+const from = (u, reach) => Math.min(1, Math.max(0, u - T.nose) / (reach - T.nose));
+export const tubHalf = u => T.width * Math.pow(from(u, T.widthReach), T.taper);
+export const tubFloor = u => T.tip - (T.tip - T.floor) * Math.sqrt(from(u, T.floorReach));
+export const tubSill = u => (u < T.deckReach ? T.tip + (T.deck - T.tip) * Math.sqrt(from(u, T.deckReach)) : lerp(T.deck, T.sill, (u - T.deckReach) / (T.end - T.deckReach)));
 
 const tubPoint = (u, a) => {
     const w = tubHalf(u);
@@ -83,11 +84,11 @@ const tub = random => {
     const cells = 400;
     const area = [];
     for (let i = 0; i < cells; i++) {
-        const u = ((i + 0.5) / cells) * T.end;
+        const u = T.nose + ((i + 0.5) / cells) * (T.end - T.nose);
         area.push(0.2 + tubHalf(u) + (tubSill(u) - tubFloor(u)));
     }
     const along = weighted(area, random);
-    const uOf = () => ((along() + random()) / cells) * T.end;
+    const uOf = () => T.nose + ((along() + random()) / cells) * (T.end - T.nose);
     const skin = () => {
         const p = tubPoint(uOf(), random() * 2 - 1);
         return { at: at(...p), depth: SKIN };
@@ -105,13 +106,13 @@ const tub = random => {
         const p = tubPoint(uOf(), jitter(random, 0.06));
         return { at: at(...p), depth: EDGE };
     };
-    const rings = [0.08, 0.2, 0.38, 0.62, 0.86];
+    const rings = [0.14, 0.26, 0.44, 0.66, 0.88];
     const ring = () => {
         const u = rings[random() * rings.length | 0];
         return { at: at(...tubPoint(u, random() * 2 - 1)), depth: EDGE };
     };
     const tip = () => {
-        const u = random() * 0.06;
+        const u = T.nose + random() * 0.06;
         return { at: at(...tubPoint(u, random() * 2 - 1)), depth: LINE };
     };
     return mix([[0.56, skin], [0.17, sill], [0.08, chine], [0.04, keel], [0.1, ring], [0.05, tip]], random);
@@ -141,19 +142,26 @@ const canopy = random => {
 };
 
 const B = DIM.body;
-export const bodyHalf = u => (u <= B.taper ? B.width : lerp(B.width, B.tail, smooth((u - B.taper) / (B.end - B.taper))));
+export const bodyHalf = u => (u >= B.end ? B.tail : u <= B.taper ? B.width : lerp(B.width, B.tail, smooth((u - B.taper) / (B.end - B.taper))));
 export const bodyRoof = u => {
+    u = Math.min(u, B.end - 0.001);
     if (u < B.archEnd) return lerp(DIM.tub.sill, B.roof, Math.sin((Math.PI / 2) * ((u - B.start) / (B.archEnd - B.start))));
     if (u > B.tailFrom) return lerp(B.roof, B.tailTop, smooth((u - B.tailFrom) / (B.end - B.tailFrom)) ** 0.8);
     return B.roof;
 };
-export const bodyFloor = u => (u > B.tailFrom + 0.03 ? lerp(B.floor, B.tailFloor, smooth((u - B.tailFrom - 0.03) / (B.end - B.tailFrom - 0.03)) ** 1.4) : B.floor);
+export const bodyFloor = u => (u = Math.min(u, B.end - 0.001), u > B.tailFrom + 0.03 ? lerp(B.floor, B.tailFloor, smooth((u - B.tailFrom - 0.03) / (B.end - B.tailFrom - 0.03)) ** 1.4) : B.floor);
+
+export const tailAt = h => {
+    const floor = bodyFloor(B.end);
+    const roof = bodyRoof(B.end);
+    return B.end + B.lean * (1 - Math.min(1, Math.max(0, (h - floor) / (roof - floor))));
+};
 
 const inWell = (u, h) => Math.hypot(u - DIM.rear.u, h - DIM.wheel.r) < DIM.rear.well;
 
 const body = random => {
     const cells = 300;
-    const span = B.end - B.start;
+    const span = B.end + B.lean - B.start;
     const area = [];
     for (let i = 0; i < cells; i++) {
         const u = B.start + ((i + 0.5) / cells) * span;
@@ -165,27 +173,33 @@ const body = random => {
         for (;;) {
             const u = uOf();
             const h = lerp(bodyFloor(u), bodyRoof(u), random());
-            if (inWell(u, h)) continue;
+            if (inWell(u, h) || (u < B.open && h > T.sill) || u > tailAt(h)) continue;
             return { at: at(u, h, (random() < 0.5 ? 1 : -1) * bodyHalf(u)), depth: SKIN };
         }
     };
+    const roofU = () => {
+        for (;;) {
+            const u = uOf();
+            if (u >= B.open && u <= B.end) return u;
+        }
+    };
     const plate = y => () => {
-        const u = uOf();
+        const u = y === "roof" ? roofU() : uOf();
         const h = y === "roof" ? bodyRoof(u) : bodyFloor(u);
         return { at: at(u, h, (random() * 2 - 1) * bodyHalf(u)), depth: SHADE };
     };
     const edge = which => () => {
-        const u = uOf();
+        const u = which === "roof" ? roofU() : uOf();
         const h = which === "roof" ? bodyRoof(u) : bodyFloor(u);
         return { at: at(u, h + jitter(random, 0.01), (random() < 0.5 ? 1 : -1) * bodyHalf(u)), depth: LINE };
     };
     const tailFace = () => {
         const h = lerp(bodyFloor(B.end - 0.001), bodyRoof(B.end - 0.001), random());
-        return { at: at(B.end, h, (random() * 2 - 1) * B.tail), depth: EDGE };
+        return { at: at(tailAt(h), h, (random() * 2 - 1) * B.tail), depth: EDGE };
     };
     const tailEdge = () => {
         const h = lerp(bodyFloor(B.end - 0.001), bodyRoof(B.end - 0.001), random());
-        return { at: at(B.end, h, (random() < 0.5 ? 1 : -1) * B.tail), depth: LINE };
+        return { at: at(tailAt(h), h, (random() < 0.5 ? 1 : -1) * B.tail), depth: LINE };
     };
     const well = () => {
         const a = random() * Math.PI;
@@ -194,10 +208,14 @@ const body = random => {
         return { at: at(u, h, (random() < 0.5 ? 1 : -1) * bodyHalf(u)), depth: LINE };
     };
     const front = () => {
-        const u = B.start + random() * (B.archEnd - B.start);
-        return { at: at(u, bodyRoof(u), (random() < 0.5 ? 1 : -1) * bodyHalf(u) * (0.9 + random() * 0.1)), depth: EDGE };
+        if (random() < 0.5) return { at: at(B.open, B.roof, (random() * 2 - 1) * bodyHalf(B.open)), depth: LINE };
+        return { at: at(B.open, lerp(T.sill, B.roof, random()), (random() < 0.5 ? 1 : -1) * bodyHalf(B.open)), depth: LINE };
     };
-    return mix([[0.48, side], [0.05, plate("roof")], [0.04, plate("floor")], [0.15, edge("roof")], [0.1, edge("floor")], [0.06, tailFace], [0.05, tailEdge], [0.04, well], [0.03, front]], random);
+    const sill = () => {
+        const u = B.start + random() * (B.open - B.start);
+        return { at: at(u, T.sill, (random() < 0.5 ? 1 : -1) * bodyHalf(u)), depth: LINE };
+    };
+    return mix([[0.48, side], [0.05, plate("roof")], [0.04, plate("floor")], [0.15, edge("roof")], [0.1, edge("floor")], [0.06, tailFace], [0.05, tailEdge], [0.04, well], [0.03, front], [0.02, sill]], random);
 };
 
 const P = DIM.panel;
@@ -274,7 +292,7 @@ const arms = random => {
 const cockpit = random => {
     const hoop = () => {
         const a = random() * Math.PI;
-        return { at: at(1.14, DIM.tub.sill - 0.05 + Math.sin(a) * 0.32, Math.cos(a) * 0.3), depth: EDGE };
+        return { at: at(1.32, DIM.tub.sill - 0.05 + Math.sin(a) * 0.38, Math.cos(a) * 0.34), depth: EDGE };
     };
     const seat = () => {
         const t = random();
