@@ -356,3 +356,9 @@ div.md-row {
 .md-row .result-cell {
     align-self: start;
 }
+
+@media (min-width: 761px) {
+    #news .md-row {
+        min-height: 104px;
+    }
+}

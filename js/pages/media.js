@@ -15,7 +15,7 @@
     const drift = [0, 1, 0.16, 0.84, 0.3, 0.7, 0.08, 0.92, 0.22, 0.78];
     const centre = [0.44, 0.56, 0.5, 0.4, 0.6];
     const give = 0.3;
-    const hold = -0.45;
+    const hold = -0.5;
     let width = 0;
     let height = 0;
 
@@ -29,7 +29,7 @@
         const sizes = photos.map(photo => ({ w: photo.offsetWidth, h: photo.offsetHeight }));
         const tall = sizes.filter(size => size.h > size.w).map(size => size.w);
         const gap = (wide <= 760 ? 0.3 : 0.8) * Math.ceil(Math.max(...(tall.length ? tall : sizes.map(size => size.w))));
-        const step = gap * 0.4;
+        const step = gap * 0.3;
         const lead = wide <= 760 ? 0.4 * viewport : 0;
         const ends = [];
         const placed = [];
