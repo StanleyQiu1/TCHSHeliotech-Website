@@ -3036,3 +3036,11 @@ html.has-smooth-scroll {
         font-size: var(--fs-body);
     }
 }
+
+:root :is(.hx-label, .story-label, .hx-spec dt, .cars-spec dt, .tc-figs dt, .tc-specs dt, .tc-sch-meta dt, .tc-figs.is-text dd small, .tc-car-tag, .tc-doc-type, .cars-dd-note, .result-view .hl, .md-jump a, .sp-why-k, .hp-spec-media figcaption, .panel-label, .sys-label, .label) {
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+}
