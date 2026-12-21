@@ -133,9 +133,8 @@ div.md-row {
     align-content: end;
     gap: 20px;
     overflow: hidden;
-    max-width: 960px;
-    min-height: clamp(300px, 36vw, 420px);
-    padding: clamp(32px, 6vw, 80px);
+    min-height: min(86svh, 860px);
+    padding: clamp(32px, 6vw, 96px);
     background: var(--ink);
     border: 1px solid var(--line);
     border-top-color: rgba(255, 255, 255, .26);
@@ -165,7 +164,7 @@ div.md-row {
     z-index: 2;
     max-width: 18ch;
     margin: 0;
-    font-size: clamp(30px, 3.6vw, 52px);
+    font-size: clamp(36px, 5.2vw, 80px);
     font-weight: 600;
     line-height: 1.1;
     letter-spacing: -.02em;
@@ -326,5 +325,41 @@ div.md-row {
 
     .md-fly-photo {
         --pw: min(calc(var(--w) * 3.3), 84vw);
+    }
+}
+
+#news .md-row {
+    transition: background-color var(--t-ui) var(--ease);
+}
+
+#news .md-row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -16px;
+    width: 3px;
+    background: var(--amber);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 240ms var(--ease-out);
+}
+
+#news .md-row:focus-visible::before {
+    transform: scaleY(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #news .md-row:hover {
+        background-color: rgba(255, 159, 28, .08);
+    }
+
+    #news .md-row:hover::before {
+        transform: scaleY(1);
+    }
+
+    #news .md-row:hover .md-row-title,
+    #news .md-row:hover .result-view .hl {
+        color: var(--amber);
     }
 }
