@@ -451,7 +451,7 @@ if (section) {
         } else if (!forced) await calm();
         section.classList.add("is-loading");
         const building = pendingBuild || (async () => {
-            const { createGarage } = await import("./garage-scene.js?v=10");
+            const { createGarage } = await import("./garage-scene.js?v=11");
             measure();
             return createGarage(canvas, {
                 reducedMotion: reducedMotion.matches,

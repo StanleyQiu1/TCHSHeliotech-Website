@@ -25,7 +25,8 @@ import {
     Vector2,
     Vector3,
     Vector4,
-    WebGLRenderer
+    WebGLRenderer,
+    WebGLRenderTarget
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -334,6 +335,19 @@ function spring(state, target, stiffness, damping, dt) {
 
 const breathe = () => new Promise(resolve => setTimeout(resolve, 0));
 
+async function precompile(renderer, scene, camera, target = null) {
+    if (!renderer.extensions.has("KHR_parallel_shader_compile")) return;
+    const previous = renderer.getRenderTarget();
+    renderer.setRenderTarget(target);
+    let compiling;
+    try {
+        compiling = renderer.compileAsync(scene, camera);
+    } finally {
+        renderer.setRenderTarget(previous);
+    }
+    await compiling;
+}
+
 function drained(gl) {
     if (typeof gl.fenceSync !== "function") return breathe();
     const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -371,8 +385,12 @@ export async function createGarage(canvas, options = {}) {
     const scene = new Scene();
     scene.background = new Color(NIGHT);
     scene.fog = new Fog(NIGHT, 13, 30);
+    const room = new RoomEnvironment();
+    const probe = new WebGLRenderTarget(1, 1);
+    await precompile(renderer, room, new PerspectiveCamera(), probe);
+    probe.dispose();
     const pmrem = new PMREMGenerator(renderer);
-    const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const environment = pmrem.fromScene(room, 0.04).texture;
     pmrem.dispose();
     await drained(renderer.getContext());
 
@@ -690,6 +708,8 @@ export async function createGarage(canvas, options = {}) {
             if (!batches.has(key)) batches.set(key, []);
             batches.get(key).push(object);
         });
+        await precompile(renderer, scene, camera);
+        if (mirrorFloor && mirrorFloor.visible && !lost) await precompile(renderer, scene, camera, mirrorFloor.getRenderTarget());
         const show = (batch, value) => batch.forEach(mesh => { mesh.visible = value; });
         batches.forEach(batch => show(batch, false));
         renderer.setScissor(0, 0, 1, 1);
