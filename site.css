@@ -745,6 +745,10 @@ body.nav-open {
         grid-column: auto;
         min-height: 140px;
     }
+
+    #navigation .panel-more li:has(> a[href="Support%20us.html"]) {
+        display: none;
+    }
 }
 
 .section {
