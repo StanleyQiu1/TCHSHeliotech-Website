@@ -136,15 +136,8 @@
     mask-position: left center;
 }
 
-.tm-group-title-text {
-    margin: 0;
-    font-family: var(--font-head);
-    font-size: clamp(22px, 2.3vw, 32px);
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: .02em;
-    text-transform: uppercase;
-    color: var(--white);
+.tm-group-title.is-two {
+    width: min(100%, 315px);
 }
 
 .tm-group-head .hx-p {
@@ -328,6 +321,10 @@
 
     .tm-group-title {
         width: min(100%, 240px);
+    }
+
+    .tm-group-title.is-two {
+        width: min(100%, 196px);
     }
 }
 
@@ -578,4 +575,8 @@
 .tm-links .bracket-link::before,
 .tm-links .bracket-link::after {
     content: none;
+}
+
+.tm-links:has(> li:nth-child(6)) {
+    max-width: 15em;
 }
