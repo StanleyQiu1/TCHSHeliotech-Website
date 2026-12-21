@@ -164,6 +164,7 @@ if (section) {
 
     function finishReset() {
         busy = false;
+        document.documentElement.classList.remove("garage-awaiting");
         delete section.dataset.picked;
         picks.forEach(pick => pick.classList.remove("is-gone", "is-hover"));
         setPicksInert(false);
@@ -203,6 +204,7 @@ if (section) {
     }
 
     function runTour() {
+        document.documentElement.classList.remove("garage-awaiting");
         if (!showcase) return;
         const showcaseTop = documentTop(showcase);
         if (reducedMotion.matches) {
@@ -274,6 +276,7 @@ if (section) {
         if (busy) return;
         busy = true;
         openWalk(id);
+        document.documentElement.classList.add("garage-awaiting");
         aim(id);
         section.dataset.picked = id;
         markHover(null);

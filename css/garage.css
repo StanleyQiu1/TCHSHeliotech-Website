@@ -230,3 +230,7 @@
 .garage-gate [data-garage-walk]:not(.is-open) {
     display: none;
 }
+
+.garage-awaiting .cars-tour-head {
+    visibility: hidden;
+}
