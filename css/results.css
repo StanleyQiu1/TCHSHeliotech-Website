@@ -129,6 +129,14 @@
 }
 
 @media (min-width: 761px) {
+    .rs-head .et {
+        grid-column: 1 / span 5;
+    }
+
+    .rs .rs-lede {
+        grid-column: 6 / span 7;
+    }
+
     .rs-photo {
         grid-row: span 2;
     }
@@ -151,6 +159,10 @@
     .rs-photo,
     .rs-ws {
         grid-column: 1;
+    }
+
+    .rs-head {
+        margin-bottom: 24px;
     }
 
     .rs-photo {
