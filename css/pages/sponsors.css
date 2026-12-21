@@ -385,12 +385,6 @@
     }
 }
 
-@media (max-width: 480px) {
-    .sp-more-title {
-        font-size: var(--fs-h2);
-    }
-}
-
 .sp-name.is-open::after {
     content: "";
     flex: none;
@@ -900,4 +894,14 @@ body[data-em="c"] .sp-tier:not(.is-diamond):not(.is-platinum) {
     .sp-why-name {
         grid-column: 1 / -1;
     }
+}
+
+.sp-logo.is-tile {
+    padding: calc(var(--logo-h, 48px) * .16) calc(var(--logo-h, 48px) * .22);
+    background: #fff;
+    border-radius: 6px;
+}
+
+.sp-logo.is-tile img {
+    height: calc(var(--logo-h, 48px) * .68);
 }
