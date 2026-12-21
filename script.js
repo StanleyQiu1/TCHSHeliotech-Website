@@ -182,7 +182,7 @@
                 story.classList.remove("model-loaded");
                 setPlaceholderStatus(
                     "3D VIEWER FAILED",
-                    "The 3D viewer library could not load."
+                    "The 3D viewer could not load."
                 );
                 return;
             }
@@ -191,7 +191,6 @@
             modelLoaded = false;
             viewer.style.opacity = "0";
 
-            setPlaceholderStatus("LOADING 3D MODEL", "Loading HelioTech vehicle...");
 
             viewer.src = candidates[index];
         }
@@ -403,7 +402,7 @@
                             console.error("model-viewer failed:", error);
                             setPlaceholderStatus(
                                 "3D VIEWER FAILED",
-                                "The 3D viewer library could not load."
+                                "The 3D viewer could not load."
                             );
                         });
                 } else {
