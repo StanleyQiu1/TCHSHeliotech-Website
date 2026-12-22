@@ -162,3 +162,28 @@ test.describe("page transition", () => {
         expect(problems).toEqual([]);
     });
 });
+
+test.describe("connection check", () => {
+    const guessSlow = () => Object.defineProperty(navigator, "connection", { value: { effectiveType: "3g", downlink: .4, rtt: 700, saveData: false } });
+
+    test("a fast measured speed beats the browser's slow guess", async ({ page, size }) => {
+        test.skip(size !== "phone", "one size is enough for this check");
+        await page.addInitScript(guessSlow);
+        await open(page, "our cars.html", { net: "" });
+        await page.waitForFunction(() => performance.now() > 1800 && HXNet.probe.done);
+        expect(await page.evaluate(() => HXNet.reasons.filter(reason => /link|probe/.test(reason)))).toEqual([]);
+    });
+
+    test("a slow guess still counts when nothing can be measured", async ({ page, size }) => {
+        test.skip(size !== "phone", "one size is enough for this check");
+        await page.addInitScript(guessSlow);
+        await page.addInitScript(() => {
+            const read = performance.getEntriesByType.bind(performance);
+            performance.getEntriesByType = type => (type === "resource" ? [] : read(type));
+        });
+        await page.route(/net-probe/, () => {});
+        await open(page, "our cars.html", { net: "" });
+        await page.waitForFunction(() => HXNet.reasons.includes("slow-link"), null, { timeout: 8_000 });
+        await expect(page.locator("html")).toHaveClass(/net-lite/);
+    });
+});

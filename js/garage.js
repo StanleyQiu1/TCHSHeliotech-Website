@@ -565,7 +565,7 @@ if (section) {
         watch.observe(overlay, { attributes: true, attributeFilter: ["class", "style"] });
     }));
 
-    if (!net || !net.lite) {
+    if (!net || !(net.lite || net.doubt)) {
         const ahead = (rel, href) => {
             const link = document.createElement("link");
             link.rel = rel;

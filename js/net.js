@@ -19,6 +19,7 @@
 
     var net = {
         lite: false,
+        doubt: false,
         reasons: reasons,
         forced: forced,
         onChange: function (fn) {
@@ -230,9 +231,13 @@
     if (forced === "lite") reasons.push("forced");
     if (conn) {
         if (conn.saveData) reasons.push("save-data");
-        if (/^(slow-2g|2g|3g)$/.test(conn.effectiveType || "")) reasons.push("slow-link");
-        else if (conn.downlink && conn.downlink < 1.5) reasons.push("slow-link");
-        else if (conn.rtt && conn.rtt >= 600) reasons.push("slow-link");
+        var guessedSlow = /^(slow-2g|2g|3g)$/.test(conn.effectiveType || "") || (conn.downlink && conn.downlink < 1.5) || conn.rtt >= 600;
+        if (guessedSlow && !probe.done) {
+            net.doubt = true;
+            setTimeout(function () {
+                if (!(Math.max(probe.down, observed()) >= 1.5)) net.flag("slow-link");
+            }, 1500);
+        }
     }
     if (nav.deviceMemory && nav.deviceMemory <= 2) reasons.push("low-memory");
     if (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2) reasons.push("few-cores");
