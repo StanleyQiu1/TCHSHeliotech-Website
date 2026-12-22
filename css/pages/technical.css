@@ -93,7 +93,6 @@
     font-variant-numeric: tabular-nums;
 }
 
-.tc-figs.is-text dd,
 .tc-figs dd.is-word {
     font-size: var(--fs-h3);
     font-weight: 800;
@@ -113,7 +112,7 @@
     font-family: var(--font-body);
 }
 
-.tc-figs.is-text dd small {
+.tc-figs dd.is-word small {
     font-size: var(--fs-label);
     letter-spacing: var(--track-label);
     text-transform: uppercase;
