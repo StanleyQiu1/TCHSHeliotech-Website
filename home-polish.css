@@ -59,11 +59,11 @@
     line-height: 1.4;
     letter-spacing: .14em;
     text-transform: uppercase;
-    color: rgba(234, 240, 252, .62);
+    color: rgba(234, 240, 252, .8);
 }
 
 .hp-spec-media figcaption span {
-    color: var(--amber);
+    color: #ffad3d;
 }
 
 .hx-spec.hp-spec .hp-spec-body {
