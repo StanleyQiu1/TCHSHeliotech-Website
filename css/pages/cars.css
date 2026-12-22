@@ -295,3 +295,9 @@
         bottom: 5svh;
     }
 }
+
+@media (max-width: 366px) {
+    .cars-car-name {
+        font-size: 11.6vw;
+    }
+}

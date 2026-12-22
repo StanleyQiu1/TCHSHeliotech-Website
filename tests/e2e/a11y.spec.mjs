@@ -144,6 +144,27 @@ for (const { file, slug } of PAGES) {
             await context.close();
         });
 
+        for (const width of [320, 820]) test(`at ${width}px no card text spills out of its box`, async ({ browser, size }) => {
+            test.skip(size !== "phone", "one project per engine is enough for this check");
+            const context = await browser.newContext({ viewport: { width, height: 800 } });
+            const page = await context.newPage();
+            await open(page, file);
+            await page.evaluate(() => document.fonts.ready);
+            const spills = await page.evaluate(() => [...document.querySelectorAll(".ab-panel, .ab-facts div, .sp-go, .cars-car-head")].flatMap(box => {
+                const edge = box.getBoundingClientRect();
+                const clips = getComputedStyle(box).overflowY !== "visible";
+                return [...box.querySelectorAll("h2, h3, p, dt, dd")].filter(el => {
+                    if (getComputedStyle(el).opacity === "0") return false;
+                    const range = document.createRange();
+                    range.selectNodeContents(el);
+                    const text = range.getBoundingClientRect();
+                    return text.width > 1 && (text.right > edge.right + 1 || (clips && text.top < edge.top - 1));
+                }).map(el => el.textContent.trim().slice(0, 30));
+            }));
+            expect(spills, "text outside its box").toEqual([]);
+            await context.close();
+        });
+
         test("keyboard focus in the footer is not behind the page", async ({ page, size, browserName }) => {
             test.skip(size === "phone", "no hardware keyboard on the phone size");
             await open(page, file);
@@ -158,3 +179,12 @@ for (const { file, slug } of PAGES) {
         });
     });
 }
+
+test("a script that never answers cannot hold the intro over the home page", async ({ page, size }) => {
+    test.skip(size !== "phone", "one size is enough for this check");
+    await page.route(/gsap/, () => {});
+    await page.goto("index.html", { waitUntil: "commit" });
+    await expect(page.locator("html")).toHaveClass(/intro-on/);
+    await expect(page.locator("html")).not.toHaveClass(/intro-on/, { timeout: 7_000 });
+    await expect(page.locator("h1").first()).toBeVisible();
+});

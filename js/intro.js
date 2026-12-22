@@ -7,9 +7,11 @@
         return;
     }
 
+    window.clearTimeout(window.hxIntroTimer);
+
     var MIN_SHOW_MS = 450;
     var CLIP_WAIT_MS = 600;
-    var GIVE_UP_MS = 10000;
+    var GIVE_UP_MS = 5000;
     var EASE = "cubic-bezier(.76,0,.24,1)";
     var finished = false;
     var opened = false;

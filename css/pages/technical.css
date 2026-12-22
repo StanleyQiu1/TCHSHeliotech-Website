@@ -854,3 +854,9 @@
 .tc-panel-num {
     display: none;
 }
+
+@media (forced-colors: active) {
+    .tc-tab[aria-selected="true"] {
+        border: 3px solid Highlight;
+    }
+}

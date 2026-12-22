@@ -447,7 +447,7 @@
 }
 
 .ab-panel.is-active {
-    flex-grow: 3.2;
+    flex-grow: 2.8;
 }
 
 .ab-panel img {
@@ -548,8 +548,14 @@
     .ab-panel,
     .ab-panel.is-active {
         flex: none;
-        aspect-ratio: 4 / 3;
+        display: grid;
         transition: none;
+    }
+
+    .ab-panel::before {
+        content: "";
+        grid-area: 1 / 1;
+        padding-top: 75%;
     }
 
     .ab-panel img,
@@ -558,6 +564,9 @@
     }
 
     .ab-panel-copy {
+        position: relative;
+        grid-area: 1 / 1;
+        align-self: end;
         width: 100%;
     }
 
@@ -600,5 +609,36 @@
     .ab-quote + .ab-quote p {
         font-size: var(--fs-h3);
         line-height: 1.35;
+    }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+    .ab-panel.is-active {
+        flex-grow: 1.9;
+    }
+
+    .ab-panel-name {
+        font-size: clamp(16px, 2.1vw, 22px);
+    }
+
+    .ab-panel-desc {
+        max-width: min(36ch, 37vw);
+    }
+}
+
+@media (max-width: 400px) {
+    .ab-facts div {
+        padding: 18px 14px;
+    }
+
+    .ab-facts dd {
+        font-size: 7.4vw;
+    }
+}
+
+@media (max-width: 360px) {
+    .ab-panel::after,
+    .ab-panel:not(.is-active)::after {
+        background: linear-gradient(180deg, rgba(6, 20, 63, .6) 0%, rgba(6, 20, 63, .92) 100%);
     }
 }

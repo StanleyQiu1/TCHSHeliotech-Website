@@ -605,3 +605,19 @@
         border-left: 0;
     }
 }
+
+@media (max-width: 400px) {
+    .sp-go {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sp-go h3 {
+        letter-spacing: .02em;
+    }
+}
+
+@media (max-width: 360px) {
+    .sp-goes-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
