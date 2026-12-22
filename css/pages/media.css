@@ -94,6 +94,7 @@ div.md-row {
 
 .md-ask-card {
     position: relative;
+    isolation: isolate;
     display: grid;
     align-content: end;
     gap: 20px;
@@ -138,7 +139,6 @@ div.md-row {
 }
 
 .md-ask .md-contact {
-    position: relative;
     z-index: 2;
     max-width: 44ch;
     font-size: var(--fs-h3);
@@ -149,6 +149,13 @@ div.md-row {
 .md-ask .md-contact a {
     font-weight: 600;
     text-decoration-thickness: 2px;
+}
+
+.md-ask .md-contact a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
 }
 
 @media (min-width: 761px) {
@@ -230,7 +237,7 @@ div.md-row {
 }
 
 .md-fly-photo {
-    --pw: calc(var(--w) * 1.6);
+    --pw: calc(var(--w) * 1.75);
     position: absolute;
     top: var(--ty, 110vh);
     left: var(--lx, min(var(--x), calc(100% - var(--pw))));
@@ -332,7 +339,7 @@ div.md-row {
 
 @media (min-width: 761px) and (max-width: 1100px) {
     .md-fly-photo {
-        --pw: calc(var(--w) * 2);
+        --pw: calc(var(--w) * 2.5);
     }
 }
 
@@ -350,6 +357,16 @@ div.md-row {
     }
 }
 
+@media (max-height: 500px) and (min-width: 600px) {
+    .md-fly-photo {
+        --pw: min(calc(var(--w) * 2), 78svh);
+    }
+
+    .md-fly-photo[style*="2/3"] {
+        --pw: 35svh;
+    }
+}
+
 #news .md-row {
     transition: background-color var(--t-ui) var(--ease);
 }
@@ -364,7 +381,7 @@ div.md-row {
     background: var(--amber);
     transform: scaleY(0);
     transform-origin: top;
-    transition: transform 240ms var(--ease-out);
+    transition: transform var(--t-ui) var(--ease-out);
 }
 
 #news .md-row:focus-visible::before {
@@ -396,7 +413,7 @@ div.md-row {
 
 .md-row .result-view .hl,
 #news .md-row .result-view .hl {
-    font-size: 16px;
+    font-size: var(--fs-body);
 }
 
 #news .md-row:focus-visible {
@@ -422,13 +439,15 @@ div.md-row {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 8px;
-    margin: 6px 0 0 -10px;
+    margin: 6px 0 0;
 }
 
 .md-row-links a {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    padding-left: 6px;
     width: 44px;
     height: 44px;
     color: var(--amber);
@@ -457,5 +476,12 @@ div.md-row {
 
 .md-row-links a:focus-visible {
     outline: 2px solid var(--amber);
-    outline-offset: 4px;
+    outline-offset: -2px;
+}
+
+@media (hover: none) {
+    a.md-row:active,
+    .md-ask .md-contact a:active {
+        opacity: .62;
+    }
 }

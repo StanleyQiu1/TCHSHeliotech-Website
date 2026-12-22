@@ -5,7 +5,7 @@
     if (!fly) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
+    if (reduced || document.documentElement.classList.contains("md-static")) {
         document.documentElement.classList.add("md-static");
         return;
     }
@@ -28,7 +28,7 @@
 
         const sizes = photos.map(photo => ({ w: photo.offsetWidth, h: photo.offsetHeight }));
         const tall = sizes.filter(size => size.h > size.w).map(size => size.w);
-        const gap = (wide <= 760 ? 0.3 : 0.5) * Math.ceil(Math.max(...(tall.length ? tall : sizes.map(size => size.w))));
+        const gap = (wide <= 760 ? 0.3 : 0.4) * Math.ceil(Math.max(...(tall.length ? tall : sizes.map(size => size.w))));
         const step = gap * 0.2;
         const lead = (wide <= 760 ? 0.4 : 0.25) * viewport;
         const ends = [];
