@@ -205,7 +205,9 @@
 }
 
 .tm-links .bracket-link {
+    min-width: 40px;
     min-height: 44px;
+    justify-content: center;
     margin-block: 0;
     padding-block: 0;
 }

@@ -66,7 +66,7 @@
     --t-move: 500ms;
     --stagger: 60ms;
     --section-y: clamp(96px, 13vw, 200px);
-    --fs-label: 12px;
+    --fs-label: 14px;
     --fs-small: 15px;
     --fs-body: 17px;
     --fs-lede: clamp(18px, 1.4vw, 21px);

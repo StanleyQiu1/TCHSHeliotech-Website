@@ -514,6 +514,9 @@
 }
 
 .ab-panel-name a {
+    display: inline-block;
+    padding-block: 9px;
+    margin-block: -9px;
     color: var(--white);
 }
 

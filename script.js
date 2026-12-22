@@ -235,12 +235,14 @@
 
             const tall = window.innerWidth < 760 && window.innerHeight > window.innerWidth;
             const stop = (p, orbit, phi, radius, target) => ({
-                p, orbit, phi, radius: tall && radius > 100 ? 72 : radius, target
+                p, orbit, phi, radius: tall && radius > 80 ? 72 : radius, target
             });
 
+            const opening = (standard, home) => document.body.classList.contains("page-home") ? home : standard;
+
             cameraTour = [
-                stop(0.00,   0, 72, 165, modelTarget(0, 0, 0)),
-                stop(.055,  18, 70, 145, modelTarget(0, 0, 0)),
+                stop(0.00,   0, 72, opening(165, 72), modelTarget(0, 0, 0)),
+                stop(.055,  18, 70, opening(145, 66), modelTarget(0, 0, 0)),
                 stop(.11,   30, 69,  58, modelTarget(.67, 0, 0)),
                 stop(.17,   48, 70, DETAIL_DISTANCE, modelTarget(.60, -.20, 0)),
                 stop(.23,   70, 78, WHEEL_DISTANCE, modelTarget(.58, -.42, -.18)),
