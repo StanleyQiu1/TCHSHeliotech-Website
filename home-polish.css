@@ -878,6 +878,10 @@
         display: none;
     }
 
+    .page-home .model-story {
+        bottom: calc(32px + 100vh - 100svh);
+    }
+
     .page-home .hx-slide {
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas: "title" "text" "link";
@@ -916,6 +920,11 @@
 .page-home .hl-sponsors + .hx-head .hx-h {
     position: relative;
     z-index: 1;
+}
+
+.page-home .hx-hero-foot .hx-reel-intro {
+    font-size: var(--fs-body);
+    max-width: 40ch;
 }
 
 .page-home .hx-hero-media .hx-hero-foot {
