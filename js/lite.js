@@ -206,6 +206,43 @@
         window.HXGarageBooted.then(go);
     }
 
+    function later() {
+        if (net.lite || garage || !window.fetch || !document.querySelector("a[href*='our%20cars']")) return;
+        var take = function (path) {
+            return fetch(new URL(path, document.baseURI).href, { priority: "low" }).then(function (res) { return res.ok ? res : null; }, function () { return null; });
+        };
+        take("js/garage.js").then(function (res) {
+            return res ? res.text() : "";
+        }).then(function (source) {
+            var scene = source.match(/import\("\.\/(garage-scene\.js\?v=\d+)"\)/);
+            var files = ["models/Cruizer Chassis Frame-compressed.compressed.glb", "models/garage-cruiser.glb", "models/garage-classified.glb", "models/garage-bay.glb"];
+            if (scene) files.unshift("js/" + scene[1]);
+            return files.reduce(function (chain, path) {
+                return chain.then(function () {
+                    if (net.lite) return;
+                    return take(path).then(function (res) { return res && res.arrayBuffer(); });
+                });
+            }, Promise.resolve());
+        }).catch(function () {});
+    }
+
+    if (!garage) {
+        var settledCars = new Promise(function (resolve) {
+            if (parts.every(modelDone)) return resolve();
+            var watch = new MutationObserver(function () {
+                if (!parts.every(modelDone)) return;
+                watch.disconnect();
+                resolve();
+            });
+            parts.forEach(function (part) { watch.observe(part.story, { attributes: true, attributeFilter: ["class"] }); });
+            setTimeout(resolve, 20000);
+        });
+        settledCars.then(function () {
+            if (window.requestIdleCallback) window.requestIdleCallback(later, { timeout: 4000 });
+            else setTimeout(later, 1000);
+        });
+    }
+
     if (net.lite) pause();
     net.onChange(function () {
         if (started && parts.every(modelDone)) return;

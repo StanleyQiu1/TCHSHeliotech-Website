@@ -557,8 +557,20 @@
         const queue = () => {
             if (!due) due = setTimeout(() => requestAnimationFrame(check), 120);
         };
+        const trickle = () => {
+            const image = waiting.shift();
+            if (!image) return window.removeEventListener("scroll", queue);
+            image.loading = "eager";
+            const next = () => idle(trickle);
+            if (image.complete) next();
+            else {
+                image.addEventListener("load", next, { once: true });
+                image.addEventListener("error", next, { once: true });
+            }
+        };
         window.addEventListener("scroll", queue, { passive: true });
         check();
+        idle(trickle);
     };
     const idle = fn => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 600));
     const pages = new Map();

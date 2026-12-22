@@ -10,7 +10,7 @@ const rules = parseHeaders(readFileSync(join(ROOT, "_headers"), "utf8"));
 const control = path => applyHeaders(rules, path)["cache-control"];
 
 test("every path gets one cache policy, never two joined", () => {
-    for (const path of ["/site.css", "/css/pages/about.css", "/script.js", "/js/lite.js", "/js/vendor/gsap-3.15.1.min.js", "/js/vendor/draco-1.5.6/draco_decoder.wasm", "/fonts/exo-2-400.woff2", "/images/gallery/a.webp", "/models/heliotech-car.glb", "/video/a.mp4", "/net-probe.bin"]) {
+    for (const path of ["/site.css", "/css/pages/about.css", "/script.js", "/js/lite.js", "/js/vendor/gsap-3.15.1.min.js", "/js/vendor/three.core.min.js", "/js/vendor/draco-1.5.6/draco_decoder.wasm", "/fonts/exo-2-400.woff2", "/images/gallery/a.webp", "/models/heliotech-car.glb", "/video/a.mp4", "/net-probe.bin"]) {
         const value = control(path);
         assert.ok(value, `${path} has no Cache-Control`);
         assert.ok((value.match(/max-age/g) || []).length <= 1, `${path} got joined policies: ${value}`);
@@ -22,7 +22,8 @@ test("pages always revalidate so a deploy shows at once", () => {
 });
 
 test("versioned vendor files and fonts are immutable, probes are never stored", () => {
-    assert.match(control("/js/vendor/three.core.min.js"), /immutable/);
+    assert.match(control("/js/vendor/three-0.183.0.module.min.js"), /immutable/);
+    assert.doesNotMatch(control("/js/vendor/three.core.min.js"), /immutable/);
     assert.match(control("/fonts/lexend-exa-var.woff2"), /immutable/);
     assert.equal(control("/net-probe.bin"), "no-store");
     assert.doesNotMatch(control("/script.js"), /immutable/);
