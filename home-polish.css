@@ -799,6 +799,14 @@
     }
 }
 
+@media (min-width: 1001px) and (prefers-reduced-motion: no-preference) {
+    .page-home .model-story:last-of-type {
+        top: auto;
+        bottom: 14vh;
+        width: min(540px, 35vw);
+    }
+}
+
 @supports selector(:has(a)) {
     .page-home .hx-parallax::before {
         background: rgba(4, 16, 51, .5);
