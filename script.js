@@ -549,7 +549,15 @@
 
         clearTimeout(transitionTimer);
 
-        if (isIncomingTransition()) {
+        const incoming = isIncomingTransition();
+
+        if (getComputedStyle(transition).visibility === "hidden") {
+            transition.style.visibility = "hidden";
+            transition.className = "page-transition is-revealed";
+            return;
+        }
+
+        if (incoming) {
 
             transition.className = "page-transition is-arriving";
 
@@ -574,6 +582,7 @@
             return;
         }
 
+        transition.style.visibility = "";
         transition.className = "page-transition is-preparing";
 
         requestAnimationFrame(() => {

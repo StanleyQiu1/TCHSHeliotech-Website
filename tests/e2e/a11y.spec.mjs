@@ -131,6 +131,19 @@ for (const { file, slug } of PAGES) {
             await context.close();
         });
 
+        test("when scripts fail to load the page still reads and its links work", async ({ browser, size }) => {
+            test.skip(size !== "phone", "the phone menu is the part that needs a script");
+            test.skip(slug === "support", "this page only redirects to sponsors");
+            const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+            await context.route(/\.js(\?|$)/, route => route.abort());
+            const page = await context.newPage();
+            await page.goto(encodeURI(file));
+            await expect(page.locator(".navbar-links a").first()).toBeVisible();
+            await expect(page.locator(".nav-toggle")).toBeHidden();
+            await expect.poll(() => page.locator(".model-story, .ab-panel-desc, #page-transition").evaluateAll(nodes => nodes.filter(n => n.id ? getComputedStyle(n).display !== "none" : getComputedStyle(n).opacity !== "1").length)).toBe(0);
+            await context.close();
+        });
+
         test("keyboard focus in the footer is not behind the page", async ({ page, size, browserName }) => {
             test.skip(size === "phone", "no hardware keyboard on the phone size");
             await open(page, file);

@@ -602,10 +602,3 @@
         line-height: 1.35;
     }
 }
-
-@media (scripting: none) {
-    .ab-panel-desc {
-        opacity: 1;
-        transform: none;
-    }
-}

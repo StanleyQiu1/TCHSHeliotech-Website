@@ -15,7 +15,7 @@ label,
 }
 
 .page-transition:not(.is-entering):not(.is-arriving):not(.is-revealed):not(.is-preparing):not(.is-covering) {
-    animation: pt-failsafe 0s linear 4s forwards;
+    animation: pt-failsafe 0s linear 1.5s forwards;
 }
 
 @keyframes pt-failsafe {

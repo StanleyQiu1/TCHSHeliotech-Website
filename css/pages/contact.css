@@ -675,3 +675,8 @@
         border: 3px solid Highlight;
     }
 }
+
+.ct-topic span {
+    white-space: normal;
+    text-align: center;
+}

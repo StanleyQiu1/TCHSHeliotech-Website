@@ -3070,61 +3070,13 @@ html.has-smooth-scroll {
     padding-top: 16px;
 }
 
-.page-transition[class="page-transition"] {
-    animation: hx-uncover 0s linear 6s forwards;
+.footer-wordmark:focus-visible {
+    color: var(--amber);
 }
 
-@keyframes hx-uncover {
-    to { visibility: hidden; }
-}
-
-@media (scripting: none) {
-    .page-transition,
-    .nav-toggle,
-    .vehicle-story .model-placeholder,
-    .vehicle-story .vehicle-model-layer {
-        display: none !important;
-    }
-
-    .vehicle-story {
-        height: auto !important;
-        min-height: 0 !important;
-        padding-block: var(--gutter);
-    }
-
-    .vehicle-story .vehicle-sticky,
-    .vehicle-story .vehicle-interface {
-        position: static !important;
-        height: auto !important;
-        min-height: 0 !important;
-    }
-
-    .vehicle-story .model-story {
-        position: static !important;
-        width: auto !important;
-        max-width: 640px;
-        margin: 0 auto 32px !important;
-        padding: 0 24px !important;
-        opacity: 1 !important;
-        transform: none !important;
-    }
-}
-
-@media (scripting: none) {
-    .hx-feature .hx-slide {
-        grid-area: auto;
-        opacity: 1 !important;
-        visibility: visible !important;
-        transform: none !important;
-    }
-
-    .hx-feature-copy {
-        gap: 32px;
-    }
-
-    .hx-feature-media {
-        opacity: .25;
-    }
+.footer-mail span {
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 @media (max-width: 400px) {
@@ -3154,12 +3106,17 @@ html.has-smooth-scroll {
     .hx-hero-title,
     .hx-feature-copy,
     .hx-prefooter-copy,
+    .hx-small,
     .ab-voices .ab-head {
         background: Canvas;
     }
 
     .hx-small-media {
         display: none !important;
+    }
+
+    html:not(.no-img) .footer-wordmark:focus-visible {
+        background: Highlight;
     }
 
     .brand {

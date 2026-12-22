@@ -1,0 +1,75 @@
+.page-transition,
+.intro,
+.nav-toggle,
+.vehicle-story .model-placeholder,
+.vehicle-story .vehicle-model-layer {
+    display: none !important;
+}
+
+.vehicle-story {
+    height: auto !important;
+    min-height: 0 !important;
+    padding-block: var(--gutter);
+}
+
+.vehicle-story .vehicle-sticky,
+.vehicle-story .vehicle-interface {
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+.vehicle-story .model-story {
+    position: static !important;
+    width: auto !important;
+    max-width: 640px;
+    margin: 0 auto 32px !important;
+    padding: 0 24px !important;
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+.hx-feature .hx-slide {
+    grid-area: auto;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+}
+
+.hx-feature-copy {
+    gap: 32px !important;
+}
+
+.hx-feature-media {
+    opacity: .25 !important;
+}
+
+.ab-panel-desc {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+@media (max-width: 999px) {
+    .navbar-top {
+        height: auto;
+        padding-block: 8px;
+    }
+
+    .page-inner main {
+        padding-top: 48px;
+    }
+
+    .navbar-links {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .navbar-links a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 0 12px 0 0;
+    }
+}
