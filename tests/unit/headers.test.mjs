@@ -10,15 +10,15 @@ const rules = parseHeaders(readFileSync(join(ROOT, "_headers"), "utf8"));
 const control = path => applyHeaders(rules, path)["cache-control"];
 
 test("every path gets one cache policy, never two joined", () => {
-    for (const path of ["/site.css", "/css/pages/about.css", "/script.js", "/js/lite.js", "/js/vendor/gsap-3.15.1.min.js", "/js/vendor/three.core.min.js", "/js/vendor/draco-1.5.6/draco_decoder.wasm", "/fonts/exo-2-400.woff2", "/images/gallery/a.webp", "/models/heliotech-car.glb", "/video/a.mp4", "/net-probe.bin"]) {
+    for (const path of ["/site.css", "/css/pages/about.css", "/script.js", "/js/lite.js", "/js/vendor/gsap-3.15.1.min.js", "/js/vendor/three.core.min.js", "/js/vendor/draco-gltf/draco_decoder.wasm", "/fonts/exo-2-400.woff2", "/images/gallery/a.webp", "/models/heliotech-car.glb", "/video/a.mp4", "/net-probe.bin"]) {
         const value = control(path);
         assert.ok(value, `${path} has no Cache-Control`);
         assert.ok((value.match(/max-age/g) || []).length <= 1, `${path} got joined policies: ${value}`);
     }
 });
 
-test("pages always revalidate so a deploy shows at once", () => {
-    for (const path of ["/index.html", "/our%20cars.html", "/about.html"]) assert.equal(control(path), undefined);
+test("pages stay cached for five minutes at most, so a deploy shows soon", () => {
+    for (const path of ["/index.html", "/our%20cars.html", "/about.html"]) assert.equal(control(path), "public, max-age=300");
 });
 
 test("versioned vendor files and fonts are immutable, probes are never stored", () => {

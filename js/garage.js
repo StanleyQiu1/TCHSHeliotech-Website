@@ -432,11 +432,15 @@ if (section) {
         if (!net || stopMonitor) return;
         stopMonitor = net.monitor(() => inView && !busy && !degraded && Boolean(garage), () => {
             stopMonitor = null;
-            degraded = true;
-            garage.setVisible(false);
-            fallToStatic();
-            offerLive("Load interactive garage");
+            degrade();
         });
+    }
+
+    function degrade() {
+        degraded = true;
+        garage.setVisible(false);
+        fallToStatic();
+        offerLive("Load interactive garage");
     }
 
     async function boot(forced = false) {
@@ -445,7 +449,6 @@ if (section) {
             return;
         }
         if (net && !forced) {
-            await net.ready;
             if (!net.lite) await Promise.all([net.settled(1500), calm()]);
             if (net.lite) {
                 section.classList.add("is-static");
@@ -479,7 +482,8 @@ if (section) {
             section.classList.remove("is-loading");
             section.classList.add("is-live");
             if (loadButton) loadButton.hidden = true;
-            watchFrames();
+            if (net && net.lite && !forced) degrade();
+            else watchFrames();
         } catch (error) {
             building.then(late => late.setVisible(false), () => {});
             garage = null;
@@ -496,7 +500,8 @@ if (section) {
     const uncovered = () => !overlay || reducedMotion.matches || overlay.classList.contains("is-revealed") || overlay.style.display === "none";
     const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-    const revealed = uncovered() ? Promise.resolve() : new Promise(resolve => {
+    const active = document.prerendering ? new Promise(resolve => document.addEventListener("prerenderingchange", resolve, { once: true })) : Promise.resolve();
+    const revealed = active.then(() => uncovered() ? Promise.resolve() : new Promise(resolve => {
         const watch = new MutationObserver(() => {
             if (uncovered()) finish(WIPE);
         });
@@ -507,7 +512,27 @@ if (section) {
             wait(rest).then(resolve);
         }
         watch.observe(overlay, { attributes: true, attributeFilter: ["class", "style"] });
-    });
+    }));
+
+    if (!net || !net.lite) {
+        const ahead = (rel, href) => {
+            const link = document.createElement("link");
+            link.rel = rel;
+            link.href = href;
+            if (rel === "preload") link.as = "fetch";
+            link.crossOrigin = "anonymous";
+            document.head.append(link);
+            return new Promise(resolve => { link.onload = link.onerror = resolve; });
+        };
+        const first = ["bay", "cruiser", "classified"].map(name => ahead("preload", `models/garage-${name}.glb`));
+        first.push(ahead("modulepreload", new URL("./garage-scene.js?v=11", import.meta.url).href));
+        Promise.all(first).then(() => {
+            if (net && net.lite) return;
+            const quiet = path => fetch(path, { priority: "low" }).then(response => response.arrayBuffer()).catch(() => {});
+            quiet("js/vendor/viewer-4.4.0.min.js");
+            quiet("models/Cruizer Chassis Frame-compressed.compressed.glb").then(() => quiet("models/heliotech-car.glb"));
+        });
+    }
 
     function idle() {
         return new Promise(resolve => {

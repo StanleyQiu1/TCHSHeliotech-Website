@@ -81,9 +81,9 @@
 
     var PROBE_LIMIT = 6000;
     var PROBE_KEEP = 600000;
-    var PROBE_BYTES = 30000;
+    var OBSERVE_BYTES = 120000;
     var siteRoot = document.currentScript && document.currentScript.src ? new URL("..", document.currentScript.src).href : new URL(".", document.baseURI).href;
-    var probe = { rtt: null, down: null, up: null, done: false, timedOut: false };
+    var probe = { rtt: null, down: null, done: false, timedOut: false };
 
     net.probe = probe;
     net.budget = function (bytes, floor) {
@@ -95,14 +95,8 @@
         return Promise.race([net.probeReady, new Promise(function (resolve) { setTimeout(resolve, ms); })]);
     };
 
-    function probeUrl(name, pad) {
-        var url = siteRoot + name + "?t=" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-        if (!pad) return url;
-        var bytes = new Uint8Array(Math.ceil(pad / 2));
-        (window.crypto || window.msCrypto).getRandomValues(bytes);
-        var text = "";
-        for (var i = 0; i < bytes.length; i++) text += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16);
-        return url + "&pad=" + text;
+    function probeUrl(name) {
+        return siteRoot + name + "?t=" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     }
 
     function measured(url, started, headAt, endAt) {
@@ -136,9 +130,26 @@
         return Math.round(bytes * 8 / (Math.max(1, ms) * 1000) * 100) / 100;
     }
 
+    function observed() {
+        var spans = performance.getEntriesByType("resource").filter(function (entry) {
+            return entry.transferSize > 1000 && entry.responseStart > 0;
+        }).map(function (entry) {
+            return [entry.responseStart, entry.responseEnd, entry.transferSize];
+        }).sort(function (a, b) { return a[0] - b[0]; });
+        var bytes = 0;
+        var busy = 0;
+        var reach = 0;
+        spans.forEach(function (span) {
+            bytes += span[2];
+            busy += Math.max(0, span[1] - Math.max(reach, span[0]));
+            reach = Math.max(reach, span[1]);
+        });
+        return bytes >= OBSERVE_BYTES ? rate(bytes, busy) : 0;
+    }
+
     function judge() {
         if (probe.rtt !== null && probe.rtt > 450) net.flag("probe-rtt");
-        if ((probe.down !== null && probe.down < 1.5) || (probe.up !== null && probe.up < .5)) net.flag("probe-speed");
+        if (probe.down !== null && probe.down < 1.5) net.flag("probe-speed");
     }
 
     function parsed() {
@@ -164,9 +175,13 @@
                 net.flag(reason);
                 if (control) control.abort();
             } else {
-                try { sessionStorage.setItem("hx-probe", JSON.stringify({ at: Date.now(), rtt: probe.rtt, down: probe.down, up: probe.up })); } catch (e) {}
+                keep();
             }
             resolve(probe);
+        }
+
+        function keep() {
+            try { sessionStorage.setItem("hx-probe", JSON.stringify({ at: Date.now(), rtt: probe.rtt, down: probe.down })); } catch (e) {}
         }
 
         try {
@@ -174,7 +189,6 @@
             if (kept && Date.now() - kept.at < PROBE_KEEP && typeof kept.rtt === "number" && typeof kept.down === "number") {
                 probe.rtt = kept.rtt;
                 probe.down = kept.down;
-                probe.up = typeof kept.up === "number" ? kept.up : null;
                 judge();
                 settled = true;
                 clearTimeout(timer);
@@ -183,43 +197,30 @@
             }
         } catch (e) {}
 
-        if (!window.fetch || !window.crypto) return settle("");
+        if (!window.fetch) return settle("");
 
         var trips = [];
         function ping() {
             return roundTrip(probeUrl("net-probe-small.txt"), signal).then(function (trip) {
                 trips.push(trip.head);
-                if (trips.length < 3) return ping();
-            });
-        }
-
-        var sent = 0;
-        var spent = 0;
-        function push() {
-            return roundTrip(probeUrl("net-probe-small.txt", PROBE_BYTES / 4), signal).then(function (trip) {
-                sent += PROBE_BYTES / 4;
-                spent += Math.max(1, trip.head - probe.rtt);
-                if (sent < PROBE_BYTES) return push();
+                if (trips.length < 2) return ping();
             });
         }
 
         ping().then(function () {
-            probe.rtt = Math.round(median(trips));
+            probe.rtt = Math.round(Math.min.apply(null, trips));
             judge();
             return parsed();
         }).then(function () {
-            return roundTrip(probeUrl("net-probe.bin"), signal);
-        }).then(function (trip) {
-            probe.down = rate(trip.bytes, trip.head - probe.rtt + trip.body);
-            judge();
-            if (net.lite) return null;
-            return push().then(function () {
-                probe.up = rate(sent, spent);
-                judge();
-            }, function () {});
+            probe.down = observed();
+            if (probe.down >= 1.5) return;
+            return roundTrip(probeUrl("net-probe.bin"), signal).then(function (trip) {
+                probe.down = Math.max(observed(), rate(trip.bytes, trip.head - probe.rtt + trip.body));
+            });
         }).then(function () {
+            judge();
             settle("");
-        }, function () {
+        }).catch(function () {
             settle("probe-failed");
         });
     });

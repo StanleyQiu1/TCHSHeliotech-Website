@@ -489,7 +489,7 @@
             item.image.loading = "eager";
             load(item);
         });
-    }, { rootMargin: "400% 0px" });
+    }, { rootMargin: "200% 0px" });
     near.observe(reel);
 
     items.forEach(item => {

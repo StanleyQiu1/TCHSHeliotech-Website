@@ -37,8 +37,8 @@
     <link
         rel="icon"
         type="image/png"
-        sizes="512x512"
-        href="images/favicon.png?v=4"
+        sizes="192x192"
+        href="images/favicon-192.png"
     >
 
     <link
@@ -48,41 +48,33 @@
 
     <link
         rel="apple-touch-icon"
-        href="images/favicon.png?v=4"
+        href="images/favicon-192.png"
     >
 
     <link rel="preload" href="fonts/exo-2-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/lexend-exa-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=63">
-    <link rel="stylesheet" href="home-polish.css?v=59">
+    <link rel="stylesheet" href="home-polish.css?v=60">
     <link rel="stylesheet" href="css/results.css?v=9">
     <link rel="stylesheet" href="css/home-layout.css?v=6">
     <link rel="stylesheet" href="css/lite.css?v=3">
     <link rel="stylesheet" href="css/fades.css?v=1">
     <script>document.documentElement.classList.add("hp-js");(function(){function f(){if(!window.hpReady)document.documentElement.classList.remove("hp-js")}document.addEventListener("DOMContentLoaded",f);setTimeout(f,8000)})();</script>
 
-    <script src="js/net.js?v=2"></script>
-    <script>(function(){var d=document.documentElement;try{if(!(window.HXNet&&HXNet.lite)&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("hx-intro")){d.classList.add("intro-on");window.hxIntroTimer=setTimeout(function(){d.classList.remove("intro-on")},4000)}}catch(e){}})();</script>
-    <script async src="js/vendor/es-module-shims-1.7.1.js"></script>
-    <script type="importmap">
-    {
-        "imports": {
-            "three": "./js/vendor/three-0.183.0.module.min.js"
-        }
-    }
-    </script>
+    <script src="js/net.js?v=3" defer></script>
+    <script>(function(){var d=document.documentElement;try{var n=navigator,c=n.connection||{},s=sessionStorage.getItem("hx-net"),lite=s==="lite"||(s!=="full"&&(c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||"")||(c.downlink&&c.downlink<1.5)||c.rtt>=600||n.deviceMemory<=2||n.hardwareConcurrency<=2));if(!lite&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("hx-intro")){d.classList.add("intro-on");window.hxIntroTimer=setTimeout(function(){d.classList.remove("intro-on")},4000)}}catch(e){}})();</script>
     <script src="js/vendor/gsap-3.15.1.min.js" defer></script>
     <script src="js/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
     <script src="js/vendor/lenis-1.3.30.min.js" defer></script>
     <script src="js/motion.js?v=4" defer></script>
-    <script src="js/lite.js?v=9" defer></script>
-    <script src="script.js?v=16" defer onerror="document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:'css/noscript.css?v=1'}))"></script>
-    <script src="site.js?v=57" defer onload="clearTimeout(window.hxStall);var s=document.getElementById('hx-stall');if(s)s.remove()" onerror="document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:'css/noscript.css?v=1'}))"></script>
+    <script src="js/lite.js?v=10" defer></script>
+    <script src="script.js?v=17" defer onerror="document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:'css/noscript.css?v=1'}))"></script>
+    <script src="site.js?v=58" defer onload="clearTimeout(window.hxStall);var s=document.getElementById('hx-stall');if(s)s.remove()" onerror="document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:'css/noscript.css?v=1'}))"></script>
     <noscript><link rel="stylesheet" href="css/noscript.css?v=1"></noscript>
     <script>window.hxStall=setTimeout(function(){document.head.append(Object.assign(document.createElement("link"),{id:"hx-stall",rel:"stylesheet",href:"css/noscript.css?v=1"}))},8000)</script>
-    <script src="js/reel.js?v=16" defer></script>
+    <script src="js/reel.js?v=17" defer></script>
     <script src="home-polish.js?v=10" defer></script>
-    <script src="js/intro.js?v=15" defer onerror="document.documentElement.classList.remove('intro-on')"></script>
+    <script src="js/intro.js?v=16" defer onerror="document.documentElement.classList.remove('intro-on')"></script>
     <link rel="stylesheet" href="css/mobile.css?v=3">
 </head>
 
@@ -172,7 +164,7 @@
         <div class="hx-feature-media" aria-hidden="true">
             <div class="hx-feature-inner">
                 <div class="hx-feature-shot is-active"><img src="images/1280w/Classified_Car.webp" srcset="images/800w/Classified_Car.webp 800w, images/1280w/Classified_Car.webp 1280w, images/Classified_Car.webp 2000w" sizes="100vw" alt="" loading="lazy" decoding="async"></div>
-                <div class="hx-feature-shot"><img src="images/build%20cutting.webp" srcset="images/800w/build%20cutting.webp 800w, images/build%20cutting.webp 2000w" sizes="100vw" alt="" loading="lazy" decoding="async"></div>
+                <div class="hx-feature-shot"><img src="images/build%20cutting.webp" srcset="images/800w/build%20cutting.webp 800w, images/1280w/build%20cutting.webp 1280w, images/build%20cutting.webp 2000w" sizes="100vw" alt="" loading="lazy" decoding="async"></div>
                 <i class="hx-feature-shade"></i>
                 <div class="hud" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
             </div>
@@ -201,43 +193,43 @@
         <ol class="hx-reel-track">
             <li class="hx-reel-card">
                 <a href="#results">
-                    <span class="hx-reel-frame"><img src="images/gallery/1280w/cruiser-through-trophies.webp" srcset="images/gallery/800w/cruiser-through-trophies.webp 800w, images/gallery/1280w/cruiser-through-trophies.webp 1280w, images/gallery/cruiser-through-trophies.webp 2026w" sizes="(max-width: 760px) 82vw, 52vw" alt="The Cruizer framed between two trophies" loading="lazy" decoding="async"></span>
+                    <span class="hx-reel-frame"><img src="images/gallery/1280w/cruiser-through-trophies.webp" srcset="images/gallery/800w/cruiser-through-trophies.webp 800w, images/gallery/1280w/cruiser-through-trophies.webp 1280w, images/gallery/cruiser-through-trophies.webp 2026w" sizes="(max-width: 760px) 66vw, 52vw" alt="The Cruizer framed between two trophies" loading="lazy" decoding="async"></span>
                     <span class="hx-reel-label et is-sized" style="--et:url('images/type/proven-results.svg');--ar:12661/692"><span class="visually-hidden">Proven Results</span></span>
                 </a>
             </li>
             <li class="hx-reel-card">
                 <a href="about">
-                    <span class="hx-reel-frame"><img src="images/gallery/1280w/heliotech-sign.webp" srcset="images/gallery/800w/heliotech-sign.webp 800w, images/gallery/1280w/heliotech-sign.webp 1280w, images/gallery/heliotech-sign.webp 2026w" sizes="(max-width: 760px) 82vw, 52vw" alt="The TCHS HelioTech sign on the shop wall" loading="lazy" decoding="async"></span>
+                    <span class="hx-reel-frame"><img src="images/gallery/1280w/heliotech-sign.webp" srcset="images/gallery/800w/heliotech-sign.webp 800w, images/gallery/1280w/heliotech-sign.webp 1280w, images/gallery/heliotech-sign.webp 2026w" sizes="(max-width: 760px) 66vw, 52vw" alt="The TCHS HelioTech sign on the shop wall" loading="lazy" decoding="async"></span>
                     <span class="hx-reel-label et is-sized" style="--et:url('images/type/about.svg');--ar:5014/691"><span class="visually-hidden">About</span></span>
                 </a>
             </li>
             <li class="hx-reel-card">
                 <a href="our%20cars">
-                    <span class="hx-reel-frame"><img src="images/gallery/1280w/cruiser-front-quarter.webp" srcset="images/gallery/800w/cruiser-front-quarter.webp 800w, images/gallery/1280w/cruiser-front-quarter.webp 1280w, images/gallery/cruiser-front-quarter.webp 2026w" sizes="(max-width: 760px) 82vw, 52vw" alt="The Cruizer with its HelioTech wrap" loading="lazy" decoding="async"></span>
+                    <span class="hx-reel-frame"><img src="images/gallery/1280w/cruiser-front-quarter.webp" srcset="images/gallery/800w/cruiser-front-quarter.webp 800w, images/gallery/1280w/cruiser-front-quarter.webp 1280w, images/gallery/cruiser-front-quarter.webp 2026w" sizes="(max-width: 760px) 66vw, 52vw" alt="The Cruizer with its HelioTech wrap" loading="lazy" decoding="async"></span>
                     <span class="hx-reel-label et is-sized" style="--et:url('images/type/view-our-cars.svg');--ar:11241/692"><span class="visually-hidden">View our cars</span></span>
                 </a>
             </li>
             <li class="hx-reel-card">
                 <a href="Technical">
-                    <span class="hx-reel-frame"><img src="images/gallery/1280w/pcbsteeringwheel.webp" srcset="images/gallery/800w/pcbsteeringwheel.webp 800w, images/gallery/1280w/pcbsteeringwheel.webp 1280w" sizes="(max-width: 760px) 82vw, 52vw" alt="Custom PCB steering wheel with buttons and display" loading="lazy" decoding="async"></span>
+                    <span class="hx-reel-frame"><img src="images/gallery/1280w/pcbsteeringwheel.webp" srcset="images/gallery/800w/pcbsteeringwheel.webp 800w, images/gallery/1280w/pcbsteeringwheel.webp 1280w" sizes="(max-width: 760px) 66vw, 52vw" alt="Custom PCB steering wheel with buttons and display" loading="lazy" decoding="async"></span>
                     <span class="hx-reel-label et is-sized" style="--et:url('images/type/technical.svg');--ar:7609/692"><span class="visually-hidden">Technical</span></span>
                 </a>
             </li>
             <li class="hx-reel-card">
                 <a href="The%20team">
-                    <span class="hx-reel-frame"><img src="images/gallery/1280w/team-around-cruiser.webp" srcset="images/gallery/800w/team-around-cruiser.webp 800w, images/gallery/1280w/team-around-cruiser.webp 1280w, images/gallery/team-around-cruiser.webp 2026w" sizes="(max-width: 760px) 82vw, 52vw" alt="The team gathered around the Cruizer" loading="lazy" decoding="async"></span>
+                    <span class="hx-reel-frame"><img src="images/gallery/1280w/team-around-cruiser.webp" srcset="images/gallery/800w/team-around-cruiser.webp 800w, images/gallery/1280w/team-around-cruiser.webp 1280w, images/gallery/team-around-cruiser.webp 2026w" sizes="(max-width: 760px) 66vw, 52vw" alt="The team gathered around the Cruizer" loading="lazy" decoding="async"></span>
                     <span class="hx-reel-label et is-sized" style="--et:url('images/type/team.svg');--ar:4220/692"><span class="visually-hidden">Team</span></span>
                 </a>
             </li>
             <li class="hx-reel-card">
                 <a href="media">
-                    <span class="hx-reel-frame"><img src="images/gallery/800w/ops-sign-photographer.webp" srcset="images/gallery/800w/ops-sign-photographer.webp 800w, images/gallery/ops-sign-photographer.webp 890w" sizes="(max-width: 760px) 82vw, 52vw" alt="A HelioTech student photographs the TCHS HelioTech sign, seen through a steering wheel" loading="lazy" decoding="async"></span>
+                    <span class="hx-reel-frame"><img src="images/gallery/800w/ops-sign-photographer.webp" srcset="images/gallery/800w/ops-sign-photographer.webp 800w, images/gallery/ops-sign-photographer.webp 890w" sizes="(max-width: 760px) 66vw, 52vw" alt="A HelioTech student photographs the TCHS HelioTech sign, seen through a steering wheel" loading="lazy" decoding="async"></span>
                     <span class="hx-reel-label et is-sized" style="--et:url('images/type/media.svg');--ar:4507/691"><span class="visually-hidden">Media</span></span>
                 </a>
             </li>
             <li class="hx-reel-card">
                 <a href="sponsors">
-                    <span class="hx-reel-frame"><img src="images/gallery/1280w/temple-city-wrap.webp" srcset="images/gallery/800w/temple-city-wrap.webp 800w, images/gallery/1280w/temple-city-wrap.webp 1280w, images/gallery/temple-city-wrap.webp 2026w" sizes="(max-width: 760px) 82vw, 52vw" alt="Temple City and sponsor graphics on the car wrap" loading="lazy" decoding="async"></span>
+                    <span class="hx-reel-frame"><img src="images/gallery/1280w/temple-city-wrap.webp" srcset="images/gallery/800w/temple-city-wrap.webp 800w, images/gallery/1280w/temple-city-wrap.webp 1280w, images/gallery/temple-city-wrap.webp 2026w" sizes="(max-width: 760px) 66vw, 52vw" alt="Temple City and sponsor graphics on the car wrap" loading="lazy" decoding="async"></span>
                     <span class="hx-reel-label et is-sized" style="--et:url('images/type/sponsors.svg');--ar:7878/692"><span class="visually-hidden">Sponsors</span></span>
                 </a>
             </li>

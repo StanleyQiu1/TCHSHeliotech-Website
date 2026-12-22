@@ -215,3 +215,13 @@ test("a script that never answers leaves the page links in reach", async ({ page
     await page.goto("about.html", { waitUntil: "commit" });
     await expect(page.locator(".navbar-links a").first()).toBeVisible({ timeout: 14_000 });
 });
+
+for (const file of ["index.html", "about.html", "our cars.html", "The team.html"]) {
+    test(`${file} still shows when the connection check never answers`, async ({ page, size }) => {
+        test.skip(size !== "phone", "one size is enough for this check");
+        await page.route(/js\/net\.js/, () => {});
+        await page.goto(encodeURI(file), { waitUntil: "commit" });
+        await expect(page.locator("h1").first()).toBeVisible({ timeout: 6_000 });
+        await expect(page.locator(".navbar-links a").first()).toBeVisible({ timeout: 14_000 });
+    });
+}

@@ -3,11 +3,11 @@
     var stories = [].slice.call(document.querySelectorAll(".vehicle-story"));
     if (!net || !stories.length) return;
 
-    var SOURCE = new URL("js/vendor/model-viewer-4.4.0.min.js", document.baseURI).href;
+    var SOURCE = new URL("js/vendor/viewer-4.4.0.min.js", document.baseURI).href;
     var LIBRARY_LIMIT = 20000;
     var MODEL_LIMIT = 35000;
-    var LIBRARY_BYTES = 1220000;
-    var MODEL_BYTES = 3000000;
+    var LIBRARY_BYTES = 280000;
+    var MODEL_BYTES = 1200000;
     var HOLD_LIMIT = 8000;
     var garage = document.querySelector("#garage");
     if (garage && !window.HXGarageBooted) {
@@ -43,15 +43,8 @@
 
     function fetchLibrary() {
         self.ModelViewerElement = self.ModelViewerElement || {};
-        self.ModelViewerElement.dracoDecoderLocation = new URL("js/vendor/draco-1.5.6/", document.baseURI).href;
-        if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("importmap")) {
-            return import(SOURCE);
-        }
-        var tag = document.createElement("script");
-        tag.type = "module";
-        tag.src = SOURCE;
-        document.head.append(tag);
-        return customElements.whenDefined("model-viewer");
+        self.ModelViewerElement.dracoDecoderLocation = new URL("js/vendor/draco-gltf/", document.baseURI).href;
+        return import(SOURCE);
     }
 
     function loadLibrary() {
@@ -244,14 +237,18 @@
             parts.forEach(function (part) { watch.observe(part.story, { attributes: true, attributeFilter: ["class"] }); });
             setTimeout(resolve, 20000);
         });
+        settledCars.then(function () {
+            var chassis = function () {
+                if (warmed || net.lite || !window.fetch) return;
+                fetch(new URL("models/Cruizer Chassis Frame-compressed.compressed.glb", document.baseURI).href, { priority: "low" }).then(function (res) { return res.arrayBuffer(); }).catch(function () {});
+            };
+            if (window.requestIdleCallback) window.requestIdleCallback(chassis, { timeout: 4000 });
+            else setTimeout(chassis, 1000);
+        });
         ["pointerover", "touchstart", "focusin"].forEach(function (type) {
             document.addEventListener(type, function (event) {
                 if (event.target.closest && event.target.closest("a[href*='our%20cars']")) later();
             }, { passive: true });
-        });
-        settledCars.then(function () {
-            if (window.requestIdleCallback) window.requestIdleCallback(later, { timeout: 4000 });
-            else setTimeout(later, 1000);
         });
     }
 

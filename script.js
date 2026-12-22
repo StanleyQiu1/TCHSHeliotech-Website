@@ -570,9 +570,12 @@
 
         transition.className = "page-transition is-entering";
 
+        const painted = performance.getEntriesByType("paint")[0];
+        const held = painted ? performance.now() - painted.startTime : 0;
+
         transitionTimer = window.setTimeout(() => {
             transition.className = "page-transition is-revealed";
-        }, 400);
+        }, Math.max(40, 400 - held));
     }
 
     function navigateWithTransition(href) {
