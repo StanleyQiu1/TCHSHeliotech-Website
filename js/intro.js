@@ -91,6 +91,7 @@
     }
 
     function onKey(event) {
+        if (event.key === "Tab") return finish();
         if (event.key === "Escape" || event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             finish();

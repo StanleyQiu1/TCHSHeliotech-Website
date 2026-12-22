@@ -3109,3 +3109,61 @@ html.has-smooth-scroll {
         transform: none !important;
     }
 }
+
+@media (scripting: none) {
+    .hx-feature .hx-slide {
+        grid-area: auto;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+    }
+
+    .hx-feature-copy {
+        gap: 32px;
+    }
+
+    .hx-feature-media {
+        opacity: .25;
+    }
+}
+
+@media (max-width: 400px) {
+    .footer-mail span {
+        padding-inline: 10px;
+        letter-spacing: 0;
+    }
+}
+
+@media (forced-colors: active) {
+    main,
+    .page-inner main,
+    .site-footer {
+        background: Canvas;
+    }
+
+    html:not(.no-img) .et {
+        forced-color-adjust: none;
+        background: CanvasText;
+    }
+
+    h1 svg,
+    h1 svg path {
+        fill: CanvasText !important;
+    }
+
+    .hx-hero-title,
+    .hx-feature-copy,
+    .hx-prefooter-copy,
+    .ab-voices .ab-head {
+        background: Canvas;
+    }
+
+    .hx-small-media {
+        display: none !important;
+    }
+
+    .brand {
+        forced-color-adjust: none;
+        background: #06143f;
+    }
+}
