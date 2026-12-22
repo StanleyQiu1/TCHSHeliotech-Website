@@ -1,14 +1,15 @@
 .hl-sponsors {
-    padding-top: clamp(56px, 7vw, 112px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: clamp(36px, 6vw, 96px);
+    padding: clamp(64px, 8vw, 128px) max(var(--gutter), calc((100% - var(--max)) / 2));
     background: var(--ink);
 }
 
 .hl-sponsors-head {
     display: grid;
-    justify-items: center;
-    gap: clamp(20px, 2.4vw, 36px);
-    padding: 0 var(--gutter) clamp(48px, 6vw, 96px);
-    text-align: center;
+    gap: clamp(18px, 1.8vw, 26px);
 }
 
 .hl-sponsors-head .hx-p {
@@ -25,7 +26,6 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    background: var(--lit);
 }
 
 .hl-sponsors-list li + li {
@@ -35,29 +35,23 @@
 .hl-sponsors-list a {
     display: grid;
     place-items: center;
-    min-height: clamp(280px, 30vw, 440px);
-    padding: clamp(40px, 5vw, 72px) var(--gutter);
+    padding: 12px clamp(12px, 2vw, 32px);
 }
 
 .hl-sponsors-list a:focus-visible {
-    outline-offset: -6px;
+    outline-offset: -4px;
 }
 
 .hl-sponsors-list img {
     display: block;
     width: auto;
-    height: clamp(150px, 18vw, 260px);
+    height: clamp(104px, 11.5vw, 168px);
     max-width: 100%;
     object-fit: contain;
 }
 
-@media (max-width: 700px) {
-    .hl-sponsors-list {
+@media (max-width: 820px) {
+    .hl-sponsors {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    .hl-sponsors-list li + li {
-        border-left: 0;
-        border-top: 1px solid rgba(168, 216, 240, .22);
     }
 }
