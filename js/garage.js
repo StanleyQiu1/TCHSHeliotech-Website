@@ -7,7 +7,7 @@ if (section) {
     const picks = [...section.querySelectorAll(".garage-pick")];
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const GLIDE = 1400;
+    const GLIDE = 2100;
     const CLEAR_AT = 0.7;
     const CLEAR_CEILING = 2500;
     const TAKEOVER = 4;
