@@ -281,7 +281,7 @@ div.md-row {
 }
 
 .md-static .md-fly-title {
-    width: 100%;
+    max-width: 100%;
     margin: 0 auto 24px;
 }
 
@@ -317,7 +317,7 @@ div.md-row {
     }
 
     .page-media .md-fly-title {
-        width: 100%;
+        max-width: 100%;
         margin: 0 auto 24px;
     }
 
