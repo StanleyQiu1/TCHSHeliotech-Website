@@ -42,6 +42,7 @@
 
 .ab-facts dd {
     color: var(--white);
+    font-weight: 800;
 }
 
 .ab-facts div:last-child dd {

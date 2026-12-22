@@ -155,7 +155,7 @@
     margin: 0;
     font-family: var(--font-head);
     font-size: var(--fs-h3);
-    font-weight: 300;
+    font-weight: 800;
     line-height: var(--lh-tight);
     letter-spacing: var(--track-head);
     color: var(--white);

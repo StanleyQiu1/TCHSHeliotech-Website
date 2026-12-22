@@ -86,7 +86,7 @@
     margin: 10px 0 0;
     font-family: var(--font-head);
     font-size: var(--fs-h2);
-    font-weight: 300;
+    font-weight: 800;
     line-height: var(--lh-flat);
     letter-spacing: 0;
     color: var(--white);
@@ -96,7 +96,7 @@
 .tc-figs.is-text dd,
 .tc-figs dd.is-word {
     font-size: var(--fs-h3);
-    font-weight: 300;
+    font-weight: 800;
     letter-spacing: var(--track-head);
     text-transform: uppercase;
 }
