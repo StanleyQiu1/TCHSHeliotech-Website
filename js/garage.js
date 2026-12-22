@@ -111,7 +111,7 @@ if (section) {
     }
 
     function cancelInput(event) {
-        if (!tour && (event.type === "pointerdown" || event.type === "touchstart")) return;
+        if (!tour && !pending && (event.type === "pointerdown" || event.type === "touchstart")) return;
         if (event.type === "keydown") {
             if (event.ctrlKey || event.altKey || event.metaKey || !STOP_KEYS.has(event.key)) return;
         }
