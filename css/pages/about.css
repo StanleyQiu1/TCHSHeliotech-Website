@@ -575,7 +575,15 @@
         grid-area: 1 / 1;
         align-self: end;
         width: 100%;
-        background: linear-gradient(180deg, rgba(6, 20, 63, 0) 0, rgba(6, 20, 63, .9) 20px);
+        isolation: isolate;
+    }
+
+    .ab-panel-copy::before {
+        content: "";
+        position: absolute;
+        inset: -56px 0 0;
+        z-index: -1;
+        background: linear-gradient(180deg, rgba(6, 20, 63, 0), rgba(6, 20, 63, .7) 76px);
     }
 
     .ab-panel-desc,
