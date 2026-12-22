@@ -643,6 +643,12 @@
     }
 }
 
+@media (max-width: 340px) {
+    .ab-facts dd {
+        font-size: var(--fs-h3);
+    }
+}
+
 @media (max-width: 360px) {
     .ab-panel::after,
     .ab-panel:not(.is-active)::after {
