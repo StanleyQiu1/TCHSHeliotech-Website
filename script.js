@@ -422,8 +422,11 @@
                     if (entries.some(entry => entry.isIntersecting)) begin();
                 }, { rootMargin: "1200px 0px" });
                 nearby.observe(story);
+                const soon = () => (window.requestIdleCallback ? window.requestIdleCallback(begin, { timeout: 2000 }) : setTimeout(begin, 300));
                 if (!story.hasAttribute("data-garage-walk")) {
-                    window.addEventListener("load", () => (window.requestIdleCallback ? window.requestIdleCallback(begin, { timeout: 2000 }) : setTimeout(begin, 300)), { once: true });
+                    window.addEventListener("load", soon, { once: true });
+                } else if (window.HXGarageBooted) {
+                    window.HXGarageBooted.then(soon);
                 }
             } else {
                 startLoading();

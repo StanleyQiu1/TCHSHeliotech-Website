@@ -1,26 +1,16 @@
 (function () {
     var root = document.documentElement;
     var el = document.querySelector(".intro");
-    var idle = function (fn) { return window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 300); };
-    function warmLater() {
-        var ready = window.HXNet && window.HXNet.probeReady ? window.HXNet.probeReady : Promise.resolve();
-        ready.then(function () {
-            if (!window.HXPreload || (window.HXNet && window.HXNet.lite)) return;
-            idle(function () { window.HXPreload.later(); });
-        });
-    }
     if (!el) return;
     if (!root.classList.contains("intro-on")) {
         el.remove();
-        if (document.readyState === "complete") warmLater();
-        else window.addEventListener("load", warmLater, { once: true });
         return;
     }
 
     var MIN_SHOW_MS = 450;
+    var CLIP_WAIT_MS = 600;
     var GIVE_UP_MS = 10000;
     var EASE = "cubic-bezier(.76,0,.24,1)";
-    var aborter = window.AbortController ? new AbortController() : null;
     var finished = false;
     var opened = false;
     var cleaned = false;
@@ -48,7 +38,6 @@
         root.classList.remove("intro-on");
         if (stopped && window.HX && window.HX.start) window.HX.start();
         el.remove();
-        warmLater();
     }
 
     function fallbackOpen() {
@@ -92,7 +81,6 @@
         window.clearTimeout(giveUp);
         document.removeEventListener("keydown", onKey);
         el.removeEventListener("pointerdown", finish);
-        if (aborter) aborter.abort();
         try {
             sessionStorage.setItem("hx-intro", "1");
         } catch (e) {}
@@ -115,21 +103,28 @@
 
     if (window.HXNet && window.HXNet.onChange) window.HXNet.onChange(finish);
 
+    var clip = new Promise(function (resolve) {
+        if (!video || (!video.paused && video.readyState > 2)) return resolve();
+        video.addEventListener("playing", function () {
+            shownAt = performance.now();
+            resolve();
+        }, { once: true });
+    });
+
     if (video) {
         var started = video.play();
         if (started && started.catch) started.catch(function () {});
     }
 
-    var settled = window.HXNet && window.HXNet.probeReady ? window.HXNet.probeReady : Promise.resolve();
-    var warm = settled.then(function () {
-        if (finished || !window.HXPreload) return;
-        return window.HXPreload.run(null, aborter && aborter.signal);
-    }).catch(function () {});
+    var hero = document.querySelector(".hx-hero-media img");
+    var photo = hero && hero.decode ? hero.decode().catch(function () {}) : Promise.resolve();
     var fonts = document.fonts && document.fonts.ready ? document.fonts.ready.catch(function () {}) : Promise.resolve();
-    var loaded = document.readyState === "complete" ? Promise.resolve() : new Promise(function (resolve) {
-        window.addEventListener("load", resolve, { once: true });
+    var parsed = document.readyState !== "loading" && document.readyState !== "interactive" ? Promise.resolve() : new Promise(function (resolve) {
+        document.addEventListener("DOMContentLoaded", resolve, { once: true });
     });
-    Promise.all([warm, fonts, loaded]).then(function () {
+    Promise.all([photo, fonts, parsed]).then(function () {
+        return Promise.race([clip, new Promise(function (resolve) { window.setTimeout(resolve, CLIP_WAIT_MS); })]);
+    }).then(function () {
         var wait = Math.max(0, MIN_SHOW_MS - (performance.now() - shownAt));
         window.setTimeout(finish, wait);
     });

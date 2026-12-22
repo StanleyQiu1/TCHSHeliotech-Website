@@ -3,16 +3,25 @@
     var stories = [].slice.call(document.querySelectorAll(".vehicle-story"));
     if (!net || !stories.length) return;
 
-    var SOURCES = [
-        "js/vendor/model-viewer-4.4.0.min.js",
-        "js/vendor/model-viewer-effects-1.5.0.min.js"
-    ].map(function (path) { return new URL(path, document.baseURI).href; });
+    var SOURCE = new URL("js/vendor/model-viewer-4.4.0.min.js", document.baseURI).href;
     var LIBRARY_LIMIT = 20000;
     var MODEL_LIMIT = 35000;
     var LIBRARY_BYTES = 1220000;
     var MODEL_BYTES = 3000000;
     var HOLD_LIMIT = 8000;
     var garage = document.querySelector("#garage");
+    if (garage && !window.HXGarageBooted) {
+        window.HXGarageBooted = new Promise(function (resolve) {
+            var booted = function () { return /\bis-(live|static|lite)\b/.test(garage.className); };
+            if (booted()) return resolve();
+            var watch = new MutationObserver(function () {
+                if (!booted()) return;
+                watch.disconnect();
+                resolve();
+            });
+            watch.observe(garage, { attributes: true, attributeFilter: ["class"] });
+        });
+    }
     var pending = null;
     var started = false;
     var run = 0;
@@ -33,18 +42,15 @@
     if (!parts.length) return;
 
     function fetchLibrary() {
+        self.ModelViewerElement = self.ModelViewerElement || {};
+        self.ModelViewerElement.dracoDecoderLocation = new URL("js/vendor/draco-1.5.6/", document.baseURI).href;
         if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("importmap")) {
-            return import(SOURCES[0]).then(function (viewer) {
-                import(SOURCES[1]).catch(function () {});
-                return viewer;
-            });
+            return import(SOURCE);
         }
-        SOURCES.forEach(function (url) {
-            var tag = document.createElement("script");
-            tag.type = "module";
-            tag.src = url;
-            document.head.append(tag);
-        });
+        var tag = document.createElement("script");
+        tag.type = "module";
+        tag.src = SOURCE;
+        document.head.append(tag);
         return customElements.whenDefined("model-viewer");
     }
 
@@ -189,12 +195,15 @@
         ? new IntersectionObserver(onNear, { rootMargin: "1400px 0px" })
         : { observe: function () { begin(); }, disconnect: function () {} };
     parts.forEach(function (part) { watcher.observe(part.story); });
+    var go = function () {
+        var near = function () { onNear([{ isIntersecting: true }]); };
+        if (window.requestIdleCallback) window.requestIdleCallback(near, { timeout: 2000 });
+        else setTimeout(near, 300);
+    };
     if (parts.some(function (part) { return !part.story.hasAttribute("data-garage-walk"); })) {
-        window.addEventListener("load", function () {
-            var go = function () { onNear([{ isIntersecting: true }]); };
-            if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 2000 });
-            else setTimeout(go, 300);
-        }, { once: true });
+        window.addEventListener("load", go, { once: true });
+    } else if (window.HXGarageBooted) {
+        window.HXGarageBooted.then(go);
     }
 
     if (net.lite) pause();

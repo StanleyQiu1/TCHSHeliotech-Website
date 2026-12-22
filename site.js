@@ -532,13 +532,79 @@
     };
     const warm = () => {
         if (slowLink()) return;
-        document.querySelectorAll("img[loading='lazy']").forEach(image => {
-            image.loading = "eager";
-            if (image.decode) image.decode().catch(() => {});
-        });
+        let waiting = [...document.querySelectorAll("img[loading='lazy']")];
+        let due = 0;
+        const check = () => {
+            due = 0;
+            const reach = window.innerHeight * 3;
+            waiting = waiting.filter(image => {
+                const box = image.getBoundingClientRect();
+                if (box.top > reach || box.bottom < -reach) return true;
+                image.loading = "eager";
+                if (image.decode) image.decode().catch(() => {});
+                return false;
+            });
+            if (!waiting.length) window.removeEventListener("scroll", queue);
+        };
+        const queue = () => {
+            if (!due) due = setTimeout(() => requestAnimationFrame(check), 120);
+        };
+        window.addEventListener("scroll", queue, { passive: true });
+        check();
     };
     const idle = fn => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 600));
-    const settled = () => (window.HXNet && window.HXNet.probeReady ? window.HXNet.probeReady : Promise.resolve()).then(() => idle(warm));
+    const pages = new Map();
+    const plain = path => path.replace(/index\.html$/, "").replace(/\.html$/, "");
+    const pageOf = link => {
+        try {
+            const url = new URL(link.getAttribute("href"), location.href);
+            if (url.origin !== location.origin || plain(url.pathname) === plain(location.pathname) || !/(\.html|\/)$/.test(url.pathname)) return null;
+            return url.pathname;
+        } catch {
+            return null;
+        }
+    };
+    const readPage = path => {
+        if (!pages.has(path)) pages.set(path, fetch(path, { priority: "low" }).then(response => (response.ok ? response.text() : "")).then(text => (text ? new DOMParser().parseFromString(text, "text/html") : null)).catch(() => null));
+        return pages.get(path);
+    };
+    const absolute = (path, value) => new URL(value, new URL(path, location.href)).href;
+    const take = urls => urls.reduce((chain, url) => chain.then(() => fetch(url, { priority: "low" }).then(response => response.arrayBuffer()).catch(() => {})), Promise.resolve());
+    const prepPages = () => {
+        if (slowLink() || !window.fetch || !window.DOMParser) return;
+        const paths = [...new Set([...document.querySelectorAll("a[href]")].map(pageOf).filter(Boolean))];
+        if ((location.protocol === "https:" || navigator.userAgentData) && window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules")) {
+            const rules = document.createElement("script");
+            rules.type = "speculationrules";
+            rules.textContent = JSON.stringify({ prefetch: [{ source: "list", urls: paths }] });
+            document.head.append(rules);
+        }
+        const files = "link[rel='stylesheet'][href], script[src]";
+        const have = new Set([...document.querySelectorAll(files)].map(node => node.href || node.src));
+        const fresh = url => !have.has(url) && have.add(url);
+        paths.reduce((chain, path) => chain.then(() => readPage(path)).then(doc => doc && take([...doc.querySelectorAll(files)].map(node => absolute(path, node.getAttribute("href") || node.getAttribute("src"))).filter(fresh))), Promise.resolve());
+    };
+    const warmed = new Set();
+    const prepImages = event => {
+        const link = event.target.closest && event.target.closest("a[href]");
+        const path = link && pageOf(link);
+        if (!path || warmed.has(path) || slowLink() || !window.fetch || !window.DOMParser) return;
+        warmed.add(path);
+        readPage(path).then(doc => {
+            if (!doc) return;
+            [...doc.querySelectorAll("img:not([loading='lazy'])")].forEach(node => {
+                const image = new Image();
+                if (node.getAttribute("sizes")) image.sizes = node.getAttribute("sizes");
+                if (node.getAttribute("srcset")) image.srcset = node.getAttribute("srcset").split(",").map(part => part.trim().replace(/^\S+/, url => absolute(path, url))).join(", ");
+                if (node.getAttribute("src")) image.src = absolute(path, node.getAttribute("src"));
+            });
+        });
+    };
+    ["pointerover", "focusin", "touchstart"].forEach(type => document.addEventListener(type, prepImages, { passive: true }));
+    const settled = () => (window.HXNet && window.HXNet.probeReady ? window.HXNet.probeReady : Promise.resolve()).then(() => idle(() => {
+        warm();
+        idle(prepPages);
+    }));
     if (document.readyState === "complete") settled();
     else window.addEventListener("load", settled, { once: true });
 })();
