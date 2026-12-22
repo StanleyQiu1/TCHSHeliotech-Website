@@ -1,6 +1,6 @@
 import { test, expect, PAGES, open, scrollThrough, scrollTo, bottom } from "./site.mjs";
 
-const MENU = ["about.html", "our cars.html", "Technical.html", "The team.html", "media.html", "contact.html", "Support us.html"];
+const MENU = ["about.html", "our cars.html", "Technical.html", "The team.html", "media.html", "contact.html", "sponsors.html"];
 
 for (const { file, slug } of PAGES) {
     test.describe(slug, () => {

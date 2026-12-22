@@ -12,7 +12,8 @@ async function reach(page, selector, offset = 0) {
 
 test.describe("loader", () => {
     test("intro plays on first visit, then gets out of the way", async ({ page, problems }) => {
-        await open(page, "index.html", { intro: true });
+        await page.addInitScript(() => sessionStorage.setItem("hx-net", "full"));
+        await page.goto("index.html", { waitUntil: "commit" });
         const intro = page.locator(".intro");
         await expect(page.locator("html")).toHaveClass(/intro-on/);
         await expect(intro).toBeVisible();

@@ -1,7 +1,6 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { serve } from "./serve.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.SITE_PORT || 3100);
@@ -13,12 +12,13 @@ try {
     const response = await fetch(`http://localhost:${PORT}/index.html`);
     if (!response.ok) throw new Error();
 } catch {
-    server = await serve({ port: PORT });
+    server = spawn("node", ["serve.mjs", String(PORT)], { cwd: HERE, stdio: "ignore" });
+    process.on("exit", () => server.kill());
 }
 
 const env = { ...process.env, SITE_PORT: String(PORT), GARAGE_URL: `http://localhost:${PORT}/our%20cars.html`, PLAYWRIGHT_MODULE: join(HERE, "node_modules/playwright/index.mjs") };
 const steps = [
-    ["unit tests", "node", ["--test", "unit/reel-physics.test.mjs"]],
+    ["unit tests", "node", ["--test", "unit/*.test.mjs"]],
     ["browser tests", "npx", ["playwright", "test", ...(quick ? ["--project=chromium-desktop"] : []), ...extra]],
     ...(quick ? [] : [["garage tests", "node", ["../tools/garage/tests/run.mjs"]]])
 ];
@@ -30,7 +30,6 @@ for (const [name, command, args] of steps) {
     results.push([name, run.status === 0]);
 }
 
-if (server) server.close();
 console.log("\n=== summary ===");
 for (const [name, ok] of results) console.log(`${ok ? "PASS" : "FAIL"}  ${name}`);
 process.exit(results.every(([, ok]) => ok) ? 0 : 1);

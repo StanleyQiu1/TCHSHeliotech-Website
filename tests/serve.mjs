@@ -24,17 +24,62 @@ const TYPES = {
     ".webm": "video/webm",
     ".glb": "model/gltf-binary",
     ".bin": "application/octet-stream",
+    ".wasm": "application/wasm",
     ".txt": "text/plain; charset=utf-8"
 };
 
-const COMPRESS = new Set([".html", ".css", ".js", ".mjs", ".json", ".svg", ".txt", ".glb", ".bin"]);
-const NO_STORE = new Set(["/net-probe.bin", "/net-probe-small.txt"]);
+const COMPRESS = new Set([".html", ".css", ".js", ".mjs", ".json", ".svg", ".txt", ".wasm"]);
+const DEFAULT_CACHE = "public, max-age=0, must-revalidate";
 const cache = new Map();
 
+export function parseHeaders(text) {
+    const rules = [];
+    let rule = null;
+    for (const raw of text.split(/\r?\n/)) {
+        if (!raw.trim() || raw.trim().startsWith("#")) continue;
+        if (!/^\s/.test(raw)) {
+            const escaped = raw.trim().replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/:[A-Za-z]\w*/g, "[^/]+");
+            rule = { pattern: new RegExp(`^${escaped}$`), set: [] };
+            rules.push(rule);
+            continue;
+        }
+        if (!rule) continue;
+        const line = raw.trim();
+        if (line.startsWith("! ")) rule.set.push({ detach: line.slice(2).trim().toLowerCase() });
+        else {
+            const at = line.indexOf(":");
+            if (at > 0) rule.set.push({ name: line.slice(0, at).trim().toLowerCase(), value: line.slice(at + 1).trim() });
+        }
+    }
+    return rules;
+}
+
+export function applyHeaders(rules, path) {
+    const out = {};
+    for (const rule of rules) {
+        if (!rule.pattern.test(path)) continue;
+        for (const step of rule.set) {
+            if (step.detach) delete out[step.detach];
+            else out[step.name] = out[step.name] ? `${out[step.name]}, ${step.value}` : step.value;
+        }
+    }
+    return out;
+}
+
+let rulesCache = { mtime: -1, rules: [] };
+function rulesFor() {
+    try {
+        const file = process.env.HEADERS_FILE ? resolve(process.env.HEADERS_FILE) : join(ROOT, "_headers");
+        const mtime = statSync(file).mtimeMs;
+        if (mtime !== rulesCache.mtime) rulesCache = { mtime, rules: parseHeaders(readFileSync(file, "utf8")) };
+    } catch {
+        rulesCache = { mtime: -1, rules: [] };
+    }
+    return rulesCache.rules;
+}
+
 function headersFor(path) {
-    if (NO_STORE.has(path)) return "no-store";
-    if (/^\/(images|models|video)\//.test(path)) return "public, max-age=86400";
-    return "public, max-age=0, must-revalidate";
+    return applyHeaders(rulesFor(), path)["cache-control"] || DEFAULT_CACHE;
 }
 
 function brotli(file, size, mtime) {
@@ -43,11 +88,16 @@ function brotli(file, size, mtime) {
     return cache.get(key);
 }
 
-export function serve({ port = 3100, compress = true } = {}) {
+export function serve({ port = 3100, compress = true, cleanUrls = process.env.CLEAN_URLS === "1" } = {}) {
     const server = createServer((req, res) => {
         const url = new URL(req.url, "http://x");
         let path = decodeURIComponent(url.pathname);
+        if (cleanUrls && path.endsWith(".html")) {
+            res.writeHead(308, { location: encodeURI(path.replace(/(index)?\.html$/, "")) + url.search }).end();
+            return;
+        }
         if (path.endsWith("/")) path += "index.html";
+        if (cleanUrls && !extname(path)) path += ".html";
         const file = normalize(join(ROOT, path));
         if (!file.startsWith(ROOT)) {
             res.writeHead(403).end();
@@ -62,11 +112,18 @@ export function serve({ port = 3100, compress = true } = {}) {
             return;
         }
         const ext = extname(file).toLowerCase();
+        const control = headersFor(path);
+        const etag = `"${stat.size.toString(36)}-${Math.round(stat.mtimeMs).toString(36)}"`;
         const head = {
             "content-type": TYPES[ext] || "application/octet-stream",
-            "cache-control": headersFor(path),
+            "cache-control": control,
             "access-control-allow-origin": "*"
         };
+        if (control !== "no-store") head.etag = etag;
+        if (head.etag && req.headers["if-none-match"] === etag) {
+            res.writeHead(304, head).end();
+            return;
+        }
         const wantsBr = compress && COMPRESS.has(ext) && /\bbr\b/.test(req.headers["accept-encoding"] || "") && !req.headers.range;
         if (wantsBr) {
             const body = brotli(file, stat.size, stat.mtimeMs);

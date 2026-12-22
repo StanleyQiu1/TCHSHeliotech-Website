@@ -30,7 +30,7 @@ export default defineConfig({
         timeout: 15_000,
         toHaveScreenshot: { maxDiffPixelRatio: 0.015, threshold: 0.25, animations: "disabled", caret: "hide", scale: "css" }
     },
-    snapshotPathTemplate: "{testDir}/__screenshots__/{projectName}/{arg}{ext}",
+    snapshotPathTemplate: `${process.env.SHOTS || "{testDir}/__screenshots__"}/{projectName}/{arg}{ext}`,
     reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
     outputDir: "test-results",
     use: {
