@@ -366,20 +366,32 @@ div.md-row {
 .md-row-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 28px;
-    margin: 10px 0 0;
+    gap: 4px 8px;
+    margin: 6px 0 0 -10px;
 }
 
 .md-row-links a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    font-size: 16px;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
     color: var(--amber);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: .2em;
     pointer-events: auto;
+    transition: color var(--t-ui) var(--ease), transform var(--t-ui) var(--ease);
+}
+
+.md-row-links a::before {
+    content: "";
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 9px 0 9px 15px;
+    border-color: transparent transparent transparent currentColor;
+}
+
+.md-row-links a:active {
+    transform: scale(.94);
 }
 
 @media (hover: hover) and (pointer: fine) {
