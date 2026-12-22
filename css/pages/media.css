@@ -71,7 +71,7 @@ div.md-row {
 
 #news .md-big {
     font-family: var(--font-body);
-    font-size: var(--fs-h3);
+    font-size: var(--fs-lede);
     font-weight: 400;
     letter-spacing: 0;
     text-transform: none;
@@ -230,7 +230,7 @@ div.md-row {
 }
 
 .md-fly-photo {
-    --pw: calc(var(--w) * 1.3);
+    --pw: calc(var(--w) * 1.6);
     position: absolute;
     top: var(--ty, 110vh);
     left: var(--lx, min(var(--x), calc(100% - var(--pw))));
@@ -287,9 +287,60 @@ div.md-row {
 .md-static .md-fly-photo {
     position: static;
     width: auto;
+    aspect-ratio: 3 / 2;
+}
+
+.md-static .md-fly-photo[style*="2/3"] img {
+    object-position: 50% 72%;
+}
+
+@media (scripting: none) {
+    .page-media .md-fly {
+        height: auto;
+    }
+
+    .page-media .md-fly-stick {
+        position: relative;
+        height: auto;
+        display: block;
+        padding: 32px var(--gutter) 0;
+    }
+
+    .page-media .md-fly-title {
+        margin: 0 auto 24px;
+    }
+
+    .page-media .md-fly-field {
+        position: static;
+        padding: 0 var(--gutter) 48px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+        gap: 16px;
+        pointer-events: auto;
+    }
+
+    .page-media .md-fly-photo {
+        position: static;
+        width: auto;
+        aspect-ratio: 3 / 2;
+    }
+
+    .page-media .md-fly-photo[style*="2/3"] img {
+        object-position: 50% 72%;
+    }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+    .md-fly-photo {
+        --pw: calc(var(--w) * 2);
+    }
 }
 
 @media (max-width: 760px) {
+    .md-ask-img {
+        object-position: 88% 50%;
+    }
+
     .md-fly-title {
         width: 92vw;
     }
@@ -360,6 +411,10 @@ div.md-row {
 @media (min-width: 761px) {
     #news .md-row {
         min-height: 104px;
+    }
+
+    #news .md-big {
+        line-height: calc(var(--fs-h3) * 1.25);
     }
 }
 
