@@ -65,7 +65,7 @@
     --t-ui: 200ms;
     --t-move: 500ms;
     --stagger: 60ms;
-    --section-y: clamp(72px, 10vw, 144px);
+    --section-y: clamp(96px, 13vw, 200px);
     --fs-label: 12px;
     --fs-small: 15px;
     --fs-body: 17px;
@@ -1034,7 +1034,7 @@ effect-composer {
     width: 145vw;
     height: 145vh;
 
-    background: #121b24;
+    background: var(--ink);
 
     transform:
         translateX(0)
@@ -2955,14 +2955,6 @@ html:not(.has-footer-reveal) .site-footer:has(:focus-visible) {
 }
 
 html.lenis,
-.lenis.lenis-stopped {
-    overflow: clip;
-}
-
-.lenis.lenis-smooth iframe {
-    pointer-events: none;
-}
-
 html.lenis body {
     height: auto;
 }
@@ -2974,6 +2966,14 @@ body {
 
 html.has-smooth-scroll {
     scroll-behavior: auto;
+}
+
+.lenis.lenis-stopped {
+    overflow: clip;
+}
+
+.lenis.lenis-smooth iframe {
+    pointer-events: none;
 }
 
 .lenis [data-lenis-prevent] {

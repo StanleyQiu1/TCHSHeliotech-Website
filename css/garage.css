@@ -47,13 +47,13 @@
 .garage-stage::before {
     top: 0;
     height: 12%;
-    background: linear-gradient(to top, rgba(2, 8, 23, 0), var(--night));
+    background: linear-gradient(to top, rgba(6, 20, 63, 0), var(--night));
 }
 
 .garage-stage::after {
     bottom: 0;
     height: 18%;
-    background: linear-gradient(to bottom, rgba(2, 8, 23, 0), var(--night));
+    background: linear-gradient(to bottom, rgba(6, 20, 63, 0), var(--night));
 }
 
 .garage-stage.is-pointing {
