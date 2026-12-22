@@ -30,7 +30,7 @@
         const tall = sizes.filter(size => size.h > size.w).map(size => size.w);
         const gap = (wide <= 760 ? 0.3 : 0.4) * Math.ceil(Math.max(...(tall.length ? tall : sizes.map(size => size.w))));
         const step = gap * 0.2;
-        const lead = (wide <= 760 ? 0.4 : 0.25) * viewport;
+        const lead = (wide <= 760 ? 0.65 : 0.5) * viewport;
         const ends = [];
         const placed = [];
         let floor = 0;

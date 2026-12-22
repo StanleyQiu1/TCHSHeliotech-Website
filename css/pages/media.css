@@ -235,6 +235,15 @@ div.md-row {
     pointer-events: none;
 }
 
+.md-fly[style*="--fly-h"] {
+    display: flow-root;
+}
+
+.md-fly[style*="--fly-h"] .md-fly-stick {
+    margin-top: -25vh;
+    margin-top: -25svh;
+}
+
 .md-fly-title {
     position: relative;
     width: min(78vw, 1500px);
