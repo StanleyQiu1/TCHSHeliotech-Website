@@ -580,9 +580,7 @@ if (section) {
         first.push(ahead("modulepreload", new URL("./garage-scene.js?v=12", import.meta.url).href));
         Promise.all(first).then(() => {
             if (net && net.lite) return;
-            const quiet = path => fetch(path, { priority: "low" }).then(response => response.arrayBuffer()).catch(() => {});
-            quiet("js/vendor/viewer-4.4.0.min.js");
-            quiet("models/Cruizer Chassis Frame-compressed.compressed.glb").then(() => quiet("models/heliotech-car.glb"));
+            ahead("modulepreload", "js/vendor/viewer-4.4.0.min.js");
         });
     }
 
