@@ -56,6 +56,8 @@ const EXIT_DISTANCE = 16;
 const EXIT_SECONDS = 1.2;
 const RETURN_SECONDS = 1.1;
 const EXIT_STEP = 0.25;
+const SETTLE_DELAY = 0.6;
+const SETTLE_SECONDS = 1.6;
 
 const CARS = [
     { id: "cruiser", file: "models/garage-cruiser.glb", side: -1, length: 4.3, turn: 0, aim: 1, key: 70, recolor: true, palette: SHOWCASE_COLORS, ghost: "#0f3fb5" },
@@ -63,8 +65,8 @@ const CARS = [
 ];
 
 const FRAMES = {
-    wide: { fov: 27, width: 12.2, height: 1.6, lookY: 1.0, lookZ: -2.2, spread: BAY_X, yaw: 0.24 },
-    narrow: { fov: 36, width: 7.3, height: 1.45, lookY: 0.95, lookZ: -2.6, spread: 1.7, yaw: 0.1 }
+    wide: { fov: 27, width: 12.2, height: 1.6, lookY: 1.0, lookZ: -2.2, spread: BAY_X, yaw: 0.24, poster: 1600 / 680 },
+    narrow: { fov: 36, width: 7.3, height: 1.45, lookY: 0.95, lookZ: -2.6, spread: 1.7, yaw: 0.1, poster: 390 / 440 }
 };
 
 const FLOOR_VERTEX = `
@@ -318,6 +320,18 @@ function exitCurve(t) {
     return t < 0.4 ? 1.5625 * t * t : 0.25 + 1.25 * (t - 0.4);
 }
 
+function exitTime(progress) {
+    return progress < 0.25 ? Math.sqrt(progress / 1.5625) : 0.4 + (progress - 0.25) / 1.25;
+}
+
+function smootherstep(t) {
+    return t * t * t * (t * (t * 6 - 15) + 10);
+}
+
+function mix(from, to, amount) {
+    return from + (to - from) * amount;
+}
+
 function easeOutCubic(t) {
     return 1 - Math.pow(1 - t, 3);
 }
@@ -532,20 +546,24 @@ export async function createGarage(canvas, options = {}) {
     let visible = true;
     let lost = false;
     let warmed = false;
+    let settling = reduced ? Infinity : 0;
 
     function frameCamera() {
         const frame = view.narrow ? FRAMES.narrow : FRAMES.wide;
-        if (camera.fov !== frame.fov) {
-            camera.fov = frame.fov;
+        const settled = smootherstep(Math.min(1, Math.max(0, (settling - SETTLE_DELAY) / SETTLE_SECONDS)));
+        const tangent = Math.tan((frame.fov * Math.PI) / 360);
+        const reach = aspect => Math.min(19, frame.width / 2 / (tangent * aspect));
+        const distance = mix(reach(frame.poster), reach(view.aspect), settled);
+        const fov = (Math.atan(mix(tangent * Math.min(1, frame.poster / view.aspect), tangent, settled)) * 360) / Math.PI;
+        if (camera.fov !== fov) {
+            camera.fov = fov;
             camera.updateProjectionMatrix();
         }
-        const vertical = (frame.fov * Math.PI) / 180;
-        const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * view.aspect);
-        const distance = Math.min(19, frame.width / 2 / Math.tan(horizontal / 2));
-        const sway = view.sway.value;
+        const sway = view.sway.value * settled;
+        const scroll = view.scroll * settled;
         const follow = view.follow.value;
-        camera.position.set(sway * 0.45 + follow * 0.3, frame.height + view.scroll * 0.4, PARK_Z + distance);
-        camera.lookAt(sway * 0.15 + follow * 0.9, frame.lookY + view.scroll * 0.15, frame.lookZ);
+        camera.position.set(sway * 0.45 + follow * 0.3, frame.height + scroll * 0.4, PARK_Z + distance);
+        camera.lookAt(sway * 0.15 + follow * 0.9, frame.lookY + scroll * 0.15, frame.lookZ);
     }
 
     function layout() {
@@ -683,6 +701,10 @@ export async function createGarage(canvas, options = {}) {
 
         if (!reduced && spring(view.sway, view.swayTarget, 40, 12, dt)) moving = true;
         if (!reduced && spring(view.follow, follow * 0.5, 30, 11, dt)) moving = true;
+        if (warmed && settling < SETTLE_DELAY + SETTLE_SECONDS) {
+            settling += dt;
+            moving = true;
+        }
         if (moving) reflectDirty = true;
         frameCamera();
         if (plainFloor.visible) trackGhosts();
@@ -742,10 +764,7 @@ export async function createGarage(canvas, options = {}) {
     const corner = new Vector3();
     function measureScreen() {
         cars.forEach(car => {
-            if (car.exit) {
-                car.screen = null;
-                return;
-            }
+            if (car.exit) return;
             let left = Infinity;
             let right = -Infinity;
             let top = Infinity;
@@ -778,7 +797,7 @@ export async function createGarage(canvas, options = {}) {
         let distance = Infinity;
         cars.forEach(car => {
             const box = car.screen;
-            if (car.exit || !box || x < box.left || x > box.right || y < box.top || y > box.bottom) return;
+            if ((car.exit && !car.exit.back) || !box || x < box.left || x > box.right || y < box.top || y > box.bottom) return;
             const gap = Math.hypot(x - box.x, y - box.y);
             if (gap < distance) {
                 distance = gap;
@@ -808,17 +827,21 @@ export async function createGarage(canvas, options = {}) {
 
     function drive(id, { clear = 0.7, onClear = null } = {}) {
         const car = cars.find(item => item.id === id);
-        if (!car || car.exit || lost) {
+        if (!car || (car.exit && !car.exit.back) || lost) {
             if (onClear) onClear();
             return Promise.resolve();
         }
         hovered = null;
+        const back = car.exit;
+        const progress = back ? back.progress : 0;
+        const duration = reduced ? 0.001 : EXIT_SECONDS;
+        if (back) back.resolve();
         return new Promise(resolve => {
             car.exit = {
-                from: car.pull.value,
-                time: 0,
-                progress: 0,
-                duration: reduced ? 0.001 : EXIT_SECONDS,
+                from: back ? back.from : car.pull.value,
+                time: exitTime(progress) * duration,
+                progress,
+                duration,
                 back: false,
                 clear,
                 cleared: false,
@@ -872,6 +895,7 @@ export async function createGarage(canvas, options = {}) {
     function setVisible(value) {
         visible = value;
         if (visible) requestRender();
+        else settling = Infinity;
     }
 
     function park() {

@@ -553,6 +553,51 @@ async function walkthroughGate(browser, size) {
     });
 }
 
+async function clickAfterScroll(browser, size) {
+    if (size.touch) throw new Skip("touch device has no wheel");
+    return session(browser, size, {}, async page => {
+        await bootGarage(page);
+        await page.evaluate(() => {
+            const roll = size => document.querySelector(".garage-stage").dispatchEvent(new WheelEvent("wheel", { deltaY: size, bubbles: true, cancelable: true }));
+            [40, 30, 20, 12].forEach(roll);
+            document.querySelector('.garage-pick[data-car="cruiser"]').click();
+            [10, 8, 6, 5, 4, 3, 2, 1, 1, 1].forEach(roll);
+        });
+        await expectTourStart(page);
+        return "leftover scrolling before and after the click did not cancel the tour";
+    });
+}
+
+async function clickPoster(browser, size) {
+    return session(browser, size, { webgl: false }, async page => {
+        await centerStage(page);
+        const point = await page.evaluate(() => {
+            const rect = document.querySelector(".garage-stage").getBoundingClientRect();
+            return { x: rect.left + rect.width * 0.25, y: rect.top + rect.height * 0.58 };
+        });
+        if (size.touch) await page.touchscreen.tap(point.x, point.y);
+        else await page.mouse.click(point.x, point.y);
+        assert(await pickedAt(page), "a click on the car in the poster did nothing");
+        const early = await page.evaluate(() => new Promise(resolve => {
+            const garage = document.querySelector("#garage");
+            const seen = [];
+            const end = performance.now() + 3500;
+            const look = () => {
+                if (garage.getBoundingClientRect().bottom > 0) {
+                    document.querySelectorAll(".cars-tour.is-open .vehicle-interface, .cars-tour.is-open .placeholder-copy").forEach(text => {
+                        if (Number(getComputedStyle(text).opacity) > 0.05 && text.getBoundingClientRect().top < window.innerHeight) seen.push(text.className);
+                    });
+                }
+                if (performance.now() < end) requestAnimationFrame(look);
+                else resolve(seen);
+            };
+            requestAnimationFrame(look);
+        }));
+        assert(early.length === 0, `tour text shown with the garage on screen: ${[...new Set(early)].join(", ")}`);
+        return "a click on the still picture starts the tour, and no tour text shows until the garage is gone";
+    });
+}
+
 export const CASES = [
     { id: 1, name: "boot", run: boot },
     { id: 2, name: "hover", run: hover },
@@ -569,5 +614,7 @@ export const CASES = [
     { id: 14, name: "context loss", run: contextLoss },
     { id: 15, name: "per-car showcase", run: perCarShowcase },
     { id: 16, name: "home has no garage", run: homeHasNoGarage },
-    { id: 17, name: "walkthrough gate", run: walkthroughGate }
+    { id: 17, name: "walkthrough gate", run: walkthroughGate },
+    { id: 18, name: "click after scroll", run: clickAfterScroll },
+    { id: 19, name: "click on the poster", run: clickPoster }
 ];

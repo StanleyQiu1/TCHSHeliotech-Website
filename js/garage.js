@@ -7,10 +7,17 @@ if (section) {
     const picks = [...section.querySelectorAll(".garage-pick")];
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const GLIDE = 2100;
+    const GLIDE = 2250;
     const CLEAR_AT = 0.7;
     const CLEAR_CEILING = 2500;
     const TAKEOVER = 4;
+    const NUDGE = 8;
+    const STREAM_GAP = 150;
+    const narrow = window.matchMedia("(max-width: 720px)");
+    const POSTERS = {
+        wide: { aspect: 1600 / 680, cars: { cruiser: [0.1, 0.42, 0.4, 0.79], classified: [0.61, 0.48, 0.9, 0.8] } },
+        narrow: { aspect: 390 / 440, cars: { cruiser: [0.06, 0.44, 0.42, 0.66], classified: [0.58, 0.49, 0.96, 0.67] } }
+    };
     const STOP_KEYS = new Set(["Escape", " ", "Spacebar", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
     const motion = window.HX || null;
     const smooth = () => (motion && motion.lenis) || null;
@@ -111,6 +118,36 @@ if (section) {
         stopTour();
     }
 
+    const wheel = { at: -Infinity, floor: 0, push: 0, coasting: false };
+
+    function filterWheel(event) {
+        const size = Math.abs(event.deltaY) * (event.deltaMode ? 16 : 1);
+        const fresh = event.timeStamp - wheel.at > STREAM_GAP;
+        if (fresh) {
+            wheel.coasting = false;
+            wheel.floor = size;
+            wheel.push = 0;
+        } else if (wheel.coasting && size > wheel.floor * 2 + 3) {
+            wheel.coasting = false;
+            wheel.push = 0;
+        }
+        wheel.at = event.timeStamp;
+        wheel.floor = Math.min(wheel.floor, size);
+        wheel.push += size;
+        if ((tour || pending) && !event.ctrlKey && (wheel.coasting || wheel.push < NUDGE)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    }
+
+    if (smooth()) window.addEventListener("wheel", filterWheel, { capture: true, passive: false });
+
+    function holdStill() {
+        smooth()?.reset();
+        wheel.coasting = performance.now() - wheel.at < STREAM_GAP;
+        wheel.push = 0;
+    }
+
     function listenForCancel(active) {
         ["wheel", "touchstart", "keydown", "pointerdown"].forEach(type => {
             if (active) window.addEventListener(type, cancelInput, { capture: true, passive: true });
@@ -164,7 +201,6 @@ if (section) {
 
     function finishReset() {
         busy = false;
-        document.documentElement.classList.remove("garage-awaiting");
         delete section.dataset.picked;
         picks.forEach(pick => pick.classList.remove("is-gone", "is-hover"));
         setPicksInert(false);
@@ -204,7 +240,6 @@ if (section) {
     }
 
     function runTour() {
-        document.documentElement.classList.remove("garage-awaiting");
         if (!showcase) return;
         const showcaseTop = documentTop(showcase);
         if (reducedMotion.matches) {
@@ -273,10 +308,12 @@ if (section) {
     }
 
     function choose(id) {
-        if (busy) return;
+        if (busy && !returning) return;
         busy = true;
+        returning = false;
+        wantFocus = false;
         openWalk(id);
-        document.documentElement.classList.add("garage-awaiting");
+        holdStill();
         aim(id);
         section.dataset.picked = id;
         markHover(null);
@@ -344,9 +381,22 @@ if (section) {
         if (!busy) markHover(null);
     });
 
-    canvas.addEventListener("click", event => {
-        if (!garage || busy) return;
-        const id = garage.pick(event.clientX, event.clientY);
+    function pickPoster(clientX, clientY) {
+        const rect = stage.getBoundingClientRect();
+        const { aspect, cars } = narrow.matches ? POSTERS.narrow : POSTERS.wide;
+        const width = Math.max(rect.width, rect.height * aspect);
+        const x = 0.5 + (clientX - rect.left - rect.width / 2) / width;
+        const y = 0.5 + (clientY - rect.top - rect.height / 2) / (width / aspect);
+        return Object.keys(cars).find(id => {
+            const [left, top, right, bottom] = cars[id];
+            return x >= left && x <= right && y >= top && y <= bottom;
+        });
+    }
+
+    stage.addEventListener("click", event => {
+        if (event.target.closest("button")) return;
+        const live = garage && section.classList.contains("is-live");
+        const id = (live ? garage.pick : pickPoster)(event.clientX, event.clientY);
         if (id) choose(id);
     });
 
@@ -458,7 +508,7 @@ if (section) {
         } else if (!forced) await calm();
         section.classList.add("is-loading");
         const building = pendingBuild || (async () => {
-            const { createGarage } = await import("./garage-scene.js?v=11");
+            const { createGarage } = await import("./garage-scene.js?v=12");
             measure();
             return createGarage(canvas, {
                 reducedMotion: reducedMotion.matches,
@@ -475,6 +525,7 @@ if (section) {
             garage = net ? await net.timeout(building, BUILD_LIMIT, "garage") : await building;
             garage.setVisible(inView);
             parallax();
+            placePicks(garage.anchors());
             new ResizeObserver(() => {
                 measure();
                 garage.resize();
@@ -525,7 +576,7 @@ if (section) {
             return new Promise(resolve => { link.onload = link.onerror = resolve; });
         };
         const first = ["bay", "cruiser", "classified"].map(name => ahead("preload", `models/garage-${name}.glb`));
-        first.push(ahead("modulepreload", new URL("./garage-scene.js?v=11", import.meta.url).href));
+        first.push(ahead("modulepreload", new URL("./garage-scene.js?v=12", import.meta.url).href));
         Promise.all(first).then(() => {
             if (net && net.lite) return;
             const quiet = path => fetch(path, { priority: "low" }).then(response => response.arrayBuffer()).catch(() => {});
@@ -549,6 +600,10 @@ if (section) {
         boot();
     }, { rootMargin: "900px 0px" });
     loadWatch.observe(section);
+
+    new IntersectionObserver(([entry]) => {
+        document.documentElement.classList.toggle("garage-near", entry.isIntersecting);
+    }, { rootMargin: "25% 0px 0px 0px" }).observe(section);
 
     new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting;

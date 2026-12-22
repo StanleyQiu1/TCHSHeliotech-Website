@@ -194,7 +194,7 @@ test("the car write-ups come back when the car picker script fails", async ({ pa
     await page.route(/js\/garage\.js/, route => route.abort());
     await open(page, "our cars.html");
     await expect(page.locator("html")).not.toHaveClass(/garage-gate/);
-    await expect(page.locator("[data-garage-walk]").first()).toBeVisible();
+    await expect(page.locator("[data-garage-walk].vehicle-story").first()).toBeVisible();
 });
 
 test("a message that cannot be sent says so on the contact page", async ({ page, size }) => {

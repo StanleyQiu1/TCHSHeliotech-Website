@@ -189,6 +189,36 @@
     pointer-events: none;
 }
 
+@supports (width: 1cqw) {
+    .garage-picks {
+        container-type: size;
+    }
+
+    .garage-pick {
+        --cx: -.359;
+        --cy: .323;
+        left: calc(50% + var(--cx) * max(100cqw, 235.3cqh));
+        top: min(calc(50% + var(--cy) * max(100cqh, 42.5cqw)), calc(100% - 76px));
+    }
+
+    .garage-pick[data-car="classified"] {
+        --cx: .306;
+    }
+
+    @media (max-width: 720px) {
+        .garage-pick {
+            --cx: -.341;
+            --cy: .177;
+            left: calc(50% + var(--cx) * max(100cqw, 88.6cqh));
+            top: min(calc(50% + var(--cy) * max(100cqh, 112.8cqw)), calc(100% - 76px));
+        }
+
+        .garage-pick[data-car="classified"] {
+            --cx: .305;
+        }
+    }
+}
+
 @media (max-width: 720px) {
     .garage-stage {
         height: clamp(360px, calc(100vw + 50px), calc(100vh - 240px));
@@ -231,6 +261,20 @@
     display: none;
 }
 
-.garage-awaiting .cars-tour-head {
-    visibility: hidden;
+.tour-start {
+    position: relative;
+}
+
+.garage-gate .tour-start {
+    margin-top: 30vh;
+    margin-top: 30svh;
+}
+
+.cars-tour .vehicle-interface {
+    transition: opacity 240ms var(--ease-out);
+}
+
+.garage-near .cars-tour .vehicle-interface,
+.garage-near .cars-tour .model-placeholder .placeholder-copy {
+    opacity: 0;
 }
