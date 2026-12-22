@@ -1,7 +1,3 @@
-.page-support .pg-title {
-    --pg-cap: clamp(46px, 13.4vw, 194px);
-}
-
 .page-support .pg-head-foot {
     align-items: end;
 }

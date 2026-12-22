@@ -3,10 +3,6 @@
     --md-step: steps(6);
 }
 
-.page-media .pg-title {
-    --pg-cap: clamp(64px, 15.6vw, 232px);
-}
-
 .md-press {
     padding-top: var(--section-y);
     padding-bottom: var(--section-y);

@@ -3,10 +3,6 @@
     --tc-dim: rgba(234, 240, 252, .74);
 }
 
-.tc-head .pg-type {
-    --pg-cap: clamp(58px, 11.6vw, 176px);
-}
-
 .page-technical .pg-cover.has-text .pg-cover-frame::after {
     background: linear-gradient(to top, rgba(6, 20, 63, .92) 0%, rgba(6, 20, 63, .7) 34%, rgba(6, 20, 63, 0) 78%), linear-gradient(to right, rgba(6, 20, 63, .5) 0%, rgba(6, 20, 63, 0) 55%);
 }

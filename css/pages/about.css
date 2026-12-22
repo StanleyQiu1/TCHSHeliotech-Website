@@ -1,7 +1,3 @@
-.page-about .pg-title {
-    --pg-cap: clamp(70px, 18.4vw, 276px);
-}
-
 .page-about .pg-head-foot {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: start;

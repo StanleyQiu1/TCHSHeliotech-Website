@@ -2682,10 +2682,16 @@ html:not(.has-footer-reveal) .site-footer:has(:focus-visible) {
 
 .pg-type {
     display: block;
-    width: min(100%, calc(var(--pg-cap, 200px) * var(--ar, 8)));
-    height: auto;
+    --pg-line: min(104px, (100vw - 2 * var(--gutter) - 16px) / 12.8);
+    width: auto;
+    max-width: 100%;
+    height: calc(var(--pg-line) * 2.26);
     overflow: visible;
     font-size: 692px;
+}
+
+.pg-title[style*="/691"] .pg-type {
+    height: var(--pg-line);
 }
 
 .pg-type path {

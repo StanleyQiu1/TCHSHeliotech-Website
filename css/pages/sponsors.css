@@ -1,7 +1,3 @@
-.page-sponsors .pg-title {
-    --pg-cap: clamp(70px, 18.4vw, 276px);
-}
-
 .page-sponsors .pg-head-foot {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
