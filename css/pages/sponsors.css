@@ -523,8 +523,12 @@
 }
 
 .sp-matrix thead th {
-    padding: 0 6px 14px;
+    position: sticky;
+    top: 62px;
+    z-index: 2;
+    padding: 14px 6px 14px;
     vertical-align: bottom;
+    background: var(--ink);
     border-bottom: 1px solid rgba(234, 240, 252, .32);
 }
 
