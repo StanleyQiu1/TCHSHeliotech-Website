@@ -56,7 +56,7 @@ for (const { file, slug } of PAGES) {
             const links = page.locator("#navigation a");
             await expect(links.first()).toBeVisible();
             const hrefs = await links.evaluateAll(nodes => nodes.map(node => decodeURIComponent(node.getAttribute("href") || "")));
-            for (const target of MENU) expect(hrefs.some(href => href.includes(target)), `menu links to ${target}`).toBe(true);
+            for (const target of MENU) expect(hrefs.some(href => href.split("#")[0] === target.replace(".html", "")), `menu links to ${target}`).toBe(true);
             await page.keyboard.press("Escape");
             await expect(header).not.toHaveClass(/menu-open/);
             await expect(toggle).toHaveAttribute("aria-expanded", "false");

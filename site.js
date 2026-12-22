@@ -58,10 +58,11 @@
     const header = document.querySelector(".site-header");
     const feature = document.querySelector(".hx-feature");
 
-    const currentFile = decodeURIComponent(location.pathname.split("/").pop() || "index.html").toLowerCase();
+    const pageName = path => decodeURIComponent(path).split("#")[0].split("/").pop().replace(/\.html$/, "").replace(/^index$/, "").toLowerCase();
+    const currentPage = pageName(location.pathname);
     document.querySelectorAll("#navigation a, .navbar-links a, .nav-btn").forEach(link => {
-        const target = decodeURIComponent(link.getAttribute("href") || "").split("#")[0].toLowerCase();
-        if (target && target === currentFile) link.setAttribute("aria-current", "page");
+        const href = link.getAttribute("href") || "";
+        if (href && !href.startsWith("#") && link.origin === location.origin && pageName(href) === currentPage) link.setAttribute("aria-current", "page");
     });
 
     if (header) {
@@ -578,7 +579,7 @@
     const pageOf = link => {
         try {
             const url = new URL(link.getAttribute("href"), location.href);
-            if (url.origin !== location.origin || plain(url.pathname) === plain(location.pathname) || !/(\.html|\/)$/.test(url.pathname)) return null;
+            if (url.origin !== location.origin || plain(url.pathname) === plain(location.pathname) || !/(\.html|\/[^/.]*)$/.test(url.pathname)) return null;
             return url.pathname;
         } catch {
             return null;

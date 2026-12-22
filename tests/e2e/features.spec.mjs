@@ -156,7 +156,7 @@ test.describe("page transition", () => {
             await page.locator(".site-header .nav-toggle").click();
             await page.locator("#navigation").getByRole("link", { name: /About/ }).first().click();
         }
-        await expect(page).toHaveURL(/about\.html$/);
+        await expect(page).toHaveURL(/\/about$/);
         await expect(page.locator("#page-transition")).toHaveClass(/is-revealed/);
         await frames(page, 2);
         expect(problems).toEqual([]);

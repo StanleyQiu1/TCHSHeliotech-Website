@@ -97,7 +97,7 @@ export function serve({ port = 3100, compress = true, cleanUrls = process.env.CL
             return;
         }
         if (path.endsWith("/")) path += "index.html";
-        if (cleanUrls && !extname(path)) path += ".html";
+        if (!extname(path)) path += ".html";
         const file = normalize(join(ROOT, path));
         if (!file.startsWith(ROOT)) {
             res.writeHead(403).end();

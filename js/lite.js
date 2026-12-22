@@ -213,7 +213,7 @@
         var take = function (path) {
             return fetch(new URL(path, document.baseURI).href, { priority: "low" }).then(function (res) { return res.ok ? res : null; }, function () { return null; });
         };
-        take("our%20cars.html").then(function (res) {
+        take("our%20cars").then(function (res) {
             return res ? res.text() : "";
         }).then(function (page) {
             var entry = page.match(/js\/garage\.js\?v=\d+/);
