@@ -362,3 +362,33 @@ div.md-row {
         min-height: 104px;
     }
 }
+
+.md-row-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    margin: 10px 0 0;
+}
+
+.md-row-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 16px;
+    color: var(--amber);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
+    pointer-events: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .md-row-links a:hover {
+        color: var(--white);
+    }
+}
+
+.md-row-links a:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 4px;
+}
