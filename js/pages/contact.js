@@ -364,6 +364,11 @@
                 showSent();
                 return;
             }
+            if (response.status >= 500) {
+                setBusy(false);
+                showFailure();
+                return;
+            }
             return response.json().catch(() => null).then(data => {
                 const errors = data && Array.isArray(data.errors) ? data.errors : [];
                 if (!errors.some(item => item && item.field)) {

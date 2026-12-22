@@ -208,3 +208,10 @@ test("a message that cannot be sent says so on the contact page", async ({ page,
     await expect(page.locator("form")).toContainText("Your message did not send.");
     await expect(page).toHaveURL(/contact/);
 });
+
+test("a script that never answers leaves the page links in reach", async ({ page, size }) => {
+    test.skip(size !== "phone", "one size is enough for this check");
+    await page.route(/gsap/, () => {});
+    await page.goto("about.html", { waitUntil: "commit" });
+    await expect(page.locator(".navbar-links a").first()).toBeVisible({ timeout: 14_000 });
+});

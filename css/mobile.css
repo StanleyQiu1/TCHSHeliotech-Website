@@ -190,3 +190,14 @@ label,
         transition: opacity 120ms linear, visibility 0s;
     }
 }
+
+@media (max-width: 340px) {
+    .nav-toggle,
+    .nav-btn {
+        padding: 0 8px;
+    }
+
+    .site-header .brand-logo {
+        height: 38px;
+    }
+}
