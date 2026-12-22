@@ -194,6 +194,7 @@ if (section) {
         };
         announce(`${nameOf(picked)} is back in its bay.`);
         returning = true;
+        setPicksInert(true);
         wantFocus = moveFocus;
         if (garage) garage.home().then(restore);
         else restore();
