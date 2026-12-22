@@ -7,11 +7,6 @@
     outline-offset: 4px;
 }
 
-.cars-tour-head {
-    padding-top: clamp(24px, 4vw, 64px);
-    scroll-margin-top: var(--header);
-}
-
 .cars-tour .placeholder-copy strong {
     text-transform: uppercase;
 }
@@ -38,7 +33,7 @@
 
 .cars-tour .model-story p {
     font-size: var(--fs-body);
-    line-height: 1.6;
+    line-height: var(--lh-body);
 }
 
 .cars-tour .model-story h2,
@@ -94,8 +89,8 @@
     font-family: var(--font-head);
     font-size: var(--fs-display);
     font-weight: 300;
-    line-height: .95;
-    letter-spacing: .08em;
+    line-height: var(--lh-flat);
+    letter-spacing: var(--track-head);
     text-transform: uppercase;
     color: var(--white);
 }
@@ -107,9 +102,7 @@
 }
 
 .cars-car-tag span:first-child {
-    padding-bottom: 3px;
     color: var(--tint);
-    box-shadow: inset 0 -1px 0 var(--amber);
     font-variant-numeric: tabular-nums;
 }
 
@@ -156,8 +149,8 @@
 .cars-spec dt {
     font-family: var(--font-head);
     font-size: var(--fs-label);
-    line-height: 1.4;
-    letter-spacing: .14em;
+    line-height: var(--lh-body);
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: rgba(234, 240, 252, .78);
 }
@@ -167,8 +160,8 @@
     font-family: var(--font-head);
     font-size: var(--fs-h3);
     font-weight: 300;
-    line-height: 1.15;
-    letter-spacing: .02em;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-head);
     color: var(--white);
     font-variant-numeric: tabular-nums;
     text-wrap: balance;
@@ -178,23 +171,17 @@
     display: block;
     width: fit-content;
     margin-top: 12px;
-    padding-bottom: 3px;
     font-size: var(--fs-label);
     font-weight: 400;
-    line-height: 1.4;
-    letter-spacing: .14em;
+    line-height: var(--lh-body);
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     white-space: nowrap;
     color: var(--tint);
-    box-shadow: inset 0 -1px 0 var(--amber);
 }
 
 .cars-spec .cars-spec-go {
     isolation: isolate;
-}
-
-.cars-spec-go dd {
-    font-size: var(--fs-label);
 }
 
 .cars-spec-go a {
@@ -210,8 +197,13 @@
 }
 
 .cars-spec-go .bracket-link {
-    font-size: var(--fs-label);
     white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .cars-spec-go a:hover .bracket-link {
+        color: var(--amber);
+    }
 }
 
 .cars-next .hx-prefooter-copy {
@@ -298,6 +290,6 @@
 
 @media (max-width: 366px) {
     .cars-car-name {
-        font-size: 11.6vw;
+        font-size: var(--fs-h1);
     }
 }

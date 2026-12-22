@@ -77,14 +77,6 @@ label,
         opacity: .62;
     }
 
-    .bracket-link:active::before {
-        transform: translateX(-4px);
-    }
-
-    .bracket-link:active::after {
-        transform: translateX(4px);
-    }
-
     input,
     select,
     textarea {
@@ -131,6 +123,7 @@ label,
         left: 10px;
         display: block;
         border-radius: 18px;
+        corner-shape: var(--curve-panel);
         background: rgba(4, 13, 44, .98);
         box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 24px 48px -16px rgba(2, 8, 23, .8);
         clip-path: inset(0 0 100% 100% round 18px);
@@ -140,7 +133,7 @@ label,
     }
 
     .site-header.menu-open .navbar-panel {
-        clip-path: inset(0 0 0 0 round 18px);
+        clip-path: inset(0 0 0 0 round 0);
         opacity: 1;
         transition: clip-path 300ms var(--menu-ease), opacity 120ms linear, visibility 0s;
     }

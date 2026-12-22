@@ -30,8 +30,8 @@
     font-family: var(--font-head);
     font-size: var(--fs-h2);
     font-weight: 300;
-    line-height: .95;
-    letter-spacing: .03em;
+    line-height: var(--lh-flat);
+    letter-spacing: var(--track-head);
     text-transform: uppercase;
 }
 
@@ -47,16 +47,23 @@
     margin: 0;
     font-family: var(--font-body);
     font-size: var(--fs-h3);
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0;
     text-transform: none;
-    line-height: 1.25;
+    line-height: var(--lh-snug);
     color: var(--white);
     text-wrap: balance;
 }
 
 .md-row .hl {
     width: 100%;
+}
+
+.md-row .result-view .hl > span {
+    text-decoration: underline;
+    text-decoration-color: var(--amber);
+    text-decoration-thickness: 1px;
+    text-underline-offset: .3em;
 }
 
 .md-row .result-view .hl {
@@ -104,7 +111,8 @@ div.md-row {
     background: var(--ink);
     border: 1px solid var(--line);
     border-top-color: rgba(255, 255, 255, .26);
-    border-radius: 6px;
+    border-radius: var(--r-panel);
+    corner-shape: var(--curve-panel);
     box-shadow: 0 40px 80px -40px rgba(2, 8, 23, .7);
 }
 
@@ -130,12 +138,12 @@ div.md-row {
     z-index: 2;
     max-width: 18ch;
     margin: 0;
-    font-family: var(--font-body);
+    font-family: var(--font-head);
     text-transform: none;
-    font-size: clamp(36px, 5.2vw, 80px);
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -.02em;
+    font-size: var(--fs-h2);
+    font-weight: 300;
+    line-height: var(--lh-snug);
+    letter-spacing: 0;
     color: var(--white);
     text-wrap: balance;
 }
@@ -144,13 +152,13 @@ div.md-row {
     z-index: 2;
     max-width: 44ch;
     font-size: var(--fs-h3);
-    line-height: 1.45;
+    line-height: var(--lh-body);
     color: rgba(255, 255, 255, .74);
 }
 
 .md-ask .md-contact a {
-    font-weight: 600;
-    text-decoration-thickness: 2px;
+    font-weight: 400;
+    text-decoration-thickness: 1px;
 }
 
 .md-ask .md-contact a::after {
@@ -175,21 +183,22 @@ div.md-row {
     margin: 0;
     font-size: var(--fs-h2);
     font-weight: 400;
-    line-height: 1.25;
+    line-height: var(--lh-snug);
     color: var(--white);
     text-wrap: balance;
 }
 
 .md-contact a {
-    color: var(--amber);
+    color: var(--white);
     text-decoration: underline;
     text-decoration-thickness: 1px;
-    text-underline-offset: .18em;
+    text-underline-offset: .3em;
+    text-decoration-color: var(--amber);
 }
 
 @media (hover: hover) and (pointer: fine) {
     .md-contact a:hover {
-        color: var(--white);
+        color: var(--amber);
     }
 }
 
@@ -357,7 +366,7 @@ div.md-row {
     }
 
     #news .md-big {
-        line-height: 1.25;
+        line-height: var(--lh-snug);
     }
 
     .md-fly-title {
@@ -445,7 +454,7 @@ div.md-row {
     }
 
     #news .md-big {
-        line-height: calc(var(--fs-h3) * 1.25);
+        line-height: calc(var(--fs-h3) * var(--lh-snug));
     }
 }
 

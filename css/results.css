@@ -36,7 +36,7 @@
     max-width: 34ch;
     margin: 0;
     font-size: var(--fs-lede);
-    line-height: 1.5;
+    line-height: var(--lh-body);
     color: var(--text-on-dark);
 }
 
@@ -105,7 +105,7 @@
     font-family: var(--font-body);
     font-size: var(--fs-h3);
     font-weight: 700;
-    line-height: 1.15;
+    line-height: var(--lh-tight);
     letter-spacing: 0;
     text-transform: none;
     color: var(--white);
@@ -114,7 +114,7 @@
 .rs-w-place {
     margin: 0;
     font-size: var(--fs-body);
-    line-height: 1.4;
+    line-height: var(--lh-body);
     color: var(--text-on-dark);
 }
 
@@ -123,7 +123,7 @@
     font-family: var(--font-head);
     font-size: var(--fs-small);
     font-weight: 300;
-    letter-spacing: .04em;
+    letter-spacing: var(--track-head);
     color: var(--tint);
     opacity: .72;
 }

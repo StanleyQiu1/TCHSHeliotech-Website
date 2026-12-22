@@ -23,7 +23,7 @@
     border-radius: 999px;
     font-size: var(--fs-small);
     font-weight: 600;
-    letter-spacing: .04em;
+    letter-spacing: var(--track-head);
     color: var(--white);
     transition: border-color var(--t-ui) var(--ease), background-color var(--t-ui) var(--ease), transform var(--t-ui) var(--ease);
 }
@@ -47,11 +47,6 @@
         border-color: rgba(234, 240, 252, .7);
         background: rgba(234, 240, 252, .08);
     }
-}
-
-.sp-head-actions .button,
-.sp-cta-actions .button {
-    min-height: 48px;
 }
 
 
@@ -114,7 +109,7 @@
 .sp-go-note {
     max-width: 34ch;
     font-size: var(--fs-small);
-    line-height: 1.6;
+    line-height: var(--lh-body);
     color: rgba(234, 240, 252, .74);
 }
 
@@ -159,7 +154,7 @@
 .sp-kind-lead {
     max-width: 40ch;
     font-size: var(--fs-lede);
-    line-height: 1.5;
+    line-height: var(--lh-body);
     color: rgba(234, 240, 252, .86);
 }
 
@@ -179,8 +174,8 @@
     font-family: var(--font-head);
     font-size: var(--fs-lede);
     font-weight: 300;
-    line-height: 1.25;
-    letter-spacing: .06em;
+    line-height: var(--lh-snug);
+    letter-spacing: var(--track-head);
     text-transform: uppercase;
     color: var(--white);
 }
@@ -220,7 +215,7 @@
 .sp-cta-copy {
     max-width: 56ch;
     font-size: var(--fs-lede);
-    line-height: 1.6;
+    line-height: var(--lh-body);
     color: rgba(234, 240, 252, .86);
 }
 
@@ -303,7 +298,7 @@
 .sp-lv .sp-lv-amt {
     display: block;
     font-family: var(--font-head);
-    letter-spacing: .1em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
 }
 
@@ -325,7 +320,7 @@
 .sp-matrix tbody tr:not(.sp-group-head) th {
     padding: 12px 24px 12px 0;
     font-size: var(--fs-small);
-    line-height: 1.45;
+    line-height: var(--lh-body);
     color: rgba(234, 240, 252, .86);
 }
 
@@ -395,15 +390,15 @@
     font-family: var(--font-head);
     font-size: var(--fs-h2);
     font-weight: 300;
-    line-height: 1.05;
-    letter-spacing: .05em;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-head);
     text-transform: uppercase;
     color: var(--white);
 }
 
 .sp-why-num {
     font-size: var(--fs-label);
-    letter-spacing: .14em;
+    letter-spacing: var(--track-label);
     color: var(--amber);
 }
 
@@ -411,7 +406,7 @@
     max-width: 42ch;
     margin: 0;
     font-size: var(--fs-body);
-    line-height: 1.6;
+    line-height: var(--lh-body);
     color: rgba(234, 240, 252, .86);
 }
 
@@ -445,7 +440,7 @@
     }
 
     .sp-lv-name {
-        letter-spacing: .05em;
+        letter-spacing: var(--track-head);
     }
 
     .sp-matrix thead th {
@@ -485,7 +480,7 @@
         padding: 0 0 10px;
         font-family: var(--font-head);
         font-size: var(--fs-label);
-        letter-spacing: .12em;
+        letter-spacing: var(--track-label);
         text-transform: uppercase;
         color: var(--white);
     }
@@ -551,7 +546,7 @@
         white-space: normal;
         font-family: var(--font-head);
         font-size: var(--fs-label);
-        letter-spacing: .14em;
+        letter-spacing: var(--track-label);
         text-transform: uppercase;
         color: rgba(234, 240, 252, .78);
     }
@@ -584,13 +579,13 @@
 }
 
 .sp-matrix .sp-lv-name {
-    font-size: 12px;
-    letter-spacing: .04em;
+    font-size: var(--fs-label);
+    letter-spacing: var(--track-head);
 }
 
 .sp-matrix .sp-lv .sp-lv-amt {
-    font-size: 12px;
-    letter-spacing: .04em;
+    font-size: var(--fs-label);
+    letter-spacing: var(--track-head);
 }
 
 .sp-cta-inner {
@@ -612,7 +607,7 @@
     }
 
     .sp-go h3 {
-        letter-spacing: .02em;
+        letter-spacing: var(--track-head);
     }
 }
 

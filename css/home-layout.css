@@ -15,7 +15,7 @@
 .hl-sponsors-head .hx-p {
     max-width: 40ch;
     font-size: var(--fs-lede);
-    line-height: 1.5;
+    line-height: var(--lh-body);
     color: var(--text-on-dark);
     text-wrap: balance;
 }

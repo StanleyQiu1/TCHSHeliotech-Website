@@ -14,10 +14,6 @@
     gap: 12px;
 }
 
-.sp-head-actions .button {
-    min-height: 48px;
-}
-
 .sp-chip {
     display: inline-flex;
     align-items: center;
@@ -28,7 +24,7 @@
     border-radius: 999px;
     font-size: var(--fs-small);
     font-weight: 600;
-    letter-spacing: .04em;
+    letter-spacing: var(--track-head);
     color: var(--white);
     transition: border-color var(--t-ui) var(--ease), background-color var(--t-ui) var(--ease), transform var(--t-ui) var(--ease);
 }
@@ -52,11 +48,6 @@
         border-color: rgba(234, 240, 252, .7);
         background: rgba(234, 240, 252, .08);
     }
-}
-
-.sp-head-actions .button,
-.sp-cta-actions .button {
-    min-height: 48px;
 }
 
 
@@ -99,12 +90,12 @@
     border-bottom: 1px solid var(--line);
 }
 
-.sp-tier.is-diamond { --metal: #a8d8f0; --size: clamp(30px, 5vw, 76px); }
-.sp-tier.is-platinum { --metal: #d5dcea; --size: clamp(28px, 4vw, 56px); }
-.sp-tier.is-gold { --metal: #ffc56b; --size: clamp(28px, 4vw, 56px); }
-.sp-tier.is-silver { --metal: #bcc6d8; --size: clamp(26px, 3.4vw, 48px); }
-.sp-tier.is-bronze { --metal: #d9a27a; --size: clamp(26px, 3.4vw, 48px); }
-.sp-tier.is-community { --metal: #7f9fe6; --size: clamp(22px, 2.6vw, 36px); }
+.sp-tier.is-diamond { --metal: #a8d8f0; --size: var(--fs-h1); }
+.sp-tier.is-platinum { --metal: #d5dcea; --size: var(--fs-h2); }
+.sp-tier.is-gold { --metal: #ffc56b; --size: var(--fs-h2); }
+.sp-tier.is-silver { --metal: #bcc6d8; --size: var(--fs-h2); }
+.sp-tier.is-bronze { --metal: #d9a27a; --size: var(--fs-h2); }
+.sp-tier.is-community { --metal: #7f9fe6; --size: var(--fs-h3); }
 
 .sp-tier-meta {
     display: grid;
@@ -123,8 +114,8 @@
     margin: 0;
     font-family: var(--font-head);
     font-size: var(--fs-body);
-    font-weight: 400;
-    letter-spacing: .16em;
+    font-weight: 300;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--white);
 }
@@ -140,23 +131,24 @@
 .sp-tier-amt {
     font-family: var(--font-head);
     font-size: var(--fs-lede);
-    letter-spacing: .12em;
+    letter-spacing: var(--track-label);
     font-variant-numeric: tabular-nums;
     color: var(--metal);
+    font-weight: 300;
 }
 
 .sp-tier-note {
     max-width: 38ch;
     font-size: var(--fs-small);
-    line-height: 1.6;
+    line-height: var(--lh-body);
     color: rgba(234, 240, 252, .72);
 }
 
 .sp-tier-levels {
-    font-family: var(--font-head);
+    font-family: var(--font-body);
     font-size: var(--fs-small);
-    letter-spacing: .12em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: rgba(234, 240, 252, .88);
 }
 
@@ -169,8 +161,8 @@
     font-family: var(--font-head);
     font-size: var(--size);
     font-weight: 300;
-    line-height: 1.12;
-    letter-spacing: .02em;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-head);
     text-transform: uppercase;
     color: var(--white);
 }
@@ -181,7 +173,7 @@
 
 .sp-name.is-open {
     font-size: .5em;
-    letter-spacing: .06em;
+    letter-spacing: var(--track-head);
     color: rgba(234, 240, 252, .82);
     transition: color var(--t-ui) var(--ease);
 }
@@ -214,7 +206,7 @@
 .sp-perk-from {
     font-family: var(--font-head);
     font-size: var(--fs-label);
-    letter-spacing: .14em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--amber);
 }
@@ -222,7 +214,7 @@
 .sp-perk p {
     margin: 0;
     font-size: var(--fs-lede);
-    line-height: 1.45;
+    line-height: var(--lh-body);
     color: var(--white);
 }
 
@@ -260,10 +252,10 @@
 .pg-cover.has-text .sp-cover-motto {
     max-width: 16ch;
     font-family: var(--font-head);
-    font-size: clamp(28px, 5.2vw, 80px);
+    font-size: var(--fs-h1);
     font-weight: 400;
-    line-height: 1.05;
-    letter-spacing: .02em;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-head);
     text-transform: uppercase;
 }
 
@@ -276,14 +268,19 @@
 
 .sp-name.is-open {
     background: rgba(255, 159, 28, .08);
-    letter-spacing: .1em;
+    font-family: var(--font-body);
+    font-weight: 700;
+    line-height: var(--lh-flat);
+    letter-spacing: 0;
+    text-transform: none;
     display: inline-flex;
     align-items: center;
     gap: .7em;
-    min-height: 44px;
+    min-height: var(--btn-h);
     padding: .5em 1.1em;
     border: 1px solid var(--amber);
-    border-radius: 999px;
+    border-radius: var(--r-pill);
+    corner-shape: var(--curve-pill);
     color: var(--amber);
     font-size: var(--fs-small);
     transition: border-color var(--t-ui) var(--ease), color var(--t-ui) var(--ease);
@@ -296,7 +293,7 @@
 
 .sp-perk-from {
     font-size: var(--fs-label);
-    letter-spacing: .14em;
+    letter-spacing: var(--track-label);
     white-space: nowrap;
 }
 
@@ -321,8 +318,8 @@
     font-family: var(--font-head);
     font-size: var(--fs-h1);
     font-weight: 300;
-    line-height: 1.05;
-    letter-spacing: .04em;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-head);
     text-transform: uppercase;
 }
 
@@ -331,18 +328,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 18px 32px;
-}
-
-.sp-more-actions .button {
-    min-height: 48px;
-}
-
-.sp-more-link,
-.sp-press-list a {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    text-decoration-color: rgba(234, 240, 252, .4);
-    transition: color var(--t-ui) var(--ease), text-decoration-color var(--t-ui) var(--ease);
 }
 
 .sp-more-press .hx-label {
@@ -370,9 +355,9 @@
     }
 
     .sp-more-link:hover,
+    .sp-kind-body .sp-more-link:hover,
     .sp-press-list a:hover {
         color: var(--amber);
-        text-decoration-color: currentColor;
     }
 }
 
@@ -491,7 +476,8 @@
         padding: 0 0 10px;
         font-family: var(--font-head);
         font-size: var(--fs-label);
-        letter-spacing: .12em;
+        font-weight: 300;
+        letter-spacing: var(--track-label);
         text-transform: uppercase;
         color: var(--white);
     }
@@ -572,18 +558,19 @@
 .sp-lv .sp-lv-amt {
     display: block;
     font-family: var(--font-head);
-    letter-spacing: .1em;
+    font-weight: 300;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
 }
 
 .sp-lv-name {
-    font-size: clamp(10px, .8vw, 11px);
+    font-size: var(--fs-label);
     color: var(--white);
 }
 
 .sp-lv .sp-lv-amt {
     margin-top: 6px;
-    font-size: clamp(10px, .9vw, 13px);
+    font-size: var(--fs-label);
     font-weight: 300;
 }
 
@@ -594,7 +581,7 @@
 .sp-matrix tbody tr:not(.sp-group-head) th {
     padding: 12px 24px 12px 0;
     font-size: var(--fs-body);
-    line-height: 1.45;
+    line-height: var(--lh-body);
     color: rgba(234, 240, 252, .86);
 }
 
@@ -670,7 +657,7 @@
 
 
     .sp-lv-name {
-        letter-spacing: .05em;
+        letter-spacing: var(--track-head);
     }
 
 
@@ -717,8 +704,9 @@
     .sp-group-head th {
         padding: 0 0 10px;
         font-family: var(--font-head);
-        font-size: 13px;
-        letter-spacing: .12em;
+        font-size: var(--fs-label);
+        font-weight: 300;
+        letter-spacing: var(--track-label);
         text-transform: uppercase;
         color: var(--white);
     }
@@ -731,7 +719,7 @@
 
     .sp-adds {
         margin-left: 8px;
-        font-size: 13px;
+        font-size: var(--fs-label);
         color: rgba(234, 240, 252, .72);
     }
 
@@ -816,8 +804,8 @@
 :is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-tier-name {
     grid-column: 1;
     grid-row: 1;
-    letter-spacing: .1em;
-    line-height: 1;
+    letter-spacing: var(--track-head);
+    line-height: var(--lh-flat);
 }
 
 :is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-tier-name::before {
@@ -825,7 +813,7 @@
 }
 
 .sp-tier.is-diamond .sp-tier-name {
-    font-size: clamp(36px, 5vw, 80px);
+    font-size: var(--fs-h1);
     background:
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .06 0 0 0 0 .2 0 0 0 0 .45 0 0 0 1.2 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
         linear-gradient(120deg, #e3f6ff 0%, #a8d8f0 48%, #6aaedc 100%);
@@ -835,7 +823,7 @@
 }
 
 .sp-tier.is-platinum .sp-tier-name {
-    font-size: clamp(30px, 3.8vw, 60px);
+    font-size: var(--fs-h2);
     background: linear-gradient(180deg, #fff 30%, var(--metal));
     -webkit-background-clip: text;
     background-clip: text;
@@ -845,8 +833,8 @@
 :is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-tier-amt {
     grid-column: 3;
     grid-row: 1;
-    font-size: clamp(24px, 3vw, 48px);
-    letter-spacing: .06em;
+    font-size: var(--fs-h2);
+    letter-spacing: var(--track-head);
 }
 
 :is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-tier-note {
@@ -897,7 +885,8 @@
 .sp-logo img[src*="foothill-transit"],
 .sp-logo img[src*="pfg"] {
     padding: 8px 12px;
-    border-radius: 6px;
+    border-radius: var(--r-panel);
+    corner-shape: var(--curve-panel);
     background: #fff;
 }
 
@@ -923,9 +912,12 @@
 }
 
 .sp-tier-levels a {
+    padding-block: 13px;
     text-decoration: underline;
-    text-underline-offset: 4px;
-    text-decoration-color: rgba(234, 240, 252, .4);
+    text-underline-offset: .3em;
+    text-decoration-color: var(--amber);
+    text-decoration-thickness: 1px;
+    color: var(--white);
 }
 
 .sp-levels-cta {
@@ -938,8 +930,8 @@
 
 @media (min-width: 901px) {
     .sp-matrix .sp-lv-name {
-        font-size: clamp(11px, .9vw, 12.5px);
-        letter-spacing: .02em;
+        font-size: var(--fs-label);
+        letter-spacing: var(--track-head);
     }
 }
 
@@ -972,9 +964,9 @@
 
     .sp-matrix .sp-lv-name {
         font-family: var(--font-body, "Exo 2");
-        font-size: 12px;
-        letter-spacing: .04em;
-        font-weight: 600;
+        font-size: var(--fs-label);
+        letter-spacing: var(--track-head);
+        font-weight: 700;
     }
 }
 
