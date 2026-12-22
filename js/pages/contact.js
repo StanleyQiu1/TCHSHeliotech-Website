@@ -167,6 +167,12 @@
         if (input.checked) swap(input);
     }));
 
+    const wanted = topics.find(input => input.value === new URLSearchParams(location.search).get("topic"));
+    if (wanted) {
+        wanted.checked = true;
+        swap(wanted);
+    }
+
     const warm = () => {
         topics.slice(1).forEach(input => {
             const source = sourceFor(input);
