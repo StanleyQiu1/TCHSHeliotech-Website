@@ -545,10 +545,10 @@
         let due = 0;
         const check = () => {
             due = 0;
-            const reach = window.innerHeight * 3;
+            const reach = window.innerHeight * 2;
             waiting = waiting.filter(image => {
                 const box = image.getBoundingClientRect();
-                if (box.top > reach || box.bottom < -reach) return true;
+                if (box.top > reach || box.bottom < -window.innerHeight) return true;
                 image.loading = "eager";
                 if (image.decode) image.decode().catch(() => {});
                 return false;
@@ -556,22 +556,10 @@
             if (!waiting.length) window.removeEventListener("scroll", queue);
         };
         const queue = () => {
-            if (!due) due = setTimeout(() => requestAnimationFrame(check), 120);
-        };
-        const trickle = () => {
-            const image = waiting.shift();
-            if (!image) return window.removeEventListener("scroll", queue);
-            image.loading = "eager";
-            const next = () => idle(trickle);
-            if (image.complete) next();
-            else {
-                image.addEventListener("load", next, { once: true });
-                image.addEventListener("error", next, { once: true });
-            }
+            if (!due) due = requestAnimationFrame(check);
         };
         window.addEventListener("scroll", queue, { passive: true });
         check();
-        idle(trickle);
     };
     const idle = fn => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 600));
     const pages = new Map();
