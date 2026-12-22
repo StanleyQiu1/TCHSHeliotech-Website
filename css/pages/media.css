@@ -130,6 +130,8 @@ div.md-row {
     z-index: 2;
     max-width: 18ch;
     margin: 0;
+    font-family: var(--font-body);
+    text-transform: none;
     font-size: clamp(36px, 5.2vw, 80px);
     font-weight: 600;
     line-height: 1.1;
@@ -279,6 +281,7 @@ div.md-row {
 }
 
 .md-static .md-fly-title {
+    width: 100%;
     margin: 0 auto 24px;
 }
 
@@ -314,6 +317,7 @@ div.md-row {
     }
 
     .page-media .md-fly-title {
+        width: 100%;
         margin: 0 auto 24px;
     }
 
@@ -346,6 +350,14 @@ div.md-row {
 @media (max-width: 760px) {
     .md-ask-img {
         object-position: 88% 50%;
+    }
+
+    .md-ask-card::before {
+        background: linear-gradient(to top, rgba(6, 20, 63, .96) 25%, rgba(6, 20, 63, .6) 55%, rgba(6, 20, 63, .1));
+    }
+
+    #news .md-big {
+        line-height: 1.25;
     }
 
     .md-fly-title {
