@@ -3069,3 +3069,43 @@ html.has-smooth-scroll {
 .site-footer .footer-bottom {
     padding-top: 16px;
 }
+
+.page-transition[class="page-transition"] {
+    animation: hx-uncover 0s linear 6s forwards;
+}
+
+@keyframes hx-uncover {
+    to { visibility: hidden; }
+}
+
+@media (scripting: none) {
+    .page-transition,
+    .nav-toggle,
+    .vehicle-story .model-placeholder,
+    .vehicle-story .vehicle-model-layer {
+        display: none !important;
+    }
+
+    .vehicle-story {
+        height: auto !important;
+        min-height: 0 !important;
+        padding-block: var(--gutter);
+    }
+
+    .vehicle-story .vehicle-sticky,
+    .vehicle-story .vehicle-interface {
+        position: static !important;
+        height: auto !important;
+        min-height: 0 !important;
+    }
+
+    .vehicle-story .model-story {
+        position: static !important;
+        width: auto !important;
+        max-width: 640px;
+        margin: 0 auto 32px !important;
+        padding: 0 24px !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}

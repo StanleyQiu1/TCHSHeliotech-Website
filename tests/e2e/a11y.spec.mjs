@@ -118,5 +118,30 @@ for (const { file, slug } of PAGES) {
             expect(unreadable, "headings that vanish without images").toEqual([]);
             await context.close();
         });
+
+        test("without JavaScript the page is uncovered and every story reads", async ({ browser, size }) => {
+            test.skip(size === "narrow", "desktop and phone cover this");
+            test.skip(slug === "support", "this page only redirects to sponsors");
+            const context = await browser.newContext({ javaScriptEnabled: false, viewport: size === "phone" ? { width: 390, height: 844 } : { width: 1440, height: 900 } });
+            const page = await context.newPage();
+            await page.goto(encodeURI(file));
+            expect(await page.locator("#page-transition").evaluateAll(nodes => nodes.filter(n => getComputedStyle(n).display !== "none").length), "loading cover").toBe(0);
+            const hidden = await page.locator(".model-story, .ab-panel-desc").evaluateAll(nodes => nodes.filter(n => getComputedStyle(n).opacity !== "1" || !n.getBoundingClientRect().height).length);
+            expect(hidden, "hidden story text").toBe(0);
+            await context.close();
+        });
+
+        test("keyboard focus in the footer is not behind the page", async ({ page, size, browserName }) => {
+            test.skip(size === "phone", "no hardware keyboard on the phone size");
+            await open(page, file);
+            await page.locator(".site-footer a").first().evaluate(el => el.focus({ preventScroll: true }));
+            await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+            await expect.poll(() => page.evaluate(() => {
+                const el = document.activeElement;
+                const box = el.getBoundingClientRect();
+                const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+                return Boolean(hit && (el === hit || el.contains(hit)));
+            })).toBe(true);
+        });
     });
 }

@@ -323,6 +323,14 @@
         fitFooter();
         window.addEventListener("resize", fitFooter);
         if ("ResizeObserver" in window) new ResizeObserver(fitFooter).observe(footer);
+        footer.addEventListener("focusin", event => {
+            if (!root.classList.contains("has-footer-reveal") || !event.target.matches(":focus-visible")) return;
+            requestAnimationFrame(() => {
+                const end = root.scrollHeight;
+                if (window.HX && window.HX.lenis) window.HX.lenis.scrollTo(end, { immediate: true, force: true });
+                else window.scrollTo(0, end);
+            });
+        });
     }
 
     const revealPick = [
