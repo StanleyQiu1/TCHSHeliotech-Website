@@ -302,6 +302,8 @@
         if (first) first.control.focus();
     };
 
+    let failedOnce = false;
+
     const nativePost = () => {
         form.removeAttribute("novalidate");
         HTMLFormElement.prototype.submit.call(form);
@@ -373,7 +375,8 @@
             });
         }, () => {
             clearTimeout(timeout);
-            if (timedOut || navigator.onLine === false) {
+            if (timedOut || navigator.onLine === false || !failedOnce) {
+                failedOnce = true;
                 setBusy(false);
                 showFailure();
                 return;

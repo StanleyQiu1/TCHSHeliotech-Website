@@ -188,3 +188,23 @@ test("a script that never answers cannot hold the intro over the home page", asy
     await expect(page.locator("html")).not.toHaveClass(/intro-on/, { timeout: 7_000 });
     await expect(page.locator("h1").first()).toBeVisible();
 });
+
+test("the car write-ups come back when the car picker script fails", async ({ page, size }) => {
+    test.skip(size !== "phone", "one size is enough for this check");
+    await page.route(/js\/garage\.js/, route => route.abort());
+    await open(page, "our cars.html");
+    await expect(page.locator("html")).not.toHaveClass(/garage-gate/);
+    await expect(page.locator("[data-garage-walk]").first()).toBeVisible();
+});
+
+test("a message that cannot be sent says so on the contact page", async ({ page, size }) => {
+    test.skip(size !== "desktop", "one size is enough for this check");
+    await page.route(url => url.hostname !== "localhost", route => route.abort());
+    await open(page, "contact.html");
+    await page.locator("form [name='name']").fill("Test visitor");
+    await page.locator("form [name='email']").fill("visitor@example.com");
+    await page.locator("form [name='message']").fill("Checking the form.");
+    await page.locator(".ct-submit").click();
+    await expect(page.locator("form")).toContainText("Your message did not send.");
+    await expect(page).toHaveURL(/contact/);
+});
