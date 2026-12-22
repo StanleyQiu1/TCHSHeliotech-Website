@@ -368,6 +368,8 @@ div.md-row {
 }
 
 #news .md-row {
+    margin-inline: -12px;
+    padding-inline: 12px;
     transition: background-color var(--t-ui) var(--ease);
 }
 
@@ -376,7 +378,7 @@ div.md-row {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: -16px;
+    left: -4px;
     width: 3px;
     background: var(--amber);
     transform: scaleY(0);
@@ -435,11 +437,16 @@ div.md-row {
     }
 }
 
+.md-row-multi .result-cell:nth-child(2) .hl {
+    margin-left: -6px;
+    padding-left: 6px;
+}
+
 .md-row-links {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 8px;
-    margin: 6px 0 0;
+    margin: 6px 0 0 -6px;
 }
 
 .md-row-links a {
