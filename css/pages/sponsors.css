@@ -881,6 +881,10 @@
     --section-y: clamp(64px, 7vw, 104px);
 }
 
+.page-sponsors main {
+    --fs-label: var(--fs-small);
+}
+
 .sp-tier-note,
 .sp-go-note,
 .sp-levels .hx-p,
@@ -948,12 +952,25 @@
     .sp-matrix .sp-matrix-corner {
         width: 24%;
     }
+}
 
+@media (min-width: 901px) and (max-width: 1600px) {
     .sp-matrix .sp-lv-name {
         font-family: var(--font-body, "Exo 2");
         font-size: var(--fs-label);
         letter-spacing: var(--track-head);
         font-weight: 700;
+    }
+}
+
+@media (min-width: 901px) and (max-width: 1080px) {
+    .sp-matrix .sp-matrix-corner {
+        width: 20%;
+    }
+
+    .sp-matrix .sp-lv-name {
+        letter-spacing: 0;
+        font-weight: 400;
     }
 }
 
