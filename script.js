@@ -239,10 +239,12 @@
             });
 
             const opening = (standard, home) => document.body.classList.contains("page-home") ? home : standard;
+            const wide = window.innerWidth >= 900;
+            const shifted = (shift) => opening(modelTarget(0, 0, 0), wide ? modelTarget(0, shift, 0) : modelTarget(.5, 0, 0));
 
             cameraTour = [
-                stop(0.00,   0, 72, opening(165, 72), modelTarget(0, 0, 0)),
-                stop(.055,  18, 70, opening(145, 66), modelTarget(0, 0, 0)),
+                stop(0.00,   0, 72, opening(165, 72), shifted(-.7)),
+                stop(.055,  18, 70, opening(145, 66), shifted(-.7)),
                 stop(.11,   30, 69,  58, modelTarget(.67, 0, 0)),
                 stop(.17,   48, 70, DETAIL_DISTANCE, modelTarget(.60, -.20, 0)),
                 stop(.23,   70, 78, WHEEL_DISTANCE, modelTarget(.58, -.42, -.18)),
