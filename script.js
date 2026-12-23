@@ -240,6 +240,7 @@
 
             const opening = (standard, home) => document.body.classList.contains("page-home") ? home : standard;
             const wide = window.innerWidth >= 900;
+            const whole = (near, far) => viewer.id === "chassis-model" && !tall ? far : near;
             const shifted = (shift) => opening(modelTarget(0, 0, 0), wide ? modelTarget(0, shift, 0) : modelTarget(.5, 0, 0));
 
             cameraTour = [
@@ -248,15 +249,15 @@
                 stop(.11,   30, 69,  58, modelTarget(.67, 0, 0)),
                 stop(.17,   48, 70, DETAIL_DISTANCE, modelTarget(.60, -.20, 0)),
                 stop(.23,   70, 78, WHEEL_DISTANCE, modelTarget(.58, -.42, -.18)),
-                stop(.29,   90, 70,  54, modelTarget(.10, -.16, 0)),
+                stop(.29,   90, 70,  whole(54, 70), modelTarget(.10, -.16, 0)),
                 stop(.35,  110, 60, EXTREME_CLOSE_DISTANCE, modelTarget(.08, -.05, .12)),
-                stop(.41,  132, 66,  31, modelTarget(-.06, 0, .04)),
+                stop(.41,  132, 66,  whole(31, 62), modelTarget(-.06, 0, .04)),
                 stop(.47,  150, 78, WHEEL_DISTANCE, modelTarget(-.60, -.42, -.18)),
                 stop(.53,  180, 70,  61, modelTarget(-.68, 0, 0)),
                 stop(.59,  215, 78, WHEEL_DISTANCE, modelTarget(-.60, .42, -.18)),
-                stop(.65,  270, 70,  53, modelTarget(0, .16, 0)),
+                stop(.65,  270, 70,  whole(53, 82), modelTarget(0, .16, 0)),
                 stop(.71,  300, 78, WHEEL_DISTANCE, modelTarget(.58, .42, -.18)),
-                stop(.77,  330, 67, DETAIL_DISTANCE, modelTarget(.50, .20, 0)),
+                stop(.77,  330, 67, whole(DETAIL_DISTANCE, 74), modelTarget(.50, .20, 0)),
                 stop(.83,  360, 22,  75, modelTarget(0, 0, .05)),
                 stop(.88,  390, 29,  38, modelTarget(.15, 0, .24)),
                 stop(.93,  420, 108, 45, modelTarget(0, 0, -.22)),

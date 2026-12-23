@@ -250,6 +250,15 @@
         bottom: clamp(190px, 30vh, 300px);
     }
 
+    .cars-tour .vehicle-model-layer model-viewer {
+        -webkit-mask-image: linear-gradient(#000 88%, transparent);
+        mask-image: linear-gradient(#000 88%, transparent);
+    }
+
+    .cars-tour .model-story {
+        will-change: opacity, transform;
+    }
+
     .cars-tour .model-story {
         top: auto;
         bottom: clamp(28px, 5vh, 56px);
