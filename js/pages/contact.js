@@ -72,10 +72,10 @@
         const width = input.dataset.w;
         const portrait = "portrait" in input.dataset;
         return {
-            src: `images/gallery/800w/${name}.webp`,
+            src: `images/gallery/800w/${name}.webp?v=2`,
             srcset: portrait
-                ? `images/gallery/800w/${name}.webp 800w, images/gallery/${name}.webp ${width}w`
-                : `images/gallery/800w/${name}.webp 800w, images/gallery/1280w/${name}.webp 1280w, images/gallery/${name}.webp ${width}w`
+                ? `images/gallery/800w/${name}.webp?v=2 800w, images/gallery/${name}.webp?v=2 ${width}w`
+                : `images/gallery/800w/${name}.webp?v=2 800w, images/gallery/1280w/${name}.webp?v=2 1280w, images/gallery/${name}.webp?v=2 ${width}w`
         };
     };
 
@@ -160,7 +160,7 @@
         });
     };
 
-    const thanks = { value: "sent", dataset: { photo: "team-around-cruiser", w: "2022" } };
+    const thanks = { value: "sent", dataset: { photo: "team-around-cruiser", w: "2018" } };
 
     const topics = [...form.querySelectorAll('input[name="topic"]')];
     topics.forEach(input => input.addEventListener("change", () => {
