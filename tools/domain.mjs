@@ -22,12 +22,13 @@ for (const file of readdirSync(ROOT).filter(name => name.endsWith(".html") && na
     if (html.includes('http-equiv="refresh"')) continue;
     const page = origin + "/" + (file === "index.html" ? "" : encodeURI(file.slice(0, -5)));
     pages.push(page);
+    const previous = html.match(/rel="canonical" href="(https:\/\/[^/"]+\/)/)?.[1] || origin + "/";
     html = html
         .replace(/[ \t]*<(link rel="canonical"|meta property="og:url")[^>]*>\r?\n/g, "")
         .replace(/([ \t]*)<meta property="og:type"/, `$1<link rel="canonical" href="${page}">\n$1<meta property="og:url" content="${page}">\n$&`)
         .replace(/(<meta (?:property="og:image"|name="twitter:image") content=")https:\/\/[^/"]+/g, `$1${origin}`)
         .replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g, (_, open, json, close) =>
-            open + json.replace(/("(?:@id|url|logo)": ")([^"]+)/g, (_, key, value) => key + absolute(value)) + close);
+            open + json.replace(/("(?:@id|url|logo)": ")([^"]+)/g, (match, key, value) => value.startsWith("/") || value.startsWith(previous) ? key + absolute(value) : match) + close);
     writeFileSync(path, html);
 }
 

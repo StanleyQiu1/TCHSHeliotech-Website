@@ -16,6 +16,11 @@ test("structured data only states facts the pages show", () => {
     const [team, site] = data(ROOT)["@graph"];
     const school = team.parentOrganization;
     for (const fact of [team.name, team.alternateName, team.foundingDate, team.email, team.description, school.name, school.address.streetAddress, school.address.addressLocality, school.address.addressRegion]) assert.ok(text.includes(fact), `not on the site: ${fact}`);
+    for (const item of team.subjectOf) {
+        assert.ok(text.includes(item.headline || item.name), `not on the site: ${item.headline || item.name}`);
+        assert.ok(read(ROOT, "media.html").includes(`href="${item.url}"`), `not linked from Media: ${item.url}`);
+    }
+    assert.deepEqual(team.address, school.address);
     for (const award of team.award) {
         const [, year, division, place] = award.match(/^Solar Car Challenge (\d{4}), (.+), (\w+ place)$/);
         assert.match(text, new RegExp(`${division} ${place} ${year}`, "i"));
@@ -47,6 +52,7 @@ test("the domain command fills every address, can be rerun, and refuses stand-in
         assert.match(read(dir, "robots.txt"), /^Sitemap: https:\/\/www\.second\.test\/sitemap\.xml$/m);
         const [team] = data(dir)["@graph"];
         assert.deepEqual([team["@id"], team.url, team.logo], ["https://www.second.test/#organization", "https://www.second.test/", "https://www.second.test/images/favicon-192.png"]);
+        assert.deepEqual(team.subjectOf.map(item => item.url), data(ROOT)["@graph"][0].subjectOf.map(item => item.url));
         assert.deepEqual(team.sameAs, ["https://www.instagram.com/tchs.helio.tech/"]);
     } finally {
         rmSync(dir, { recursive: true });
