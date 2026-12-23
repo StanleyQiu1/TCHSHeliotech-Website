@@ -21,6 +21,10 @@
     transition: opacity var(--t-ui) var(--ease);
 }
 
+.cars-tour.model-loaded .model-placeholder .placeholder-copy {
+    transition: none;
+}
+
 @media (min-width: 761px) {
     .cars-tour.is-left .model-placeholder .placeholder-copy {
         opacity: 0;
