@@ -13,13 +13,14 @@ export const PAGES = [
 ];
 
 const BENIGN = /^ResizeObserver loop/;
+const CANCELLED_BY_LEAVING = /^\/localhost:\d+\/.* due to access control checks\.$/;
 const IGNORED_FAILURES = /ERR_ABORTED|NS_BINDING_ABORTED|cancelled|Load request cancelled|interrupted|The operation was aborted/i;
 
 export const test = base.extend({
     problems: async ({ page }, use) => {
         const list = [];
         page.on("pageerror", error => {
-            if (!BENIGN.test(error.message)) list.push(`pageerror: ${error.message}`);
+            if (!BENIGN.test(error.message) && !CANCELLED_BY_LEAVING.test(error.message)) list.push(`pageerror: ${error.message}`);
         });
         page.on("console", message => {
             if (message.type() === "error") list.push(`console: ${message.text()}`);
