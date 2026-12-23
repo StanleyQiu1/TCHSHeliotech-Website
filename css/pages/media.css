@@ -468,48 +468,68 @@ div.md-row {
     padding-left: 6px;
 }
 
-.md-row-links {
+.result-text .md-row-links {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px 8px;
-    margin: 6px 0 0 -6px;
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 4px 0 0;
+    max-width: none;
 }
 
 .md-row-links a {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    justify-content: flex-start;
     box-sizing: border-box;
-    padding-left: 6px;
-    width: 44px;
-    height: 44px;
-    color: var(--amber);
+    min-height: 44px;
+    padding: 8px 0;
+    font: 400 var(--fs-body)/var(--lh-snug) var(--font-body);
+    color: var(--white);
     pointer-events: auto;
-    transition: color var(--t-ui) var(--ease), transform var(--t-ui) var(--ease);
 }
 
 .md-row-links a::before {
     content: "";
-    width: 0;
-    height: 0;
-    border-style: solid;
-    border-width: 9px 0 9px 15px;
-    border-color: transparent transparent transparent currentColor;
+    position: absolute;
+    inset: 4px 0;
+    background: var(--amber);
+    clip-path: polygon(0 calc(50% - 8px), 14px 50%, 14px 50%, 0 calc(50% + 8px));
+    transition: clip-path 280ms var(--ease-out);
+}
+
+.md-link-title {
+    padding-left: 28px;
+    transition: transform 280ms var(--ease-out);
 }
 
 .md-row-links a:active {
-    transform: scale(.94);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .md-row-links a:hover {
-        color: var(--white);
-    }
+    opacity: .62;
 }
 
 .md-row-links a:focus-visible {
     outline: 2px solid var(--amber);
-    outline-offset: -2px;
+    outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .md-row-links a:is(:hover, :focus-visible)::before {
+        clip-path: polygon(0 calc(100% - 2px), calc(100% - 28px) calc(100% - 2px), calc(100% - 28px) 100%, 0 100%);
+    }
+
+    .md-row-links a:is(:hover, :focus-visible) .md-link-title {
+        transform: translateX(-28px);
+    }
+
+    #news .md-row-multi:hover .md-row-title {
+        color: var(--white);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .md-row-links a::before,
+    .md-link-title {
+        transition: none;
+    }
 }
 
 @media (hover: none) {
