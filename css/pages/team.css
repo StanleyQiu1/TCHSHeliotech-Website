@@ -305,7 +305,7 @@
     .tm-card-name {
         font-size: var(--fs-label);
         letter-spacing: var(--track-head);
-        overflow-wrap: anywhere;
+        overflow-wrap: normal;
     }
 
     .tm-card-role {
