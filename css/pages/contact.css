@@ -325,30 +325,16 @@
     display: block;
 }
 
-.ct-control::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background: var(--tint);
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform var(--t-ui) var(--ease);
-    pointer-events: none;
-}
-
 .ct-control input,
 .ct-control textarea {
     display: block;
     width: 100%;
     min-height: 52px;
     margin: 0;
-    padding: 13px 14px;
-    border: 0;
-    border-bottom: 1px solid rgba(234, 240, 252, .62);
-    border-radius: 0;
+    padding: 13px 22px;
+    border: 1px solid rgba(234, 240, 252, .62);
+    border-radius: var(--r-pill);
+    corner-shape: var(--curve-pill);
     background: var(--ct-field);
     font-family: var(--font-body);
     font-size: var(--fs-body);
@@ -361,17 +347,17 @@
 
 .ct-control textarea {
     min-height: 168px;
+    padding: 18px 22px;
+    border-radius: 26px;
     resize: vertical;
 }
 
 .ct-control input:focus,
 .ct-control textarea:focus {
-    outline: none;
+    outline: 1px solid var(--tint);
+    outline-offset: 0;
+    border-color: var(--tint);
     background: var(--ct-field-on);
-}
-
-.ct-control:focus-within::after {
-    transform: scaleX(1);
 }
 
 .ct-control input:-webkit-autofill {
@@ -382,12 +368,9 @@
 
 .ct-field.is-invalid .ct-control input,
 .ct-field.is-invalid .ct-control textarea {
-    border-bottom-color: var(--amber);
-}
-
-.ct-field.is-invalid .ct-control::after {
-    background: var(--amber);
-    transform: scaleX(1);
+    border-color: var(--amber);
+    outline: 1px solid var(--amber);
+    outline-offset: 0;
 }
 
 .ct-field.is-invalid .ct-label {
@@ -512,9 +495,9 @@
         border-color: var(--tint);
     }
 
-    .ct-control:hover input:not(:focus),
-    .ct-control:hover textarea:not(:focus) {
-        border-bottom-color: rgba(234, 240, 252, .85);
+    .ct-field:not(.is-invalid) .ct-control:hover input:not(:focus),
+    .ct-field:not(.is-invalid) .ct-control:hover textarea:not(:focus) {
+        border-color: rgba(234, 240, 252, .85);
     }
 
     .ct-again:hover {
@@ -618,8 +601,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ct-topic span::before,
-    .ct-control::after {
+    .ct-topic span::before {
         transition: none;
     }
 
