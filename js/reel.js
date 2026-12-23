@@ -120,6 +120,7 @@
         uniform vec3 rot;
         uniform vec3 move;
         uniform vec2 bend;
+        uniform vec2 shift;
         uniform vec2 scale;
         out vec2 tc;
         vec2 turn(vec2 v, float a) {
@@ -127,6 +128,7 @@
         }
         void main() {
             vec3 q = vec3(uv.x * size.x * .5, uv.y * size.y * .5 + bend.y * uv.x * uv.x, bend.x * uv.x * uv.x);
+            q.xy += shift;
             q.yz = turn(q.yz, rot.x);
             q.xz = turn(q.xz, -rot.y);
             q.xy = turn(q.xy, rot.z);
@@ -139,9 +141,11 @@
         precision highp float;
         in vec2 tc;
         uniform sampler2D map;
+        uniform vec4 ink;
         out vec4 color;
         void main() {
-            color = vec4(texture(map, tc).rgb, 1.);
+            vec4 texel = texture(map, tc);
+            color = ink.a < 0. ? vec4(texel.rgb, 1.) : vec4(ink.rgb, 1.) * ink.a * texel.a;
         }`;
 
     const SEGMENTS = 64;
@@ -171,10 +175,11 @@
         gl.enableVertexAttribArray(at);
         gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
         uniforms = {};
-        ["size", "rot", "move", "bend", "scale"].forEach(name => {
+        ["size", "rot", "move", "bend", "shift", "scale", "ink"].forEach(name => {
             uniforms[name] = gl.getUniformLocation(program, name);
         });
-        gl.uniform2f(uniforms.size, W, H);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         blank = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, blank);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([14, 29, 72, 255]));
@@ -188,12 +193,36 @@
         const link = card.querySelector("a");
         const image = card.querySelector("img");
         const label = card.querySelector(".hx-reel-label");
-        return { index, card, link, image, label, fade: -1, texture: null, source: "", size: 0, on: null, ready: false };
+        return { index, card, link, image, label, fade: -1, texture: null, source: "", size: 0, on: null, ready: false, mark: null, art: null, wide: 0, box: null, hot: false };
     });
 
     let ratio = 1;
     let shown = -1;
     let queued = false;
+
+    const fill = (texture, source) => {
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        const sharp = gl.getExtension("EXT_texture_filter_anisotropic");
+        if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    };
+
+    const paint = (image, crop, wide, tall) => {
+        const sheet = document.createElement("canvas");
+        sheet.width = wide;
+        sheet.height = tall;
+        const pen = sheet.getContext("2d");
+        pen.imageSmoothingQuality = "high";
+        pen.drawImage(image, ...(crop || []), 0, 0, wide, tall);
+        return sheet;
+    };
+
+    const frame = () => new Promise(done => requestAnimationFrame(done));
+    let line = Promise.resolve();
 
     const upload = item => {
         const { image } = item;
@@ -207,24 +236,43 @@
         const cropH = cropW * H / W;
         const limit = Math.min(2560, gl.getParameter(gl.MAX_TEXTURE_SIZE));
         const size = Math.max(2, Math.round(Math.min(limit, cropW, W * view.s * ratio * 1.25)));
-        if (item.texture && item.source === source && Math.abs(size - item.size) < item.size * .12) return;
-        const sheet = document.createElement("canvas");
-        sheet.width = size;
-        sheet.height = Math.max(2, Math.round(size * H / W));
-        const pen = sheet.getContext("2d");
-        pen.imageSmoothingQuality = "high";
-        pen.drawImage(image, (nw - cropW) / 2, (nh - cropH) / 2, cropW, cropH, 0, 0, sheet.width, sheet.height);
-        if (!item.texture) item.texture = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, item.texture);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
-        gl.generateMipmap(gl.TEXTURE_2D);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        const sharp = gl.getExtension("EXT_texture_filter_anisotropic");
-        if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+        if (item.source === source && Math.abs(size - item.size) < item.size * .12) return;
         item.source = source;
         item.size = size;
+        const tall = Math.max(2, Math.round(size * H / W));
+        const crop = [(nw - cropW) / 2, (nh - cropH) / 2, cropW, cropH];
+        line = line.then(async () => {
+            if (item.source !== source || item.size !== size) return;
+            let sheet = null;
+            try {
+                const file = await fetch(source);
+                if (!file.ok) throw new Error(source);
+                sheet = await createImageBitmap(await file.blob(), ...crop.map(Math.round), { resizeWidth: size, resizeHeight: tall, resizeQuality: "high" });
+            } catch {
+                sheet = paint(image, crop, size, tall);
+            }
+            await frame();
+            if (lost) return;
+            if (!item.texture) item.texture = gl.createTexture();
+            fill(item.texture, sheet);
+            if (sheet.close) sheet.close();
+            redraw();
+        }).catch(() => {});
+    };
+
+    const letter = item => {
+        const { label } = item;
+        if (!label || !view.width) return;
+        const wide = label.offsetWidth;
+        const tall = label.offsetHeight;
+        if (!wide || !tall) return;
+        item.box = [wide / view.s, tall / view.s, (label.offsetTop + tall / 2) / view.s - H / 2];
+        const size = Math.round(wide * ratio * 1.25);
+        if (!item.art || lost || (item.mark && Math.abs(size - item.wide) < item.wide * .12)) return;
+        const sheet = paint(item.art, null, size, Math.max(2, Math.round(size * tall / wide)));
+        if (!item.mark) item.mark = gl.createTexture();
+        fill(item.mark, sheet);
+        item.wide = size;
     };
 
     const visible = d => {
@@ -257,8 +305,9 @@
             const fade = Math.round(clamp(Math.min((.8 - d) / .45, (d + .3) / .25), 0, 1) * 100) / 100;
             if (fade !== item.fade) {
                 item.fade = fade;
-                item.label.style.opacity = String(fade);
             }
+            const seen = item.mark && !lost ? "0" : String(fade);
+            if (item.label.style.opacity !== seen) item.label.style.opacity = seen;
         }
         if (on !== item.on) {
             item.on = on;
@@ -281,6 +330,9 @@
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.uniform2f(uniforms.scale, 2 * view.s / view.width, 2 * view.s / view.height);
+        gl.uniform2f(uniforms.size, W, H);
+        gl.uniform2f(uniforms.shift, 0, 0);
+        gl.uniform4f(uniforms.ink, 0, 0, 0, -1);
         for (let i = count - 1; i >= 0; i -= 1) {
             const item = items[i];
             const d = i - at;
@@ -292,6 +344,20 @@
             gl.uniform2f(uniforms.bend, p.k, p.c);
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2);
         }
+        gl.uniform2f(uniforms.bend, 0, 0);
+        items.forEach((item, i) => {
+            if (!item.mark || !item.on || item.fade <= 0) return;
+            const p = pose(i - at);
+            const [wide, tall, drop] = item.box;
+            gl.bindTexture(gl.TEXTURE_2D, item.mark);
+            gl.uniform2f(uniforms.size, wide, tall);
+            gl.uniform2f(uniforms.shift, 0, drop);
+            gl.uniform3f(uniforms.rot, p.rx * RAD, p.ry * RAD, p.rz * RAD);
+            gl.uniform3f(uniforms.move, p.X, p.Y, p.Z);
+            if (item.hot) gl.uniform4f(uniforms.ink, 1, 1, 1, item.fade);
+            else gl.uniform4f(uniforms.ink, 234 / 255, 240 / 255, 252 / 255, .9 * item.fade);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2);
+        });
     };
 
     const redraw = () => {
@@ -324,6 +390,7 @@
             item.link.style.width = `${(W * view.s).toFixed(2)}px`;
             item.link.style.height = `${(H * view.s).toFixed(2)}px`;
             upload(item);
+            letter(item);
         });
         draw();
     };
@@ -341,6 +408,19 @@
         };
         item.image.addEventListener("load", ready);
         if (item.image.complete) ready();
+    };
+
+    const sketch = item => {
+        if (!item.label || window.matchMedia("(forced-colors: active)").matches) return;
+        const url = /url\(["']?([^"')]+)/.exec(item.label.style.getPropertyValue("--et"));
+        if (!url) return;
+        const art = new Image();
+        art.onload = () => {
+            item.art = art;
+            letter(item);
+            redraw();
+        };
+        art.src = url[1];
     };
 
     const top = count - 1;
@@ -488,11 +568,16 @@
         items.forEach(item => {
             item.image.loading = "eager";
             load(item);
+            sketch(item);
         });
     }, { rootMargin: "200% 0px" });
     near.observe(reel);
 
     items.forEach(item => {
+        ["pointerenter", "pointerleave"].forEach(type => item.link.addEventListener(type, event => {
+            item.hot = type === "pointerenter" && event.pointerType === "mouse";
+            redraw();
+        }));
         item.link.addEventListener("focus", () => {
             if (item.link.matches(":focus-visible")) go(item.index);
         });
@@ -515,9 +600,15 @@
     });
     canvas.addEventListener("webglcontextrestored", () => {
         lost = false;
-        items.forEach(item => { item.texture = null; });
+        items.forEach(item => {
+            item.texture = item.mark = null;
+            item.source = "";
+        });
         setup();
-        items.forEach(upload);
+        items.forEach(item => {
+            upload(item);
+            letter(item);
+        });
         redraw();
     });
 
