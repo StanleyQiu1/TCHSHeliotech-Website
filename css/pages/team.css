@@ -205,16 +205,26 @@
 }
 
 .tm-links .bracket-link {
-    min-width: 40px;
+    position: relative;
     min-height: 44px;
     justify-content: center;
     margin-block: 0;
     padding-block: 0;
 }
 
+.tm-links .bracket-link::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+}
+
 @media (max-width: 1320px), (hover: none) {
-    .tm-links .bracket-link {
-        min-width: 44px;
+    .tm-links .bracket-link::before {
+        width: 44px;
     }
 }
 
@@ -551,7 +561,7 @@
 }
 
 .tm-links:has(> li:nth-child(6)) {
-    max-width: 15em;
+    max-width: none;
 }
 
 .tm-stack .pg-stack-card:has(:focus-visible) {
