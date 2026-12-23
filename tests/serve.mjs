@@ -108,7 +108,7 @@ export function serve({ port = 3100, compress = true, cleanUrls = process.env.CL
             stat = statSync(file);
             if (stat.isDirectory()) throw new Error("dir");
         } catch {
-            res.writeHead(404, { "content-type": "text/plain" }).end("not found");
+            res.writeHead(404, { "content-type": TYPES[".html"] }).end(req.method === "HEAD" ? undefined : readFileSync(join(ROOT, "404.html")));
             return;
         }
         const ext = extname(file).toLowerCase();
