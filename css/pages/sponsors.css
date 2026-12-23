@@ -133,13 +133,6 @@
     font-weight: 300;
 }
 
-.sp-tier-note {
-    max-width: 38ch;
-    font-size: var(--fs-small);
-    line-height: var(--lh-body);
-    color: rgba(234, 240, 252, .72);
-}
-
 .sp-tier-levels {
     font-family: var(--font-body);
     font-size: var(--fs-small);
@@ -824,16 +817,6 @@
     letter-spacing: var(--track-head);
 }
 
-:is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-tier-note {
-    grid-column: 1 / -1;
-    max-width: 52ch;
-    margin-top: clamp(18px, 2vw, 28px);
-}
-
-.sp-tier.is-diamond .sp-tier-note {
-    color: rgba(240, 246, 255, .9);
-}
-
 :is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-names {
     display: flex;
     flex-wrap: nowrap;
@@ -885,15 +868,10 @@
     --fs-label: var(--fs-small);
 }
 
-.sp-tier-note,
 .sp-go-note,
 .sp-levels .hx-p,
 .sp-kind-body .hx-p {
     font-size: var(--fs-body);
-}
-
-.sp-tier-note {
-    color: rgba(234, 240, 252, .86);
 }
 
 :is(.sp-tier.is-diamond, .sp-tier.is-platinum) .sp-names > li:only-child {
