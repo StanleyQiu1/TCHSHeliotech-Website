@@ -314,8 +314,14 @@
 
     .tm-card-name {
         font-size: var(--fs-label);
-        letter-spacing: var(--track-head);
+        letter-spacing: 0;
         overflow-wrap: normal;
+    }
+
+    @media (max-width: 360px) {
+        .tm-card-name {
+            font-size: 13px;
+        }
     }
 
     .tm-card-role {
@@ -334,7 +340,7 @@
     }
 
     .tm-stack .tm-card-name {
-        letter-spacing: var(--track-head);
+        letter-spacing: 0;
     }
 
     .tm-stack .tm-card-role {
