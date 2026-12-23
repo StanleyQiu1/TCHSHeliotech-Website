@@ -2256,7 +2256,6 @@ html:has(.hx-reel.is-3d) {
 
 .has-footer-reveal main {
     margin-bottom: var(--footer-h, 0px);
-    box-shadow: 0 1px 0 var(--line);
 }
 
 .has-footer-reveal .site-footer {
