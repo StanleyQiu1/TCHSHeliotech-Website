@@ -95,10 +95,6 @@
     -webkit-text-stroke: 1px rgba(234, 240, 252, .7);
 }
 
-.ab-timeline .is-next:hover .result-year {
-    -webkit-text-stroke-color: var(--white);
-}
-
 .ab-timeline .result-row {
     isolation: isolate;
     align-items: center;
