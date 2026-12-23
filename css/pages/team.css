@@ -32,7 +32,7 @@
 
 .tm-stack .pg-stack-track {
     grid-template-columns: repeat(10, minmax(0, 1fr));
-    max-width: min(1040px, max(560px, (100vh - 420px) * 1.7));
+    max-width: min(1040px, max(720px, (100vh - 420px) * 1.7));
     width: 100%;
     margin: 0 auto;
 }
@@ -85,7 +85,7 @@
     font-size: var(--fs-label);
     font-weight: 300;
     line-height: var(--lh-snug);
-    letter-spacing: var(--track-label);
+    letter-spacing: var(--track-head);
     text-transform: uppercase;
     text-wrap: balance;
     color: var(--white);
