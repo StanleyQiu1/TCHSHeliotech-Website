@@ -558,7 +558,7 @@ html {
     font-size: var(--fs-label);
     font-weight: 700;
     letter-spacing: 0;
-    color: rgba(255, 255, 255, .4);
+    color: rgba(255, 255, 255, .7);
 }
 
 #navigation a[aria-current] {
@@ -672,7 +672,7 @@ body.nav-open {
         position: relative;
         display: inline-flex;
         align-items: center;
-        height: 40px;
+        height: 44px;
         padding: 0 12px;
         border-radius: var(--r-panel);
         corner-shape: var(--curve-panel);
