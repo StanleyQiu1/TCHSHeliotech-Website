@@ -76,6 +76,49 @@
     <script src="home-polish.js?v=10" defer></script>
     <script src="js/intro.js?v=16" defer onerror="document.documentElement.classList.remove('intro-on')"></script>
     <link rel="stylesheet" href="css/mobile.css?v=6">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Organization",
+                "@id": "/#organization",
+                "name": "TCHS HelioTech",
+                "alternateName": "HelioTech",
+                "url": "/",
+                "logo": "/images/favicon-192.png",
+                "description": "TCHS HelioTech is Temple City High School's student-led solar car program. We design, build, and race solar-powered vehicles.",
+                "foundingDate": "2023",
+                "email": "tchsheliotech@tcusd.net",
+                "sameAs": ["https://www.instagram.com/tchs.helio.tech/"],
+                "award": [
+                    "Solar Car Challenge 2026, Cruizer Division, first place",
+                    "Solar Car Challenge 2025, Cruizer Division, first place",
+                    "Solar Car Challenge 2025, Classic Division, second place",
+                    "Solar Car Challenge 2024, Classic Division, second place"
+                ],
+                "parentOrganization": {
+                    "@type": "HighSchool",
+                    "name": "Temple City High School",
+                    "address": {
+                        "@type": "PostalAddress",
+                        "streetAddress": "9501 Lemon Ave.",
+                        "addressLocality": "Temple City",
+                        "addressRegion": "California"
+                    }
+                }
+            },
+            {
+                "@type": "WebSite",
+                "@id": "/#website",
+                "name": "TCHS HelioTech",
+                "alternateName": "HelioTech",
+                "url": "/",
+                "publisher": { "@id": "/#organization" }
+            }
+        ]
+    }
+    </script>
 </head>
 
 <body class="page-home">
@@ -398,6 +441,7 @@
             <div
                 id="model-placeholder"
                 class="model-placeholder"
+                data-nosnippet
             >
 
                 <div class="orbit-ring">
