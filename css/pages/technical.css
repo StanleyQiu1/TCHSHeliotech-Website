@@ -97,7 +97,7 @@
     margin: 0;
     font-family: var(--font-head);
     font-size: var(--fs-h3);
-    font-weight: 800;
+    font-weight: 300;
     line-height: var(--lh-tight);
     letter-spacing: var(--track-head);
     color: var(--white);
@@ -711,6 +711,30 @@
 
 .tc-doc-status {
     color: rgba(234, 240, 252, .7);
+}
+
+@media (min-width: 1101px) {
+    .tc-cars {
+        grid-template-rows: auto 1fr;
+    }
+
+    .tc-car {
+        display: grid;
+        grid-row: span 2;
+        grid-template-rows: subgrid;
+    }
+
+    .tc-figs {
+        grid-auto-rows: 1fr;
+    }
+
+    .tc-figs > div.is-wide {
+        grid-column: auto;
+    }
+
+    .tc-figs .tc-nb {
+        white-space: normal;
+    }
 }
 
 @media (max-width: 1100px) {
