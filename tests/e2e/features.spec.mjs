@@ -188,24 +188,26 @@ test.describe("connection check", () => {
     });
 });
 
-test("sponsors: each platinum logo opens its paragraph without moving the page", async ({ page, size }) => {
+test("sponsors: each platinum logo opens its paragraph below both logos", async ({ page, size }) => {
     await open(page, "sponsors.html");
     await page.locator("#platinum").scrollIntoViewIfNeeded();
     const height = () => page.evaluate(() => document.documentElement.scrollHeight);
     const before = await height();
-    const phone = size === "phone";
     for (const [id, other] of [["demo-days", "la-auto-show"], ["la-auto-show", "demo-days"]]) {
         const logo = page.locator(`#${id} summary`);
         const text = page.locator(`#${id} .sp-entry-text`);
         await expect(text).toBeHidden();
-        if (phone) await logo.tap();
+        if (size === "phone") await logo.tap();
+        else if (size === "narrow") await logo.click();
         else await logo.locator("img").hover();
         await expect(text).toBeVisible();
         await expect(page.locator(`#${other} .sp-entry-text`)).toBeHidden();
         const panel = await text.boundingBox();
         const neighbour = await page.locator(`#${other} img`).boundingBox();
         expect(panel.y).toBeGreaterThan(neighbour.y + neighbour.height);
-        expect(await height()).toBe(before);
+        const next = await page.locator(size === "desktop" ? "#silver .sp-tier-name" : "#gold .sp-tier-name").boundingBox();
+        expect(next.y).toBeGreaterThan(panel.y + panel.height);
+        if (size === "desktop") expect(await height()).toBe(before);
     }
     await page.keyboard.press("Escape");
     await expect(page.locator(".sp-about[open]")).toHaveCount(0);

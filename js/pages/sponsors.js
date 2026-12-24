@@ -1,6 +1,6 @@
 (() => {
     const abouts = [...document.querySelectorAll(".sp-about")];
-    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const hovers = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1200px)");
     const closeAbouts = keep => abouts.forEach(about => {
         if (about !== keep) about.open = false;
     });
@@ -15,15 +15,18 @@
             }, wait);
         };
         entry.addEventListener("pointerenter", event => {
-            if (event.pointerType === "mouse") set(true, 120);
+            if (hovers.matches && event.pointerType === "mouse") set(true, 120);
         });
         entry.addEventListener("pointerleave", event => {
-            if (event.pointerType === "mouse") set(false, 160);
+            if (hovers.matches && event.pointerType === "mouse") set(false, 160);
         });
         about.firstElementChild.addEventListener("click", event => {
-            if (!canHover || !event.detail) return;
+            if (!hovers.matches || !event.detail) return;
             event.preventDefault();
             set(true, 0);
+        });
+        about.addEventListener("focusout", event => {
+            if (event.relatedTarget && !about.contains(event.relatedTarget)) about.open = false;
         });
     });
     document.addEventListener("keydown", event => {

@@ -880,23 +880,25 @@
     padding-inline: 0;
 }
 
-.sp-tier.is-platinum {
-    position: relative;
-    z-index: 1;
-}
-
 .sp-tier.is-platinum .sp-names > .sp-entry {
-    --pad: clamp(24px, 3vw, 48px);
-    position: relative;
-    padding-block: var(--pad);
+    display: block;
+    place-items: normal;
+    min-width: 0;
+    padding: 0;
+    border: 0;
 }
 
 .sp-about summary {
     display: grid;
     justify-items: center;
     gap: 20px;
+    padding: clamp(24px, 3vw, 48px) clamp(16px, 2vw, 32px) 24px;
     list-style: none;
     cursor: pointer;
+}
+
+.sp-entry + .sp-entry summary {
+    border-left: 1px solid rgba(255, 255, 255, .2);
 }
 
 .sp-about summary::-webkit-details-marker {
@@ -917,26 +919,23 @@
 }
 
 .sp-entry-text {
-    position: absolute;
-    top: calc(100% - var(--pad) + 16px);
-    left: 0;
-    right: 0;
+    width: 200%;
     margin: 0;
-    padding: clamp(20px, 2vw, 32px);
-    border: 1px solid var(--line);
-    border-radius: var(--r-panel);
-    corner-shape: var(--curve-panel);
-    background: var(--lit);
-    box-shadow: 0 24px 48px rgba(2, 8, 23, .6);
+    padding-top: 28px;
+    columns: 22rem 2;
+    column-gap: clamp(32px, 4vw, 64px);
     font-family: var(--font-body);
     font-size: var(--fs-body);
     font-weight: 400;
     line-height: var(--lh-body);
     letter-spacing: normal;
     text-transform: none;
-    text-wrap: pretty;
     color: rgba(234, 240, 252, .86);
     animation: sp-about-in var(--t-ui) var(--ease);
+}
+
+.sp-entry + .sp-entry .sp-entry-text {
+    margin-left: -100%;
 }
 
 @keyframes sp-about-in {
@@ -945,13 +944,28 @@
     }
 }
 
-@media (max-width: 1000px) {
+@media (min-width: 1200px) {
     .sp-tier.is-platinum .sp-names {
         position: relative;
+        z-index: 1;
     }
 
-    .sp-tier.is-platinum .sp-names > .sp-entry {
-        position: static;
+    .sp-entry .sp-entry-text {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        padding-top: 12px;
+    }
+
+    .sp-entry + .sp-entry .sp-entry-text {
+        margin-left: 0;
+    }
+
+    .sp-tier.is-platinum:has(.sp-about[open]) + .sp-tier {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--t-ui) var(--ease);
     }
 }
 
