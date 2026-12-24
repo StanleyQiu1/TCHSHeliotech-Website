@@ -111,6 +111,38 @@ test.describe("3D vehicle tour", () => {
         expect(problems).toEqual([]);
     });
 
+    for (const [hash, id] of [["classified", "vehicle"], ["cruiser", "chassis-story"]]) {
+        test(`every step of the ${hash} tour fits above a phone browser's toolbars`, async ({ page, size }) => {
+            test.skip(size !== "phone");
+            const bars = 112;
+            await page.route(/\.glb/, route => route.abort());
+            await page.route(/\/css\/pages\/cars\.css/, async route => {
+                const response = await route.fetch();
+                await route.fulfill({ response, body: (await response.text()).replaceAll("100svh", `(100vh - ${bars}px)`) });
+            });
+            await open(page, `our cars.html#${hash}`);
+            const steps = page.locator(`#${id} [data-model-step]`);
+            await expect(steps).toHaveCount(4);
+            for (let i = 0; i < 4; i++) {
+                const step = steps.nth(i);
+                const y = await step.evaluate(node => {
+                    const story = node.closest(".vehicle-story");
+                    const middle = (Number(node.dataset.start) + Number(node.dataset.end)) / 2;
+                    return Math.round(story.getBoundingClientRect().top + window.scrollY + middle * (story.offsetHeight - window.innerHeight));
+                });
+                await scrollTo(page, y);
+                await expect(step).toHaveClass(/is-active/);
+                await expect(step).toHaveCSS("transform", "none");
+                const room = await step.evaluate((node, bars) => ({
+                    below: window.innerHeight - bars - node.getBoundingClientRect().bottom,
+                    above: node.getBoundingClientRect().top - node.closest(".vehicle-story").querySelector("model-viewer").getBoundingClientRect().bottom
+                }), bars);
+                expect(room.below).toBeGreaterThanOrEqual(16);
+                expect(room.above).toBeGreaterThanOrEqual(0);
+            }
+        });
+    }
+
     for (const [car, id] of [["classified", "car-model"], ["cruiser", "chassis-model"]]) {
         test(`picking the ${car} in the garage opens its tour and loads its model`, async ({ page, problems, size }) => {
             await open(page, "our cars.html");

@@ -234,8 +234,9 @@
         function buildCameraTour() {
 
             const tall = window.innerWidth < 760 && window.innerHeight > window.innerWidth;
+            const nearest = tall && !document.body.classList.contains("page-home") ? 82 : 0;
             const stop = (p, orbit, phi, radius, target) => ({
-                p, orbit, phi, radius: tall && radius > 80 ? 72 : radius, target
+                p, orbit, phi, radius: Math.max(nearest, tall && radius > 80 ? 72 : radius), target
             });
 
             const opening = (standard, home) => document.body.classList.contains("page-home") ? home : standard;

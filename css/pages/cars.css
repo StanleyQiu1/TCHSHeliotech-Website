@@ -250,6 +250,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .cars-tour .vehicle-interface {
+        bottom: calc(100vh - 100svh);
+    }
+
     .cars-tour .vehicle-model-layer {
         bottom: clamp(190px, 30vh, 300px);
     }
@@ -282,8 +286,9 @@
 
 @media (prefers-reduced-motion: no-preference) and (max-width: 760px) {
     .cars-tour .vehicle-model-layer {
+        top: var(--header);
         bottom: 38vh;
-        bottom: 38svh;
+        bottom: calc(38svh + 100vh - 100svh);
     }
 
     .cars-tour .model-story,
