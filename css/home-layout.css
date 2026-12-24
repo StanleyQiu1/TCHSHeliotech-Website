@@ -1,0 +1,45 @@
+
+@media (max-width: 760px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+    .page-home .vehicle-sticky {
+        display: flex;
+        flex-direction: column;
+        padding: var(--header) 0 calc(12px + 100vh - 100svh);
+    }
+
+    .page-home .vehicle-model-layer {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+    }
+
+    .page-home .vehicle-interface {
+        position: static;
+        display: grid;
+        padding: 0 var(--gutter);
+    }
+
+    .page-home .model-story {
+        position: relative;
+        inset: auto;
+        grid-area: 1 / 1;
+        align-self: end;
+        align-content: start;
+        width: auto;
+        padding: 14px 16px;
+    }
+
+    .page-home .model-story h2.et {
+        --cap: 18px;
+        margin-bottom: 12px;
+    }
+
+    .page-home .model-story .story-label {
+        margin-bottom: 4px;
+        padding-top: 4px;
+    }
+
+    .page-home .model-story p {
+        font-size: var(--fs-small);
+        line-height: 1.45;
+    }
+}
