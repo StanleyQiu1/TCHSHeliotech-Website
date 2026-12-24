@@ -406,8 +406,20 @@
             if (typeof item.image.decode === "function") item.image.decode().then(apply, apply);
             else apply();
         };
+        const hint = /url\(["']?([^"')]+)/.exec(item.image.style.getPropertyValue("--lq"));
         item.image.addEventListener("load", ready);
         if (item.image.complete) ready();
+        if (!hint) return;
+        const tiny = new Image();
+        tiny.onload = () => {
+            if (item.texture || lost) return;
+            const wide = Math.min(tiny.naturalWidth, tiny.naturalHeight * W / H);
+            const tall = wide * H / W;
+            item.texture = gl.createTexture();
+            fill(item.texture, paint(tiny, [(tiny.naturalWidth - wide) / 2, (tiny.naturalHeight - tall) / 2, wide, tall], 128, 72));
+            redraw();
+        };
+        tiny.src = hint[1];
     };
 
     const sketch = item => {

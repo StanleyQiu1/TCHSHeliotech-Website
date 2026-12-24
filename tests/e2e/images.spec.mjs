@@ -2,7 +2,7 @@ import { test, expect, open, scrollTo, bottom } from "./site.mjs";
 
 const PHOTO = /gallery\/.*shop-huddle\.webp/;
 
-const closing = page => page.locator(".hx-prefooter-img").evaluate(img => ({
+const closing = page => page.locator(".hx-prefooter-img:not([aria-hidden])").evaluate(img => ({
     drawn: img.complete && img.naturalWidth > 0,
     blank: img.currentSrc.startsWith("data:")
 }));
@@ -61,4 +61,30 @@ test("a slow connection only loads photos that are coming up next", async ({ pag
     await open(page, "about.html", { net: "lite" });
     await page.waitForTimeout(5000);
     expect((await closing(page)).drawn).toBe(false);
+});
+
+test("a slow photo shows its blurry preview with the text, then clears it", async ({ page }) => {
+    let send;
+    const held = new Promise(done => { send = done; });
+    await page.route(/cruiser-through-trophies/, async route => {
+        await held;
+        await route.continue();
+    });
+    await page.goto("about.html", { waitUntil: "domcontentloaded" });
+    const photo = page.locator("img[src*='cruiser-through-trophies']").first();
+    await expect.poll(() => photo.evaluate(img => getComputedStyle(img).backgroundImage)).toContain("data:image/svg");
+    const before = await photo.boundingBox();
+    await page.waitForTimeout(500);
+    send();
+    await expect.poll(() => photo.evaluate(img => [img.naturalWidth > 0, getComputedStyle(img).backgroundImage, img.classList.contains("is-waiting")])).toEqual([true, "none", false]);
+    await expect(page.locator("img[aria-hidden='true'][src^='data:']")).toHaveCount(0);
+    expect(await photo.boundingBox()).toEqual(before);
+});
+
+test("a photo that never arrives keeps its blurry preview", async ({ page }) => {
+    await page.route(/images\/gallery\//, route => route.abort("connectionreset"));
+    await open(page, "about.html");
+    const photo = page.locator("img[style*='--lq']").first();
+    await expect(page.locator(".pg-cover-frame .img-alt")).toBeAttached({ timeout: 30_000 });
+    expect(await photo.evaluate(img => getComputedStyle(img).backgroundImage)).toContain("data:image/svg");
 });

@@ -133,6 +133,15 @@ video {
     max-width: 100%;
 }
 
+img.is-waiting,
+img[style*="--lq"]:not([loading="lazy"]) {
+    background: var(--lq) var(--lq-at, center) / cover no-repeat !important;
+}
+
+img.is-waiting {
+    object-position: -9999px 0 !important;
+}
+
 .img-alt {
     position: absolute;
     display: grid;
@@ -147,6 +156,11 @@ video {
     text-align: center;
     text-transform: none;
     pointer-events: none;
+}
+
+img.is-waiting + .img-alt {
+    background: rgba(6, 20, 63, .6);
+    color: var(--white);
 }
 
 .hx-hero .img-alt {

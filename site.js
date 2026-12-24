@@ -28,6 +28,35 @@
     const RETRY_WAITS = [1000, 3000, 8000];
     const STALL_WAIT = 10000;
     const rescues = new Map();
+    const seen = new Map();
+    const hasPreview = img => Boolean(img.style.getPropertyValue("--lq"));
+    const placeOver = (img, layer) => {
+        Object.assign(layer.style, { left: `${img.offsetLeft}px`, top: `${img.offsetTop}px`, width: `${img.offsetWidth}px`, height: `${img.offsetHeight}px` });
+    };
+    const dropPreview = img => {
+        img.classList.remove("is-waiting");
+        img.style.removeProperty("--lq");
+        img.style.removeProperty("--lq-at");
+    };
+    const revealPhoto = img => {
+        const waited = img.classList.contains("is-waiting") && seen.has(img) && performance.now() - seen.get(img) > 100;
+        if (reducedMotion || !waited || !img.animate) return dropPreview(img);
+        const veil = new Image();
+        veil.className = img.className;
+        veil.style.cssText = img.style.cssText;
+        veil.classList.remove("is-waiting");
+        veil.setAttribute("aria-hidden", "true");
+        veil.src = /url\(["']?([^"')]+)/.exec(img.style.getPropertyValue("--lq"))[1];
+        Object.assign(veil.style, { position: "absolute", inset: "auto", margin: "0", transition: "none", pointerEvents: "none" });
+        Promise.all([veil.decode(), img.decode()]).then(() => {
+            const from = getComputedStyle(img).opacity;
+            placeOver(img, veil);
+            img.after(veil);
+            dropPreview(img);
+            const fade = veil.animate({ opacity: [from, 0] }, { duration: 250, easing: "ease-out", fill: "forwards" });
+            fade.onfinish = () => veil.remove();
+        }).catch(() => dropPreview(img));
+    };
     const sourceOf = img => {
         const frame = img.parentElement;
         const sources = frame && frame.tagName === "PICTURE" ? [...frame.querySelectorAll("source")] : [];
@@ -65,9 +94,7 @@
         label.textContent = img.alt;
         img.after(label);
         rescue.label = label;
-        rescue.watch = new ResizeObserver(() => {
-            label.style.cssText = `left:${img.offsetLeft}px;top:${img.offsetTop}px;width:${img.offsetWidth}px;height:${img.offsetHeight}px`;
-        });
+        rescue.watch = new ResizeObserver(() => placeOver(img, label));
         rescue.watch.observe(img);
     };
     const tryAgain = img => {
@@ -112,11 +139,22 @@
         if (event.target instanceof HTMLImageElement) imageFailed(event.target);
     }, true);
     document.addEventListener("load", event => {
-        const rescue = rescues.get(event.target);
-        if (!rescue) return;
-        if (isBlank(event.target)) event.stopImmediatePropagation();
-        else closeRescue(event.target, rescue);
+        const img = event.target;
+        if (!(img instanceof HTMLImageElement)) return;
+        const rescue = rescues.get(img);
+        if (rescue && isBlank(img)) return event.stopImmediatePropagation();
+        if (rescue) closeRescue(img, rescue);
+        if (hasPreview(img)) revealPhoto(img);
     }, true);
+    if ("IntersectionObserver" in window) {
+        const nearby = new IntersectionObserver(entries => entries.filter(entry => entry.isIntersecting).forEach(({ target }) => {
+            nearby.unobserve(target);
+            if (target.complete && target.naturalWidth && !isBlank(target)) return dropPreview(target);
+            target.style.setProperty("--lq-at", getComputedStyle(target).objectPosition);
+            target.classList.add("is-waiting");
+        }), { rootMargin: "100%" });
+        [...document.images].filter(hasPreview).forEach(img => nearby.observe(img));
+    }
     window.addEventListener("online", tryAll);
     const link = navigator.connection;
     if (link && link.type) {
@@ -133,6 +171,7 @@
         const inView = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
             clearTimeout(stalls.get(target));
             if (target.complete || !isIntersecting) return;
+            if (!seen.has(target)) seen.set(target, performance.now());
             stalls.set(target, setTimeout(() => {
                 if (target.complete || rescues.has(target)) return;
                 openRescue(target).tries = 1;
