@@ -880,6 +880,36 @@
     padding-inline: 0;
 }
 
+.sp-tier.is-diamond .sp-names > li.sp-entry {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: clamp(18px, 2vw, 28px);
+}
+
+.sp-entry-text {
+    margin: 0;
+    max-width: 62ch;
+    font-family: var(--font-body);
+    font-size: clamp(16px, 1.15vw, 18px);
+    line-height: 1.6;
+    letter-spacing: normal;
+    text-transform: none;
+    text-align: left;
+}
+
+@media (max-width: 800px) {
+    .sp-tier.is-diamond .sp-names {
+        flex-direction: column;
+    }
+
+    .sp-tier.is-diamond .sp-names > li + li {
+        border-left: 0;
+        border-top: 1px solid rgba(255, 255, 255, .2);
+    }
+}
+
 .sp-tier-levels a {
     padding-block: 13px;
     text-decoration: underline;
