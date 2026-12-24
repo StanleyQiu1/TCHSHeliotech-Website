@@ -21,7 +21,7 @@
         }, { threshold: .22, rootMargin: "0px 0px -6% 0px" });
         reveals.forEach(el => io.observe(el));
     }
-    const champion = document.querySelector(".page-home .hl-sponsors + .hx-head .hx-h");
+    const champion = document.querySelector(".page-home .rs + .hx-head .hx-h");
     const { gsap, ScrollTrigger } = window;
     if (champion && !reduce && gsap && ScrollTrigger) {
         gsap.registerPlugin(ScrollTrigger);

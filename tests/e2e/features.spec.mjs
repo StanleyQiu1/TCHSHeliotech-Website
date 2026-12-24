@@ -187,3 +187,29 @@ test.describe("connection check", () => {
         await expect(page.locator("html")).toHaveClass(/net-lite/);
     });
 });
+
+test("sponsors: each platinum logo opens its paragraph without moving the page", async ({ page, size }) => {
+    await open(page, "sponsors.html");
+    await page.locator("#platinum").scrollIntoViewIfNeeded();
+    const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+    const before = await height();
+    const phone = size === "phone";
+    for (const [id, other] of [["demo-days", "la-auto-show"], ["la-auto-show", "demo-days"]]) {
+        const logo = page.locator(`#${id} summary`);
+        const text = page.locator(`#${id} .sp-entry-text`);
+        await expect(text).toBeHidden();
+        if (phone) await logo.tap();
+        else await logo.locator("img").hover();
+        await expect(text).toBeVisible();
+        await expect(page.locator(`#${other} .sp-entry-text`)).toBeHidden();
+        const panel = await text.boundingBox();
+        const neighbour = await page.locator(`#${other} img`).boundingBox();
+        expect(panel.y).toBeGreaterThan(neighbour.y + neighbour.height);
+        expect(await height()).toBe(before);
+    }
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".sp-about[open]")).toHaveCount(0);
+    await page.locator("#demo-days summary").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#demo-days .sp-entry-text")).toBeVisible();
+});

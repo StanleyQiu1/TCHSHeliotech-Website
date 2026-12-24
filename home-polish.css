@@ -265,10 +265,6 @@
         padding-bottom: 40px;
     }
 
-    .hl-sponsors + .hx-head {
-        padding-top: 56px;
-    }
-
     .hx-spec .hp-curtain {
         aspect-ratio: 3 / 2;
     }
@@ -692,7 +688,7 @@
 
 .page-home .hx-small-media,
 .page-home #featured,
-.page-home .hl-sponsors + .hx-head,
+.page-home .rs + .hx-head,
 .page-home #vehicle {
     background: var(--ink);
 }
@@ -901,14 +897,14 @@
     }
 }
 
-.page-home .hl-sponsors + .hx-head {
+.page-home .rs + .hx-head {
     max-width: none;
-    padding-top: clamp(56px, 6vw, 96px);
+    padding-top: 0;
     padding-inline: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
     background: var(--ink);
 }
 
-.page-home .hl-sponsors + .hx-head .hx-h {
+.page-home .rs + .hx-head .hx-h {
     position: relative;
     z-index: 1;
 }

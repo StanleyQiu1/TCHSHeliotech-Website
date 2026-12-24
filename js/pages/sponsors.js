@@ -1,4 +1,38 @@
 (() => {
+    const abouts = [...document.querySelectorAll(".sp-about")];
+    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const closeAbouts = keep => abouts.forEach(about => {
+        if (about !== keep) about.open = false;
+    });
+    abouts.forEach(about => {
+        const entry = about.parentElement;
+        let timer;
+        const set = (open, wait) => {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                if (open) closeAbouts(about);
+                about.open = open;
+            }, wait);
+        };
+        entry.addEventListener("pointerenter", event => {
+            if (event.pointerType === "mouse") set(true, 120);
+        });
+        entry.addEventListener("pointerleave", event => {
+            if (event.pointerType === "mouse") set(false, 160);
+        });
+        about.firstElementChild.addEventListener("click", event => {
+            if (!canHover || !event.detail) return;
+            event.preventDefault();
+            set(true, 0);
+        });
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeAbouts();
+    });
+    document.addEventListener("pointerdown", event => {
+        closeAbouts(event.target.closest(".sp-about"));
+    });
+
     const why = document.querySelector("[data-why]");
     if (why && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
         const rows = [...why.querySelectorAll(".sp-why-row:not(.sp-why-cols)")];
