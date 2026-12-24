@@ -677,6 +677,33 @@
         window.addEventListener("scroll", queue, { passive: true });
         check();
     };
+    const goodLink = () => {
+        if (slowLink()) return false;
+        if (window.HXNet) return window.HXNet.probe.done;
+        try {
+            const kept = JSON.parse(sessionStorage.getItem("hx-probe") || "null");
+            if (kept) return kept.down >= 1.5 && kept.rtt <= 450;
+        } catch {}
+        const link = navigator.connection;
+        return Boolean(link && link.effectiveType === "4g" && link.downlink >= 1.5);
+    };
+    const fetchAhead = () => {
+        if (!goodLink()) return;
+        const distance = image => {
+            const box = image.getBoundingClientRect();
+            return Math.max(box.top - window.innerHeight, -box.bottom, 0);
+        };
+        const [next] = [...document.querySelectorAll("img[loading='lazy']")].filter(image => !image.complete && image.getClientRects().length).map(image => [distance(image), image]).sort((a, b) => a[0] - b[0]);
+        if (!next) return;
+        const image = next[1];
+        const moveOn = () => {
+            clearTimeout(limit);
+            idle(fetchAhead);
+        };
+        const limit = setTimeout(() => image.removeEventListener("load", moveOn), STALL_WAIT);
+        image.addEventListener("load", moveOn, { once: true });
+        image.loading = "eager";
+    };
     const idle = fn => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 600));
     const pages = new Map();
     const plain = path => path.replace(/index\.html$/, "").replace(/\.html$/, "");
@@ -728,6 +755,8 @@
     ["pointerover", "focusin", "touchstart"].forEach(type => document.addEventListener(type, prepImages, { passive: true }));
     const settled = () => (window.HXNet && window.HXNet.probeReady ? window.HXNet.probeReady : Promise.resolve()).then(() => idle(() => {
         warm();
+        fetchAhead();
+        fetchAhead();
         idle(prepPages);
     }));
     if (document.readyState === "complete") settled();

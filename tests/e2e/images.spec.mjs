@@ -43,3 +43,22 @@ test("a failed photo returns when the connection does", async ({ page, context }
     await context.setOffline(false);
     await expect.poll(() => closing(page), { timeout: 20_000 }).toEqual({ drawn: true, blank: false });
 });
+
+test("photos load quietly before they are scrolled to, once each", async ({ page }) => {
+    const asked = new Map();
+    page.on("request", request => {
+        if (PHOTO.test(request.url())) asked.set(request.url(), (asked.get(request.url()) || 0) + 1);
+    });
+    await open(page, "about.html");
+    await expect.poll(() => closing(page), { timeout: 30_000 }).toEqual({ drawn: true, blank: false });
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await scrollTo(page, await bottom(page));
+    await page.waitForTimeout(500);
+    expect([...asked.values()]).toEqual([1]);
+});
+
+test("a slow connection only loads photos that are coming up next", async ({ page }) => {
+    await open(page, "about.html", { net: "lite" });
+    await page.waitForTimeout(5000);
+    expect((await closing(page)).drawn).toBe(false);
+});
