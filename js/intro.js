@@ -9,7 +9,7 @@
 
     window.clearTimeout(window.hxIntroTimer);
 
-    var MIN_SHOW_MS = 450;
+    var VIDEO_START_BY_MS = 450;
     var GIVE_UP_MS = 5000;
     var EASE = "cubic-bezier(.76,0,.24,1)";
     var finished = false;
@@ -105,9 +105,27 @@
     if (window.HXNet && window.HXNet.lite) finish();
     else if (window.HXNet && window.HXNet.onChange) window.HXNet.onChange(finish);
 
-    if (video) {
+    if (video && !video.ended) {
         var started = video.play();
         if (started && started.catch) started.catch(function () {});
+    }
+
+    function finishWithLogo() {
+        if (finished) return;
+        if (!video || video.ended) return finish();
+        var painted = performance.getEntriesByName("first-contentful-paint")[0];
+        var startBy = (painted ? painted.startTime : performance.now()) + VIDEO_START_BY_MS;
+        var late;
+
+        function waitForEnd() {
+            window.clearTimeout(late);
+            video.addEventListener("ended", finish);
+            window.setTimeout(finish, (video.duration - video.currentTime) * 1000 + 400);
+        }
+
+        if (video.currentTime > 0) return waitForEnd();
+        video.addEventListener("playing", waitForEnd, { once: true });
+        late = window.setTimeout(finish, Math.max(0, startBy - performance.now()));
     }
 
     var hero = document.querySelector(".hx-hero-media img");
@@ -116,9 +134,5 @@
     var parsed = document.readyState !== "loading" && document.readyState !== "interactive" ? Promise.resolve() : new Promise(function (resolve) {
         document.addEventListener("DOMContentLoaded", resolve, { once: true });
     });
-    Promise.all([photo, fonts, parsed]).then(function () {
-        var painted = performance.getEntriesByName("first-contentful-paint")[0];
-        var wait = Math.max(0, (painted ? painted.startTime : performance.now()) + MIN_SHOW_MS - performance.now());
-        window.setTimeout(finish, wait);
-    });
+    Promise.all([photo, fonts, parsed]).then(finishWithLogo);
 })();

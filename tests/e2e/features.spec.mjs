@@ -23,6 +23,23 @@ test.describe("loader", () => {
         expect(problems).toEqual([]);
     });
 
+    test("intro never opens with the logo half lit", async ({ page, problems }) => {
+        await page.addInitScript(() => {
+            sessionStorage.setItem("hx-net", "full");
+            new MutationObserver(() => {
+                const video = document.querySelector(".intro-video");
+                if (video && document.querySelector(".intro").children.length > 1 && !window.hxOpenedAt) {
+                    window.hxOpenedAt = { ended: video.ended, time: video.currentTime };
+                }
+            }).observe(document, { childList: true, subtree: true });
+        });
+        await page.goto("index.html", { waitUntil: "commit" });
+        await expect(page.locator(".intro")).toHaveCount(0, { timeout: 25_000 });
+        const at = await page.evaluate(() => window.hxOpenedAt);
+        expect(at.ended || at.time === 0, JSON.stringify(at)).toBe(true);
+        expect(problems).toEqual([]);
+    });
+
     test("intro is skipped on the next page load in the same tab", async ({ page, problems }) => {
         await open(page, "index.html");
         await expect(page.locator(".intro")).toHaveCount(0);
