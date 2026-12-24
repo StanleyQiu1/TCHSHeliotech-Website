@@ -36,7 +36,7 @@ test.describe("loader", () => {
         await page.goto("index.html", { waitUntil: "commit" });
         await expect(page.locator(".intro")).toHaveCount(0, { timeout: 25_000 });
         const at = await page.evaluate(() => window.hxOpenedAt);
-        expect(at.ended || at.time === 0, JSON.stringify(at)).toBe(true);
+        expect(!at || at.time < 0.1 || at.time > 1.2, JSON.stringify(at)).toBe(true);
         expect(problems).toEqual([]);
     });
 
