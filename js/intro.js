@@ -11,7 +11,7 @@
 
     var VIDEO_START_BY_MS = 700;
     var GIVE_UP_MS = 5000;
-    var OPEN_MS = 500;
+    var OPEN_MS = 180;
     var finished = false;
     var opened = false;
     var cleaned = false;
