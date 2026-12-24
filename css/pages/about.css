@@ -567,7 +567,7 @@
 
     .ab-panel::after,
     .ab-panel:not(.is-active)::after {
-        background: linear-gradient(180deg, rgba(6, 20, 63, .08) 0%, rgba(6, 20, 63, .12) 28%, rgba(6, 20, 63, .62) 38%, rgba(6, 20, 63, .88) 54%, rgba(6, 20, 63, .9) 100%);
+        background: none;
     }
 
     .ab-panel img,
@@ -581,6 +581,14 @@
         align-self: end;
         width: 100%;
         isolation: isolate;
+    }
+
+    .ab-panel-copy::before {
+        content: "";
+        position: absolute;
+        inset: -200px 0 0;
+        z-index: -1;
+        background: linear-gradient(180deg, rgba(6, 20, 63, 0), rgba(6, 20, 63, .08) 40px, rgba(6, 20, 63, .28) 90px, rgba(6, 20, 63, .54) 145px, rgba(6, 20, 63, .78) 210px, rgba(6, 20, 63, .74));
     }
 
     .ab-panel-desc,
