@@ -397,7 +397,7 @@
 
     const load = item => {
         const ready = () => {
-            if (!item.image.naturalWidth) return;
+            if (!item.image.naturalWidth || item.image.currentSrc.startsWith("data:")) return;
             const apply = () => {
                 item.ready = true;
                 upload(item);

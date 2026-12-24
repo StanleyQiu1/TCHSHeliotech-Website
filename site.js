@@ -25,6 +25,122 @@
         measurers.forEach(fn => fn());
     };
     const docTop = el => el.getBoundingClientRect().top + window.scrollY;
+    const RETRY_WAITS = [1000, 3000, 8000];
+    const STALL_WAIT = 10000;
+    const rescues = new Map();
+    const sourceOf = img => {
+        const frame = img.parentElement;
+        const sources = frame && frame.tagName === "PICTURE" ? [...frame.querySelectorAll("source")] : [];
+        return sources.find(source => !source.media || window.matchMedia(source.media).matches) || img;
+    };
+    const heldBy = node => node.getAttribute("srcset") || node.getAttribute("src") || "";
+    const isBlank = img => img.currentSrc.startsWith("data:image/svg+xml");
+    const isBroken = img => img.complete && !img.naturalWidth && Boolean(img.currentSrc);
+    const closeRescue = (img, rescue) => {
+        clearTimeout(rescue.timer);
+        rescues.delete(img);
+        if (rescue.watch) rescue.watch.disconnect();
+        if (rescue.label) rescue.label.remove();
+    };
+    const openRescue = img => {
+        const node = sourceOf(img);
+        const known = rescues.get(img);
+        if (known && known.held === heldBy(node)) return known;
+        if (known) closeRescue(img, known);
+        const files = heldBy(node).split(",").map(part => part.trim().split(/\s+/)).map(([url, size = ""]) => ({ url: new URL(url, document.baseURI), size }));
+        const small = files.reduce((a, b) => (parseInt(b.size, 10) < parseInt(a.size, 10) ? b : a));
+        const rescue = { node, held: heldBy(node), full: files.find(file => file.url.href === img.currentSrc) || small, small, tries: 0, timer: 0 };
+        rescues.set(img, rescue);
+        return rescue;
+    };
+    const holdSource = (rescue, value) => {
+        rescue.held = value;
+        rescue.node.setAttribute("srcset", value);
+    };
+    const showAlt = (img, rescue) => {
+        if (rescue.label || !img.alt || (img.naturalWidth && !isBlank(img))) return;
+        const label = document.createElement("span");
+        label.className = "img-alt";
+        label.setAttribute("aria-hidden", "true");
+        label.textContent = img.alt;
+        img.after(label);
+        rescue.label = label;
+        rescue.watch = new ResizeObserver(() => {
+            label.style.cssText = `left:${img.offsetLeft}px;top:${img.offsetTop}px;width:${img.offsetWidth}px;height:${img.offsetHeight}px`;
+        });
+        rescue.watch.observe(img);
+    };
+    const tryAgain = img => {
+        const rescue = rescues.get(img);
+        if (!rescue) return;
+        clearTimeout(rescue.timer);
+        const current = () => rescues.get(img) === rescue && rescue.held === heldBy(rescue.node);
+        if (!current()) return closeRescue(img, rescue);
+        if (!navigator.onLine || rescue.tries >= RETRY_WAITS.length) return showAlt(img, rescue);
+        const file = rescue.tries++ ? rescue.small : rescue.full;
+        const url = new URL(file.url);
+        url.searchParams.set("try", Date.now().toString(36));
+        const copy = new Image();
+        rescue.copy = copy;
+        copy.onload = () => {
+            if (current()) holdSource(rescue, `${url.href} ${file.size}`.trim());
+        };
+        copy.onerror = () => {
+            if (rescue.copy === copy) waitToTry(img, rescue);
+        };
+        copy.src = url.href;
+        rescue.timer = setTimeout(tryAgain, stallWait(), img);
+    };
+    const waitToTry = (img, rescue) => {
+        clearTimeout(rescue.timer);
+        rescue.timer = setTimeout(tryAgain, navigator.onLine ? RETRY_WAITS[rescue.tries] || 0 : 0, img);
+    };
+    const stallWait = () => (window.HXNet && window.HXNet.budget ? window.HXNet.budget(300000, STALL_WAIT) : STALL_WAIT);
+    const imageFailed = img => {
+        const rescue = openRescue(img);
+        const shape = `width="${img.getAttribute("width") || 3}" height="${img.getAttribute("height") || 2}"`;
+        holdSource(rescue, `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" ${shape}/>`)}`);
+        waitToTry(img, rescue);
+    };
+    const tryAll = () => {
+        [...rescues].forEach(([img, rescue]) => {
+            rescue.tries = 0;
+            tryAgain(img);
+        });
+    };
+    document.addEventListener("error", event => {
+        if (event.target instanceof HTMLImageElement) imageFailed(event.target);
+    }, true);
+    document.addEventListener("load", event => {
+        const rescue = rescues.get(event.target);
+        if (!rescue) return;
+        if (isBlank(event.target)) event.stopImmediatePropagation();
+        else closeRescue(event.target, rescue);
+    }, true);
+    window.addEventListener("online", tryAll);
+    const link = navigator.connection;
+    if (link && link.type) {
+        let type = link.type;
+        link.addEventListener("change", () => {
+            if (link.type === type) return;
+            type = link.type;
+            tryAll();
+        });
+    }
+    [...document.images].filter(isBroken).forEach(imageFailed);
+    if ("IntersectionObserver" in window) {
+        const stalls = new Map();
+        const inView = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
+            clearTimeout(stalls.get(target));
+            if (target.complete || !isIntersecting) return;
+            stalls.set(target, setTimeout(() => {
+                if (target.complete || rescues.has(target)) return;
+                openRescue(target).tries = 1;
+                tryAgain(target);
+            }, stallWait()));
+        }));
+        [...document.images].forEach(img => inView.observe(img));
+    }
     const typeProbe = document.querySelector(".et");
     const typeUrl = typeProbe && /url\(["']?([^"')]+)/.exec(getComputedStyle(typeProbe).getPropertyValue("--et"));
     if (typeUrl) {

@@ -133,6 +133,31 @@ video {
     max-width: 100%;
 }
 
+.img-alt {
+    position: absolute;
+    display: grid;
+    place-content: center;
+    padding: 12px;
+    overflow: hidden;
+    font-family: var(--font-body);
+    font-size: var(--fs-small);
+    font-weight: 400;
+    line-height: var(--lh-snug);
+    letter-spacing: normal;
+    text-align: center;
+    text-transform: none;
+    pointer-events: none;
+}
+
+.hx-hero .img-alt {
+    display: none;
+}
+
+.sp-logo img:is([src*="miracle-creation"], [src*="foothill-transit"], [src*="pfg"]) + .img-alt {
+    padding: 0 4px;
+    color: var(--ink);
+}
+
 a {
     color: inherit;
     text-decoration: none;
