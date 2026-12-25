@@ -880,6 +880,12 @@
     padding-inline: 0;
 }
 
+.sp-tier.is-platinum .sp-names {
+    position: relative;
+    z-index: 1;
+    container-type: inline-size;
+}
+
 .sp-tier.is-platinum .sp-names > .sp-entry {
     display: block;
     place-items: normal;
@@ -889,6 +895,7 @@
 }
 
 .sp-about summary {
+    position: relative;
     display: grid;
     justify-items: center;
     gap: 20px;
@@ -899,6 +906,65 @@
 
 .sp-entry + .sp-entry summary {
     border-left: 1px solid rgba(255, 255, 255, .2);
+    transition: border-color var(--t-ui) var(--ease);
+}
+
+.sp-names:has([open]) .sp-entry + .sp-entry summary {
+    border-color: transparent;
+}
+
+.sp-about summary img,
+.sp-about summary::after {
+    translate: var(--shift, 0);
+    transition: translate var(--t-move) var(--ease), scale var(--t-move) var(--ease), transform var(--t-ui) var(--ease), opacity var(--t-ui) var(--ease);
+}
+
+.sp-about summary img {
+    transform-origin: 50% 100%;
+}
+
+.sp-names:has([open]) .sp-about:not([open]) summary img {
+    scale: .5;
+    opacity: .55;
+}
+
+.sp-names:has([open]) .sp-entry {
+    --shift: -16cqw;
+}
+
+.sp-names:has([open]) .sp-entry + .sp-entry {
+    --shift: 16cqw;
+}
+
+.sp-names .sp-entry:has([open]) {
+    --shift: 25cqw;
+}
+
+.sp-names .sp-entry + .sp-entry:has([open]) {
+    --shift: -25cqw;
+}
+
+.sp-about[open] summary {
+    z-index: 1;
+}
+
+.sp-about[open] summary::before {
+    content: "";
+    position: absolute;
+    inset: 0 -30% 0 0;
+}
+
+.sp-entry + .sp-entry .sp-about[open] summary::before {
+    inset: 0 0 0 -30%;
+}
+
+.sp-about[open] summary:focus-visible {
+    outline: none;
+}
+
+.sp-about[open] summary:focus-visible img {
+    outline: 2px solid var(--amber);
+    outline-offset: 8px;
 }
 
 .sp-about summary::-webkit-details-marker {
@@ -931,7 +997,7 @@
     letter-spacing: normal;
     text-transform: none;
     color: rgba(234, 240, 252, .86);
-    animation: sp-about-in var(--t-ui) var(--ease);
+    animation: sp-about-in 300ms var(--ease) 140ms backwards;
 }
 
 .sp-entry + .sp-entry .sp-entry-text {
@@ -941,15 +1007,18 @@
 @keyframes sp-about-in {
     from {
         opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+@media (min-width: 800px) {
+    .sp-entry-text {
+        padding-inline: 8cqw;
+        columns: 2;
     }
 }
 
 @media (min-width: 1200px) {
-    .sp-tier.is-platinum .sp-names {
-        position: relative;
-        z-index: 1;
-    }
-
     .sp-entry .sp-entry-text {
         position: absolute;
         top: 100%;
@@ -966,6 +1035,12 @@
         opacity: 0;
         pointer-events: none;
         transition: opacity var(--t-ui) var(--ease);
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1511px) {
+    .sp-tier.is-platinum {
+        padding-bottom: 104px;
     }
 }
 
