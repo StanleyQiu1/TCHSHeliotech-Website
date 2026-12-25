@@ -33,7 +33,7 @@
         if (event.key === "Escape") closeAbouts();
     });
     document.addEventListener("pointerdown", event => {
-        closeAbouts(event.target.closest(".sp-about"));
+        if (!event.target.closest(".sp-about")) closeAbouts();
     });
 
     const why = document.querySelector("[data-why]");

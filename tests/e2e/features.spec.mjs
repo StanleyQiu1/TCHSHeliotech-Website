@@ -255,7 +255,7 @@ test("sponsors: each platinum logo opens its paragraph below both logos", async 
         const neighbour = await page.locator(`#${other} img`).boundingBox();
         expect(panel.y).toBeGreaterThan(neighbour.y + neighbour.height);
         const middle = box => box.x + box.width / 2;
-        await expect.poll(async () => Math.abs(middle(await logo.locator("img").boundingBox()) - middle(panel))).toBeLessThan(4);
+        await expect.poll(async () => Math.abs(middle(await logo.locator("img").boundingBox()) - middle(await text.boundingBox()))).toBeLessThan(4);
         await expect.poll(async () => (await page.locator(`#${other} img`).boundingBox()).height).toBeLessThan((await logo.locator("img").boundingBox()).height * .6);
         const next = await page.locator(size === "desktop" ? "#silver .sp-tier-name" : "#gold .sp-tier-name").boundingBox();
         expect(next.y).toBeGreaterThan(panel.y + panel.height);

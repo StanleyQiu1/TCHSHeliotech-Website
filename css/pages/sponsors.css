@@ -995,17 +995,37 @@
     letter-spacing: normal;
     text-transform: none;
     color: rgba(234, 240, 252, .86);
-    animation: sp-about-in 300ms var(--ease) 140ms backwards;
+    --from: -28px;
+}
+
+.sp-about[open] .sp-entry-text {
+    animation: sp-about-in 360ms var(--ease) 140ms backwards;
+}
+
+.sp-about::details-content {
+    content-visibility: visible;
 }
 
 .sp-entry + .sp-entry .sp-entry-text {
     margin-left: -100%;
+    --from: 28px;
+}
+
+.sp-names .sp-about:not([open]) .sp-entry-text {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    margin-left: 0;
+    visibility: hidden;
+    opacity: 0;
+    translate: var(--from) 0;
+    transition: opacity 140ms linear, translate 140ms var(--ease), visibility 140ms;
 }
 
 @keyframes sp-about-in {
     from {
         opacity: 0;
-        transform: translateY(12px);
+        translate: var(--from) 0;
     }
 }
 
