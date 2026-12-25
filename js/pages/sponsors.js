@@ -4,18 +4,24 @@
     const closeAbouts = keep => abouts.forEach(about => {
         if (about !== keep) about.open = false;
     });
+    let tucked = false;
+    document.querySelector(".sp-names:has(.sp-about)")?.addEventListener("pointerleave", () => {
+        tucked = false;
+    });
     abouts.forEach(about => {
         const entry = about.parentElement;
         let timer;
+        let openedAt = 0;
         const set = (open, wait) => {
             clearTimeout(timer);
             timer = setTimeout(() => {
                 if (open) closeAbouts(about);
+                if (open && !about.open) openedAt = performance.now();
                 about.open = open;
             }, wait);
         };
         entry.addEventListener("pointerenter", event => {
-            if (hovers.matches && event.pointerType === "mouse") set(true, 120);
+            if (hovers.matches && event.pointerType === "mouse" && !tucked) set(true, 120);
         });
         entry.addEventListener("pointerleave", event => {
             if (hovers.matches && event.pointerType === "mouse") set(false, 160);
@@ -23,7 +29,8 @@
         about.firstElementChild.addEventListener("click", event => {
             if (!hovers.matches || !event.detail) return;
             event.preventDefault();
-            set(true, 0);
+            tucked = about.open && performance.now() - openedAt > 400;
+            set(!tucked, 0);
         });
         about.addEventListener("focusout", event => {
             if (event.relatedTarget && !about.contains(event.relatedTarget)) about.open = false;

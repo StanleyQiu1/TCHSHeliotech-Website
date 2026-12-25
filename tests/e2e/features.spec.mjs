@@ -263,6 +263,18 @@ test("sponsors: each platinum logo opens its paragraph below both logos", async 
     }
     await page.keyboard.press("Escape");
     await expect(page.locator(".sp-about[open]")).toHaveCount(0);
+    await page.mouse.move(5, 5);
+    const about = page.locator("#demo-days summary");
+    const press = () => size === "phone" ? about.locator("img").tap() : about.locator("img").click();
+    await press();
+    await expect(page.locator("#demo-days .sp-entry-text")).toBeVisible();
+    await page.waitForTimeout(900);
+    await press();
+    await page.waitForTimeout(700);
+    await expect(page.locator(".sp-about[open]")).toHaveCount(0);
+    await press();
+    await expect(page.locator("#demo-days .sp-entry-text")).toBeVisible();
+    await page.keyboard.press("Escape");
     await page.locator("#demo-days summary").focus();
     await page.keyboard.press("Enter");
     await expect(page.locator("#demo-days .sp-entry-text")).toBeVisible();
