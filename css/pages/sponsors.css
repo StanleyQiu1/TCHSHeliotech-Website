@@ -988,8 +988,6 @@
     width: 200%;
     margin: 0;
     padding-top: 28px;
-    columns: 22rem 2;
-    column-gap: clamp(32px, 4vw, 64px);
     font-family: var(--font-body);
     font-size: var(--fs-body);
     font-weight: 400;
@@ -1013,8 +1011,7 @@
 
 @media (min-width: 800px) {
     .sp-entry-text {
-        padding-inline: 8cqw;
-        columns: 2;
+        padding-inline: max(8cqw, (100cqw - 820px) / 2);
     }
 }
 
@@ -1038,9 +1035,9 @@
     }
 }
 
-@media (min-width: 1200px) and (max-width: 1511px) {
+@media (min-width: 1200px) {
     .sp-tier.is-platinum {
-        padding-bottom: 104px;
+        padding-bottom: 120px;
     }
 }
 
