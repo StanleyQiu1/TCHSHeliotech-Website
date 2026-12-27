@@ -1143,3 +1143,40 @@
         padding-left: clamp(16px, 1.6vw, 24px);
     }
 }
+
+.sp-tier.is-diamond .sp-names > .sp-lead {
+    display: block;
+    place-items: normal;
+    padding: 0;
+}
+
+.sp-lead-name {
+    margin: 0 0 clamp(18px, 2vw, 28px);
+    font-family: var(--font-head);
+    font-size: var(--fs-h2);
+    font-weight: 400;
+    line-height: var(--lh-flat);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+    background: linear-gradient(120deg, #e3f6ff 0%, #a8d8f0 48%, #6aaedc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.sp-lead-text {
+    max-width: 62ch;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    letter-spacing: normal;
+    text-transform: none;
+    text-align: left;
+    color: rgba(234, 240, 252, .86);
+    text-wrap: pretty;
+}
+
+.sp-lead-text + .sp-lead-text {
+    margin-top: 1em;
+}

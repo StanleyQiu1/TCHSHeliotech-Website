@@ -1,3 +1,55 @@
+.hl-sponsors {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: clamp(36px, 6vw, 96px);
+    padding: clamp(64px, 8vw, 128px) max(var(--gutter), calc((100% - var(--max)) / 2));
+    background: var(--ink);
+}
+
+.hl-sponsors-head {
+    display: grid;
+    gap: clamp(18px, 1.8vw, 26px);
+}
+
+.hl-sponsors-head .hx-p {
+    max-width: 40ch;
+    font-size: var(--fs-lede);
+    line-height: var(--lh-body);
+    color: var(--text-on-dark);
+    text-wrap: balance;
+}
+
+.hl-sponsors-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hl-sponsors-list a {
+    display: block;
+    padding: 12px clamp(12px, 2vw, 32px);
+    font-family: var(--font-head);
+    font-size: var(--fs-h2);
+    line-height: var(--lh-flat);
+    letter-spacing: var(--track-head);
+    text-wrap: balance;
+    background: linear-gradient(120deg, #e3f6ff 0%, #a8d8f0 48%, #6aaedc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hl-sponsors-list a:focus-visible {
+    outline-offset: -4px;
+}
+
+@media (max-width: 820px) {
+    .hl-sponsors {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
 
 @media (max-width: 760px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
     .page-home .vehicle-sticky {

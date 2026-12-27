@@ -688,7 +688,7 @@
 
 .page-home .hx-small-media,
 .page-home #featured,
-.page-home .rs + .hx-head,
+.page-home :is(.rs, .hl-sponsors) + .hx-head,
 .page-home #vehicle {
     background: var(--ink);
 }
@@ -897,14 +897,14 @@
     }
 }
 
-.page-home .rs + .hx-head {
+.page-home :is(.rs, .hl-sponsors) + .hx-head {
     max-width: none;
     padding-top: 0;
     padding-inline: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
     background: var(--ink);
 }
 
-.page-home .rs + .hx-head .hx-h {
+.page-home :is(.rs, .hl-sponsors) + .hx-head .hx-h {
     position: relative;
     z-index: 1;
 }
