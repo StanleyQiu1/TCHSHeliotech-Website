@@ -140,9 +140,15 @@
 
         /* ---------- materials ---------- */
 
-        function applyModelMaterialFixes() {
+        async function applyModelMaterialFixes() {
 
             if (!viewer.model || !viewer.model.materials) return;
+
+            await Promise.all(viewer.model.materials.map(material =>
+                typeof material.ensureLoaded === "function"
+                    ? material.ensureLoaded().catch(error => console.warn("Material load error:", error))
+                    : null
+            ));
 
             viewer.model.materials.forEach((material, index) => {
                 try {
@@ -308,7 +314,7 @@
 
         /* ---------- load / error ---------- */
 
-        function handleModelLoaded() {
+        async function handleModelLoaded() {
 
             console.log("HelioTech model loaded:", viewer.src);
 
@@ -324,7 +330,7 @@
             }
 
             try {
-                applyModelMaterialFixes();
+                await applyModelMaterialFixes();
 
                 if (typeof viewer.updateFraming === "function") {
                     viewer.updateFraming();
@@ -345,9 +351,9 @@
                 console.warn("Unable to prepare model:", error);
             }
 
-            requestAnimationFrame(() => {
+            requestAnimationFrame(async () => {
                 try {
-                    applyModelMaterialFixes();
+                    await applyModelMaterialFixes();
                     if (typeof viewer.updateFraming === "function") {
                         viewer.updateFraming();
                     }

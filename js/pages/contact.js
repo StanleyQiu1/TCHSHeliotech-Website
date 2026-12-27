@@ -251,6 +251,7 @@
     const status = form.querySelector(".ct-status");
     const submit = form.querySelector(".ct-submit");
     const submitLabel = submit.querySelector(".ct-submit-label");
+    submit.addEventListener("mousedown", event => event.preventDefault());
     const fieldsBox = form.querySelector(".ct-fields");
     const sent = form.querySelector(".ct-sent");
     const again = form.querySelector(".ct-again");
