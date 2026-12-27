@@ -1198,3 +1198,41 @@
     text-wrap: pretty;
 }
 
+@media (min-width: 761px) {
+    .sp-tier.is-diamond .sp-names > .sp-lead {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        column-gap: clamp(32px, 3.2vw, 56px);
+    }
+
+    .sp-lead-seal {
+        grid-column: 1;
+        grid-row: 1;
+        width: clamp(120px, 9vw, 150px);
+        margin: 0;
+    }
+
+    .sp-lead-name {
+        grid-column: 2;
+        grid-row: 1;
+        max-width: 24ch;
+        margin: 0;
+    }
+
+    .sp-lead-cols {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        max-width: none;
+        margin-top: clamp(40px, 4vw, 64px);
+        padding-top: clamp(32px, 3.2vw, 48px);
+        border-top: 1px solid rgba(168, 216, 240, .25);
+        gap: clamp(48px, 5vw, 88px);
+    }
+
+    .sp-lead-text {
+        max-width: none;
+        font-size: var(--fs-lede);
+        line-height: 1.65;
+    }
+}
