@@ -1150,6 +1150,13 @@
     padding: 0;
 }
 
+.sp-lead-seal {
+    display: block;
+    width: clamp(88px, 10vw, 144px);
+    height: auto;
+    margin: 0 0 clamp(18px, 2vw, 28px);
+}
+
 .sp-lead-name {
     margin: 0 0 clamp(18px, 2vw, 28px);
     font-family: var(--font-head);

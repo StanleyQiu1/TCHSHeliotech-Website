@@ -27,9 +27,22 @@
     list-style: none;
 }
 
+.hl-sponsors-list li {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2vw, 32px);
+}
+
+.hl-sponsors-seal {
+    flex: none;
+    width: clamp(72px, 9vw, 128px);
+    height: auto;
+    margin-left: clamp(12px, 2vw, 32px);
+}
+
 .hl-sponsors-list a {
     display: block;
-    padding: 12px clamp(12px, 2vw, 32px);
+    padding: 12px 0;
     font-family: var(--font-head);
     font-size: var(--fs-h2);
     line-height: var(--lh-flat);
