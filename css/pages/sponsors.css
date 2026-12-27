@@ -1171,6 +1171,20 @@
     color: transparent;
 }
 
+.sp-lead-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(28px, 4vw, 64px);
+    max-width: 120ch;
+}
+
+@media (max-width: 760px) {
+    .sp-lead-cols {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1em;
+    }
+}
+
 .sp-lead-text {
     max-width: 62ch;
     margin: 0;
@@ -1184,6 +1198,3 @@
     text-wrap: pretty;
 }
 
-.sp-lead-text + .sp-lead-text {
-    margin-top: 1em;
-}

@@ -28,26 +28,26 @@
 }
 
 .hl-sponsors-list li {
-    display: flex;
-    align-items: center;
-    gap: clamp(16px, 2vw, 32px);
-}
-
-.hl-sponsors-seal {
-    flex: none;
-    width: clamp(72px, 9vw, 128px);
-    height: auto;
-    margin-left: clamp(12px, 2vw, 32px);
+    display: grid;
+    justify-items: center;
 }
 
 .hl-sponsors-list a {
-    display: block;
-    padding: 12px 0;
+    display: grid;
+    justify-items: center;
+    gap: clamp(14px, 1.6vw, 24px);
+}
+
+.hl-sponsors-seal {
+    width: clamp(200px, 26vw, 380px);
+    height: auto;
+}
+
+.hl-sponsors-abbr {
     font-family: var(--font-head);
     font-size: var(--fs-h2);
     line-height: var(--lh-flat);
     letter-spacing: var(--track-head);
-    text-wrap: balance;
     background: linear-gradient(120deg, #e3f6ff 0%, #a8d8f0 48%, #6aaedc 100%);
     -webkit-background-clip: text;
     background-clip: text;
