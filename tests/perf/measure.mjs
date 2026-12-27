@@ -11,7 +11,7 @@ const RUNS = Number(process.env.RUNS || 3);
 const LABEL = process.argv[2] || "run";
 const ONLY = process.env.PAGES ? process.env.PAGES.split(",") : null;
 
-const PAGES = ["index.html", "about.html", "The team.html", "our cars.html", "Technical.html", "media.html", "sponsors.html", "Support us.html", "contact.html"]
+const PAGES = ["index.html", "about.html", "the-team.html", "our-cars.html", "Technical.html", "media.html", "sponsors.html", "contact.html"]
     .filter(file => !ONLY || ONLY.some(part => file.includes(part)));
 
 const NETWORK = { offline: false, latency: 40, downloadThroughput: (20 * 1e6) / 8, uploadThroughput: (5 * 1e6) / 8 };

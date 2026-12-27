@@ -3,12 +3,11 @@ import { test as base, expect } from "@playwright/test";
 export const PAGES = [
     { file: "index.html", slug: "home" },
     { file: "about.html", slug: "about" },
-    { file: "The team.html", slug: "team" },
-    { file: "our cars.html", slug: "cars" },
+    { file: "the-team.html", slug: "team" },
+    { file: "our-cars.html", slug: "cars" },
     { file: "Technical.html", slug: "technical" },
     { file: "media.html", slug: "media" },
     { file: "sponsors.html", slug: "sponsors" },
-    { file: "Support us.html", slug: "support" },
     { file: "contact.html", slug: "contact" }
 ];
 

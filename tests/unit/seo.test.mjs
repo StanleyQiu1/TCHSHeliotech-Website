@@ -38,7 +38,7 @@ test("the domain command fills every address, can be rerun, and refuses stand-in
         for (const bad of ["", "team.com", "http://team.com", "https://tchsheliotech.pages.dev", "https://example.com", "https://team.com/about"]) assert.equal(run(bad), 1, bad);
         assert.equal(run("https://first.test"), 0);
         assert.equal(run("https://www.second.test"), 0);
-        const pages = HTML.filter(file => file !== "404.html" && file !== "Support us.html");
+        const pages = HTML.filter(file => file !== "404.html");
         for (const file of pages) {
             const html = read(dir, file);
             const page = `https://www.second.test/${file === "index.html" ? "" : encodeURI(file.slice(0, -5))}`;

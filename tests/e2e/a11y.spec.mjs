@@ -192,7 +192,7 @@ test("a script that never answers cannot hold the intro over the home page", asy
 test("the car write-ups come back when the car picker script fails", async ({ page, size }) => {
     test.skip(size !== "phone", "one size is enough for this check");
     await page.route(/js\/garage\.js/, route => route.abort());
-    await open(page, "our cars.html");
+    await open(page, "our-cars.html");
     await expect(page.locator("html")).not.toHaveClass(/garage-gate/);
     await expect(page.locator("[data-garage-walk].vehicle-story").first()).toBeVisible();
 });
@@ -216,7 +216,7 @@ test("a script that never answers leaves the page links in reach", async ({ page
     await expect(page.locator(".navbar-links a").first()).toBeVisible({ timeout: 14_000 });
 });
 
-for (const file of ["index.html", "about.html", "our cars.html", "The team.html"]) {
+for (const file of ["index.html", "about.html", "our-cars.html", "the-team.html"]) {
     test(`${file} still shows when the connection check never answers`, async ({ page, size }) => {
         test.skip(size !== "phone", "one size is enough for this check");
         await page.route(/js\/net\.js/, () => {});

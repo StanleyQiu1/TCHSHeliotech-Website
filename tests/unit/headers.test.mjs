@@ -18,7 +18,7 @@ test("every path gets one cache policy, never two joined", () => {
 });
 
 test("pages stay cached for five minutes at most, so a deploy shows soon", () => {
-    for (const path of ["/index.html", "/our%20cars.html", "/about.html"]) assert.equal(control(path), "public, max-age=300");
+    for (const path of ["/index.html", "/our-cars.html", "/about.html"]) assert.equal(control(path), "public, max-age=300");
 });
 
 test("versioned vendor files and fonts are immutable, probes are never stored", () => {

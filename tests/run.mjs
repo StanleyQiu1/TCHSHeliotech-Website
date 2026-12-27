@@ -16,7 +16,7 @@ try {
     process.on("exit", () => server.kill());
 }
 
-const env = { ...process.env, SITE_PORT: String(PORT), GARAGE_URL: `http://localhost:${PORT}/our%20cars.html`, PLAYWRIGHT_MODULE: join(HERE, "node_modules/playwright/index.mjs") };
+const env = { ...process.env, SITE_PORT: String(PORT), GARAGE_URL: `http://localhost:${PORT}/our-cars.html`, PLAYWRIGHT_MODULE: join(HERE, "node_modules/playwright/index.mjs") };
 const steps = [
     ["unit tests", "node", ["--test", "unit/*.test.mjs"]],
     ["browser tests", "npx", ["playwright", "test", ...(quick ? ["--project=chromium-desktop"] : []), ...extra]],

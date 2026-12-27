@@ -14,12 +14,11 @@ const outDir = path.resolve("webkit-shots");
 const pages = [
     "index.html",
     "about.html",
-    "The team.html",
-    "our cars.html",
+    "the-team.html",
+    "our-cars.html",
     "Technical.html",
     "media.html",
     "sponsors.html",
-    "Support us.html",
     "contact.html"
 ];
 const sizes = [

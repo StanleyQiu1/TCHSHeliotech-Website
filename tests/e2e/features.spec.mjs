@@ -120,7 +120,7 @@ test.describe("3D vehicle tour", () => {
                 const response = await route.fetch();
                 await route.fulfill({ response, body: (await response.text()).replaceAll("100svh", `(100vh - ${bars}px)`) });
             });
-            await open(page, `our cars.html#${hash}`);
+            await open(page, `our-cars.html#${hash}`);
             const steps = page.locator(`#${id} [data-model-step]`);
             await expect(steps).toHaveCount(4);
             for (let i = 0; i < 4; i++) {
@@ -145,7 +145,7 @@ test.describe("3D vehicle tour", () => {
 
     for (const [car, id] of [["classified", "car-model"], ["cruiser", "chassis-model"]]) {
         test(`picking the ${car} in the garage opens its tour and loads its model`, async ({ page, problems, size }) => {
-            await open(page, "our cars.html");
+            await open(page, "our-cars.html");
             await reach(page, "#garage");
             await expect(page.locator("#garage")).toHaveClass(/is-live|is-static/, { timeout: 30_000 });
             const pick = page.locator(`.garage-pick[data-car="${car}"]`);
@@ -162,7 +162,7 @@ test.describe("3D vehicle tour", () => {
 
 test.describe("our cars garage", () => {
     test("the garage boots live and draws", async ({ page, problems }) => {
-        await open(page, "our cars.html");
+        await open(page, "our-cars.html");
         await reach(page, "#garage");
         const garage = page.locator("#garage");
         await expect(garage).toHaveClass(/is-live/, { timeout: 30_000 });
@@ -173,7 +173,7 @@ test.describe("our cars garage", () => {
 
 test.describe("team subteam folds", () => {
     test("rows fold down from a stack into a list as the page scrolls", async ({ page, problems }) => {
-        await open(page, "The team.html");
+        await open(page, "the-team.html");
         const wide = await page.evaluate(() => window.matchMedia("(min-width: 992px)").matches);
         const rows = page.locator(".tm-fold .tm-fold-row");
         await expect(rows.first()).toBeVisible();
@@ -218,7 +218,7 @@ test.describe("connection check", () => {
     test("a fast measured speed beats the browser's slow guess", async ({ page, size }) => {
         test.skip(size !== "phone", "one size is enough for this check");
         await page.addInitScript(guessSlow);
-        await open(page, "our cars.html", { net: "" });
+        await open(page, "our-cars.html", { net: "" });
         await page.waitForFunction(() => performance.now() > 1800 && HXNet.probe.done);
         expect(await page.evaluate(() => HXNet.reasons.filter(reason => /link|probe/.test(reason)))).toEqual([]);
     });
@@ -231,7 +231,7 @@ test.describe("connection check", () => {
             performance.getEntriesByType = type => (type === "resource" ? [] : read(type));
         });
         await page.route(/net-probe/, () => {});
-        await open(page, "our cars.html", { net: "" });
+        await open(page, "our-cars.html", { net: "" });
         await page.waitForFunction(() => HXNet.reasons.includes("slow-link"), null, { timeout: 8_000 });
         await expect(page.locator("html")).toHaveClass(/net-lite/);
     });

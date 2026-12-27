@@ -201,12 +201,12 @@
 
     var warmed = false;
     function later() {
-        if (warmed || net.lite || garage || !window.fetch || !document.querySelector("a[href*='our%20cars']")) return;
+        if (warmed || net.lite || garage || !window.fetch || !document.querySelector("a[href*='our-cars']")) return;
         warmed = true;
         var take = function (path) {
             return fetch(new URL(path, document.baseURI).href, { priority: "low" }).then(function (res) { return res.ok ? res : null; }, function () { return null; });
         };
-        take("our%20cars").then(function (res) {
+        take("our-cars").then(function (res) {
             return res ? res.text() : "";
         }).then(function (page) {
             var entry = page.match(/js\/garage\.js\?v=\d+/);
@@ -247,7 +247,7 @@
         });
         ["pointerover", "touchstart", "focusin"].forEach(function (type) {
             document.addEventListener(type, function (event) {
-                if (event.target.closest && event.target.closest("a[href*='our%20cars']")) later();
+                if (event.target.closest && event.target.closest("a[href*='our-cars']")) later();
             }, { passive: true });
         });
     }

@@ -1,4 +1,4 @@
-export const BASE_URL = process.env.GARAGE_URL || "http://localhost:3000/our%20cars.html";
+export const BASE_URL = process.env.GARAGE_URL || "http://localhost:3000/our-cars.html";
 
 export class Skip extends Error {}
 

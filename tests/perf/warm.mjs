@@ -9,7 +9,7 @@ const PORT = Number(process.env.WARM_PORT || 3210);
 const BASE = `http://localhost:${PORT}/`;
 const RUNS = Number(process.env.RUNS || 3);
 const LABEL = process.argv[2] || "warm";
-const TOUR = ["index.html", "about.html", "The team.html", "our cars.html", "Technical.html", "media.html", "sponsors.html", "Support us.html", "contact.html"];
+const TOUR = ["index.html", "about.html", "the-team.html", "our-cars.html", "Technical.html", "media.html", "sponsors.html", "contact.html"];
 
 const NETWORKS = {
     mobile: { offline: false, latency: 150, downloadThroughput: (9 * 1e6) / 8, uploadThroughput: (2 * 1e6) / 8 },

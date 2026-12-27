@@ -9,7 +9,7 @@ const PORT = Number(process.env.SWITCH_PORT || 3212);
 const BASE = `http://localhost:${PORT}/`;
 const RUNS = Number(process.env.RUNS || 3);
 const LABEL = process.argv[2] || "switch";
-const TOUR = ["index.html", "about.html", "The team.html", "our cars.html", "Technical.html", "media.html", "sponsors.html", "Support us.html", "contact.html"];
+const TOUR = ["index.html", "about.html", "the-team.html", "our-cars.html", "Technical.html", "media.html", "sponsors.html", "contact.html"];
 
 const PROFILES = {
     mobile: { device: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }, network: { offline: false, latency: 150, downloadThroughput: (9 * 1e6) / 8, uploadThroughput: (2 * 1e6) / 8 }, intent: "touchstart", lead: 90 },
