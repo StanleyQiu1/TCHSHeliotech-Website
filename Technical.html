@@ -40,7 +40,10 @@
     "@context": "https://schema.org",
     "@graph": [
         {
-            "@type": "TechArticle",
+            "@type": [
+                "WebPage",
+                "TechArticle"
+            ],
             "@id": "https://tchsheliotech.com/Technical#webpage",
             "url": "https://tchsheliotech.com/Technical",
             "name": "How Our Solar Cars Work | TCHS HelioTech",
@@ -48,15 +51,9 @@
             "isPartOf": {
                 "@id": "https://tchsheliotech.com/#website"
             },
-            "about": [
-                {
-                    "@id": "https://tchsheliotech.com/#organization"
-                },
-                {
-                    "@type": "Thing",
-                    "name": "Solar car"
-                }
-            ],
+            "about": {
+                "@id": "https://tchsheliotech.com/#organization"
+            },
             "breadcrumb": {
                 "@id": "https://tchsheliotech.com/Technical#breadcrumb"
             },
